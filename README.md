@@ -10,6 +10,7 @@ Estado: **prototipo v0.11** (solo frontend, datos de ejemplo ficticios).
 |---|---|
 | `prototype/` | Prototipo navegable en un solo `index.html` (ES/EN), con sus imágenes en `img/`. |
 | `docs/legal/` | Términos de uso, Política de privacidad y Fuentes de datos y verificación, en español e inglés. Borradores pendientes de revisión legal. |
+| `deploy/` | `setup-server.sh`: prepara un VPS Ubuntu 24.04 (PostgreSQL, Redis, Nginx, firewall, Fail2ban, swap, base de datos y credenciales fuera del repositorio). |
 
 ## Cómo verlo
 
