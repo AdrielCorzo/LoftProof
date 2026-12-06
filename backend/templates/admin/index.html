@@ -1,0 +1,82 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
+{# Portada del panel. Las categorías salen de core/admin_categories.py y las cifras de core/admin_dashboard.py. #}
+{% block bodyclass %}{{ block.super }} dashboard lp-home{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block content %}
+<div id="content-main" class="lp">
+  <div class="lp-top">
+    <div class="lp-search">
+      <label class="visually-hidden" for="lp-q">Buscar en el panel</label>
+      <input id="lp-q" type="search" placeholder="Buscar en el panel: disputas, palomas, políticas…" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <span class="lp-role">{% if user.is_superuser %}Acceso completo{% else %}Acceso por permisos{% endif %}</span>
+  </div>
+
+  {% if lp.todo %}
+  <h2 class="lp-h">Pendiente</h2>
+  <div class="lp-kpis">
+    {% for k in lp.todo %}<a class="lp-kpi{% if k.alert %} lp-alert{% endif %}" href="{{ k.url }}"><b>{{ k.n }}</b><span>{{ k.label }}</span><small>{{ k.hint }}</small></a>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if lp.stats %}
+  <h2 class="lp-h">En cifras</h2>
+  <div class="lp-kpis lp-quiet">
+    {% for k in lp.stats %}{% if k.url %}<a class="lp-kpi" href="{{ k.url }}">{% else %}<div class="lp-kpi">{% endif %}<b>{{ k.n }}</b><span>{{ k.label }}</span>{% if k.hint %}<small>{{ k.hint }}</small>{% endif %}{% if k.url %}</a>{% else %}</div>{% endif %}{% endfor %}
+  </div>
+  {% endif %}
+
+  <nav class="lp-jump" aria-label="Categorías">
+    {% for app in app_list %}<a href="#lp-{{ app.app_label }}"><span aria-hidden="true">{{ app.icon }}</span> {{ app.name }}</a>{% endfor %}
+  </nav>
+
+  <div class="lp-cards" id="lp-cards">
+    {% for app in app_list %}
+    <section class="lp-card" id="lp-{{ app.app_label }}">
+      <header><h2><span aria-hidden="true">{{ app.icon }}</span> {{ app.name }}</h2><p>{{ app.description }}</p></header>
+      <ul>
+        {% for model in app.models %}
+        <li class="lp-row" data-name="{{ model.name|lower }} {{ model.help|lower }} {{ app.name|lower }}">
+          <a class="lp-main" href="{{ model.admin_url }}"><b>{{ model.name }}</b>{% if model.help %}<small>{{ model.help }}</small>{% endif %}</a>
+          {% if model.add_url %}<a class="lp-add" href="{{ model.add_url }}" aria-label="Añadir en {{ model.name }}">+ Añadir</a>{% elif model.view_only %}<span class="lp-ro">Solo lectura</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if app.soon %}<p class="lp-soon"><span>Próximamente:</span> {{ app.soon|join:" · " }}</p>{% endif %}
+    </section>
+    {% empty %}
+    <p>{% translate 'You don’t have permission to view or edit anything.' %}</p>
+    {% endfor %}
+  </div>
+  <p class="lp-none" id="lp-none" hidden>Nada coincide con esa búsqueda.</p>
+
+  <div class="lp-two">
+    {% if lp.ledger %}
+    <section class="lp-card">
+      <header><h2><span aria-hidden="true">🔗</span> Registro encadenado</h2></header>
+      {% if lp.ledger.last %}<p class="lp-last"><b>#{{ lp.ledger.last.id }}</b> · {{ lp.ledger.last.created_at|timesince }} · {{ lp.ledger.last.summary|truncatechars:110 }}</p>{% else %}<p class="lp-last">Todavía no hay entradas.</p>{% endif %}
+      <p class="lp-actions"><a class="lp-btn" href="{{ lp.ledger.verify_url }}">Verificar la cadena</a> <a href="{{ lp.ledger.url }}">Ver el registro</a></p>
+    </section>
+    {% endif %}
+    <section class="lp-card">
+      <header><h2><span aria-hidden="true">🕘</span> Tus últimas acciones</h2></header>
+      {% get_admin_log 8 as admin_log for_user user %}
+      {% if not admin_log %}<p class="lp-last">Ninguna todavía.</p>{% else %}
+      <ol class="lp-log">
+        {% for entry in admin_log %}
+        <li class="{% if entry.is_addition %}add{% elif entry.is_deletion %}del{% else %}chg{% endif %}">
+          <span>{% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}</span>
+          <small>{% if entry.content_type %}{{ entry.content_type.name|capfirst }} · {% endif %}hace {{ entry.action_time|timesince }}</small>
+        </li>
+        {% endfor %}
+      </ol>{% endif %}
+    </section>
+  </div>
+</div>
+<script src="{% static 'admin_loftproof/index.js' %}" defer></script>
+{% endblock %}
+{% block sidebar %}{% endblock %}

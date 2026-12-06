@@ -106,3 +106,45 @@ class AdminTests(TestCase):
             self.client.get(url, {"q": "storm"})
         counts = [q["sql"] for q in ctx.captured_queries if "COUNT(" in q["sql"].upper()]
         self.assertTrue(all("WHERE" in sql.upper() for sql in counts), counts)
+
+
+class AdminHomeTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin@example.com", "clave-admin-12345", name="Admin")
+
+    def test_home_is_grouped_and_every_model_has_a_category(self):
+        from django.contrib import admin
+
+        from core.admin_categories import CATEGORIES
+
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("admin:index"))
+        self.assertEqual(page.status_code, 200)
+        for title in ("Revisión", "Palomas y pedigríes", "Carreras y resultados", "Cuentas", "Políticas",
+                      "Registro y seguridad", "Pendiente", "Disputas abiertas", "Verificar la cadena", "Próximamente"):
+            self.assertContains(page, title)
+        self.assertNotContains(page, 'id="lp-otros"')
+        listed = {key for c in CATEGORIES for key, _ in c.models}
+        registered = {f"{m._meta.app_label}.{m.__name__}" for m in admin.site._registry}
+        self.assertEqual(registered - listed, set(), "Añade estos modelos a core/admin_categories.py")
+        self.assertEqual(listed - registered, set(), "Categorías con modelos que no existen")
+
+    def test_sidebar_uses_categories_on_inner_pages(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("admin:pigeons_pigeon_changelist"))
+        self.assertContains(page, "lp-group")
+        self.assertContains(page, "admin_loftproof/admin.css")
+        self.assertEqual(self.client.get(reverse("admin:app_list", args=["pigeons"])).status_code, 200)
+
+    def test_limited_staff_sees_only_their_part(self):
+        from django.contrib.auth.models import Permission
+
+        staff = User.objects.create_user("mod@example.com", "clave-mod-12345", name="Mod", is_staff=True)
+        staff.user_permissions.add(*Permission.objects.filter(content_type__app_label="pedigrees"))
+        self.client.force_login(staff)
+        page = self.client.get(reverse("admin:index"))
+        self.assertContains(page, "Disputas abiertas")
+        self.assertNotContains(page, 'id="lp-cuentas"')
+        self.assertNotContains(page, "Verificar la cadena")
+        self.assertNotContains(page, "Próximamente")
+        self.assertContains(page, "Acceso por permisos")

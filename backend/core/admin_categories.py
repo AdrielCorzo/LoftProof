@@ -1,0 +1,79 @@
+"""Organización del panel de administración.
+
+PARA AÑADIR ALGO NUEVO AL PANEL:
+1. Registra el modelo en el admin.py de su app, como siempre.
+2. Añade aquí una línea ("app.Modelo", "para qué sirve") en la categoría que toque,
+   o crea una categoría nueva copiando un bloque.
+Si se te olvida, el modelo aparece igualmente en la categoría «Otros»: nada se pierde.
+
+`soon` son funciones previstas: salen en la portada como «Próximamente», sin enlace.
+Esto solo ordena la pantalla. Los permisos los sigue decidiendo Django por usuario y grupo.
+"""
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Category:
+    key: str
+    title: str
+    icon: str
+    description: str
+    models: tuple = ()
+    soon: tuple = field(default=())
+
+
+CATEGORIES = (
+    Category(
+        key="revision", title="Revisión", icon="📥",
+        description="Lo que espera una decisión tuya.",
+        models=(
+            ("pedigrees.Dispute", "Vínculos en conflicto y anillas dudosas por resolver."),
+            ("pedigrees.PedigreeUpload", "Cada pedigrí subido: foto, lectura de la IA y tokens gastados."),
+        ),
+        soon=("Chat de casos con los criadores", "Resumen del caso con IA"),
+    ),
+    Category(
+        key="palomas", title="Palomas y pedigríes", icon="🕊️",
+        description="El árbol: palomas, padres y lo que declara cada criador.",
+        models=(
+            ("pigeons.Pigeon", "Anilla, dueño, padres, estado del vínculo y puntuación."),
+            ("pigeons.BreedingDeclaration", "«Esta temporada, esta pareja tuvo estos pichones.»"),
+        ),
+    ),
+    Category(
+        key="carreras", title="Carreras y resultados", icon="🏁",
+        description="Derbies y carreras, con el permiso de cada fuente.",
+        models=(
+            ("races.Race", "Fecha, tipo, tamaño del lote y permiso de la fuente."),
+            ("races.Result", "Puesto de cada paloma en cada carrera."),
+        ),
+        soon=("Importador de resultados", "Fuentes y permisos de scraping"),
+    ),
+    Category(
+        key="cuentas", title="Cuentas", icon="👤",
+        description="Criadores, estado de la cuenta y permisos del equipo.",
+        models=(
+            ("accounts.User", "Palomares: estado, conflictos y acceso al panel."),
+            ("auth.Group", "Grupos de permisos para el equipo (moderadores, etc.)."),
+        ),
+        soon=("Correos y avisos",),
+    ),
+    Category(
+        key="politicas", title="Políticas", icon="📄",
+        description="Términos, privacidad y fuentes de datos, por versiones.",
+        models=(
+            ("legal.PolicyVersion", "Crear una versión nueva y publicarla."),
+            ("legal.PolicyAcceptance", "Quién aceptó qué versión, cuándo y desde qué IP."),
+        ),
+    ),
+    Category(
+        key="registro", title="Registro y seguridad", icon="🔗",
+        description="El historial sellado de todo lo que pasa.",
+        models=(
+            ("ledger.LedgerEntry", "Registro encadenado: solo lectura, con verificación de la cadena."),
+        ),
+    ),
+)
+
+OTHER = Category(key="otros", title="Otros", icon="🗂️",
+                 description="Modelos registrados que aún no tienen categoría (ver core/admin_categories.py).")

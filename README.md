@@ -26,6 +26,8 @@ Estado: **backend v0.2** (registro de criadores, subida de pedigríes con IA, ve
 | `web` | Web pública en español e inglés: inicio, registro (por invitación), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
 | `core` | `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
 
+El panel de administración se organiza por categorías en `backend/core/admin_categories.py`: para añadir un modelo nuevo al panel basta una línea ahí (si se olvida, aparece en «Otros»). La portada (pendientes y cifras) sale de `core/admin_dashboard.py` y el tema de `static/admin_loftproof/`.
+
 Comandos útiles (dentro de `backend/`):
 
 - `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar.
