@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+# LoftProof — despliegue del backend en el VPS (Ubuntu 24.04). Ejecutar como root.
+#
+# Requisito: haber ejecutado antes deploy/setup-server.sh.
+#
+# Uso:
+#   bash deploy.sh                                          # con la IP y un certificado autofirmado
+#   bash deploy.sh --domain app.ejemplo.com --email tu@ejemplo.com   # con dominio y Let's Encrypt
+#
+# Se puede ejecutar todas las veces que haga falta: cada vez trae el último código de GitHub,
+# instala dependencias, aplica migraciones y reinicia el servicio.
+
+set -euo pipefail
+
+# Se ejecuta desde una copia temporal: así, cuando git actualiza este mismo archivo,
+# bash no lee a medias la versión nueva.
+if [ "${LOFTPROOF_DEPLOY_COPY:-}" != "1" ]; then
+  COPY="$(mktemp /tmp/loftproof-deploy.XXXXXX)"
+  cp "$(readlink -f "$0")" "$COPY"
+  LOFTPROOF_DEPLOY_COPY=1 exec bash "$COPY" "$@"
+fi
+
+REPO_HTTPS="https://github.com/AdrielCorzo/LoftProof.git"
+REPO_SSH="git@github.com:AdrielCorzo/LoftProof.git"
+BRANCH="main"
+APP_USER="loftproof"
+HOME_DIR="/srv/loftproof"
+APP_DIR="$HOME_DIR/app"
+BACKEND="$APP_DIR/backend"
+VENV="$HOME_DIR/venv"
+ENV_FILE="/etc/loftproof/loftproof.env"
+CONF="/etc/loftproof/deploy.conf"
+STATIC_DIR="/var/www/loftproof/static"
+ACME_DIR="/var/www/letsencrypt"
+SSL_DIR="/etc/ssl/loftproof"
+LOG="/var/log/loftproof-deploy.log"
+# Huella publicada por GitHub de su clave ed25519 de SSH.
+GITHUB_ED25519_FP="SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
+
+ARG_DOMAIN=""
+ARG_EMAIL=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --domain) ARG_DOMAIN="${2:-}"; shift 2 ;;
+    --email) ARG_EMAIL="${2:-}"; shift 2 ;;
+    *) echo "Opción desconocida: $1" >&2; exit 1 ;;
+  esac
+done
+
+if [ "$(id -u)" -ne 0 ]; then echo "Ejecuta este script como root." >&2; exit 1; fi
+if [ ! -f "$ENV_FILE" ]; then echo "Falta $ENV_FILE: ejecuta primero setup-server.sh." >&2; exit 1; fi
+exec > >(tee -a "$LOG") 2>&1
+step() { printf '\n==> %s\n' "$*"; }
+fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+as_app() { sudo -u "$APP_USER" -H "$@"; }
+
+DOMAIN=""
+EMAIL=""
+# shellcheck disable=SC1090
+[ -f "$CONF" ] && . "$CONF"
+DOMAIN="${ARG_DOMAIN:-$DOMAIN}"
+EMAIL="${ARG_EMAIL:-$EMAIL}"
+if [ -n "$DOMAIN" ] && [ -z "$EMAIL" ]; then fail "Con --domain hace falta --email (para avisos de Let's Encrypt)."; fi
+printf 'DOMAIN=%q\nEMAIL=%q\n' "$DOMAIN" "$EMAIL" > "$CONF"
+chmod 600 "$CONF"
+PUBLIC_IP="$(hostname -I | awk '{print $1}')"
+
+# ---------------------------------------------------------------------------
+step "Código desde GitHub"
+install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$HOME_DIR/.ssh"
+if [ ! -f "$HOME_DIR/.ssh/id_ed25519" ]; then
+  as_app ssh-keygen -q -t ed25519 -N "" -C "loftproof-deploy@$(hostname)" -f "$HOME_DIR/.ssh/id_ed25519"
+fi
+GIT_SSH="ssh -i $HOME_DIR/.ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME_DIR/.ssh/known_hosts -o StrictHostKeyChecking=yes"
+
+trust_github() {
+  if [ -f "$HOME_DIR/.ssh/known_hosts" ] && grep -q '^github.com ' "$HOME_DIR/.ssh/known_hosts"; then return 0; fi
+  local tmp fp
+  tmp="$(mktemp)"
+  ssh-keyscan -t ed25519 github.com > "$tmp" 2>/dev/null
+  fp="$(ssh-keygen -lf "$tmp" | awk '{print $2}')"
+  if [ "$fp" != "$GITHUB_ED25519_FP" ]; then rm -f "$tmp"; fail "La huella SSH de github.com no coincide ($fp). No continúo."; fi
+  cat "$tmp" >> "$HOME_DIR/.ssh/known_hosts"
+  rm -f "$tmp"
+  chown "$APP_USER:$APP_USER" "$HOME_DIR/.ssh/known_hosts"
+  chmod 600 "$HOME_DIR/.ssh/known_hosts"
+}
+
+if as_app env GIT_TERMINAL_PROMPT=0 git ls-remote --heads "$REPO_HTTPS" "$BRANCH" >/dev/null 2>&1; then
+  REMOTE="$REPO_HTTPS"
+else
+  trust_github
+  if as_app env GIT_SSH_COMMAND="$GIT_SSH" git ls-remote --heads "$REPO_SSH" "$BRANCH" >/dev/null 2>&1; then
+    REMOTE="$REPO_SSH"
+  else
+    echo
+    echo "El repositorio es privado y este servidor todavía no tiene permiso para leerlo."
+    echo "El dueño del repositorio debe añadir esta clave en GitHub:"
+    echo "  Settings → Deploy keys → Add deploy key (solo lectura, sin marcar «Allow write access»)"
+    echo
+    cat "$HOME_DIR/.ssh/id_ed25519.pub"
+    echo
+    fail "Añade la clave y vuelve a ejecutar este script."
+  fi
+fi
+
+if [ -d "$APP_DIR/.git" ]; then
+  as_app git -C "$APP_DIR" remote set-url origin "$REMOTE"
+  as_app env GIT_SSH_COMMAND="$GIT_SSH" git -C "$APP_DIR" fetch --depth 1 origin "$BRANCH"
+  as_app git -C "$APP_DIR" reset --hard FETCH_HEAD
+else
+  if [ -d "$APP_DIR" ] && [ -n "$(ls -A "$APP_DIR")" ]; then fail "$APP_DIR tiene archivos y no es un repositorio git. Revísalo a mano."; fi
+  rmdir "$APP_DIR" 2>/dev/null || true
+  as_app env GIT_SSH_COMMAND="$GIT_SSH" git clone --depth 1 --branch "$BRANCH" "$REMOTE" "$APP_DIR"
+fi
+REV="$(as_app git -C "$APP_DIR" rev-parse --short HEAD)"
+echo "Versión del código: $REV"
+
+# ---------------------------------------------------------------------------
+step "Entorno de Python"
+[ -x "$VENV/bin/python" ] || as_app python3 -m venv "$VENV"
+as_app "$VENV/bin/pip" install --quiet --upgrade pip
+as_app "$VENV/bin/pip" install --quiet -r "$BACKEND/requirements.txt"
+
+# ---------------------------------------------------------------------------
+step "Configuración"
+set_env() {
+  if grep -q "^$1=" "$ENV_FILE"; then sed -i "s|^$1=.*|$1=$2|" "$ENV_FILE"; else echo "$1=$2" >> "$ENV_FILE"; fi
+}
+set_default() { grep -q "^$1=" "$ENV_FILE" || echo "$1=$2" >> "$ENV_FILE"; }
+
+HOSTS="$PUBLIC_IP,127.0.0.1,localhost"
+ORIGINS="https://$PUBLIC_IP"
+if [ -n "$DOMAIN" ]; then HOSTS="$DOMAIN,$HOSTS"; ORIGINS="https://$DOMAIN,$ORIGINS"; fi
+set_env DJANGO_DEBUG 0
+set_env DJANGO_HTTPS 1
+set_env DJANGO_ALLOWED_HOSTS "$HOSTS"
+set_env DJANGO_CSRF_TRUSTED_ORIGINS "$ORIGINS"
+set_env DJANGO_STATIC_ROOT "$STATIC_DIR"
+set_env DJANGO_MEDIA_ROOT "$HOME_DIR/media"
+set_env LEGAL_DOCS_DIR "$APP_DIR/docs/legal"
+set_default DJANGO_ADMIN_URL "panel-$(openssl rand -hex 8)/"
+set_default AI_MODEL_FAST "claude-haiku-5-5"
+set_default AI_MODEL_STRONG "claude-sonnet-5-5"
+chown root:"$APP_USER" "$ENV_FILE"
+chmod 640 "$ENV_FILE"
+install -d -m 755 -o "$APP_USER" -g "$APP_USER" "$STATIC_DIR"
+install -d -m 750 -o "$APP_USER" -g "$APP_USER" "$HOME_DIR/media"
+
+manage() {
+  # shellcheck disable=SC2016
+  as_app bash -c 'set -a; . "$1"; set +a; cd "$2" || exit 1; shift 2; exec "$@"' _ \
+    "$ENV_FILE" "$BACKEND" "$VENV/bin/python" manage.py "$@"
+}
+
+# ---------------------------------------------------------------------------
+step "Base de datos, archivos estáticos y políticas"
+manage check --deploy --fail-level ERROR
+manage migrate --noinput
+manage collectstatic --noinput --verbosity 0
+manage cargar_politicas
+
+# ---------------------------------------------------------------------------
+step "Servicio de la aplicación (Gunicorn)"
+cat > /etc/systemd/system/loftproof.service <<EOF
+[Unit]
+Description=LoftProof (Django + Gunicorn)
+After=network.target postgresql.service redis-server.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=$APP_USER
+Group=www-data
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+RuntimeDirectory=loftproof
+RuntimeDirectoryMode=0750
+ExecStart=$VENV/bin/gunicorn config.wsgi:application --bind unix:/run/loftproof/gunicorn.sock --umask 007 --workers 3 --timeout 60 --max-requests 1000 --max-requests-jitter 100 --access-logfile - --error-logfile -
+ExecReload=/bin/kill -s HUP \$MAINPID
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable loftproof >/dev/null
+systemctl restart loftproof
+
+# ---------------------------------------------------------------------------
+step "Certificado HTTPS y Nginx"
+install -d -m 755 "$ACME_DIR"
+install -d -m 750 "$SSL_DIR"
+
+self_signed() {
+  local name="$1" san="$2"
+  if [ -f "$SSL_DIR/selfsigned.crt" ] && openssl x509 -in "$SSL_DIR/selfsigned.crt" -noout -subject | grep -q "CN *= *$name\$"; then
+    return 0
+  fi
+  openssl req -x509 -nodes -newkey rsa:2048 -days 825 -subj "/CN=$name" -addext "subjectAltName=$san" \
+    -keyout "$SSL_DIR/selfsigned.key" -out "$SSL_DIR/selfsigned.crt" 2>/dev/null
+  chmod 600 "$SSL_DIR/selfsigned.key"
+}
+
+write_nginx() {
+  local cert="$1" key="$2"
+  cat > /etc/nginx/sites-available/loftproof <<EOF
+upstream loftproof_app {
+    server unix:/run/loftproof/gunicorn.sock fail_timeout=0;
+}
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    server_tokens off;
+
+    location /.well-known/acme-challenge/ { root $ACME_DIR; }
+    location / { return 301 https://\$host\$request_uri; }
+}
+
+server {
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
+    server_name _;
+    server_tokens off;
+
+    ssl_certificate $cert;
+    ssl_certificate_key $key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:loftproof:10m;
+
+    client_max_body_size 15m;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    location /static/ {
+        alias $STATIC_DIR/;
+        expires 30d;
+        access_log off;
+    }
+
+    location / {
+        proxy_pass http://loftproof_app;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_redirect off;
+        proxy_read_timeout 60s;
+    }
+}
+EOF
+  ln -sf /etc/nginx/sites-available/loftproof /etc/nginx/sites-enabled/loftproof
+  rm -f /etc/nginx/sites-enabled/default
+  nginx -t
+  systemctl reload nginx
+}
+
+if [ -n "$DOMAIN" ]; then
+  if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
+    self_signed "$DOMAIN" "DNS:$DOMAIN"
+    write_nginx "$SSL_DIR/selfsigned.crt" "$SSL_DIR/selfsigned.key"
+    certbot certonly --webroot -w "$ACME_DIR" -d "$DOMAIN" -m "$EMAIL" --agree-tos -n \
+      --deploy-hook "systemctl reload nginx" \
+      || fail "Let's Encrypt no pudo emitir el certificado. Comprueba que $DOMAIN apunta a $PUBLIC_IP."
+  fi
+  write_nginx "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" "/etc/letsencrypt/live/$DOMAIN/privkey.pem"
+  BASE_URL="https://$DOMAIN"
+else
+  self_signed "$PUBLIC_IP" "IP:$PUBLIC_IP"
+  write_nginx "$SSL_DIR/selfsigned.crt" "$SSL_DIR/selfsigned.key"
+  BASE_URL="https://$PUBLIC_IP"
+fi
+
+# ---------------------------------------------------------------------------
+step "Comprobación"
+OK=0
+for _ in $(seq 1 15); do
+  if curl -sk https://127.0.0.1/healthz | grep -q '"ok": true'; then OK=1; break; fi
+  sleep 2
+done
+if [ "$OK" -ne 1 ]; then
+  journalctl -u loftproof -n 40 --no-pager || true
+  fail "La aplicación no responde. Arriba están las últimas líneas de su registro."
+fi
+echo "La aplicación responde y la base de datos contesta."
+
+# ---------------------------------------------------------------------------
+step "Cuenta de administrador"
+if manage shell -c "import sys; from accounts.models import User; sys.exit(0 if User.objects.filter(is_superuser=True).exists() else 1)"; then
+  echo "Ya existe una cuenta de administrador."
+elif [ -t 0 ]; then
+  echo "Crea tu cuenta de administrador (la contraseña no se ve al escribirla):"
+  manage createsuperuser
+else
+  echo "Todavía no hay administrador. Créalo con:"
+  echo "  bash $APP_DIR/deploy/deploy.sh   (desde la consola, de forma interactiva)"
+fi
+
+ADMIN_PATH="$(grep '^DJANGO_ADMIN_URL=' "$ENV_FILE" | cut -d= -f2-)"
+step "Listo"
+echo "Versión desplegada:  $REV"
+echo "Sitio:               $BASE_URL/"
+echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
+if [ -z "$DOMAIN" ]; then
+  echo
+  echo "Aviso: el certificado es autofirmado porque todavía no hay dominio."
+  echo "El navegador mostrará una advertencia: la conexión va cifrada igualmente."
+  echo "Cuando tengas dominio: bash $APP_DIR/deploy/deploy.sh --domain TU_DOMINIO --email TU_EMAIL"
+fi
+echo "Registro completo en $LOG"

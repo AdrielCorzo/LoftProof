@@ -2,46 +2,68 @@
 
 **Prove your pedigree.** Plataforma para verificar pedigríes de palomas mensajeras con lo que hace cada familia en carreras y derbies one loft.
 
-Estado: **prototipo v0.11** (solo frontend, datos de ejemplo ficticios).
+Estado: **backend v0.1** (base de datos, panel de administración y registro encadenado) + **prototipo v0.11** (diseño de referencia).
 
 ## Qué hay en este repositorio
 
 | Carpeta | Contenido |
 |---|---|
-| `prototype/` | Prototipo navegable en un solo `index.html` (ES/EN), con sus imágenes en `img/`. |
+| `backend/` | Aplicación Django 5.2 (LTS): cuentas, palomas y anillas, carreras y resultados, puntuación familiar, registro encadenado, políticas versionadas y panel de administración. |
+| `prototype/` | Prototipo navegable en un solo `index.html` (ES/EN), con sus imágenes en `img/`. Es la referencia de diseño y de comportamiento. |
 | `docs/legal/` | Términos de uso, Política de privacidad y Fuentes de datos y verificación, en español e inglés. Borradores pendientes de revisión legal. |
-| `deploy/` | `setup-server.sh`: prepara un VPS Ubuntu 24.04 (PostgreSQL, Redis, Nginx, firewall, Fail2ban, swap, base de datos y credenciales fuera del repositorio). |
+| `deploy/` | `setup-server.sh` prepara el VPS una vez; `deploy.sh` publica o actualiza la aplicación. |
 
-## Cómo verlo
+## Backend
 
-Abre `prototype/index.html` en el navegador. Botones de demo en la pantalla de acceso:
+| App | Qué hace |
+|---|---|
+| `accounts` | Cuentas con email, palomar, país, uso principal, estado (activa, en revisión, suspendida, cerrada) y conflictos. |
+| `pigeons` | Palomas con anilla normalizada (`PAÍS-AA-NÚMERO`), padres, estado del vínculo, puntuación familiar y declaración de veracidad. Declaraciones de pichones de cada criador. |
+| `races` | Carreras con tipo, tamaño del lote y permiso de la fuente; resultados por paloma. Solo cuentan las fuentes permitidas. |
+| `ledger` | Registro encadenado con SHA-256. La base de datos impide borrar o editar entradas; solo se pueden anonimizar sin romper la cadena. |
+| `legal` | Versiones de las políticas (inmutables al publicarse) y aceptaciones con fecha, IP y huella del texto. |
+| `core` | Página provisional, `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
 
-- **Entrar con la cuenta de demostración**: usuario criador.
-- **Entrar como administrador**: panel con discrepancias, cuentas, palomas, carreras, registro y políticas.
+Comandos útiles (dentro de `backend/`):
 
-## Límites del prototipo
+- `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar.
+- `python manage.py verificar_registro`: comprueba que nadie alteró el registro encadenado. También hay un botón «Verificar la cadena» en el panel.
+- `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
 
-- Todo vive en el navegador: las cuentas, los cambios y las políticas editadas se guardan en `sessionStorage` y se pierden al cerrar la pestaña.
-- La lectura de fotos de pedigrí con IA usa el entorno de artefactos de Claude (`window.claude`). Fuera de ese entorno el botón de leer la foto no funciona. En producción esa llamada la hace el backend con la API de Anthropic y la clave en el servidor.
-- Las contraseñas de demostración se comparan en el cliente. No sirve como autenticación real.
-- Los textos legales tienen datos entre corchetes por completar (nombre legal, dirección, emails, agente DMCA).
+### Desarrollo local
 
-## Arquitectura propuesta para producción
+Necesitas PostgreSQL 16 con un usuario que pueda crear bases de datos.
 
-| Pieza | Elección | Para qué |
-|---|---|---|
-| Servidor | VPS (2 vCPU, 8 GB de RAM para empezar) | Control total: workers, cron, motor de búsqueda |
-| Backend | Django + Django REST Framework | API, cuentas, panel de administración |
-| Base de datos | PostgreSQL | Palomas, vínculos, resultados, registro encadenado |
-| Tareas en segundo plano | Celery + Redis | Importar resultados, leer pedigríes con IA, recalcular puntuaciones |
-| Búsqueda | Meilisearch (o búsqueda de texto de PostgreSQL al inicio) | Buscar entre millones de anillas con filtros |
-| Archivos | Almacenamiento de objetos compatible con S3 | Fotos de pedigrí, privadas por defecto |
-| IA | API de Anthropic desde el backend | Leer pedigríes y resumir casos para el administrador |
-| Frontend | El prototipo como referencia de diseño | Se migra a plantillas o a un frontend separado |
+```
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+export DJANGO_DEBUG=1 DATABASE_URL=postgres://loftproof:CLAVE@127.0.0.1:5432/loftproof
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py test
+```
 
-## Pendientes antes de abrir al público
+Las pruebas comparan la puntuación y la normalización de anillas con el prototipo (`pigeons/tests/fixtures/prototype_parity.json`).
 
-1. Completar los datos entre corchetes de `docs/legal/` y pasar los textos a un abogado.
-2. Registrar el agente designado DMCA en la Oficina de Copyright de EE. UU.
-3. Construir el backend y mover la verificación, la puntuación y el registro al servidor.
-4. Guardar cada aceptación de políticas en el servidor con fecha, IP, versión y huella del texto.
+## Despliegue en el VPS
+
+En la consola del servidor, como root:
+
+```
+curl -fsSLo setup-server.sh https://raw.githubusercontent.com/AdrielCorzo/LoftProof/main/deploy/setup-server.sh
+bash setup-server.sh        # solo la primera vez
+curl -fsSLo deploy.sh https://raw.githubusercontent.com/AdrielCorzo/LoftProof/main/deploy/deploy.sh
+bash deploy.sh              # cada vez que haya código nuevo
+```
+
+`deploy.sh` trae el código, instala dependencias, aplica migraciones, reinicia Gunicorn y configura Nginx con HTTPS. Sin dominio usa un certificado autofirmado para la IP. Con dominio: `bash deploy.sh --domain app.ejemplo.com --email tu@ejemplo.com`.
+
+La primera vez te pide crear la cuenta de administrador y al final muestra la dirección del panel. Esa dirección es aleatoria y está guardada en `/etc/loftproof/loftproof.env`, junto con las credenciales, nunca en GitHub.
+
+Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de solo lectura que el dueño del repositorio debe añadir en GitHub (Settings → Deploy keys).
+
+## Límites actuales
+
+- Todavía no hay registro de usuarios, subida de pedigríes ni buscador público: el backend v0.1 es la base de datos, el panel y la lógica. Eso llega en la fase siguiente.
+- La puntuación se recalcula a mano o desde el panel. Con millones de palomas habrá que recalcular en segundo plano (Celery + Redis) solo la familia afectada por cada resultado nuevo.
+- Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.
+- Sin dominio, el certificado HTTPS es autofirmado y el navegador muestra una advertencia.
