@@ -147,7 +147,10 @@ set_default AI_MODEL_FAST "claude-haiku-5-5"
 set_default AI_MODEL_STRONG "claude-sonnet-5-5"
 chown root:"$APP_USER" "$ENV_FILE"
 chmod 640 "$ENV_FILE"
+install -d -m 755 /var/www/loftproof
 install -d -m 755 -o "$APP_USER" -g "$APP_USER" "$STATIC_DIR"
+chown -R "$APP_USER:$APP_USER" "$STATIC_DIR"
+chmod -R u+rwX,go+rX "$STATIC_DIR"
 install -d -m 750 -o "$APP_USER" -g "$APP_USER" "$HOME_DIR/media"
 
 manage() {

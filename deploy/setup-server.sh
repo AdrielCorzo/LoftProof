@@ -95,7 +95,8 @@ ALTER ROLE ${DB_USER} WITH LOGIN PASSWORD :'pw';
 SELECT 'CREATE DATABASE ${DB_NAME} OWNER ${DB_USER}' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${DB_NAME}')\gexec
 SQL
   PUBLIC_IP=$(hostname -I | awk '{print $1}')
-  umask 027
+  OLD_UMASK=$(umask)
+  umask 077
   cat > "$ENV_FILE" <<EOF
 # LoftProof — variables de entorno del servidor. No subir a GitHub.
 DJANGO_SECRET_KEY=${SECRET_KEY}
@@ -106,6 +107,7 @@ REDIS_URL=redis://127.0.0.1:6379/0
 # Rellenar cuando exista el backend:
 ANTHROPIC_API_KEY=
 EOF
+  umask "$OLD_UMASK"
   chown root:"$APP_USER" "$ENV_FILE"
   chmod 640 "$ENV_FILE"
   unset DB_PASS SECRET_KEY
@@ -155,12 +157,13 @@ fi
 echo "$SSH_NOTE"
 
 step "Nginx: página provisional"
-mkdir -p /var/www/loftproof
+install -d -m 755 /var/www/loftproof
 cat > /var/www/loftproof/index.html <<'EOF'
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LoftProof</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1c2834;color:#eef3f7;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:24px}h1{margin:0 0 8px;font-size:40px}p{margin:0;color:#cfd9e2}</style></head>
 <body><main><h1>LoftProof</h1><p>Prove your pedigree.</p><p>Muy pronto · Coming soon</p></main></body></html>
 EOF
+chmod 644 /var/www/loftproof/index.html
 cat > /etc/nginx/sites-available/loftproof <<'EOF'
 server {
     listen 80 default_server;
