@@ -129,9 +129,12 @@ set_env() {
 }
 set_default() { grep -q "^$1=" "$ENV_FILE" || echo "$1=$2" >> "$ENV_FILE"; }
 
+WWW=""
+if [ -n "$DOMAIN" ] && getent hosts "www.$DOMAIN" >/dev/null 2>&1; then WWW="www.$DOMAIN"; fi
 HOSTS="$PUBLIC_IP,127.0.0.1,localhost"
 ORIGINS="https://$PUBLIC_IP"
 if [ -n "$DOMAIN" ]; then HOSTS="$DOMAIN,$HOSTS"; ORIGINS="https://$DOMAIN,$ORIGINS"; fi
+if [ -n "$WWW" ]; then HOSTS="$WWW,$HOSTS"; ORIGINS="https://$WWW,$ORIGINS"; fi
 set_env DJANGO_DEBUG 0
 set_env DJANGO_HTTPS 1
 set_env DJANGO_ALLOWED_HOSTS "$HOSTS"
@@ -208,7 +211,20 @@ self_signed() {
 }
 
 write_nginx() {
-  local cert="$1" key="$2"
+  local cert="$1" key="$2" www_block=""
+  if [ -n "$WWW" ]; then
+    www_block="
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name $WWW;
+    server_tokens off;
+    ssl_certificate $cert;
+    ssl_certificate_key $key;
+    return 301 https://$DOMAIN\$request_uri;
+}
+"
+  fi
   cat > /etc/nginx/sites-available/loftproof <<EOF
 upstream loftproof_app {
     server unix:/run/loftproof/gunicorn.sock fail_timeout=0;
@@ -257,6 +273,7 @@ server {
         proxy_read_timeout 60s;
     }
 }
+$www_block
 EOF
   ln -sf /etc/nginx/sites-available/loftproof /etc/nginx/sites-enabled/loftproof
   rm -f /etc/nginx/sites-enabled/default
@@ -265,13 +282,20 @@ EOF
 }
 
 if [ -n "$DOMAIN" ]; then
+  RESOLVED="$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')"
+  case " $RESOLVED " in
+    *" $PUBLIC_IP "*) echo "$DOMAIN apunta a este servidor ($PUBLIC_IP)." ;;
+    *) fail "$DOMAIN todavía no apunta a $PUBLIC_IP (ahora: ${RESOLVED:-sin respuesta}). Si el dominio es nuevo, espera unos minutos y vuelve a ejecutar." ;;
+  esac
   if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
     self_signed "$DOMAIN" "DNS:$DOMAIN"
     write_nginx "$SSL_DIR/selfsigned.crt" "$SSL_DIR/selfsigned.key"
-    certbot certonly --webroot -w "$ACME_DIR" -d "$DOMAIN" -m "$EMAIL" --agree-tos -n \
-      --deploy-hook "systemctl reload nginx" \
-      || fail "Let's Encrypt no pudo emitir el certificado. Comprueba que $DOMAIN apunta a $PUBLIC_IP."
   fi
+  CERT_NAMES=(-d "$DOMAIN")
+  [ -n "$WWW" ] && CERT_NAMES+=(-d "$WWW")
+  certbot certonly --webroot -w "$ACME_DIR" --cert-name "$DOMAIN" "${CERT_NAMES[@]}" -m "$EMAIL" --agree-tos -n \
+    --keep-until-expiring --expand --deploy-hook "systemctl reload nginx" \
+    || fail "Let's Encrypt no pudo emitir el certificado. Comprueba que $DOMAIN${WWW:+ y $WWW} apuntan a $PUBLIC_IP."
   write_nginx "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" "/etc/letsencrypt/live/$DOMAIN/privkey.pem"
   BASE_URL="https://$DOMAIN"
 else
