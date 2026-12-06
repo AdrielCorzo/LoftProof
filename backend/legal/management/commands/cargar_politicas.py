@@ -1,9 +1,15 @@
-"""Carga la versión 1 de las tres políticas desde docs/legal (solo si todavía no existen)."""
+"""Sincroniza las políticas publicadas con los textos de docs/legal.
+
+- Si una política no existe, crea y publica la versión 1 (exige aceptación).
+- Si el texto de docs/legal cambió respecto a la versión vigente, publica una versión nueva.
+  Por defecto es un cambio menor (no pide aceptar de nuevo); con --importante sí lo pide.
+- Si no cambió nada, no hace nada. Se ejecuta en cada despliegue.
+"""
 import re
-from datetime import date
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
 
 from legal.models import PolicyVersion
 from legal.services import publish
@@ -13,7 +19,6 @@ FILES = {
     PolicyVersion.Kind.PRIVACY: ("privacidad.es.md", "privacy.en.md"),
     PolicyVersion.Kind.SOURCES: ("fuentes-de-datos.es.md", "data-sources.en.md"),
 }
-EFFECTIVE = date(2026, 12, 6)
 
 
 def read_markdown(path):
@@ -28,23 +33,37 @@ def read_markdown(path):
 
 
 class Command(BaseCommand):
-    help = "Crea y publica la versión 1 de Términos, Privacidad y Fuentes de datos desde docs/legal."
+    help = "Publica las políticas de docs/legal: la versión 1 si no existen, o una versión nueva si el texto cambió."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--importante", action="store_true",
+                            help="Cambio importante: pedir a todos que acepten la versión nueva.")
+        parser.add_argument("--nota-es", default="Texto revisado.", help="Qué cambió (español).")
+        parser.add_argument("--nota-en", default="Text revised.", help="Qué cambió (inglés).")
 
     def handle(self, *args, **options):
         folder = settings.LEGAL_DOCS_DIR
         if not folder.is_dir():
             raise CommandError(f"No encuentro la carpeta de textos legales: {folder}")
         for kind, (es_file, en_file) in FILES.items():
-            if PolicyVersion.objects.filter(kind=kind).exists():
-                self.stdout.write(f"{kind}: ya existe, no se toca.")
-                continue
             title_es, body_es = read_markdown(folder / es_file)
             title_en, body_en = read_markdown(folder / en_file)
+            current = PolicyVersion.current(kind)
+            if current is None:
+                version, requires, note_es, note_en = 1, True, "", ""
+            elif (current.title_es, current.body_es, current.title_en, current.body_en) == (title_es, body_es, title_en, body_en):
+                self.stdout.write(f"{kind}: sin cambios (versión {current.version}).")
+                continue
+            else:
+                latest = PolicyVersion.objects.filter(kind=kind).order_by("-version").first()
+                version = latest.version + 1
+                requires, note_es, note_en = options["importante"], options["nota_es"], options["nota_en"]
             policy = PolicyVersion.objects.create(
-                kind=kind, version=1, title_es=title_es, title_en=title_en, body_es=body_es, body_en=body_en,
-                effective_date=EFFECTIVE, requires_acceptance=True,
+                kind=kind, version=version, title_es=title_es, title_en=title_en, body_es=body_es, body_en=body_en,
+                change_note_es=note_es, change_note_en=note_en, effective_date=timezone.localdate(),
+                requires_acceptance=requires,
             )
             publish(policy)
             missing = len(policy.placeholders())
-            note = f" · {missing} datos entre corchetes por completar" if missing else ""
-            self.stdout.write(self.style.SUCCESS(f"{kind}: versión 1 publicada{note}."))
+            extra = f" · {missing} datos entre corchetes por completar" if missing else ""
+            self.stdout.write(self.style.SUCCESS(f"{kind}: versión {version} publicada{extra}."))

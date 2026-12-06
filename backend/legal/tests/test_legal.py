@@ -20,8 +20,36 @@ class LegalTests(TestCase):
         terms = PolicyVersion.current("terms")
         self.assertEqual(terms.title_es, "Términos de uso")
         self.assertTrue(terms.body_es.startswith("## 1."))
-        self.assertIn("[NOMBRE LEGAL DE LA EMPRESA]", terms.placeholders())
+        self.assertEqual(terms.placeholders(), [])
+        self.assertIn("contact@loftproof.cloud", terms.body_es)
+        self.assertNotIn("operado por", terms.body_es)
         self.assertEqual(LedgerEntry.objects.filter(action="policy.publish").count(), 3)
+
+    def test_changed_docs_publish_a_minor_version(self):
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        from django.conf import settings
+        from django.test import override_settings
+
+        tmp = Path(tempfile.mkdtemp())
+        for f in settings.LEGAL_DOCS_DIR.iterdir():
+            shutil.copy(f, tmp / f.name)
+        terms_file = tmp / "terminos.es.md"
+        terms_file.write_text(terms_file.read_text(encoding="utf-8") + "\n\nPárrafo nuevo.\n", encoding="utf-8")
+        with override_settings(LEGAL_DOCS_DIR=tmp):
+            call_command("cargar_politicas", verbosity=0)
+            call_command("cargar_politicas", verbosity=0)  # la segunda vez no publica nada
+        shutil.rmtree(tmp)
+        terms = PolicyVersion.current("terms")
+        self.assertEqual(terms.version, 2)
+        self.assertFalse(terms.requires_acceptance)
+        self.assertEqual(terms.change_note_es, "Texto revisado.")
+        self.assertEqual(PolicyVersion.current("privacy").version, 1)
+        for policy in pending_for(self.user):
+            accept(self.user, policy)
+        self.assertEqual(pending_for(self.user), [])
 
     def test_published_policy_is_immutable(self):
         terms = PolicyVersion.current("terms")

@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 1 · borrador del 6 de diciembre de 2026 · pendiente de revisión legal
+Versión 1 · 6 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -39,4 +39,4 @@ La puntuación de 0 a 100 se calcula con un método publicado en la plataforma, 
 Si una cuenta suma tres pedigríes en conflicto con registros verificados, se detiene la subida de nuevos pedigríes y se abre una revisión. Informamos del motivo y de cómo reclamar, y un administrador revisa el caso antes de cualquier decisión definitiva.
 
 ## 9. Correcciones y retiradas
-Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a [EMAIL LEGAL] indicando la carrera, la anilla o el dato concreto.
+Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.cloud indicando la carrera, la anilla o el dato concreto.

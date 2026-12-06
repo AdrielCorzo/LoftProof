@@ -1,9 +1,9 @@
 # Términos de uso
 
-Versión 1 · borrador del 6 de diciembre de 2026 · pendiente de revisión legal
+Versión 1 · 6 de diciembre de 2026
 
-## 1. Quiénes somos y aceptación
-LoftProof es un servicio operado por [NOMBRE LEGAL DE LA EMPRESA], con domicilio en [DIRECCIÓN, MIAMI, FLORIDA, EE. UU.] («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
+## 1. Aceptación de estos Términos
+LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
 
 ## 2. Qué es LoftProof y qué no es
 - LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras y puntuaciones familiares.
@@ -49,7 +49,7 @@ No puedes:
 - Puedes cerrar tu cuenta cuando quieras.
 
 ## 10. Propiedad intelectual y avisos de infracción
-El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a nuestro agente designado: [NOMBRE DEL AGENTE, DIRECCIÓN, EMAIL]. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
+El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a contact@loftproof.cloud con la obra protegida, el enlace al contenido que la infringe y tus datos de contacto. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
 
 ## 11. Sin garantías
 El servicio se ofrece «tal cual» y «según disponibilidad». En la medida en que la ley lo permita, no garantizamos que los datos, las verificaciones o las puntuaciones sean exactos, completos o adecuados para un fin concreto, ni que el servicio funcione sin interrupciones.
@@ -72,4 +72,4 @@ Cumplimos las normas de sanciones y de control de exportaciones de Estados Unido
 Podemos modificar estos Términos. Publicaremos cada versión con su fecha. Si un cambio es importante, te pediremos que lo aceptes antes de seguir subiendo información.
 
 ## 17. Contacto
-[NOMBRE LEGAL DE LA EMPRESA] · [DIRECCIÓN] · [EMAIL LEGAL]
+Para cualquier consulta sobre estos Términos, escríbenos a contact@loftproof.cloud.

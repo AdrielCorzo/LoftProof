@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 1 · draft of December 6, 2026 · pending legal review
+Version 1 · December 6, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -39,4 +39,4 @@ The 0–100 score is calculated with a method published on the platform, from th
 If an account accumulates three pedigrees that conflict with verified records, new pedigree uploads are stopped and a review opens. We explain the reason and how to complain, and an admin reviews the case before any final decision.
 
 ## 9. Corrections and removals
-If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to [LEGAL EMAIL] stating the race, the ring or the specific item.
+If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.cloud stating the race, the ring or the specific item.

@@ -1,9 +1,9 @@
 # Terms of Use
 
-Version 1 · draft of December 6, 2026 · pending legal review
+Version 1 · December 6, 2026
 
-## 1. Who we are and acceptance
-LoftProof is a service operated by [COMPANY LEGAL NAME], located at [ADDRESS, MIAMI, FLORIDA, USA] ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
+## 1. Acceptance of these Terms
+LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
 
 ## 2. What LoftProof is and is not
 - LoftProof organizes information about racing pigeons: rings, pedigrees, race results and family scores.
@@ -49,7 +49,7 @@ You may not:
 - You may close your account at any time.
 
 ## 10. Intellectual property and infringement notices
-The software, the design, the LoftProof brand and the database belong to us or our licensors. If you believe content infringes your copyright, send a notice to our designated agent: [AGENT NAME, ADDRESS, EMAIL]. We will remove content where appropriate and may close the accounts of repeat infringers.
+The software, the design, the LoftProof brand and the database belong to us or our licensors. If you believe content infringes your copyright, send a notice to contact@loftproof.cloud with the protected work, the link to the infringing content and your contact details. We will remove content where appropriate and may close the accounts of repeat infringers.
 
 ## 11. No warranties
 The service is provided "as is" and "as available". To the extent permitted by law, we do not guarantee that data, verifications or scores are accurate, complete or fit for a particular purpose, or that the service will run without interruption.
@@ -72,4 +72,4 @@ We comply with US sanctions and export control rules. You may not use LoftProof 
 We may change these Terms. We will publish each version with its date. If a change is material, we will ask you to accept it before you upload more information.
 
 ## 17. Contact
-[COMPANY LEGAL NAME] · [ADDRESS] · [LEGAL EMAIL]
+For any question about these Terms, write to contact@loftproof.cloud.

@@ -1,9 +1,9 @@
 # Privacy Policy
 
-Version 1 · draft of December 6, 2026 · pending legal review
+Version 1 · December 6, 2026
 
 ## 1. Controller
-[COMPANY LEGAL NAME], located at [ADDRESS], is the controller of your data on LoftProof. Privacy contact: [PRIVACY EMAIL]. [If applicable: EU representative and data protection officer.]
+LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
 
 ## 2. What data we process
 - Account data: name, loft name, email, country, main use and encrypted password.
@@ -41,10 +41,10 @@ Our servers and some providers are in the United States. When we transfer data f
 - Technical and security logs: up to 12 months.
 
 ## 9. Your rights
-You can request access, rectification, erasure, restriction and portability of your data, and object to its processing, including data obtained from public sources. If you live in California, you have the right to know what data we hold, to ask us to delete or correct it, and not to be discriminated against for exercising your rights. Write to [PRIVACY EMAIL]; we reply within the legal deadline. You can also complain to your data protection authority.
+You can request access, rectification, erasure, restriction and portability of your data, and object to its processing, including data obtained from public sources. If you live in California, you have the right to know what data we hold, to ask us to delete or correct it, and not to be discriminated against for exercising your rights. Write to contact@loftproof.cloud; we reply within the legal deadline. You can also complain to your data protection authority.
 
 ## 10. If you appear on LoftProof without an account
-Your name or your loft's name may appear because it is in public results or because another user mentioned you. You can ask us for access, correction or to object by writing to [PRIVACY EMAIL], or create a free account and claim your pigeons.
+Your name or your loft's name may appear because it is in public results or because another user mentioned you. You can ask us for access, correction or to object by writing to contact@loftproof.cloud, or create a free account and claim your pigeons.
 
 ## 11. Minors
 LoftProof is not aimed at people under 18 and we do not knowingly collect their data.

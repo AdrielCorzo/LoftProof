@@ -73,6 +73,8 @@ def policy_detail(request, kind, version=None):
     if kind not in PolicyVersion.Kind.values:
         raise Http404
     qs = PolicyVersion.objects.filter(kind=kind, published_at__isnull=False)
+    if version and not request.user.is_staff:
+        raise Http404  # El público solo ve la versión vigente; el historial completo queda en el panel.
     policy = get_object_or_404(qs, version=version) if version else qs.order_by("-version").first()
     if policy is None:
         raise Http404

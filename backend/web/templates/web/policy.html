@@ -12,7 +12,7 @@
   </details>
   {% endif %}
   {{ body_html }}
-  {% if versions|length > 1 %}
+  {% if user.is_staff and versions|length > 1 %}
   <details class="toc" style="margin-top:28px"><summary>{% translate "Todas las versiones" %}</summary>
     <ul>{% for v in versions %}<li><a href="{% url 'web:policy_version' v.kind v.version %}">{% blocktranslate with n=v.version d=v.effective_date|date:"DATE_FORMAT" %}Versión {{ n }} · {{ d }}{% endblocktranslate %}</a></li>{% endfor %}</ul>
   </details>
