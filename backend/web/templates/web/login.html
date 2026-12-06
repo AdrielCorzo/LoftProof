@@ -11,7 +11,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn full" type="submit">{% translate "Entrar" %}</button>
   </form>
-  <p class="small" style="margin-top:14px">{% blocktranslate trimmed with email=CONTACT_EMAIL %}¿Olvidaste la contraseña? Escríbenos a <a href="mailto:{{ email }}">{{ email }}</a> desde el email de tu cuenta.{% endblocktranslate %}</p>
+  <p class="small" style="margin-top:14px"><a href="{% url 'web:password_reset' %}">{% translate "¿Olvidaste la contraseña?" %}</a></p>
   <p class="small">{% translate "¿No tienes cuenta?" %} <a href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a></p>
 </div>
 {% endblock %}

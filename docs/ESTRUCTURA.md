@@ -1,0 +1,28 @@
+# Dónde está cada cosa
+
+| Quiero cambiar… | Archivo |
+|---|---|
+| Un límite o regla de seguridad | `backend/config/security.py` (explicado en `docs/SEGURIDAD.md`) |
+| El correo saliente | `backend/config/email.py` |
+| Qué apps y ajustes generales hay | `backend/config/settings.py` |
+| Las direcciones (URLs) de la web | `backend/web/urls.py` |
+| Una página de la web | `backend/web/templates/web/` y su vista en `backend/web/views.py` |
+| Colores y diseño de la web | `backend/static/css/loftproof.css` |
+| Textos en inglés | `backend/locale/en/LC_MESSAGES/django.po` (luego `compilemessages`) |
+| El buscador y sus filtros | `backend/web/search.py` |
+| Cómo se lee un pedigrí con IA | `backend/pedigrees/reader.py` (instrucciones a la IA) y `backend/core/ai.py` (qué modelo se usa) |
+| Cómo se verifica un pedigrí | `backend/pedigrees/verify.py` |
+| Qué pasa al guardar un pedigrí | `backend/pedigrees/services.py` |
+| Las disputas y su chat | `backend/pedigrees/cases.py` |
+| Bloqueos automáticos de cuentas | `backend/core/security.py` |
+| El formato de las anillas | `backend/pigeons/rings.py` |
+| La puntuación familiar | `backend/pigeons/scoring.py` |
+| Avisos, correos y campañas | `backend/notify/services.py`; plantilla del email en `backend/notify/templates/notify/email.html` |
+| Las políticas | `docs/legal/*.md` (al desplegar se publican como versión nueva si cambiaron) |
+| El registro encadenado | `backend/ledger/services.py` |
+| La organización del panel | `backend/core/admin_categories.py` |
+| La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
+| Colores del panel | `backend/static/admin_loftproof/admin.css` |
+| La instalación en el servidor | `deploy/setup-server.sh` (una vez) y `deploy/deploy.sh` (cada actualización) |
+
+Cada app tiene sus pruebas en su carpeta `tests/`. Para ejecutarlas todas: `python manage.py test` dentro de `backend/`.

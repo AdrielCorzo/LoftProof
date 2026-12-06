@@ -1,0 +1,13 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Baja de novedades" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  {% if done %}
+  <h1>{% translate "Listo: ya no recibirás novedades" %}</h1>
+  <p class="mut">{% translate "Los avisos sobre tus palomas, tus casos y tu cuenta se siguen enviando." %}</p>
+  {% else %}
+  <h1>{% translate "¿Dejar de recibir novedades?" %}</h1>
+  <form method="post" style="margin-top:16px">{% csrf_token %}<button class="btn" type="submit">{% translate "Sí, darme de baja" %}</button></form>
+  {% endif %}
+</div>
+{% endblock %}

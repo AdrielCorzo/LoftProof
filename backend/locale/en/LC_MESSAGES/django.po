@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:49-0500\n"
+"POT-Creation-Date: 2026-12-06 18:03-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,47 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#| msgid "Tu cuenta está en revisión."
+msgid "Tu cuenta está en revisión"
+msgstr "Your account is under review"
+
+msgid ""
+"Subiste varias veces fotos que no son pedigríes de palomas. Un administrador"
+" revisará tu cuenta y te contactará."
+msgstr ""
+"You repeatedly uploaded photos that are not pigeon pedigrees. An admin will "
+"review your account and contact you."
+
+msgid "Subidas en pausa durante 1 hora"
+msgstr "Uploads paused for 1 hour"
+
+msgid ""
+"Varias fotos seguidas no eran pedigríes de palomas. Podrás volver a subir "
+"dentro de una hora."
+msgstr ""
+"Several photos in a row were not pigeon pedigrees. You can upload again in "
+"one hour."
+
+#| msgid "Guardar en LoftProof"
+msgid "Abrir en LoftProof"
+msgstr "Open in LoftProof"
+
+#, python-format
+msgid "Para no recibir más novedades: %(url)s"
+msgstr "To stop receiving news: %(url)s"
+
+#, python-format
+msgid "Declararon un progenitor distinto para %(ring)s"
+msgstr "A different parent was declared for %(ring)s"
+
+#, python-format
+msgid ""
+"Otro palomar declaró %(declared)s como progenitor de %(ring)s y no coincide "
+"con el registro. Entra en el caso para confirmarlo o explicar tu versión."
+msgstr ""
+"Another loft declared %(declared)s as a parent of %(ring)s and it does not "
+"match the record. Open the case to confirm it or explain your side."
 
 msgid "Escribe un mensaje."
 msgstr "Write a message."
@@ -27,8 +68,23 @@ msgstr "The message is too long (2,000 characters maximum)."
 msgid "Este caso ya está cerrado."
 msgstr "This case is already closed."
 
+#, python-format
+msgid "Nuevo mensaje en el caso de %(ring)s"
+msgstr "New message in the case of %(ring)s"
+
 msgid "Esa acción no está disponible en este caso."
 msgstr "That action is not available in this case."
+
+#, python-format
+msgid "Caso cerrado: %(ring)s"
+msgstr "Case closed: %(ring)s"
+
+#, python-format
+msgid "Novedad en el caso de %(ring)s"
+msgstr "Update in the case of %(ring)s"
+
+msgid "Entra en el caso para ver qué cambió."
+msgstr "Open the case to see what changed."
 
 #, python-format
 msgid "La foto pesa más de %(mb)s MB."
@@ -319,6 +375,9 @@ msgstr "Repeat the password"
 msgid "Código de invitación"
 msgstr "Invitation code"
 
+msgid "Quiero recibir novedades de LoftProof por email (opcional)."
+msgstr "I want to receive LoftProof news by email (optional)."
+
 msgid ""
 "Para crear la cuenta debes aceptar los Términos de uso y confirmar que "
 "leíste la Política de privacidad."
@@ -340,6 +399,22 @@ msgstr "Wrong email or password."
 
 msgid "Esta cuenta está cerrada."
 msgstr "This account is closed."
+
+msgid "Restablece tu contraseña de LoftProof"
+msgstr "Reset your LoftProof password"
+
+msgid ""
+"Recibimos una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en 2 horas.\n"
+"\n"
+"Si no fuiste tú, ignora este correo: tu contraseña no cambia."
+msgstr ""
+"We received a request to change your account password. The link expires in 2 hours.\n"
+"\n"
+"If it was not you, ignore this email: your password stays the same."
+
+#| msgid "Repite la contraseña"
+msgid "Elegir una contraseña nueva"
+msgstr "Choose a new password"
 
 msgid "Foto del pedigrí"
 msgstr "Pedigree photo"
@@ -475,6 +550,10 @@ msgstr "Main"
 msgid "Subir pedigrí"
 msgstr "Upload pedigree"
 
+#| msgid "Avisos para ti"
+msgid "Avisos"
+msgstr "Notices"
+
 msgid "Mi cuenta"
 msgstr "My account"
 
@@ -496,6 +575,21 @@ msgstr "Accept them to keep uploading pedigrees."
 msgid "Revisar y aceptar"
 msgstr "Review and accept"
 
+#| msgid "Mi cuenta"
+msgid "Activa tu cuenta"
+msgstr "Activate your account"
+
+#, python-format
+msgid ""
+"Te enviamos un email a %(email)s para activar tu cuenta. Hasta entonces no "
+"puedes subir pedigríes."
+msgstr ""
+"We sent an email to %(email)s to activate your account. Until then you "
+"cannot upload pedigrees."
+
+msgid "Enviar de nuevo"
+msgstr "Send again"
+
 msgid "Legal"
 msgstr "Legal"
 
@@ -511,18 +605,28 @@ msgstr "Data Sources and Verification"
 msgid "Caso"
 msgstr "Case"
 
-msgid "En revisión por LoftProof"
-msgstr "Under review by LoftProof"
+#| msgid "Guardar en LoftProof"
+msgid "Sin acuerdo: decide LoftProof"
+msgstr "No agreement: LoftProof decides"
 
 msgid "ADN solicitado"
 msgstr "DNA requested"
 
-#| msgid "Sin declarar"
 msgid "anilla declarada"
 msgstr "declared ring"
 
 msgid "Partes"
 msgstr "Parties"
+
+#, python-format
+msgid ""
+"Este caso lo resuelven entre las dos partes. Si el %(d)s sigue sin acuerdo, "
+"o si las dos partes indican que no hay acuerdo, decidirá el equipo de "
+"LoftProof."
+msgstr ""
+"This case is resolved between the two parties. If there is still no "
+"agreement on %(d)s, or if both parties state there is no agreement, the "
+"LoftProof team will decide."
 
 msgid "Conversación"
 msgstr "Conversation"
@@ -556,8 +660,12 @@ msgstr "Withdraw my declaration"
 msgid "Solicitar prueba de ADN"
 msgstr "Request a DNA test"
 
-msgid "Pedir que LoftProof lo revise"
-msgstr "Ask LoftProof to review it"
+#, python-format
+msgid "Aceptar: %(ring)s es correcto"
+msgstr "Accept: %(ring)s is correct"
+
+msgid "No hay acuerdo"
+msgstr "No agreement"
 
 msgid "Aceptar el vínculo declarado"
 msgstr "Accept the declared link"
@@ -571,12 +679,16 @@ msgstr "Close without changes"
 msgid "Resumen con IA"
 msgstr "AI summary"
 
-msgid ""
-"Los conflictos los decide el equipo de LoftProof con la evidencia "
-"disponible. Estar en disputa no significa que alguien mienta."
+msgid "Ya indicaste que no hay acuerdo. Falta que lo indique la otra parte."
 msgstr ""
-"Conflicts are decided by the LoftProof team on the evidence available. Being"
-" disputed does not mean anyone is lying."
+"You already stated there is no agreement. The other party has not yet."
+
+msgid ""
+"Estar en disputa no significa que alguien mienta. Mientras siga abierta, el "
+"vínculo no cuenta en la puntuación."
+msgstr ""
+"Being disputed does not mean anyone is lying. While it stays open, the link "
+"does not count toward the score."
 
 msgid "Subir un pedigrí"
 msgstr "Upload a pedigree"
@@ -720,16 +832,81 @@ msgstr ""
 "Verification and scores are estimates based on the data available: they do "
 "not guarantee the ancestry, health or performance of any pigeon."
 
-#, python-format
-msgid ""
-"¿Olvidaste la contraseña? Escríbenos a <a "
-"href=\"mailto:%(email)s\">%(email)s</a> desde el email de tu cuenta."
-msgstr ""
-"Forgot your password? Write to us at <a "
-"href=\"mailto:%(email)s\">%(email)s</a> from your account email."
+#| msgid "Repite la contraseña"
+msgid "¿Olvidaste la contraseña?"
+msgstr "Forgot your password?"
 
 msgid "¿No tienes cuenta?"
 msgstr "No account yet?"
+
+#| msgid "Sin anilla todavía"
+msgid "No tienes avisos todavía."
+msgstr "You have no notices yet."
+
+msgid "Preferencias"
+msgstr "Preferences"
+
+msgid "Los avisos sobre tus palomas, tus casos y tu cuenta se envían siempre."
+msgstr ""
+"Notices about your pigeons, your cases and your account are always sent."
+
+msgid "Guardar"
+msgstr "Save"
+
+#| msgid "Repite la contraseña"
+msgid "Recuperar contraseña"
+msgstr "Recover password"
+
+msgid ""
+"Escribe el email de tu cuenta y te enviaremos un enlace para elegir una "
+"contraseña nueva."
+msgstr ""
+"Enter your account email and we will send you a link to choose a new "
+"password."
+
+#| msgid "Enviar"
+msgid "Enviar enlace"
+msgstr "Send link"
+
+#| msgid "Contraseña"
+msgid "Contraseña cambiada"
+msgstr "Password changed"
+
+#| msgid "Contraseña"
+msgid "Contraseña nueva"
+msgstr "New password"
+
+#| msgid "Repite la contraseña"
+msgid "Elige una contraseña nueva"
+msgstr "Choose a new password"
+
+#| msgid "Contraseña"
+msgid "Guardar contraseña"
+msgstr "Save password"
+
+msgid "El enlace ya no sirve"
+msgstr "The link no longer works"
+
+msgid "Caducó o ya se usó."
+msgstr "It expired or was already used."
+
+msgid "Pide uno nuevo"
+msgstr "Request a new one"
+
+#| msgid "Revisar y aceptar"
+msgid "Revisa tu email"
+msgstr "Check your email"
+
+msgid ""
+"Si existe una cuenta con ese email, te acabamos de enviar un enlace. Caduca "
+"en 2 horas. Mira también en la carpeta de spam."
+msgstr ""
+"If an account exists with that email, we just sent you a link. It expires in"
+" 2 hours. Check your spam folder too."
+
+#| msgid "Volver a revisar"
+msgid "Volver a entrar"
+msgstr "Back to log in"
 
 #, python-format
 msgid "%(n)s disputa abierta"
@@ -835,6 +1012,23 @@ msgid ""
 msgstr ""
 "If you would like to take part, write to us at <a "
 "href=\"mailto:%(email)s\">%(email)s</a>."
+
+msgid "Baja de novedades"
+msgstr "Unsubscribe from news"
+
+msgid "Listo: ya no recibirás novedades"
+msgstr "Done: you will no longer receive news"
+
+msgid ""
+"Los avisos sobre tus palomas, tus casos y tu cuenta se siguen enviando."
+msgstr ""
+"Notices about your pigeons, your cases and your account will still be sent."
+
+msgid "¿Dejar de recibir novedades?"
+msgstr "Stop receiving news?"
+
+msgid "Sí, darme de baja"
+msgstr "Yes, unsubscribe me"
 
 msgid "Resultado de la verificación"
 msgstr "Verification result"
@@ -973,8 +1167,18 @@ msgstr "It may take a few seconds."
 msgid "Rellenar a mano, sin foto"
 msgstr "Fill in by hand, no photo"
 
+msgid ""
+"Activa tu cuenta con el enlace que te enviamos por email antes de subir "
+"pedigríes."
+msgstr ""
+"Activate your account with the link we emailed you before uploading "
+"pedigrees."
+
 msgid "Demasiados registros desde esta conexión. Prueba más tarde."
 msgstr "Too many sign-ups from this connection. Try again later."
+
+msgid "Cuenta creada. Te enviamos un email para activarla."
+msgstr "Account created. We sent you an email to activate it."
 
 msgid "Cuenta creada. Ya puedes subir el pedigrí de tus palomas."
 msgstr "Account created. You can now upload your pigeons’ pedigrees."
@@ -982,22 +1186,79 @@ msgstr "Account created. You can now upload your pigeons’ pedigrees."
 msgid "Demasiados intentos. Espera 15 minutos y vuelve a probar."
 msgstr "Too many attempts. Wait 15 minutes and try again."
 
+msgid "Activa tu cuenta de LoftProof"
+msgstr "Activate your LoftProof account"
+
+#, python-format
+msgid ""
+"Confirma que este email es tuyo para poder subir pedigríes. El enlace caduca"
+" en %(days)s días."
+msgstr ""
+"Confirm this email is yours so you can upload pedigrees. The link expires in"
+" %(days)s days."
+
+#| msgid "Crear cuenta"
+msgid "Activar mi cuenta"
+msgstr "Activate my account"
+
+msgid ""
+"El enlace de activación no es válido o caducó. Entra en tu cuenta y pide uno"
+" nuevo."
+msgstr ""
+"The activation link is invalid or expired. Log in and request a new one."
+
+#| msgid "Cuenta creada. Ya puedes subir el pedigrí de tus palomas."
+msgid "Cuenta activada. Ya puedes subir el pedigrí de tus palomas."
+msgstr "Account activated. You can now upload your pigeons’ pedigrees."
+
+msgid ""
+"Ya te enviamos varios correos. Revisa también la carpeta de spam y prueba "
+"más tarde."
+msgstr ""
+"We already sent you several emails. Check your spam folder too and try again"
+" later."
+
+msgid "Te enviamos otro email de activación."
+msgstr "We sent you another activation email."
+
+#| msgid "Demasiados registros desde esta conexión. Prueba más tarde."
+msgid "No pudimos enviar el email ahora. Prueba más tarde."
+msgstr "We could not send the email right now. Try again later."
+
+#| msgid "Demasiados registros desde esta conexión. Prueba más tarde."
+msgid "Demasiadas solicitudes. Prueba más tarde."
+msgstr "Too many requests. Try again later."
+
+msgid "Preferencias guardadas."
+msgstr "Preferences saved."
+
 msgid "Marca la casilla para continuar."
 msgstr "Tick the box to continue."
 
 msgid "Gracias. Tu aceptación quedó registrada."
 msgstr "Thank you. Your acceptance was recorded."
 
+#, python-format
 msgid ""
-"Tu cuenta está en revisión porque 3 pedigríes entraron en conflicto con "
-"registros verificados. No puedes subir más hasta que un administrador revise"
-" el caso. Te contactaremos y podrás dar tu versión y aportar pruebas; la "
-"revisión no tiene coste."
+"Las subidas están en pausa porque varias fotos seguidas no eran pedigríes de"
+" palomas. Podrás volver a subir en %(n)s minutos."
 msgstr ""
-"Your account is under review because 3 pedigrees conflicted with verified "
-"records. You cannot upload more until an admin reviews the case. We will "
-"contact you and you can give your side and provide evidence; the review is "
-"free."
+"Uploads are paused because several photos in a row were not pigeon "
+"pedigrees. You can upload again in %(n)s minutes."
+
+#| msgid ""
+#| "Tu cuenta está en revisión porque 3 pedigríes entraron en conflicto con "
+#| "registros verificados. No puedes subir más hasta que un administrador revise"
+#| " el caso. Te contactaremos y podrás dar tu versión y aportar pruebas; la "
+#| "revisión no tiene coste."
+msgid ""
+"Tu cuenta está en revisión. No puedes subir pedigríes hasta que un "
+"administrador la revise. Te contactaremos y podrás dar tu versión y aportar "
+"pruebas; la revisión no tiene coste."
+msgstr ""
+"Your account is under review. You cannot upload pedigrees until an admin "
+"reviews it. We will contact you and you can give your side and provide "
+"evidence; the review is free."
 
 msgid ""
 "Llegaste al límite de lecturas con IA de hoy. Puedes rellenar el pedigrí a "
@@ -1005,10 +1266,14 @@ msgid ""
 msgstr ""
 "You reached today’s AI reading limit. You can fill in the pedigree by hand."
 
-msgid "No parece un pedigrí de paloma. Revisa la foto o rellénalo a mano."
+msgid ""
+"Esa foto no parece un pedigrí de paloma. Sube una foto del pedigrí o "
+"rellénalo a mano. Varias fotos seguidas que no sean pedigríes pausan las "
+"subidas durante una hora."
 msgstr ""
-"This does not look like a pigeon pedigree. Check the photo or fill it in by "
-"hand."
+"That photo does not look like a pigeon pedigree. Upload a photo of the "
+"pedigree or fill it in by hand. Several photos in a row that are not "
+"pedigrees pause uploads for one hour."
 
 msgid "Pedigrí leído. Compara cada anilla con la foto antes de confirmar."
 msgstr "Pedigree read. Compare each ring with the photo before confirming."
@@ -1038,6 +1303,32 @@ msgstr "System"
 
 msgid "Resumen con IA (solo equipo)"
 msgstr "AI summary (team only)"
+
+#~ msgid "En revisión por LoftProof"
+#~ msgstr "Under review by LoftProof"
+
+#~ msgid "Pedir que LoftProof lo revise"
+#~ msgstr "Ask LoftProof to review it"
+
+#~ msgid ""
+#~ "Los conflictos los decide el equipo de LoftProof con la evidencia "
+#~ "disponible. Estar en disputa no significa que alguien mienta."
+#~ msgstr ""
+#~ "Conflicts are decided by the LoftProof team on the evidence available. Being"
+#~ " disputed does not mean anyone is lying."
+
+#, python-format
+#~ msgid ""
+#~ "¿Olvidaste la contraseña? Escríbenos a <a "
+#~ "href=\"mailto:%(email)s\">%(email)s</a> desde el email de tu cuenta."
+#~ msgstr ""
+#~ "Forgot your password? Write to us at <a "
+#~ "href=\"mailto:%(email)s\">%(email)s</a> from your account email."
+
+#~ msgid "No parece un pedigrí de paloma. Revisa la foto o rellénalo a mano."
+#~ msgstr ""
+#~ "This does not look like a pigeon pedigree. Check the photo or fill it in by "
+#~ "hand."
 
 #~ msgid "declarado"
 #~ msgstr "declared"

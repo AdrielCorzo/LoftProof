@@ -13,6 +13,8 @@ Estado: **backend v0.2** (registro de criadores, subida de pedigríes con IA, ve
 | `docs/legal/` | Términos de uso, Política de privacidad y Fuentes de datos y verificación, en español e inglés. Borradores pendientes de revisión legal. |
 | `deploy/` | `setup-server.sh` prepara el VPS una vez; `deploy.sh` publica o actualiza la aplicación. |
 
+Guías rápidas: [`docs/ESTRUCTURA.md`](docs/ESTRUCTURA.md) (dónde está cada cosa) y [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md) (todas las protecciones y cómo ajustarlas).
+
 ## Backend
 
 | App | Qué hace |
@@ -23,6 +25,7 @@ Estado: **backend v0.2** (registro de criadores, subida de pedigríes con IA, ve
 | `ledger` | Registro encadenado con SHA-256. La base de datos impide borrar o editar entradas; solo se pueden anonimizar sin romper la cadena. |
 | `legal` | Versiones de las políticas (inmutables al publicarse) y aceptaciones con fecha, IP y huella del texto. |
 | `pedigrees` | Subida de pedigrí: foto reducida y sin metadatos → lectura con IA → revisión y declaración de veracidad → verificación contra el registro → guardar. Disputas y regla de los 3 conflictos. |
+| `notify` | Avisos en la web (campana), cola de correos y campañas de marketing con baja en un clic. |
 | `web` | Web pública en español e inglés: inicio, registro (por invitación), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
 | `core` | `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
 

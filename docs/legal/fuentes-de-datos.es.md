@@ -32,11 +32,14 @@ La puntuación de 0 a 100 se calcula con un método publicado en la plataforma, 
 
 ## 7. Disputas
 - Cuando dos declaraciones chocan, avisamos a las partes y pedimos evidencia: confirmación del criador, factura, traspaso de la anilla o prueba de ADN.
-- Si las partes no lo resuelven, el caso pasa al administrador, que conversa con ellas en el chat del caso y decide.
+- Las disputas las resuelven las partes entre ellas, en el chat del caso: quien declaró puede retirar su declaración y el criador avisado puede aceptarla.
+- Si pasan 3 meses sin acuerdo, o si las dos partes indican que no hay acuerdo, decide el equipo de LoftProof con la evidencia disponible.
 - El coste de una prueba de ADN lo asume quien la solicita, salvo que el administrador decida otra cosa.
 
 ## 8. Prevención de fraude
 Si una cuenta suma tres pedigríes en conflicto con registros verificados, se detiene la subida de nuevos pedigríes y se abre una revisión. Informamos del motivo y de cómo reclamar, y un administrador revisa el caso antes de cualquier decisión definitiva.
+
+La inteligencia artificial comprueba que cada foto subida sea un pedigrí. Tres fotos seguidas que no lo sean pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión de un administrador.
 
 ## 9. Correcciones y retiradas
 Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.cloud indicando la carrera, la anilla o el dato concreto.

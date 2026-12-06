@@ -87,7 +87,9 @@ class Dispute(models.Model):
     notify_labels = models.JSONField("palomares avisados", default=list, blank=True)
     status = models.CharField("estado", max_length=10, choices=Status.choices, default=Status.OPEN, db_index=True)
     outcome = models.CharField("cómo se cerró", max_length=12, choices=Outcome.choices, blank=True)
-    escalated_at = models.DateTimeField("pasó al administrador", null=True, blank=True, db_index=True)
+    escalated_at = models.DateTimeField("sin acuerdo: decide LoftProof", null=True, blank=True, db_index=True)
+    uploader_no_agreement_at = models.DateTimeField("quien declaró dice que no hay acuerdo", null=True, blank=True)
+    notified_no_agreement_at = models.DateTimeField("el criador avisado dice que no hay acuerdo", null=True, blank=True)
     dna_requested_at = models.DateTimeField("prueba de ADN solicitada", null=True, blank=True)
     created_at = models.DateTimeField("abierta", auto_now_add=True)
     resolved_at = models.DateTimeField("resuelta", null=True, blank=True)
@@ -99,6 +101,17 @@ class Dispute(models.Model):
 
     def __str__(self):
         return f"{self.pigeon.ring} · {self.position} · {self.get_kind_display()}"
+
+    @property
+    def staff_due_at(self):
+        """Fecha a partir de la cual decide LoftProof si las partes no se pusieron de acuerdo."""
+        from datetime import timedelta
+
+        return self.created_at + timedelta(days=settings.DISPUTE_STAFF_AFTER_DAYS)
+
+    @property
+    def staff_can_decide(self):
+        return self.status == self.Status.OPEN and (self.escalated_at is not None or timezone.now() >= self.staff_due_at)
 
 
 class DisputeMessage(models.Model):

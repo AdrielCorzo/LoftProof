@@ -137,11 +137,16 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
                 )
             user.save(update_fields=fields)
 
+        new_disputes = list(Dispute.objects.filter(upload=upload))
         upload.verification = results
         upload.status = PedigreeUpload.Status.SAVED
         upload.saved_pigeon = main
         upload.save(update_fields=["verification", "status", "saved_pigeon"])
 
+    from .cases import announce_new
+
+    for dispute in new_disputes:
+        announce_new(dispute)
     update_score(main)
     for parent in (main.sire, main.dam):
         if parent:

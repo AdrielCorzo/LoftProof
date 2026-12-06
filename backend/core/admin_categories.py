@@ -27,7 +27,7 @@ CATEGORIES = (
         key="revision", title="Revisión", icon="📥",
         description="Lo que espera una decisión tuya.",
         models=(
-            ("pedigrees.Dispute", "Vínculos en conflicto y anillas dudosas. Cada uno abre su chat con las partes."),
+            ("pedigrees.Dispute", "Las resuelven los palomeros; a ti te llegan tras 3 meses o si no hay acuerdo."),
             ("pedigrees.PedigreeUpload", "Cada pedigrí subido: foto, lectura de la IA y tokens gastados."),
         ),
     ),
@@ -55,7 +55,15 @@ CATEGORIES = (
             ("accounts.User", "Palomares: estado, conflictos y acceso al panel."),
             ("auth.Group", "Grupos de permisos para el equipo (moderadores, etc.)."),
         ),
-        soon=("Correos y avisos",),
+    ),
+    Category(
+        key="marketing", title="Marketing y avisos", icon="📣",
+        description="Campañas por email y avisos en la web a los dueños de palomas.",
+        models=(
+            ("notify.Campaign", "Escribir una campaña (ES/EN), probarla y enviarla."),
+            ("notify.EmailJob", "Cola de correos: enviados, pendientes y errores."),
+            ("notify.Notification", "Avisos que ve cada cuenta en su campana."),
+        ),
     ),
     Category(
         key="politicas", title="Políticas", icon="📄",
@@ -70,6 +78,7 @@ CATEGORIES = (
         description="El historial sellado de todo lo que pasa.",
         models=(
             ("ledger.LedgerEntry", "Registro encadenado: solo lectura, con verificación de la cadena."),
+            ("accounts.SecurityEvent", "Lo que detectan las protecciones: fotos no válidas, bloqueos, revisiones."),
         ),
     ),
 )

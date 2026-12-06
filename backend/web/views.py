@@ -5,7 +5,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordResetView
+from django.core import signing
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -18,10 +19,13 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
+from core import security
 from core.ai import AIError
 from ledger.services import append
 from legal.models import PolicyVersion
 from legal.services import accept, pending_for
+from notify.models import Notification
+from notify.services import UNSUB_SALT, send_now
 from pedigrees import cases, images
 from pedigrees.messages import describe, position_label, status_label
 from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
@@ -33,7 +37,7 @@ from pigeons.rings import normalize_ring, ring_country_year
 
 from . import throttle
 from .search import filter_options, search, without
-from .forms import LoginForm, PhotoForm, ReviewForm, SignupForm
+from .forms import LoginForm, PhotoForm, ResetForm, ReviewForm, SignupForm
 from .markdown import render_policy
 
 
@@ -50,6 +54,9 @@ def policies_accepted(view):
 
     @wraps(view)
     def wrapper(request, *args, **kwargs):
+        if settings.EMAIL_VERIFICATION_REQUIRED and not request.user.email_verified:
+            messages.warning(request, _("Activa tu cuenta con el enlace que te enviamos por email antes de subir pedigríes."))
+            return redirect("web:dashboard")
         due = [p for p in pending_for(request.user) if p.effective_date <= timezone.localdate()]
         if due:
             return redirect(f"{reverse('web:accept_policies')}?next={request.get_full_path()}")
@@ -135,6 +142,8 @@ def signup(request):
                 user = User.objects.create_user(
                     data["email"], data["password1"], name=data["name"], loft_name=data["loft_name"],
                     country=data["country"] if data["country"] != "OT" else "", role=data["role"],
+                    language=request.LANGUAGE_CODE[:2], marketing_opt_in=data.get("marketing", False),
+                    email_verified=not settings.EMAIL_VERIFICATION_REQUIRED,
                 )
                 append(action="user.signup", actor=user, object_type=user._meta.label, object_id=str(user.pk),
                        summary=f"Nuevo palomar registrado: {user.display_name}")
@@ -145,7 +154,11 @@ def signup(request):
                         accept(user, policy, ip=ip_addr, user_agent=agent)
             throttle.hit("signup", ip, 3600)
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-            messages.success(request, _("Cuenta creada. Ya puedes subir el pedigrí de tus palomas."))
+            if settings.EMAIL_VERIFICATION_REQUIRED:
+                send_activation(user)
+                messages.success(request, _("Cuenta creada. Te enviamos un email para activarla."))
+            else:
+                messages.success(request, _("Cuenta creada. Ya puedes subir el pedigrí de tus palomas."))
             return redirect("web:dashboard")
     return render(request, "web/signup.html", {"form": form, "invite": "invite_code" in form.fields})
 
@@ -194,6 +207,93 @@ def search_view(request):
     params.pop("p", None)
     context.update({"page": page, "searched": searched, "qs_no_page": params.urlencode()})
     return render(request, "web/search.html", context)
+
+
+ACTIVATE_SALT = "loftproof.activate"
+
+
+def send_activation(user):
+    token = signing.dumps({"u": user.pk, "e": user.email}, salt=ACTIVATE_SALT)
+    return send_now(user.email, _("Activa tu cuenta de LoftProof"),
+                    _("Confirma que este email es tuyo para poder subir pedigríes. El enlace caduca en %(days)s días.")
+                    % {"days": settings.ACTIVATION_LINK_DAYS},
+                    url=reverse("web:activate", args=[token]), button=_("Activar mi cuenta"))
+
+
+def activate(request, token):
+    try:
+        data = signing.loads(token, salt=ACTIVATE_SALT, max_age=settings.ACTIVATION_LINK_DAYS * 86400)
+    except signing.BadSignature:
+        messages.error(request, _("El enlace de activación no es válido o caducó. Entra en tu cuenta y pide uno nuevo."))
+        return redirect("web:login")
+    user = User.objects.filter(pk=data.get("u"), email=data.get("e")).first()
+    if user and not user.email_verified:
+        user.email_verified = True
+        user.save(update_fields=["email_verified"])
+        append(action="user.activate", actor=user, object_type=user._meta.label, object_id=str(user.pk),
+               summary=f"Email confirmado: {user.display_name}")
+    messages.success(request, _("Cuenta activada. Ya puedes subir el pedigrí de tus palomas."))
+    return redirect("web:dashboard" if request.user.is_authenticated else "web:login")
+
+
+@login_required
+@require_POST
+def resend_activation(request):
+    ident = str(request.user.pk)
+    if request.user.email_verified:
+        return redirect("web:dashboard")
+    if throttle.is_blocked("activation", ident, settings.ACTIVATION_EMAILS_PER_HOUR):
+        messages.error(request, _("Ya te enviamos varios correos. Revisa también la carpeta de spam y prueba más tarde."))
+    else:
+        throttle.hit("activation", ident, 3600)
+        if send_activation(request.user):
+            messages.success(request, _("Te enviamos otro email de activación."))
+        else:
+            messages.error(request, _("No pudimos enviar el email ahora. Prueba más tarde."))
+    return redirect("web:dashboard")
+
+
+class ThrottledPasswordResetView(PasswordResetView):
+    template_name = "web/password_reset.html"
+    form_class = ResetForm
+    success_url = "/cuenta/recuperar/enviado/"
+
+    def post(self, request, *args, **kwargs):
+        ip = throttle.client_ip(request)
+        if throttle.is_blocked("pwreset", ip, settings.PASSWORD_RESETS_PER_IP_PER_HOUR):
+            messages.error(request, _("Demasiadas solicitudes. Prueba más tarde."))
+            return self.render_to_response(self.get_context_data())
+        throttle.hit("pwreset", ip, 3600)
+        return super().post(request, *args, **kwargs)
+
+
+@login_required
+def notifications(request):
+    if request.method == "POST":
+        request.user.marketing_opt_in = request.POST.get("marketing") == "on"
+        request.user.save(update_fields=["marketing_opt_in"])
+        messages.success(request, _("Preferencias guardadas."))
+        return redirect("web:notifications")
+    page = Paginator(request.user.notifications.all(), 30).get_page(request.GET.get("p"))
+    unread = [n.pk for n in page.object_list if n.read_at is None]
+    items = list(page.object_list)
+    if unread:
+        Notification.objects.filter(pk__in=unread).update(read_at=timezone.now())
+    return render(request, "web/notifications.html", {"page": page, "items": items, "unread_ids": set(unread),
+                                                      "unread_notifications": 0})
+
+
+def unsubscribe(request, token):
+    try:
+        user = User.objects.filter(pk=signing.loads(token, salt=UNSUB_SALT)).first()
+    except signing.BadSignature:
+        raise Http404
+    done = False
+    if request.method == "POST" and user:
+        user.marketing_opt_in = False
+        user.save(update_fields=["marketing_opt_in"])
+        done = True
+    return render(request, "web/unsubscribe.html", {"done": done})
 
 
 @login_required
@@ -246,10 +346,13 @@ def _upload_for(request, public_id):
 
 
 def _blocked_reason(user):
+    minutes = security.upload_block_minutes_left(user)
+    if user.can_upload and minutes:
+        return _("Las subidas están en pausa porque varias fotos seguidas no eran pedigríes de palomas. "
+                 "Podrás volver a subir en %(n)s minutos.") % {"n": minutes}
     if not user.can_upload:
-        return _("Tu cuenta está en revisión porque 3 pedigríes entraron en conflicto con registros verificados. "
-                 "No puedes subir más hasta que un administrador revise el caso. Te contactaremos y podrás dar tu "
-                 "versión y aportar pruebas; la revisión no tiene coste.")
+        return _("Tu cuenta está en revisión. No puedes subir pedigríes hasta que un administrador la revise. "
+                 "Te contactaremos y podrás dar tu versión y aportar pruebas; la revisión no tiene coste.")
     return None
 
 
@@ -282,7 +385,17 @@ def upload_start(request):
                     upload.ai_model = result.model
                     upload.ai_input_tokens, upload.ai_output_tokens = result.input_tokens, result.output_tokens
                     if not root.get("ring") and not nodes:
-                        messages.warning(request, _("No parece un pedigrí de paloma. Revisa la foto o rellénalo a mano."))
+                        upload.status = PedigreeUpload.Status.DISCARDED
+                        upload.ai_error = "no es un pedigrí"
+                        upload.save()
+                        outcome = security.register_bad_image(request.user, f"subida {upload.public_id}")
+                        if outcome == "ok":
+                            messages.warning(request, _("Esa foto no parece un pedigrí de paloma. Sube una foto del pedigrí o rellénalo a mano. "
+                                                        "Varias fotos seguidas que no sean pedigríes pausan las subidas durante una hora."))
+                        else:
+                            request.user.refresh_from_db()
+                            messages.error(request, _blocked_reason(request.user))
+                        return redirect("web:upload_start")
                     else:
                         messages.success(request, _("Pedigrí leído. Compara cada anilla con la foto antes de confirmar."))
                 except AIError as exc:
@@ -393,7 +506,7 @@ def case_detail(request, pk):
         action = request.POST.get("action", "message")
         ident = str(request.user.pk)
         try:
-            if throttle.is_blocked("case", ident, 30):
+            if throttle.is_blocked("case", ident, settings.CASE_MESSAGES_PER_HOUR):
                 raise cases.CaseError(_("Demasiados mensajes seguidos. Espera un rato."))
             throttle.hit("case", ident, 3600)
             if action == "message":
@@ -424,6 +537,8 @@ def case_detail(request, pk):
         "issues": [describe(code, args) for _k, code, args in dispute.issues],
         "typo": cases.typo_suggestion(dispute),
         "parties": [dispute.upload.user.display_name] + list(dispute.notify_labels),
+        "staff_due": dispute.staff_due_at, "staff_can_decide": dispute.staff_can_decide,
+        "i_said_no": (role == "uploader" and dispute.uploader_no_agreement_at) or (role == "notified" and dispute.notified_no_agreement_at),
     })
 
 

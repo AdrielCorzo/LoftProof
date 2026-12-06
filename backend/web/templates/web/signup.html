@@ -22,6 +22,7 @@
       {% endblocktranslate %}</span>
     </label>
     {{ form.accept.errors }}
+    <label class="check" for="{{ form.marketing.id_for_label }}">{{ form.marketing }}<span>{{ form.marketing.label }}</span></label>
     <button class="btn full" type="submit">{% translate "Crear cuenta" %}</button>
   </form>
   <p class="small" style="margin-top:14px">{% translate "¿Ya tienes cuenta?" %} <a href="{% url 'web:login' %}">{% translate "Entrar" %}</a></p>

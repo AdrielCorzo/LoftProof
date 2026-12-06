@@ -1,0 +1,28 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Avisos" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <h1>{% translate "Avisos" %}</h1>
+  {% if items %}
+  <div class="sres">{% for n in items %}
+    {% if n.url %}<a class="sr note{% if n.pk in unread_ids %} unread{% endif %}" href="{{ n.url }}">{% else %}<div class="sr note{% if n.pk in unread_ids %} unread{% endif %}">{% endif %}
+      <span class="t"><b>{{ n.title }}</b></span>
+      <span class="m">{{ n.body|truncatechars:220 }}</span>
+      <span class="m">{{ n.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+    {% if n.url %}</a>{% else %}</div>{% endif %}
+  {% endfor %}</div>
+  {% if page.has_other_pages %}<div class="pager">
+    {% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">← {% translate "Anterior" %}</a>{% endif %}
+    {% if page.has_next %}<a href="?p={{ page.next_page_number }}">{% translate "Siguiente" %} →</a>{% endif %}
+  </div>{% endif %}
+  {% else %}<p class="mut">{% translate "No tienes avisos todavía." %}</p>{% endif %}
+
+  <h2>{% translate "Preferencias" %}</h2>
+  <form method="post" class="card">{% csrf_token %}
+    <label class="check"><input type="checkbox" name="marketing"{% if user.marketing_opt_in %} checked{% endif %}>
+      <span>{% translate "Quiero recibir novedades de LoftProof por email (opcional)." %}</span></label>
+    <p class="small mut">{% translate "Los avisos sobre tus palomas, tus casos y tu cuenta se envían siempre." %}</p>
+    <button class="btn" type="submit">{% translate "Guardar" %}</button>
+  </form>
+</div>
+{% endblock %}

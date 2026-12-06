@@ -1,0 +1,45 @@
+"""TODAS LAS REGLAS DE SEGURIDAD DE LOFTPROOF, EN UN SOLO SITIO.
+
+Cada número se puede cambiar sin tocar código, con una variable del mismo nombre en
+/etc/loftproof/loftproof.env. La explicación en lenguaje llano está en docs/SEGURIDAD.md.
+El código que aplica cada regla se indica a la derecha.
+"""
+from .env import env, env_bool, env_int
+
+# --- Acceso y cuentas -------------------------------------------------- web/views.py, web/throttle.py
+LOGIN_ATTEMPTS_LIMIT = env_int("LOGIN_ATTEMPTS_LIMIT", 5)            # fallos por email+IP cada 15 min
+SIGNUPS_PER_IP_PER_HOUR = env_int("SIGNUPS_PER_IP_PER_HOUR", 5)
+PASSWORD_RESETS_PER_IP_PER_HOUR = env_int("PASSWORD_RESETS_PER_IP_PER_HOUR", 5)
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2                                 # el enlace de contraseña caduca en 2 h
+ACTIVATION_LINK_DAYS = env_int("ACTIVATION_LINK_DAYS", 3)            # el enlace de activación caduca en 3 días
+ACTIVATION_EMAILS_PER_HOUR = env_int("ACTIVATION_EMAILS_PER_HOUR", 3)
+PASSWORD_MIN_LENGTH = 10
+
+# Registro: cerrado por defecto. Con código, solo invitados; SIGNUP_OPEN=1 lo abre a todos.
+SIGNUP_OPEN = env_bool("SIGNUP_OPEN", False)
+SIGNUP_INVITE_CODE = env("SIGNUP_INVITE_CODE", "")
+
+# --- Subida de pedigríes e IA ------------------------------------------ core/security.py, pedigrees/
+AI_READS_PER_USER_PER_DAY = env_int("AI_READS_PER_USER_PER_DAY", 10)  # frena el gasto de IA
+PEDIGREE_MAX_UPLOAD_MB = env_int("PEDIGREE_MAX_UPLOAD_MB", 12)
+PEDIGREE_IMAGE_MAX_SIDE = 1568                                        # la foto se reduce y pierde sus metadatos (GPS)
+BAD_IMAGES_LIMIT = env_int("BAD_IMAGES_LIMIT", 3)                     # fotos que no son pedigríes, en 24 h
+BAD_IMAGES_BLOCK_MINUTES = env_int("BAD_IMAGES_BLOCK_MINUTES", 60)    # …bloquean las subidas este tiempo
+UPLOAD_BLOCKS_BEFORE_REVIEW = env_int("UPLOAD_BLOCKS_BEFORE_REVIEW", 3)  # con tantos bloqueos, la cuenta pasa a revisión
+PEDIGREE_CONFLICTS_BEFORE_REVIEW = 3                                  # pedigríes en conflicto → cuenta a revisión
+
+# --- Disputas ----------------------------------------------------------- pedigrees/cases.py
+DISPUTE_STAFF_AFTER_DAYS = env_int("DISPUTE_STAFF_AFTER_DAYS", 90)    # LoftProof decide tras 3 meses sin acuerdo
+CASE_MESSAGES_PER_HOUR = env_int("CASE_MESSAGES_PER_HOUR", 30)
+
+# --- Navegador, cookies y HTTPS ---------------------------------------- Django
+HTTPS = env_bool("DJANGO_HTTPS", False)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 60 * 60 * 12
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+X_FRAME_OPTIONS = "DENY"
+SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 0)               # activar solo con dominio y certificado válidos

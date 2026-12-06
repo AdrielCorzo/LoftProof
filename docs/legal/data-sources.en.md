@@ -32,11 +32,14 @@ The 0–100 score is calculated with a method published on the platform, from th
 
 ## 7. Disputes
 - When two declarations clash, we notify the parties and ask for evidence: breeder confirmation, invoice, ring transfer or DNA test.
-- If the parties do not resolve it, the case goes to the admin, who talks with them in the case chat and decides.
+- Disputes are resolved by the parties between themselves, in the case chat: whoever made the declaration can withdraw it and the notified breeder can accept it.
+- If 3 months pass without agreement, or if both parties state there is no agreement, the LoftProof team decides on the evidence available.
 - The cost of a DNA test is paid by whoever requests it, unless the admin decides otherwise.
 
 ## 8. Fraud prevention
 If an account accumulates three pedigrees that conflict with verified records, new pedigree uploads are stopped and a review opens. We explain the reason and how to complain, and an admin reviews the case before any final decision.
+
+Artificial intelligence checks that each uploaded photo is a pedigree. Three photos in a row that are not pause uploads for one hour; if this happens repeatedly, the account goes to admin review.
 
 ## 9. Corrections and removals
 If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.cloud stating the race, the ring or the specific item.

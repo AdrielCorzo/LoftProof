@@ -142,6 +142,7 @@ set_env DJANGO_CSRF_TRUSTED_ORIGINS "$ORIGINS"
 set_env DJANGO_STATIC_ROOT "$STATIC_DIR"
 set_env DJANGO_MEDIA_ROOT "$HOME_DIR/media"
 set_env LEGAL_DOCS_DIR "$APP_DIR/docs/legal"
+if [ -n "$DOMAIN" ]; then set_env SITE_URL "https://$DOMAIN"; else set_env SITE_URL "https://$PUBLIC_IP"; fi
 set_default DJANGO_ADMIN_URL "panel-$(openssl rand -hex 8)/"
 set_default SIGNUP_INVITE_CODE "lp-$(openssl rand -hex 4)"
 set_default CONTACT_EMAIL "contact@loftproof.cloud"
@@ -196,8 +197,34 @@ ProtectHome=true
 [Install]
 WantedBy=multi-user.target
 EOF
+# Cola de correos: un temporizador la vacía cada minuto.
+cat > /etc/systemd/system/loftproof-mail.service <<EOF
+[Unit]
+Description=LoftProof: enviar correos en cola
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py enviar_correos
+EOF
+cat > /etc/systemd/system/loftproof-mail.timer <<EOF
+[Unit]
+Description=LoftProof: enviar correos cada minuto
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=60s
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
 systemctl enable loftproof >/dev/null
+systemctl enable --now loftproof-mail.timer >/dev/null
 systemctl restart loftproof
 
 # ---------------------------------------------------------------------------
@@ -343,6 +370,8 @@ echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"
 echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
 echo "Registro:            $SIGNUP_STATE"
+if grep -q '^EMAIL_HOST=.\+' "$ENV_FILE"; then echo "Correo saliente:     configurado"; else
+  echo "Correo saliente:     SIN CONFIGURAR (no salen emails; ver docs/SEGURIDAD.md, apartado Correo)"; fi
 if [ -z "$DOMAIN" ]; then
   echo
   echo "Aviso: el certificado es autofirmado porque todavía no hay dominio."

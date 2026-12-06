@@ -2,7 +2,8 @@
 from datetime import timedelta
 
 from django.db import connection
-from django.db.models import Sum
+from django.conf import settings
+from django.db.models import Q, Sum
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
@@ -37,12 +38,12 @@ def dashboard(request):
 
     if user.has_perm("pedigrees.view_dispute"):
         n = Dispute.objects.filter(status=Dispute.Status.OPEN).count()
-        todo.append({"n": n, "label": "Disputas abiertas", "hint": "Vínculos que chocan con el registro",
-                     "url": _url("pedigrees_dispute_changelist", "?status__exact=open"), "alert": n > 0})
-        n = Dispute.objects.filter(status=Dispute.Status.OPEN, escalated_at__isnull=False).count()
-        todo.insert(0, {"n": n, "label": "Casos que piden tu revisión", "hint": "Las partes no lo pudieron resolver",
-                        "url": _url("pedigrees_dispute_changelist", "?status__exact=open&escalated_at__isempty=0"),
-                        "alert": n > 0})
+        todo.append({"n": n, "label": "Disputas abiertas", "hint": "Las resuelven los palomeros entre ellos",
+                     "url": _url("pedigrees_dispute_changelist", "?status__exact=open"), "alert": False})
+        due = Q(escalated_at__isnull=False) | Q(created_at__lte=now - timedelta(days=settings.DISPUTE_STAFF_AFTER_DAYS))
+        n = Dispute.objects.filter(due, status=Dispute.Status.OPEN).count()
+        todo.insert(0, {"n": n, "label": "Casos que te toca decidir", "hint": "Sin acuerdo entre las partes o más de 3 meses",
+                        "url": _url("pedigrees_dispute_changelist", "?decide=lp"), "alert": n > 0})
     if user.has_perm("accounts.view_user"):
         n = User.objects.filter(status=User.Status.REVIEW).count()
         todo.append({"n": n, "label": "Cuentas en revisión", "hint": "Detenidas por 3 pedigríes en conflicto",
@@ -65,6 +66,15 @@ def dashboard(request):
         if user.has_perm(perm):
             n, estimated = fast_count(model)
             stats.append({"n": n, "label": label, "hint": "aproximado" if estimated else "", "url": _url(url)})
+
+    if user.has_perm("notify.view_emailjob"):
+        from notify.models import EmailJob
+
+        waiting = EmailJob.objects.filter(sent_at__isnull=True).count()
+        hint = "Se envían solos cada minuto" if settings.EMAIL_CONFIGURED else "Falta configurar el correo saliente"
+        todo.append({"n": waiting, "label": "Correos en cola", "hint": hint,
+                     "url": _url("notify_emailjob_changelist", "?sent_at__isempty=1"),
+                     "alert": waiting > 0 and not settings.EMAIL_CONFIGURED})
 
     ledger = None
     if user.has_perm("ledger.view_ledgerentry"):

@@ -58,23 +58,63 @@ class CaseTests(TestCase):
         self.assertNotContains(page, "yo@x.com")
         self.assertContains(self.client.get(reverse("web:dashboard")), self.url(self.conflict))
 
-    def test_chat_dna_and_escalate(self):
+    def test_chat_dna_and_no_agreement(self):
         self.post(self.me, self.conflict, action="message", body="La compré en 2024, tengo la factura.")
         self.post(self.vanroy, self.conflict, action="message", body="<b>No</b> consta esa venta.")
         self.post(self.vanroy, self.conflict, action="dna")
-        self.post(self.me, self.conflict, action="escalate")
-        self.conflict.refresh_from_db()
-        self.assertIsNotNone(self.conflict.dna_requested_at)
-        self.assertIsNotNone(self.conflict.escalated_at)
         page = self.client.get(self.url(self.conflict))
         self.assertContains(page, "tengo la factura")
         self.assertContains(page, "&lt;b&gt;No&lt;/b&gt;")
-        self.assertNotContains(page, 'value="escalate"')
-        self.assertTrue(LedgerEntry.objects.filter(action="case.escalate").exists())
-        # Las partes no pueden decidir el conflicto.
+        self.assertContains(page, "lo resuelven entre las dos partes")
+        # El equipo todavía no puede decidir: ni 3 meses ni desacuerdo de ambas partes.
+        self.assertNotIn("apply", cases.allowed_actions(self.conflict, "staff"))
+        self.post(self.staff, self.conflict, action="reject")
+        self.conflict.refresh_from_db()
+        self.assertEqual(self.conflict.status, "open")
+        self.post(self.me, self.conflict, action="no_agreement")
+        self.conflict.refresh_from_db()
+        self.assertIsNone(self.conflict.escalated_at)
+        self.post(self.vanroy, self.conflict, action="no_agreement")
+        self.conflict.refresh_from_db()
+        self.assertIsNotNone(self.conflict.escalated_at)
+        self.assertTrue(self.conflict.staff_can_decide)
+        self.assertTrue(LedgerEntry.objects.filter(action="case.no_agreement").exists())
+        # Una parte nunca puede usar las decisiones del equipo.
         self.post(self.vanroy, self.conflict, action="apply")
         self.conflict.refresh_from_db()
         self.assertEqual(self.conflict.status, "open")
+
+    def test_staff_decides_after_three_months(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        Dispute.objects.filter(pk=self.conflict.pk).update(created_at=timezone.now() - timedelta(days=91))
+        self.conflict.refresh_from_db()
+        self.assertTrue(self.conflict.staff_can_decide)
+        self.post(self.staff, self.conflict, action="reject")
+        self.conflict.refresh_from_db()
+        self.assertEqual(self.conflict.outcome, "rejected")
+
+    def test_notified_breeder_accepts_declared_link(self):
+        self.post(self.vanroy, self.conflict, action="accept_declared")
+        self.conflict.refresh_from_db()
+        self.assertEqual(self.conflict.outcome, "applied")
+        self.storm.refresh_from_db()
+        self.assertEqual(self.storm.dam.ring, "NL-18-2000001")
+        self.assertTrue(LedgerEntry.objects.filter(action="case.agree").exists())
+
+    def test_parties_get_notifications_and_email(self):
+        from notify.models import EmailJob, Notification
+
+        self.assertTrue(Notification.objects.filter(user=self.vanroy, url=f"/caso/{self.conflict.pk}/").exists())
+        self.assertTrue(EmailJob.objects.filter(to_email="vr@x.com").exists())
+        self.post(self.vanroy, self.conflict, action="message", body="Hola")
+        self.assertTrue(Notification.objects.filter(user=self.me, title__contains="Nuevo mensaje").exists())
+        self.client.force_login(self.me)
+        self.assertContains(self.client.get("/"), 'class="badge"')
+        self.assertContains(self.client.get(reverse("web:notifications")), "Nuevo mensaje")
+        self.assertNotContains(self.client.get("/"), 'class="badge"')
 
     def test_notified_breeder_confirms_typo(self):
         self.assertIn("confirm_typo", cases.allowed_actions(self.typo, "notified"))
@@ -95,6 +135,7 @@ class CaseTests(TestCase):
         self.assertEqual(DisputeMessage.objects.filter(dispute=self.conflict, kind="user").count(), 0)
 
     def test_staff_applies_declared_link(self):
+        Dispute.objects.filter(pk=self.conflict.pk).update(escalated_at="2026-12-01T00:00:00Z")
         self.post(self.staff, self.conflict, action="message", body="Revisando la factura.")
         self.post(self.staff, self.conflict, action="apply")
         self.conflict.refresh_from_db()
@@ -131,10 +172,11 @@ class CaseTests(TestCase):
         self.assertContains(self.client.get(self.url(self.conflict)), "Pedir ADN.")
 
     def test_admin_dashboard_counts_escalated(self):
-        self.post(self.me, self.conflict, action="escalate")
+        self.post(self.me, self.conflict, action="no_agreement")
+        self.post(self.vanroy, self.conflict, action="no_agreement")
         self.client.force_login(self.staff)
         page = self.client.get(reverse("admin:index"))
-        self.assertContains(page, "Casos que piden tu revisión")
-        listing = self.client.get(reverse("admin:pedigrees_dispute_changelist") + "?status__exact=open&escalated_at__isempty=0")
+        self.assertContains(page, "Casos que te toca decidir")
+        listing = self.client.get(reverse("admin:pedigrees_dispute_changelist") + "?decide=lp")
         self.assertContains(listing, f"/caso/{self.conflict.pk}/")
         self.assertNotContains(listing, f"/caso/{self.typo.pk}/")

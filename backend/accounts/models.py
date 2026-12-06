@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
@@ -23,6 +24,7 @@ class UserManager(BaseUserManager):
         extra.setdefault("is_staff", True)
         extra.setdefault("is_superuser", True)
         extra.setdefault("role", User.Role.ADMIN)
+        extra.setdefault("email_verified", True)
         if not extra["is_staff"] or not extra["is_superuser"]:
             raise ValueError("Un superusuario necesita is_staff e is_superuser.")
         return self._create_user(email, password, **extra)
@@ -43,7 +45,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         CLOSED = "closed", "Cerrada"
 
     # Cuentas con este número de pedigríes en conflicto pasan a revisión (Términos, apartado 9).
-    STRIKE_LIMIT = 3
+    STRIKE_LIMIT = settings.PEDIGREE_CONFLICTS_BEFORE_REVIEW
 
     email = models.EmailField("email", unique=True)
     name = models.CharField("nombre", max_length=120)
@@ -52,6 +54,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     role = models.CharField("uso principal", max_length=20, choices=Role.choices, default=Role.BREEDER)
     status = models.CharField("estado", max_length=20, choices=Status.choices, default=Status.ACTIVE, db_index=True)
     strikes = models.PositiveSmallIntegerField("conflictos", default=0)
+    email_verified = models.BooleanField("email confirmado", default=False)
+    language = models.CharField("idioma", max_length=2, default="es")
+    marketing_opt_in = models.BooleanField("acepta novedades por email", default=False)
+    upload_blocked_until = models.DateTimeField("subidas bloqueadas hasta", null=True, blank=True)
+    upload_blocks = models.PositiveSmallIntegerField("bloqueos por fotos no válidas", default=0)
     is_staff = models.BooleanField("acceso al panel", default=False)
     is_active = models.BooleanField("activo", default=True)
     date_joined = models.DateTimeField("fecha de alta", default=timezone.now)
@@ -82,3 +89,25 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def can_upload(self):
         return self.is_active and self.status == self.Status.ACTIVE
+
+
+class SecurityEvent(models.Model):
+    """Lo que detectan las protecciones automáticas (fotos no válidas, bloqueos, cuentas a revisión)."""
+
+    class Kind(models.TextChoices):
+        BAD_IMAGE = "bad_image", "Foto que no es un pedigrí"
+        UPLOAD_BLOCK = "upload_block", "Subidas bloqueadas temporalmente"
+        REVIEW = "review", "Cuenta enviada a revisión"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="security_events", verbose_name="cuenta")
+    kind = models.CharField("tipo", max_length=14, choices=Kind.choices, db_index=True)
+    detail = models.CharField("detalle", max_length=300, blank=True)
+    created_at = models.DateTimeField("fecha", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "evento de seguridad"
+        verbose_name_plural = "eventos de seguridad"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} · {self.user}"

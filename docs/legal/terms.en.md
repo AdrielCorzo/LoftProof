@@ -45,6 +45,7 @@ You may not:
 ## 9. Account suspension and closure
 - We may limit, suspend or close accounts that breach these Terms or put the reliability of the data at risk.
 - Preventive hold: if an account accumulates three pedigrees that conflict with verified records, the system automatically stops new pedigree uploads and opens a review. An admin reviews the case before any final decision.
+- Pause for invalid photos: three photos in a row that are not pigeon pedigrees pause uploads for one hour; if this happens repeatedly, the account goes to review.
 - We will tell you the reason, the facts the decision is based on and how to complain. You can reply in the case chat or write to us; we will review your complaint free of charge.
 - You may close your account at any time.
 

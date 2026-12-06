@@ -165,3 +165,8 @@ details.filters[open] summary{border-color:var(--teal);color:var(--teal)}
 .msg.ai{max-width:100%;border-style:dashed;border-color:var(--amb)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn.small{min-height:36px;padding:0 12px;font-size:14px;margin-left:6px}
+
+/* Las imágenes nunca se salen de la pantalla, aunque falle otra regla */
+img,video,svg{max-width:100%;height:auto}
+.badge{background:#33c7a8;color:#0c1b17;border-radius:99px;font-size:12px;padding:0 7px;line-height:20px;display:inline-block}
+.sr.note{grid-template-columns:minmax(0,1fr)}.sr.note.unread{border-left:4px solid var(--teal)}

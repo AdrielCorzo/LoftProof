@@ -17,6 +17,7 @@
       {% if user.is_authenticated %}
         <a href="{% url 'web:search' %}">{% translate "Buscar" %}</a>
         <a href="{% url 'web:upload_start' %}">{% translate "Subir pedigrí" %}</a>
+        <a href="{% url 'web:notifications' %}">{% translate "Avisos" %}{% if unread_notifications %} <b class="badge">{{ unread_notifications }}</b>{% endif %}</a>
         <a href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
         <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>
       {% else %}
@@ -37,6 +38,14 @@
     <p>{% translate "Actualizamos nuestras políticas." %}
       {% if pending_policies_due %}{% translate "Acéptalas para seguir subiendo pedigríes." %}{% endif %}</p>
     <a class="btn ghost" href="{% url 'web:accept_policies' %}?next={{ request.get_full_path|urlencode }}">{% translate "Revisar y aceptar" %}</a>
+  </div>
+</div>
+{% endif %}
+{% if needs_activation %}
+<div class="polbar" role="region" aria-label="{% translate 'Activa tu cuenta' %}">
+  <div class="wrap row">
+    <p>{% blocktranslate with email=user.email %}Te enviamos un email a {{ email }} para activar tu cuenta. Hasta entonces no puedes subir pedigríes.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'web:resend_activation' %}">{% csrf_token %}<button class="btn ghost" type="submit">{% translate "Enviar de nuevo" %}</button></form>
   </div>
 </div>
 {% endif %}

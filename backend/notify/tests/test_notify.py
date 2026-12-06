@@ -1,0 +1,184 @@
+from io import BytesIO
+from types import SimpleNamespace
+from unittest import mock
+
+from django.core import mail
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from PIL import Image
+
+from accounts.models import SecurityEvent, User
+from legal.models import PolicyVersion
+from legal.services import accept
+from notify.models import Campaign, EmailJob, Notification
+from notify.services import send_campaign, send_pending, unsubscribe_url
+from pigeons.models import Pigeon
+
+LOCMEM = "django.core.mail.backends.locmem.EmailBackend"
+
+
+def make_user(email, name, **extra):
+    user = User.objects.create_user(email, "paloma-mensajera-77", name=name, loft_name=name, email_verified=True, **extra)
+    for kind in PolicyVersion.Kind.values:
+        accept(user, PolicyVersion.current(kind))
+    return user
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM, SITE_URL="https://loftproof.cloud")
+class CampaignTests(TestCase):
+    def setUp(self):
+        call_command("cargar_politicas", verbosity=0)
+        self.ana = make_user("ana@x.com", "Loft Ana", marketing_opt_in=True)
+        self.bob = make_user("bob@x.com", "Bob Loft", marketing_opt_in=True, language="en")
+        self.eva = make_user("eva@x.com", "Loft Eva")                      # tiene paloma, pero no aceptó novedades
+        self.sin = make_user("sin@x.com", "Sin Palomas", marketing_opt_in=True)
+        for user, ring in ((self.ana, "CU-25-0001"), (self.bob, "US-25-AU-0002"), (self.eva, "ES-25-0003")):
+            Pigeon.objects.create(ring=ring, owner=user)
+        self.admin = User.objects.create_superuser("adm@x.com", "clave-admin-12345", name="Admin")
+        self.campaign = Campaign.objects.create(
+            name="Lanzamiento", subject_es="Novedades de LoftProof", body_es="Hola.\n\nYa puedes buscar palomas.",
+            subject_en="LoftProof news", body_en="Hello.\n\nYou can now search pigeons.", link_url="/buscar/")
+
+    def test_marketing_goes_only_to_opted_in_owners_in_their_language(self):
+        send_campaign(self.campaign, by=self.admin)
+        self.campaign.refresh_from_db()
+        self.assertEqual((self.campaign.recipients, self.campaign.emails_queued), (2, 2))
+        self.assertEqual(Notification.objects.get(user=self.bob).title, "LoftProof news")
+        self.assertFalse(Notification.objects.filter(user__in=[self.eva, self.sin]).exists())
+        self.assertEqual(send_pending(), (2, 0))
+        self.assertEqual(len(mail.outbox), 2)
+        message = next(m for m in mail.outbox if m.to == ["ana@x.com"])
+        self.assertIn("https://loftproof.cloud/buscar/", message.body)
+        self.assertIn("/avisos/baja/", message.extra_headers["List-Unsubscribe"])
+        html = message.alternatives[0][0]
+        self.assertIn("max-width:600px", html)
+        self.assertIn("width=device-width", html)
+        # No se puede enviar dos veces.
+        send_campaign(self.campaign, by=self.admin)
+        self.assertEqual(EmailJob.objects.count(), 2)
+        self.assertEqual(send_pending(), (0, 0))
+
+    def test_service_notice_reaches_everyone_and_unsubscribe_works(self):
+        self.campaign.kind, self.campaign.audience = Campaign.Kind.SERVICE, Campaign.Audience.ALL
+        self.campaign.save()
+        send_campaign(self.campaign)
+        self.assertEqual(Notification.objects.count(), 5)
+        path = unsubscribe_url(self.ana).replace("https://loftproof.cloud", "")
+        self.assertContains(self.client.get(path), "darme de baja")
+        self.client.post(path)
+        self.ana.refresh_from_db()
+        self.assertFalse(self.ana.marketing_opt_in)
+        self.assertEqual(self.client.get("/avisos/baja/falso/").status_code, 404)
+
+    def test_admin_panel_sends_campaign(self):
+        self.client.force_login(self.admin)
+        url = reverse("admin:notify_campaign_changelist")
+        self.assertContains(self.client.get(reverse("admin:index")), "Marketing y avisos")
+        self.assertContains(self.client.get(reverse("admin:notify_campaign_change", args=[self.campaign.pk])), "2 cuentas")
+        self.client.post(url, {"action": "send_test", "_selected_action": [self.campaign.pk]})
+        self.assertEqual(mail.outbox[0].subject, "[PRUEBA] Novedades de LoftProof")
+        self.client.post(url, {"action": "send_selected", "_selected_action": [self.campaign.pk]})
+        self.campaign.refresh_from_db()
+        self.assertEqual(self.campaign.status, "sent")
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM, SITE_URL="https://loftproof.cloud", SIGNUP_OPEN=True,
+                   EMAIL_VERIFICATION_REQUIRED=True)
+class AccountSecurityTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        call_command("cargar_politicas", verbosity=0)
+
+    def signup(self):
+        return self.client.post(reverse("web:signup"), {
+            "name": "Ana", "loft_name": "Loft Ana", "email": "ana@example.com", "country": "CU", "role": "breeder",
+            "password1": "paloma-mensajera-77", "password2": "paloma-mensajera-77", "accept": "on"})
+
+    def link(self, message):
+        import re
+
+        return re.search(r"https://loftproof\.cloud(/\S+)", message.body).group(1)
+
+    def test_activation_gates_uploads(self):
+        self.signup()
+        user = User.objects.get(email="ana@example.com")
+        self.assertFalse(user.email_verified)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertRedirects(self.client.get(reverse("web:upload_start")), reverse("web:dashboard"))
+        self.assertContains(self.client.get(reverse("web:dashboard")), "Enviar de nuevo")
+        self.client.post(reverse("web:resend_activation"))
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(self.client.get("/cuenta/activar/manipulado/").status_code, 302)
+        user.refresh_from_db()
+        self.assertFalse(user.email_verified)
+        self.client.get(self.link(mail.outbox[0]))
+        user.refresh_from_db()
+        self.assertTrue(user.email_verified)
+        self.assertEqual(self.client.get(reverse("web:upload_start")).status_code, 200)
+
+    def test_password_reset(self):
+        user = make_user("ana@example.com", "Loft Ana")
+        self.assertContains(self.client.get(reverse("web:login")), reverse("web:password_reset"))
+        self.client.post(reverse("web:password_reset"), {"email": "nadie@example.com"})
+        self.assertEqual(len(mail.outbox), 0)
+        response = self.client.post(reverse("web:password_reset"), {"email": "ana@example.com"})
+        self.assertRedirects(response, reverse("web:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        page = self.client.get(self.link(mail.outbox[0]), follow=True)
+        self.assertContains(page, "Elige una contraseña nueva")
+        self.client.post(page.redirect_chain[-1][0], {"new_password1": "otra-clave-larga-99", "new_password2": "otra-clave-larga-99"})
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("otra-clave-larga-99"))
+        self.assertContains(self.client.get(self.link(mail.outbox[0]), follow=True), "ya no sirve")
+        for _ in range(6):
+            last = self.client.post(reverse("web:password_reset"), {"email": "ana@example.com"})
+        self.assertContains(last, "Demasiadas solicitudes")
+
+    def test_three_bad_images_pause_uploads_and_repeat_offenders_go_to_review(self):
+        user = make_user("ana@example.com", "Loft Ana")
+        self.client.force_login(user)
+        empty = lambda jpeg: ({"ring": "", "raw": "", "name": "", "sex": "", "year": ""}, {},
+                              SimpleNamespace(model="claude-haiku-5-5", input_tokens=900, output_tokens=20))
+
+        def upload():
+            out = BytesIO()
+            Image.new("RGB", (300, 200), "white").save(out, format="JPEG")
+            return self.client.post(reverse("web:upload_start"),
+                                    {"photo": SimpleUploadedFile("gato.jpg", out.getvalue(), content_type="image/jpeg")}, follow=True)
+
+        with mock.patch("web.views.read_image", side_effect=empty) as reader:
+            self.assertContains(upload(), "no parece un pedigrí")
+            upload()
+            page = upload()
+            self.assertContains(page, "en pausa")
+            user.refresh_from_db()
+            self.assertIsNotNone(user.upload_blocked_until)
+            self.assertEqual(user.upload_blocks, 1)
+            self.assertEqual(reader.call_count, 3)
+            upload()                                    # bloqueado: ni siquiera se llama a la IA
+            self.assertEqual(reader.call_count, 3)
+            response = self.client.post(reverse("web:upload_start"), {"manual": "1"})
+            self.assertContains(response, "en pausa")
+            for _ in range(2):                          # dos bloqueos más → revisión
+                User.objects.filter(pk=user.pk).update(upload_blocked_until=None)
+                for _ in range(3):
+                    upload()
+        user.refresh_from_db()
+        self.assertEqual(user.upload_blocks, 3)
+        self.assertEqual(user.status, User.Status.REVIEW)
+        self.assertTrue(SecurityEvent.objects.filter(user=user, kind="review").exists())
+        self.assertTrue(Notification.objects.filter(user=user, title__contains="revisión").exists())
+
+
+class LanguageTests(TestCase):
+    def test_browser_language(self):
+        call_command("cargar_politicas", verbosity=0)
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es-MX,es;q=0.9,en;q=0.8"), "Cómo funciona")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9"), "How it works")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="nl-BE,nl;q=0.9"), "How it works")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="pl,es;q=0.5"), "Cómo funciona")
+        self.client.post(reverse("set_language"), {"language": "es", "next": "/"})
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US"), "Cómo funciona")

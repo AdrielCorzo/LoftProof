@@ -1,7 +1,8 @@
 from django import forms
 from django.conf import settings
 from django.contrib.auth import password_validation
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.urls import reverse
 from django.utils.crypto import constant_time_compare
 from django.utils.translation import gettext_lazy as _
 
@@ -33,6 +34,7 @@ class SignupForm(forms.Form):
     password2 = forms.CharField(label=_("Repite la contraseña"),
                                 widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
     invite_code = forms.CharField(label=_("Código de invitación"), required=False, max_length=64)
+    marketing = forms.BooleanField(required=False, label=_("Quiero recibir novedades de LoftProof por email (opcional)."))
     accept = forms.BooleanField(label="", required=True, error_messages={
         "required": _("Para crear la cuenta debes aceptar los Términos de uso y confirmar que leíste la Política de privacidad.")})
 
@@ -76,6 +78,20 @@ class LoginForm(AuthenticationForm):
         "invalid_login": _("Email o contraseña incorrectos."),
         "inactive": _("Esta cuenta está cerrada."),
     }
+
+
+class ResetForm(PasswordResetForm):
+    """Envía el enlace de contraseña con la plantilla de correo de LoftProof."""
+
+    def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email,
+                  html_email_template_name=None):
+        from notify.services import send_now
+
+        path = reverse("web:password_reset_confirm", kwargs={"uidb64": context["uid"], "token": context["token"]})
+        send_now(to_email, _("Restablece tu contraseña de LoftProof"),
+                 _("Recibimos una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en 2 horas.\n\n"
+                   "Si no fuiste tú, ignora este correo: tu contraseña no cambia."),
+                 url=path, button=_("Elegir una contraseña nueva"))
 
 
 class PhotoForm(forms.Form):

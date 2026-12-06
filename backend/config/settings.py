@@ -3,27 +3,17 @@
 Todo lo sensible o que cambia entre entornos se lee de variables de entorno.
 En el servidor vienen de /etc/loftproof/loftproof.env (fuera del repositorio).
 """
-import os
 from pathlib import Path
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
+from .email import *  # noqa: F401,F403 — correo saliente
+from .env import env, env_bool, env_list
+from .security import *  # noqa: F401,F403 — todas las reglas de seguridad
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BASE_DIR.parent
-
-
-def env(key, default=None):
-    value = os.environ.get(key)
-    return default if value is None or value.strip() == "" else value.strip()
-
-
-def env_bool(key, default=False):
-    return env(key, "1" if default else "0").lower() in ("1", "true", "yes", "on")
-
-
-def env_list(key, default=""):
-    return [item.strip() for item in env(key, default).split(",") if item.strip()]
 
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
@@ -53,16 +43,19 @@ INSTALLED_APPS = [
     "races",
     "legal",
     "pedigrees",
+    "notify",
     "web",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "web.middleware.BrowserLanguageMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "web.middleware.RememberLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -100,7 +93,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": PASSWORD_MIN_LENGTH}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
@@ -116,6 +109,13 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# En producción cada archivo estático lleva una huella en el nombre: al cambiar el CSS,
+# el navegador descarga el nuevo en vez de usar una copia vieja guardada.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG
+                    else "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+}
 STATIC_ROOT = Path(env("DJANGO_STATIC_ROOT", str(BASE_DIR / "staticfiles")))
 MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
 MEDIA_URL = "/media/"  # Las fotos de pedigrí son privadas: nunca las sirve Nginx directamente.
@@ -132,34 +132,8 @@ LOGIN_URL = "web:login"
 LOGIN_REDIRECT_URL = "web:dashboard"
 LOGOUT_REDIRECT_URL = "web:home"
 
-# Registro: cerrado por defecto. Con SIGNUP_INVITE_CODE solo entra quien tenga el código;
-# con SIGNUP_OPEN=1 cualquiera. Abrirlo al público solo después de la revisión legal.
-SIGNUP_OPEN = env_bool("SIGNUP_OPEN", False)
-SIGNUP_INVITE_CODE = env("SIGNUP_INVITE_CODE", "")
-CONTACT_EMAIL = env("CONTACT_EMAIL", "contact@loftproof.cloud")
-
-# Límites para frenar abusos y gasto de IA.
-LOGIN_ATTEMPTS_LIMIT = int(env("LOGIN_ATTEMPTS_LIMIT", "5"))  # por email+IP cada 15 minutos
-SIGNUPS_PER_IP_PER_HOUR = int(env("SIGNUPS_PER_IP_PER_HOUR", "5"))
-AI_READS_PER_USER_PER_DAY = int(env("AI_READS_PER_USER_PER_DAY", "10"))
-PEDIGREE_MAX_UPLOAD_MB = int(env("PEDIGREE_MAX_UPLOAD_MB", "12"))
-PEDIGREE_IMAGE_MAX_SIDE = 1568  # tamaño que recomienda Anthropic: más grande solo gasta más tokens
-
 # Ruta del panel: en producción es una ruta difícil de adivinar (la genera el despliegue).
 ADMIN_URL = env("DJANGO_ADMIN_URL", "admin/").strip("/") + "/"
-
-# HTTPS detrás de Nginx.
-HTTPS = env_bool("DJANGO_HTTPS", False)
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SESSION_COOKIE_SECURE = HTTPS
-CSRF_COOKIE_SECURE = HTTPS
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_AGE = 60 * 60 * 12
-SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
-X_FRAME_OPTIONS = "DENY"
-# HSTS solo con un certificado válido de un dominio (nunca con el autofirmado de la IP).
-SECURE_HSTS_SECONDS = int(env("DJANGO_HSTS_SECONDS", "0"))
 
 LOGGING = {
     "version": 1,

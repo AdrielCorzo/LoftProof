@@ -45,6 +45,7 @@ No puedes:
 ## 9. Suspensión y cierre de cuentas
 - Podemos limitar, suspender o cerrar cuentas que incumplan estos Términos o pongan en riesgo la fiabilidad de los datos.
 - Detención preventiva: si una cuenta acumula tres pedigríes en conflicto con registros verificados, el sistema detiene automáticamente la subida de nuevos pedigríes y abre una revisión. Un administrador revisa el caso antes de cualquier decisión definitiva.
+- Pausa por fotos no válidas: tres fotos seguidas que no sean pedigríes de palomas pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión.
 - Te informaremos del motivo, de los hechos en que se basa la decisión y de cómo reclamar. Puedes responder en el chat del caso o escribirnos; revisaremos tu reclamación sin coste.
 - Puedes cerrar tu cuenta cuando quieras.
 

@@ -1,4 +1,5 @@
-from django.contrib.auth.views import LogoutView
+from django.contrib.auth.views import (LogoutView, PasswordResetCompleteView, PasswordResetConfirmView,
+                                       PasswordResetDoneView)
 from django.urls import path
 
 from . import views
@@ -10,6 +11,18 @@ urlpatterns = [
     path("cuenta/registro/", views.signup, name="signup"),
     path("cuenta/entrar/", views.ThrottledLoginView.as_view(), name="login"),
     path("cuenta/salir/", LogoutView.as_view(), name="logout"),
+    path("cuenta/recuperar/", views.ThrottledPasswordResetView.as_view(), name="password_reset"),
+    path("cuenta/recuperar/enviado/", PasswordResetDoneView.as_view(template_name="web/password_reset_done.html"),
+         name="password_reset_done"),
+    path("cuenta/restablecer/<uidb64>/<token>/",
+         PasswordResetConfirmView.as_view(template_name="web/password_reset_confirm.html",
+                                          success_url="/cuenta/restablecer/listo/"), name="password_reset_confirm"),
+    path("cuenta/restablecer/listo/", PasswordResetCompleteView.as_view(template_name="web/password_reset_complete.html"),
+         name="password_reset_complete"),
+    path("cuenta/activar/reenviar/", views.resend_activation, name="resend_activation"),
+    path("cuenta/activar/<str:token>/", views.activate, name="activate"),
+    path("avisos/", views.notifications, name="notifications"),
+    path("avisos/baja/<str:token>/", views.unsubscribe, name="unsubscribe"),
     path("cuenta/", views.dashboard, name="dashboard"),
     path("buscar/", views.search_view, name="search"),
     path("politicas/aceptar/", views.accept_policies, name="accept_policies"),
