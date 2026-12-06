@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Resultado de la verificación" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <h1>{% translate "Resultado de la verificación" %}</h1>
+  <p class="mut" style="margin-top:8px"><span class="mono">{{ upload.root.ring }}</span>{% if upload.root.name %} · {{ upload.root.name }}{% endif %}</p>
+  <div class="counts">
+    {% if counts.auto %}<span class="chip auto">{% blocktranslate count n=counts.auto %}{{ n }} verificado{% plural %}{{ n }} verificados{% endblocktranslate %}</span>{% endif %}
+    {% if counts.pend %}<span class="chip pend">{% blocktranslate count n=counts.pend %}{{ n }} sin prueba{% plural %}{{ n }} sin prueba{% endblocktranslate %}</span>{% endif %}
+    {% if counts.new %}<span class="chip new">{% blocktranslate count n=counts.new %}{{ n }} anilla nueva{% plural %}{{ n }} anillas nuevas{% endblocktranslate %}</span>{% endif %}
+    {% if counts.ring %}<span class="chip ring">{% blocktranslate count n=counts.ring %}{{ n }} anilla dudosa{% plural %}{{ n }} anillas dudosas{% endblocktranslate %}</span>{% endif %}
+    {% if counts.disp %}<span class="chip disp">{% blocktranslate count n=counts.disp %}{{ n }} en disputa{% plural %}{{ n }} en disputa{% endblocktranslate %}</span>{% endif %}
+  </div>
+  <ul class="res">{% for r in rows %}
+    <li>
+      <div class="top"><span><b>{{ r.label }}</b> · <span class="mono">{{ r.ring }}</span>{% if r.name %} · {{ r.name }}{% endif %}</span>
+        <span class="chip {{ r.status }}">{{ r.status_label }}</span></div>
+      {% if r.explain %}<p>{{ r.explain }}</p>{% endif %}
+      {% for i in r.issues %}<p class="issue">{{ i }}</p>{% endfor %}
+      {% for i in r.info %}<p class="mut">{{ i }}</p>{% endfor %}
+      {% if r.notified %}<p class="mut">{% translate "Se avisará a los criadores implicados." %}</p>{% endif %}
+    </li>
+  {% endfor %}</ul>
+  {% if counts.disp %}
+    <div class="card" style="margin-top:16px;border-color:var(--amb)">
+      <p style="margin:0">{% blocktranslate trimmed with limit=strike_limit %}
+        Hay vínculos en disputa: se guardarán sin contar en la puntuación hasta que se resuelvan. Cada pedigrí con
+        conflictos suma un aviso a tu cuenta; con {{ limit }}, la cuenta pasa a revisión.
+      {% endblocktranslate %}</p>
+    </div>
+  {% endif %}
+  <form method="post" class="row" style="margin-top:18px">
+    {% csrf_token %}
+    <button class="btn" type="submit">{% translate "Guardar en LoftProof" %}</button>
+    <a class="btn ghost" href="{% url 'web:upload_review' upload.public_id %}">{% translate "Volver a revisar" %}</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,799 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 17:20-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "La foto pesa más de %(mb)s MB."
+msgstr "The photo is larger than %(mb)s MB."
+
+msgid "No se pudo abrir la imagen. Usa una foto JPG o PNG."
+msgstr "The image could not be opened. Use a JPG or PNG photo."
+
+msgid "Formato no admitido. Usa una foto JPG, PNG o WebP."
+msgstr "Unsupported format. Use a JPG, PNG or WebP photo."
+
+msgid "La anilla no tiene un formato válido (país-año-número)."
+msgstr "The ring is not in a valid format (country-year-number)."
+
+#, python-format
+msgid ""
+"Sería del %(a)s y su hijo del %(b)s: la anilla probablemente está mal leída."
+msgstr ""
+"It would be from %(a)s and its youngster from %(b)s: the ring was probably "
+"misread."
+
+msgid "En el sistema figura con el otro sexo."
+msgstr "The record shows the opposite sex."
+
+#, python-format
+msgid ""
+"Esa anilla no existe; el registro dice %(ring)s%(name)s. ¿Error de lectura?"
+msgstr "That ring does not exist; the record says %(ring)s%(name)s. Misread?"
+
+#, python-format
+msgid "En el sistema, %(child)s tiene registrado a %(name)s (%(ring)s)."
+msgstr "On record, %(child)s has %(name)s (%(ring)s) registered."
+
+#, python-format
+msgid ""
+"La declaración de pichones de %(breeder)s indica otro progenitor: %(ring)s."
+msgstr "%(breeder)s’s youngster declaration names another parent: %(ring)s."
+
+#, python-format
+msgid "En el sistema se llama «%(name)s»."
+msgstr "On record its name is “%(name)s”."
+
+msgid "Confirmado por el criador."
+msgstr "Confirmed by the breeder."
+
+#, python-format
+msgid ""
+"%(breeder)s declaró esta anilla entre sus pichones %(season)s de esta "
+"pareja."
+msgstr ""
+"%(breeder)s declared this ring among its %(season)s youngsters from this "
+"pair."
+
+msgid "Los padres son tuyos: lo declaras como criador."
+msgstr "The parents are yours: you declare it as the breeder."
+
+msgid ""
+"Ni una declaración del criador ni el registro lo prueban todavía: cuenta a "
+"la mitad hasta que aparezca una prueba."
+msgstr ""
+"Neither a breeder declaration nor the record proves it yet: it counts at "
+"half weight until evidence appears."
+
+msgid "Vínculo ya verificado en el sistema: se marca solo."
+msgstr "Link already verified on record: marked automatically."
+
+msgid ""
+"La anilla existe, pero este vínculo aún no tiene prueba en el sistema: "
+"cuenta a la mitad."
+msgstr ""
+"The ring exists, but this link has no evidence on record yet: it counts at "
+"half weight."
+
+msgid "Anilla nueva en el sistema: se avisará a quien la registre."
+msgstr "New ring in the system: whoever registers it will be notified."
+
+msgctxt "verificación"
+msgid "Verificado"
+msgstr "Verified"
+
+msgctxt "verificación"
+msgid "Sin prueba todavía"
+msgstr "No evidence yet"
+
+msgctxt "verificación"
+msgid "Anilla nueva"
+msgstr "New ring"
+
+msgctxt "verificación"
+msgid "Anilla dudosa"
+msgstr "Doubtful ring"
+
+msgctxt "verificación"
+msgid "En disputa"
+msgstr "Disputed"
+
+msgid "Padre"
+msgstr "Sire"
+
+msgid "Madre"
+msgstr "Dam"
+
+msgid "Abuelo paterno"
+msgstr "Paternal grandsire"
+
+msgid "Abuela paterna"
+msgstr "Paternal granddam"
+
+msgid "Abuelo materno"
+msgstr "Maternal grandsire"
+
+msgid "Abuela materna"
+msgstr "Maternal granddam"
+
+msgid "padre"
+msgstr "sire"
+
+msgid "madre"
+msgstr "dam"
+
+msgid "Bisabuelo"
+msgstr "Great-grandsire"
+
+msgid "Bisabuela"
+msgstr "Great-granddam"
+
+msgid ""
+"Esa anilla ya está registrada por otro palomar. Si es tuya, abre una disputa"
+" desde su ficha."
+msgstr ""
+"That ring is already registered by another loft. If it is yours, open a "
+"dispute from its page."
+
+msgid "Esa anilla ya tiene padres registrados."
+msgstr "That ring already has parents on record."
+
+msgid ""
+"Tu cuenta está en revisión: no puedes guardar pedigríes hasta que un "
+"administrador la revise."
+msgstr ""
+"Your account is under review: you cannot save pedigrees until an admin "
+"reviews it."
+
+msgid "Estados Unidos"
+msgstr "United States"
+
+msgid "Puerto Rico"
+msgstr "Puerto Rico"
+
+msgid "Cuba"
+msgstr "Cuba"
+
+msgid "México"
+msgstr "Mexico"
+
+msgid "España"
+msgstr "Spain"
+
+msgid "Bélgica"
+msgstr "Belgium"
+
+msgid "Países Bajos"
+msgstr "Netherlands"
+
+msgid "Alemania"
+msgstr "Germany"
+
+msgid "Reino Unido"
+msgstr "United Kingdom"
+
+msgid "Francia"
+msgstr "France"
+
+msgid "Polonia"
+msgstr "Poland"
+
+msgid "Portugal"
+msgstr "Portugal"
+
+msgid "Italia"
+msgstr "Italy"
+
+msgid "Sudáfrica"
+msgstr "South Africa"
+
+msgid "China"
+msgstr "China"
+
+msgid "Taiwán"
+msgstr "Taiwan"
+
+msgid "Otro país"
+msgstr "Other country"
+
+msgid "Criador"
+msgstr "Breeder"
+
+msgid "Competidor"
+msgstr "Racer"
+
+msgid "Organizador de derby"
+msgstr "Derby organizer"
+
+msgid "Comprador"
+msgstr "Buyer"
+
+msgid "Nombre"
+msgstr "Name"
+
+msgid "Nombre del palomar"
+msgstr "Loft name"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "País"
+msgstr "Country"
+
+msgid "Uso principal"
+msgstr "Main use"
+
+msgid "Contraseña"
+msgstr "Password"
+
+msgid "10 caracteres o más, que no sea fácil de adivinar."
+msgstr "10 or more characters, not easy to guess."
+
+msgid "Repite la contraseña"
+msgstr "Repeat the password"
+
+msgid "Código de invitación"
+msgstr "Invitation code"
+
+msgid ""
+"Para crear la cuenta debes aceptar los Términos de uso y confirmar que "
+"leíste la Política de privacidad."
+msgstr ""
+"To create the account you must accept the Terms of Use and confirm you have "
+"read the Privacy Policy."
+
+msgid "Ya existe una cuenta con ese email. Inicia sesión."
+msgstr "An account with that email already exists. Log in."
+
+msgid "El código de invitación no es válido."
+msgstr "The invitation code is not valid."
+
+msgid "Las contraseñas no coinciden."
+msgstr "The passwords do not match."
+
+msgid "Email o contraseña incorrectos."
+msgstr "Wrong email or password."
+
+msgid "Esta cuenta está cerrada."
+msgstr "This account is closed."
+
+msgid "Foto del pedigrí"
+msgstr "Pedigree photo"
+
+msgid "Anilla"
+msgstr "Ring"
+
+msgid "Sexo"
+msgstr "Sex"
+
+msgid "Sin indicar"
+msgstr "Not stated"
+
+msgid "Macho"
+msgstr "Cock"
+
+msgid "Hembra"
+msgstr "Hen"
+
+msgid "Año"
+msgstr "Year"
+
+msgid "Marca la casilla de declaración para continuar."
+msgstr "Tick the declaration box to continue."
+
+msgid "No reconozco el formato de esta anilla (país-año-número)."
+msgstr "I do not recognise this ring format (country-year-number)."
+
+msgid "Indica al menos el padre o la madre."
+msgstr "Enter at least the sire or the dam."
+
+msgid "Sin declarar"
+msgstr "Not declared"
+
+msgid "Políticas actualizadas"
+msgstr "Policies updated"
+
+msgid "Actualizamos nuestras políticas"
+msgstr "We updated our policies"
+
+#, python-format
+msgid "versión %(v)s, vigente desde %(d)s"
+msgstr "version %(v)s, in force since %(d)s"
+
+msgid "Qué cambió"
+msgstr "What changed"
+
+msgid "Leí los cambios y acepto los Términos de uso."
+msgstr "I read the changes and accept the Terms of Use."
+
+msgid "Leí los cambios."
+msgstr "I read the changes."
+
+msgid "Aceptar y continuar"
+msgstr "Accept and continue"
+
+msgid "Saltar al contenido"
+msgstr "Skip to content"
+
+msgid "Principal"
+msgstr "Main"
+
+msgid "Subir pedigrí"
+msgstr "Upload pedigree"
+
+msgid "Mi cuenta"
+msgstr "My account"
+
+msgid "Salir"
+msgstr "Log out"
+
+msgid "Entrar"
+msgstr "Log in"
+
+msgid "Crear cuenta"
+msgstr "Create account"
+
+msgid "Actualizamos nuestras políticas."
+msgstr "We updated our policies."
+
+msgid "Acéptalas para seguir subiendo pedigríes."
+msgstr "Accept them to keep uploading pedigrees."
+
+msgid "Revisar y aceptar"
+msgstr "Review and accept"
+
+msgid "Legal"
+msgstr "Legal"
+
+msgid "Términos de uso"
+msgstr "Terms of Use"
+
+msgid "Política de privacidad"
+msgstr "Privacy Policy"
+
+msgid "Fuentes de datos y verificación"
+msgstr "Data Sources and Verification"
+
+msgid "Subir un pedigrí"
+msgstr "Upload a pedigree"
+
+msgid "Tu cuenta está en revisión."
+msgstr "Your account is under review."
+
+msgid ""
+"Varios pedigríes entraron en conflicto con registros verificados. Un "
+"administrador revisará el caso y te contactará; podrás dar tu versión y "
+"aportar pruebas. La revisión no tiene coste."
+msgstr ""
+"Several pedigrees conflicted with verified records. An admin will review the"
+" case and contact you; you can give your side and provide evidence. The "
+"review is free."
+
+#, python-format
+msgid ""
+"Tienes %(n)s pedigrí con conflictos. Con %(limit)s la cuenta pasa a "
+"revisión."
+msgid_plural ""
+"Tienes %(n)s pedigríes con conflictos. Con %(limit)s la cuenta pasa a "
+"revisión."
+msgstr[0] ""
+"You have %(n)s pedigree with conflicts. At %(limit)s the account goes to "
+"review."
+msgstr[1] ""
+"You have %(n)s pedigrees with conflicts. At %(limit)s the account goes to "
+"review."
+
+msgid "Avisos para ti"
+msgstr "Notices for you"
+
+#, python-format
+msgid "Alguien declaró %(ring)s como progenitor de"
+msgstr "Someone declared %(ring)s as a parent of"
+
+msgid "Tus vínculos en disputa"
+msgstr "Your disputed links"
+
+msgid "Pedigríes sin terminar"
+msgstr "Unfinished pedigrees"
+
+msgid "Sin anilla todavía"
+msgstr "No ring yet"
+
+msgid "Continuar"
+msgstr "Continue"
+
+msgid "Descartar"
+msgstr "Discard"
+
+msgid "Mis palomas"
+msgstr "My pigeons"
+
+msgid "Vínculo"
+msgstr "Link"
+
+msgid "Puntos"
+msgstr "Points"
+
+msgid "Anterior"
+msgstr "Previous"
+
+#, python-format
+msgid "Página %(n)s de %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
+msgid "Siguiente"
+msgstr "Next"
+
+msgid ""
+"Todavía no tienes palomas registradas. Empieza subiendo el pedigrí de una."
+msgstr "You have no pigeons yet. Start by uploading a pedigree."
+
+msgid "Inicio"
+msgstr "Home"
+
+msgid ""
+"El pedigrí de cada paloma, comprobado con lo que hace su familia en la "
+"carrera"
+msgstr "Every pigeon’s pedigree, checked against how its family races"
+
+msgid ""
+"Sube la foto del pedigrí, la IA lee las anillas, tú confirmas y LoftProof lo"
+" verifica con lo que ya declararon otros criadores."
+msgstr ""
+"Upload the pedigree photo, AI reads the rings, you confirm, and LoftProof "
+"checks it against what other breeders have declared."
+
+msgid "Cómo funciona"
+msgstr "How it works"
+
+msgid "Sube la foto del pedigrí."
+msgstr "Upload the pedigree photo."
+
+msgid ""
+"La IA lee las anillas y las pasa al formato de LoftProof (país-año-número)."
+msgstr ""
+"AI reads the rings and converts them to the LoftProof format (country-year-"
+"number)."
+
+msgid "Revisa y confirma."
+msgstr "Check and confirm."
+
+msgid ""
+"Compara cada anilla con la foto, corrige lo que haga falta y declara que la "
+"información es verdadera."
+msgstr ""
+"Compare each ring with the photo, fix anything needed and declare that the "
+"information is true."
+
+msgid "LoftProof verifica."
+msgstr "LoftProof verifies."
+
+msgid ""
+"Los vínculos que ya están probados se marcan solos; los que chocan con el "
+"registro abren una disputa y se avisa a los criadores."
+msgstr ""
+"Links that are already proven are marked automatically; links that clash "
+"with the record open a dispute and the breeders are notified."
+
+msgid "La familia suma puntos."
+msgstr "The family earns points."
+
+msgid ""
+"La puntuación de 0 a 100 sale de los resultados de la paloma y de sus "
+"parientes en carreras y derbies."
+msgstr ""
+"The 0–100 score comes from the race and derby results of the pigeon and its "
+"relatives."
+
+msgid ""
+"La verificación y la puntuación son estimaciones basadas en los datos "
+"disponibles: no garantizan la ascendencia, la salud ni el rendimiento de "
+"ninguna paloma."
+msgstr ""
+"Verification and scores are estimates based on the data available: they do "
+"not guarantee the ancestry, health or performance of any pigeon."
+
+#, python-format
+msgid ""
+"¿Olvidaste la contraseña? Escríbenos a <a "
+"href=\"mailto:%(email)s\">%(email)s</a> desde el email de tu cuenta."
+msgstr ""
+"Forgot your password? Write to us at <a "
+"href=\"mailto:%(email)s\">%(email)s</a> from your account email."
+
+msgid "¿No tienes cuenta?"
+msgstr "No account yet?"
+
+#, python-format
+msgid "%(n)s disputa abierta"
+msgid_plural "%(n)s disputas abiertas"
+msgstr[0] "%(n)s open dispute"
+msgstr[1] "%(n)s open disputes"
+
+msgid "Puntuación familiar"
+msgstr "Family score"
+
+msgid "Árbol"
+msgstr "Tree"
+
+msgid "Hijos"
+msgstr "Offspring"
+
+msgid "Resultados"
+msgstr "Results"
+
+msgid "Carrera"
+msgstr "Race"
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "Puesto"
+msgstr "Place"
+
+msgid "Perdida"
+msgstr "Lost"
+
+msgid "Sin resultados registrados todavía."
+msgstr "No results recorded yet."
+
+#, python-format
+msgid "Pedigrí declarado como verdadero por %(who)s el %(d)s."
+msgstr "Pedigree declared true by %(who)s on %(d)s."
+
+#, python-format
+msgid "Versión %(v)s · vigente desde %(d)s"
+msgstr "Version %(v)s · in force since %(d)s"
+
+msgid "versión anterior"
+msgstr "previous version"
+
+msgid "Contenido"
+msgstr "Contents"
+
+msgid "Todas las versiones"
+msgstr "All versions"
+
+#, python-format
+msgid "Versión %(n)s · %(d)s"
+msgstr "Version %(n)s · %(d)s"
+
+msgid ""
+"Para subir pedigríes y recibir avisos cuando alguien declare tus palomas."
+msgstr ""
+"To upload pedigrees and get notified when someone declares your pigeons."
+
+#, python-format
+msgid ""
+"Acepto los <a href=\"%(terms_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Términos de uso</a> y leí la <a href=\"%(privacy_url)s\" "
+"target=\"_blank\" rel=\"noopener\">Política de privacidad</a>. Tengo 18 años"
+" o más y soy responsable de que la información que suba sea verdadera."
+msgstr ""
+"I accept the <a href=\"%(terms_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Terms of Use</a> and have read the <a "
+"href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Privacy "
+"Policy</a>. I am 18 or older and I am responsible for making sure the "
+"information I upload is true."
+
+msgid "¿Ya tienes cuenta?"
+msgstr "Already have an account?"
+
+msgid "Acceso anticipado"
+msgstr "Early access"
+
+msgid ""
+"LoftProof está en fase de pruebas y el registro todavía no está abierto al "
+"público."
+msgstr "LoftProof is in testing and sign-up is not yet open to the public."
+
+#, python-format
+msgid ""
+"Si quieres participar, escríbenos a <a "
+"href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr ""
+"If you would like to take part, write to us at <a "
+"href=\"mailto:%(email)s\">%(email)s</a>."
+
+msgid "Resultado de la verificación"
+msgstr "Verification result"
+
+#, python-format
+msgid "%(n)s verificado"
+msgid_plural "%(n)s verificados"
+msgstr[0] "%(n)s verified"
+msgstr[1] "%(n)s verified"
+
+#, python-format
+msgid "%(n)s sin prueba"
+msgid_plural "%(n)s sin prueba"
+msgstr[0] "%(n)s without evidence"
+msgstr[1] "%(n)s without evidence"
+
+#, python-format
+msgid "%(n)s anilla nueva"
+msgid_plural "%(n)s anillas nuevas"
+msgstr[0] "%(n)s new ring"
+msgstr[1] "%(n)s new rings"
+
+#, python-format
+msgid "%(n)s anilla dudosa"
+msgid_plural "%(n)s anillas dudosas"
+msgstr[0] "%(n)s doubtful ring"
+msgstr[1] "%(n)s doubtful rings"
+
+#, python-format
+msgid "%(n)s en disputa"
+msgid_plural "%(n)s en disputa"
+msgstr[0] "%(n)s disputed"
+msgstr[1] "%(n)s disputed"
+
+msgid "Se avisará a los criadores implicados."
+msgstr "The breeders involved will be notified."
+
+#, python-format
+msgid ""
+"Hay vínculos en disputa: se guardarán sin contar en la puntuación hasta que "
+"se resuelvan. Cada pedigrí con conflictos suma un aviso a tu cuenta; con "
+"%(limit)s, la cuenta pasa a revisión."
+msgstr ""
+"Some links are disputed: they will be saved without counting toward the "
+"score until resolved. Each pedigree with conflicts adds a strike to your "
+"account; at %(limit)s, the account goes to review."
+
+msgid "Guardar en LoftProof"
+msgstr "Save to LoftProof"
+
+msgid "Volver a revisar"
+msgstr "Review again"
+
+msgid "Revisar pedigrí"
+msgstr "Review pedigree"
+
+msgid "Revisa lo que se leyó"
+msgstr "Check what was read"
+
+msgid ""
+"La IA pasó las anillas al formato de LoftProof (país-año-número). Compáralas"
+" con la foto y corrige lo que haga falta. Las marcadas en ámbar tienen poca "
+"confianza."
+msgstr ""
+"AI converted the rings to the LoftProof format (country-year-number). "
+"Compare them with the photo and fix anything needed. Amber rows have low "
+"confidence."
+
+msgid ""
+"Escribe las anillas tal como aparecen en el pedigrí: LoftProof las pasa a su"
+" formato."
+msgstr ""
+"Type the rings as they appear on the pedigree: LoftProof converts them to "
+"its format."
+
+msgid "Foto del pedigrí subido"
+msgstr "Uploaded pedigree photo"
+
+msgid "Paloma principal"
+msgstr "Main pigeon"
+
+msgid "Padres"
+msgstr "Parents"
+
+msgid "Abuelos"
+msgstr "Grandparents"
+
+msgid "Bisabuelos"
+msgstr "Great-grandparents"
+
+msgid "Revisar"
+msgstr "Check"
+
+msgid ""
+"Declaro, bajo mi responsabilidad, que revisé las anillas y los nombres, que "
+"coinciden con el pedigrí original y que la información es verdadera."
+msgstr ""
+"I declare, under my own responsibility, that I checked the rings and names, "
+"that they match the original pedigree and that the information is true."
+
+#, python-format
+msgid ""
+"Tu declaración queda registrada con tu cuenta, la fecha y la versión de los "
+"Términos (<a href=\"%(terms_url)s\" target=\"_blank\" "
+"rel=\"noopener\">apartado 4</a>)."
+msgstr ""
+"Your declaration is recorded with your account, the date and the Terms "
+"version (<a href=\"%(terms_url)s\" target=\"_blank\" "
+"rel=\"noopener\">section 4</a>)."
+
+msgid "Confirmar y verificar"
+msgstr "Confirm and verify"
+
+msgid ""
+"Haz una foto recta y con buena luz del pedigrí completo. La IA leerá las "
+"anillas y luego tú las revisas."
+msgstr ""
+"Take a straight, well-lit photo of the whole pedigree. AI will read the "
+"rings and then you check them."
+
+#, python-format
+msgid "Te queda %(n)s lectura con IA hoy."
+msgid_plural "Te quedan %(n)s lecturas con IA hoy."
+msgstr[0] "You have %(n)s AI reading left today."
+msgstr[1] "You have %(n)s AI readings left today."
+
+msgid "La foto se guarda reducida y sin datos de ubicación."
+msgstr "The photo is stored resized and without location data."
+
+msgid "Leer la foto"
+msgstr "Read the photo"
+
+msgid "Puede tardar unos segundos."
+msgstr "It may take a few seconds."
+
+msgid "Rellenar a mano, sin foto"
+msgstr "Fill in by hand, no photo"
+
+msgid "Demasiados registros desde esta conexión. Prueba más tarde."
+msgstr "Too many sign-ups from this connection. Try again later."
+
+msgid "Cuenta creada. Ya puedes subir el pedigrí de tus palomas."
+msgstr "Account created. You can now upload your pigeons’ pedigrees."
+
+msgid "Demasiados intentos. Espera 15 minutos y vuelve a probar."
+msgstr "Too many attempts. Wait 15 minutes and try again."
+
+msgid "Marca la casilla para continuar."
+msgstr "Tick the box to continue."
+
+msgid "Gracias. Tu aceptación quedó registrada."
+msgstr "Thank you. Your acceptance was recorded."
+
+msgid ""
+"Tu cuenta está en revisión porque 3 pedigríes entraron en conflicto con "
+"registros verificados. No puedes subir más hasta que un administrador revise"
+" el caso. Te contactaremos y podrás dar tu versión y aportar pruebas; la "
+"revisión no tiene coste."
+msgstr ""
+"Your account is under review because 3 pedigrees conflicted with verified "
+"records. You cannot upload more until an admin reviews the case. We will "
+"contact you and you can give your side and provide evidence; the review is "
+"free."
+
+msgid ""
+"Llegaste al límite de lecturas con IA de hoy. Puedes rellenar el pedigrí a "
+"mano."
+msgstr ""
+"You reached today’s AI reading limit. You can fill in the pedigree by hand."
+
+msgid "No parece un pedigrí de paloma. Revisa la foto o rellénalo a mano."
+msgstr ""
+"This does not look like a pigeon pedigree. Check the photo or fill it in by "
+"hand."
+
+msgid "Pedigrí leído. Compara cada anilla con la foto antes de confirmar."
+msgstr "Pedigree read. Compare each ring with the photo before confirming."
+
+msgid "No se pudo leer la foto automáticamente. Rellena los datos a mano."
+msgstr ""
+"The photo could not be read automatically. Fill in the details by hand."
+
+msgid ""
+"Pedigrí guardado. Los vínculos en disputa no cuentan hasta que se resuelvan."
+msgstr "Pedigree saved. Disputed links do not count until they are resolved."
+
+msgid "Pedigrí guardado y sellado en el registro."
+msgstr "Pedigree saved and sealed in the ledger."

@@ -143,6 +143,8 @@ set_env DJANGO_STATIC_ROOT "$STATIC_DIR"
 set_env DJANGO_MEDIA_ROOT "$HOME_DIR/media"
 set_env LEGAL_DOCS_DIR "$APP_DIR/docs/legal"
 set_default DJANGO_ADMIN_URL "panel-$(openssl rand -hex 8)/"
+set_default SIGNUP_INVITE_CODE "lp-$(openssl rand -hex 4)"
+set_default CONTACT_EMAIL "contact@loftproof.cloud"
 set_default AI_MODEL_FAST "claude-haiku-5-5"
 set_default AI_MODEL_STRONG "claude-sonnet-5-5"
 chown root:"$APP_USER" "$ENV_FILE"
@@ -333,10 +335,14 @@ else
 fi
 
 ADMIN_PATH="$(grep '^DJANGO_ADMIN_URL=' "$ENV_FILE" | cut -d= -f2-)"
+INVITE="$(grep '^SIGNUP_INVITE_CODE=' "$ENV_FILE" | cut -d= -f2-)"
+SIGNUP_STATE="por invitación (código: $INVITE)"
+grep -q '^SIGNUP_OPEN=1' "$ENV_FILE" && SIGNUP_STATE="abierto al público"
 step "Listo"
 echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"
 echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
+echo "Registro:            $SIGNUP_STATE"
 if [ -z "$DOMAIN" ]; then
   echo
   echo "Aviso: el certificado es autofirmado porque todavía no hay dominio."

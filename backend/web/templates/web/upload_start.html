@@ -1,0 +1,28 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Subir pedigrí" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <h1>{% translate "Subir un pedigrí" %}</h1>
+  {% if blocked %}
+    <div class="card" style="margin-top:16px;border-color:var(--red)"><p style="margin:0">{{ blocked }}</p></div>
+  {% else %}
+  <p class="mut">{% translate "Haz una foto recta y con buena luz del pedigrí completo. La IA leerá las anillas y luego tú las revisas." %}</p>
+  <form method="post" enctype="multipart/form-data" class="card" style="margin-top:16px">
+    {% csrf_token %}
+    {% include "web/_field.html" with field=form.photo %}
+    <p class="small mut">{% blocktranslate trimmed count n=reads_left %}
+      Te queda {{ n }} lectura con IA hoy.
+    {% plural %}
+      Te quedan {{ n }} lecturas con IA hoy.
+    {% endblocktranslate %}
+    {% translate "La foto se guarda reducida y sin datos de ubicación." %}</p>
+    <button class="btn full" type="submit" {% if not reads_left %}disabled{% endif %}>{% translate "Leer la foto" %}</button>
+    <p class="small mut" style="margin:10px 0 0">{% translate "Puede tardar unos segundos." %}</p>
+  </form>
+  <form method="post" style="margin-top:14px">
+    {% csrf_token %}
+    <button class="btn ghost full" type="submit" name="manual" value="1">{% translate "Rellenar a mano, sin foto" %}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

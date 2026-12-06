@@ -2,7 +2,7 @@
 
 **Prove your pedigree.** Plataforma para verificar pedigríes de palomas mensajeras con lo que hace cada familia en carreras y derbies one loft.
 
-Estado: **backend v0.1** (base de datos, panel de administración y registro encadenado) + **prototipo v0.11** (diseño de referencia).
+Estado: **backend v0.2** (registro de criadores, subida de pedigríes con IA, verificación, ficha de paloma, ES/EN) + **prototipo v0.11** (diseño de referencia).
 
 ## Qué hay en este repositorio
 
@@ -22,7 +22,9 @@ Estado: **backend v0.1** (base de datos, panel de administración y registro enc
 | `races` | Carreras con tipo, tamaño del lote y permiso de la fuente; resultados por paloma. Solo cuentan las fuentes permitidas. |
 | `ledger` | Registro encadenado con SHA-256. La base de datos impide borrar o editar entradas; solo se pueden anonimizar sin romper la cadena. |
 | `legal` | Versiones de las políticas (inmutables al publicarse) y aceptaciones con fecha, IP y huella del texto. |
-| `core` | Página provisional, `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
+| `pedigrees` | Subida de pedigrí: foto reducida y sin metadatos → lectura con IA → revisión y declaración de veracidad → verificación contra el registro → guardar. Disputas y regla de los 3 conflictos. |
+| `web` | Web pública en español e inglés: inicio, registro (por invitación), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
+| `core` | `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
 
 Comandos útiles (dentro de `backend/`):
 
@@ -63,7 +65,10 @@ Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de
 
 ## Límites actuales
 
-- Todavía no hay registro de usuarios, subida de pedigríes ni buscador público: el backend v0.1 es la base de datos, el panel y la lógica. Eso llega en la fase siguiente.
+- El registro es por invitación (`SIGNUP_INVITE_CODE` en `/etc/loftproof/loftproof.env`) hasta que un abogado revise las políticas. Para abrirlo: `SIGNUP_OPEN=1`.
+- Aún no hay buscador público, recuperación de contraseña por email ni avisos por email: faltan el buzón y el envío de correo.
+- La lectura con IA se hace dentro de la petición (unos segundos). Con mucho tráfico pasará a segundo plano.
 - La puntuación se recalcula a mano o desde el panel. Con millones de palomas habrá que recalcular en segundo plano (Celery + Redis) solo la familia afectada por cada resultado nuevo.
 - Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.
+- Traducciones: `backend/locale/en`. Tras cambiar textos: `python manage.py makemessages -l en`, traducir y `compilemessages` (se suben los `.mo`).
 - Sin dominio, el certificado HTTPS es autofirmado y el navegador muestra una advertencia.

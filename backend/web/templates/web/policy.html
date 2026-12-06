@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<div class="wrap mid policy">
+  <h1>{{ title }}</h1>
+  <p class="mut" style="margin-top:8px">{% blocktranslate with v=policy.version d=policy.effective_date|date:"DATE_FORMAT" %}Versión {{ v }} · vigente desde {{ d }}{% endblocktranslate %}
+    {% if not is_current %}· <b>{% translate "versión anterior" %}</b>{% endif %}</p>
+  {% if note %}<p class="small">{% translate "Qué cambió" %}: {{ note }}</p>{% endif %}
+  {% if toc|length > 2 %}
+  <details class="toc"><summary>{% translate "Contenido" %}</summary>
+    <ol>{% for anchor, heading in toc %}<li><a href="#{{ anchor }}">{{ heading }}</a></li>{% endfor %}</ol>
+  </details>
+  {% endif %}
+  {{ body_html }}
+  {% if versions|length > 1 %}
+  <details class="toc" style="margin-top:28px"><summary>{% translate "Todas las versiones" %}</summary>
+    <ul>{% for v in versions %}<li><a href="{% url 'web:policy_version' v.kind v.version %}">{% blocktranslate with n=v.version d=v.effective_date|date:"DATE_FORMAT" %}Versión {{ n }} · {{ d }}{% endblocktranslate %}</a></li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

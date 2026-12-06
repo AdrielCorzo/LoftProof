@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Crear cuenta" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <h1>{% translate "Acceso anticipado" %}</h1>
+  <p>{% translate "LoftProof está en fase de pruebas y el registro todavía no está abierto al público." %}</p>
+  <p>{% blocktranslate trimmed with email=CONTACT_EMAIL %}Si quieres participar, escríbenos a <a href="mailto:{{ email }}">{{ email }}</a>.{% endblocktranslate %}</p>
+</div>
+{% endblock %}

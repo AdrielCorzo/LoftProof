@@ -1,0 +1,29 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Crear cuenta" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <h1>{% translate "Crear cuenta" %}</h1>
+  <p class="mut">{% translate "Para subir pedigríes y recibir avisos cuando alguien declare tus palomas." %}</p>
+  <form method="post" novalidate class="card">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="two">{% include "web/_field.html" with field=form.name %}{% include "web/_field.html" with field=form.loft_name %}</div>
+    {% include "web/_field.html" with field=form.email %}
+    <div class="two">{% include "web/_field.html" with field=form.country %}{% include "web/_field.html" with field=form.role %}</div>
+    {% include "web/_field.html" with field=form.password1 %}
+    {% include "web/_field.html" with field=form.password2 %}
+    {% if invite %}{% include "web/_field.html" with field=form.invite_code %}{% endif %}
+    <label class="check" for="{{ form.accept.id_for_label }}">
+      {{ form.accept }}
+      <span>{% url 'web:policy' 'terms' as terms_url %}{% url 'web:policy' 'privacy' as privacy_url %}{% blocktranslate trimmed %}
+        Acepto los <a href="{{ terms_url }}" target="_blank" rel="noopener">Términos de uso</a> y leí la
+        <a href="{{ privacy_url }}" target="_blank" rel="noopener">Política de privacidad</a>. Tengo 18 años o más y soy
+        responsable de que la información que suba sea verdadera.
+      {% endblocktranslate %}</span>
+    </label>
+    {{ form.accept.errors }}
+    <button class="btn full" type="submit">{% translate "Crear cuenta" %}</button>
+  </form>
+  <p class="small" style="margin-top:14px">{% translate "¿Ya tienes cuenta?" %} <a href="{% url 'web:login' %}">{% translate "Entrar" %}</a></p>
+</div>
+{% endblock %}

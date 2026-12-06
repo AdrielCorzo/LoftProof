@@ -1,0 +1,377 @@
+from datetime import timedelta
+from functools import wraps
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
+from django.core.files.base import ContentFile
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from accounts.models import User
+from core.ai import AIError
+from ledger.services import append
+from legal.models import PolicyVersion
+from legal.services import accept, pending_for
+from pedigrees import images
+from pedigrees.messages import describe, position_label, status_label
+from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
+from pedigrees.reader import read_image
+from pedigrees.services import SaveError, root_ring_problem, save_upload
+from pedigrees.verify import canonical, verify_tree
+from pigeons.models import Pigeon
+from pigeons.rings import normalize_ring, ring_country_year
+
+from . import throttle
+from .forms import LoginForm, PhotoForm, ReviewForm, SignupForm
+from .markdown import render_policy
+
+
+# ---------------------------------------------------------------- utilidades
+def _safe_next(request, fallback):
+    target = request.POST.get("next") or request.GET.get("next")
+    if target and url_has_allowed_host_and_scheme(target, {request.get_host()}, require_https=request.is_secure()):
+        return target
+    return fallback
+
+
+def policies_accepted(view):
+    """Antes de subir información, la cuenta tiene que haber aceptado las versiones vigentes."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        due = [p for p in pending_for(request.user) if p.effective_date <= timezone.localdate()]
+        if due:
+            return redirect(f"{reverse('web:accept_policies')}?next={request.get_full_path()}")
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+def _client_meta(request):
+    return throttle.client_ip(request) or None, request.META.get("HTTP_USER_AGENT", "")[:300]
+
+
+# ---------------------------------------------------------------- páginas públicas
+def home(request):
+    stats = {
+        "pigeons": Pigeon.objects.count() if request.user.is_authenticated else None,
+    }
+    return render(request, "web/home.html", {"stats": stats})
+
+
+def policy_detail(request, kind, version=None):
+    if kind not in PolicyVersion.Kind.values:
+        raise Http404
+    qs = PolicyVersion.objects.filter(kind=kind, published_at__isnull=False)
+    policy = get_object_or_404(qs, version=version) if version else qs.order_by("-version").first()
+    if policy is None:
+        raise Http404
+    lang = request.LANGUAGE_CODE
+    body = policy.body_en if lang == "en" else policy.body_es
+    html, toc = render_policy(body, f"s-{kind}")
+    return render(request, "web/policy.html", {
+        "policy": policy,
+        "title": policy.title_en if lang == "en" else policy.title_es,
+        "note": policy.change_note_en if lang == "en" else policy.change_note_es,
+        "body_html": html,
+        "toc": toc,
+        "versions": qs.order_by("-version"),
+        "is_current": policy.version == qs.order_by("-version").first().version,
+    })
+
+
+def pigeon_detail(request, ring):
+    pigeon = Pigeon.objects.filter(ring=ring.upper()).select_related("owner", "sire", "dam").first()
+    if pigeon is None:
+        normalized = normalize_ring(ring)
+        if normalized.ok and normalized.ring != ring:
+            return redirect("web:pigeon", ring=normalized.ring)
+        raise Http404
+    parents = [pigeon.sire, pigeon.dam]
+    grand = []
+    for parent in parents:
+        grand += [parent.sire if parent else None, parent.dam if parent else None]
+    results = pigeon.results.select_related("race").order_by("-race__date")[:30]
+    children = Pigeon.objects.filter(sire=pigeon) | Pigeon.objects.filter(dam=pigeon)
+    return render(request, "web/pigeon.html", {
+        "pigeon": pigeon,
+        "parents": parents,
+        "grand": grand,
+        "results": results,
+        "children": children.order_by("-year", "ring")[:24],
+        "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
+        "is_owner": request.user.is_authenticated and pigeon.owner_id == request.user.pk,
+    })
+
+
+# ---------------------------------------------------------------- cuentas
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("web:dashboard")
+    closed = not settings.SIGNUP_OPEN and not settings.SIGNUP_INVITE_CODE
+    if closed:
+        return render(request, "web/signup_closed.html")
+    ip = throttle.client_ip(request)
+    form = SignupForm(request.POST or None)
+    if request.method == "POST":
+        if throttle.is_blocked("signup", ip, settings.SIGNUPS_PER_IP_PER_HOUR):
+            messages.error(request, _("Demasiados registros desde esta conexión. Prueba más tarde."))
+        elif form.is_valid():
+            data = form.cleaned_data
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    data["email"], data["password1"], name=data["name"], loft_name=data["loft_name"],
+                    country=data["country"] if data["country"] != "OT" else "", role=data["role"],
+                )
+                append(action="user.signup", actor=user, object_type=user._meta.label, object_id=str(user.pk),
+                       summary=f"Nuevo palomar registrado: {user.display_name}")
+                ip_addr, agent = _client_meta(request)
+                for kind in PolicyVersion.Kind.values:
+                    policy = PolicyVersion.current(kind)
+                    if policy:
+                        accept(user, policy, ip=ip_addr, user_agent=agent)
+            throttle.hit("signup", ip, 3600)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            messages.success(request, _("Cuenta creada. Ya puedes subir el pedigrí de tus palomas."))
+            return redirect("web:dashboard")
+    return render(request, "web/signup.html", {"form": form, "invite": "invite_code" in form.fields})
+
+
+class ThrottledLoginView(LoginView):
+    template_name = "web/login.html"
+    form_class = LoginForm
+    redirect_authenticated_user = True
+
+    def _ident(self):
+        email = (self.request.POST.get("username") or "").strip().lower()
+        return f"{email}|{throttle.client_ip(self.request)}"
+
+    def post(self, request, *args, **kwargs):
+        if throttle.is_blocked("login", self._ident(), settings.LOGIN_ATTEMPTS_LIMIT):
+            messages.error(request, _("Demasiados intentos. Espera 15 minutos y vuelve a probar."))
+            return self.render_to_response(self.get_context_data(form=self.form_class(request)))
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        throttle.hit("login", self._ident(), 15 * 60)
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        throttle.reset("login", self._ident())
+        return super().form_valid(form)
+
+
+@login_required
+def dashboard(request):
+    pigeons = Paginator(Pigeon.objects.filter(owner=request.user).order_by("-created_at"), 20)
+    page = pigeons.get_page(request.GET.get("p"))
+    uploads = PedigreeUpload.objects.filter(user=request.user).exclude(status=PedigreeUpload.Status.SAVED)[:5]
+    notices = Dispute.objects.filter(notify=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
+    my_disputes = Dispute.objects.filter(upload__user=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
+    return render(request, "web/dashboard.html", {
+        "page": page, "uploads": uploads, "notices": notices, "my_disputes": my_disputes,
+        "strike_limit": User.STRIKE_LIMIT,
+    })
+
+
+@login_required
+def accept_policies(request):
+    pending = pending_for(request.user)
+    next_url = _safe_next(request, reverse("web:dashboard"))
+    if not pending:
+        return redirect(next_url)
+    if request.method == "POST":
+        if request.POST.get("accept") != "on":
+            messages.error(request, _("Marca la casilla para continuar."))
+        else:
+            ip_addr, agent = _client_meta(request)
+            for policy in pending:
+                accept(request.user, policy, ip=ip_addr, user_agent=agent)
+            messages.success(request, _("Gracias. Tu aceptación quedó registrada."))
+            return redirect(next_url)
+    lang = request.LANGUAGE_CODE
+    items = [{
+        "policy": p,
+        "title": p.title_en if lang == "en" else p.title_es,
+        "note": p.change_note_en if lang == "en" else p.change_note_es,
+    } for p in pending]
+    return render(request, "web/accept_policies.html", {
+        "items": items, "next": next_url, "has_terms": any(p.kind == PolicyVersion.Kind.TERMS for p in pending),
+    })
+
+
+# ---------------------------------------------------------------- subida de pedigrí
+def _upload_for(request, public_id):
+    upload = get_object_or_404(PedigreeUpload, public_id=public_id)
+    if upload.user_id != request.user.pk and not request.user.is_staff:
+        raise Http404
+    return upload
+
+
+def _blocked_reason(user):
+    if not user.can_upload:
+        return _("Tu cuenta está en revisión porque 3 pedigríes entraron en conflicto con registros verificados. "
+                 "No puedes subir más hasta que un administrador revise el caso. Te contactaremos y podrás dar tu "
+                 "versión y aportar pruebas; la revisión no tiene coste.")
+    return None
+
+
+@login_required
+@policies_accepted
+def upload_start(request):
+    blocked = _blocked_reason(request.user)
+    since = timezone.now() - timedelta(days=1)
+    reads_today = PedigreeUpload.objects.filter(user=request.user, ai_used=True, created_at__gte=since).count()
+    reads_left = max(0, settings.AI_READS_PER_USER_PER_DAY - reads_today)
+    form = PhotoForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and not blocked:
+        manual = "manual" in request.POST
+        if manual:
+            upload = PedigreeUpload.objects.create(user=request.user)
+            return redirect("web:upload_review", public_id=upload.public_id)
+        if reads_left <= 0:
+            messages.error(request, _("Llegaste al límite de lecturas con IA de hoy. Puedes rellenar el pedigrí a mano."))
+        elif form.is_valid():
+            try:
+                jpeg = images.prepare(form.cleaned_data["photo"])
+            except images.ImageError as exc:
+                form.add_error("photo", str(exc))
+            else:
+                upload = PedigreeUpload(user=request.user, ai_used=True)
+                upload.photo.save("pedigri.jpg", ContentFile(jpeg), save=False)
+                try:
+                    root, nodes, result = read_image(jpeg)
+                    upload.root, upload.nodes = root, nodes
+                    upload.ai_model = result.model
+                    upload.ai_input_tokens, upload.ai_output_tokens = result.input_tokens, result.output_tokens
+                    if not root.get("ring") and not nodes:
+                        messages.warning(request, _("No parece un pedigrí de paloma. Revisa la foto o rellénalo a mano."))
+                    else:
+                        messages.success(request, _("Pedigrí leído. Compara cada anilla con la foto antes de confirmar."))
+                except AIError as exc:
+                    upload.ai_error = str(exc)[:300]
+                    messages.warning(request, _("No se pudo leer la foto automáticamente. Rellena los datos a mano."))
+                upload.save()
+                return redirect("web:upload_review", public_id=upload.public_id)
+    return render(request, "web/upload_start.html", {"form": form, "blocked": blocked, "reads_left": reads_left})
+
+
+@login_required
+@policies_accepted
+def upload_review(request, public_id):
+    upload = _upload_for(request, public_id)
+    if upload.status == PedigreeUpload.Status.SAVED:
+        return redirect("web:pigeon", ring=upload.saved_pigeon.ring)
+    blocked = _blocked_reason(request.user)
+    root, nodes = upload.root or {}, upload.nodes or {}
+    initial = {"ring": root.get("ring", ""), "name": root.get("name", ""), "sex": root.get("sex", ""),
+               "year": root.get("year") or None}
+    for pos, node in nodes.items():
+        initial[f"ring_{pos}"] = node.get("ring", "")
+        initial[f"name_{pos}"] = node.get("name", "")
+    low = [p for p, n in nodes.items() if n.get("ring") and float(n.get("conf", 1)) < 0.8]
+    form = ReviewForm(request.POST or None, initial=initial, low_confidence=low)
+    if request.method == "POST" and not blocked and form.is_valid():
+        data = form.cleaned_data
+        ring = canonical(data["ring"])
+        problem = root_ring_problem(ring, request.user)
+        if problem:
+            form.add_error("ring", problem)
+        else:
+            new_nodes = {}
+            for pos in POSITIONS:
+                raw = (data.get(f"ring_{pos}") or "").strip()
+                if not raw:
+                    continue
+                previous = nodes.get(pos, {})
+                new_nodes[pos] = {
+                    "ring": canonical(raw),
+                    "raw": previous.get("raw") or raw,
+                    "name": (data.get(f"name_{pos}") or "").strip(),
+                    "conf": 1 if previous.get("ring") != raw else previous.get("conf", 1),
+                }
+            year = data.get("year")
+            if not year:
+                parsed = ring_country_year(ring)
+                year = parsed[1] if parsed else None
+            upload.root = {"ring": ring, "raw": root.get("raw", ""), "name": data.get("name", "").strip(),
+                           "sex": data.get("sex", ""), "year": str(year) if year else ""}
+            upload.nodes = new_nodes
+            upload.verification = verify_tree(upload.root, new_nodes, request.user)
+            upload.attested_at = timezone.now()
+            terms = PolicyVersion.current(PolicyVersion.Kind.TERMS)
+            upload.terms_version = terms.version if terms else None
+            upload.status = PedigreeUpload.Status.VERIFIED
+            upload.save()
+            return redirect("web:upload_result", public_id=upload.public_id)
+    return render(request, "web/upload_review.html", {"upload": upload, "form": form, "blocked": blocked})
+
+
+@login_required
+@policies_accepted
+def upload_result(request, public_id):
+    upload = _upload_for(request, public_id)
+    if upload.status == PedigreeUpload.Status.SAVED and upload.saved_pigeon:
+        return redirect("web:pigeon", ring=upload.saved_pigeon.ring)
+    if upload.status != PedigreeUpload.Status.VERIFIED:
+        return redirect("web:upload_review", public_id=upload.public_id)
+    if request.method == "POST":
+        try:
+            pigeon = save_upload(upload)
+        except SaveError as exc:
+            messages.error(request, str(exc))
+        else:
+            if upload.has_conflicts:
+                messages.warning(request, _("Pedigrí guardado. Los vínculos en disputa no cuentan hasta que se resuelvan."))
+            else:
+                messages.success(request, _("Pedigrí guardado y sellado en el registro."))
+            return redirect("web:pigeon", ring=pigeon.ring)
+    rows = []
+    for pos in sorted(upload.verification, key=lambda p: (len(p), p.replace("S", "0").replace("D", "1"))):
+        res = upload.verification[pos]
+        rows.append({
+            "pos": pos,
+            "label": position_label(pos),
+            "ring": res["ring"],
+            "name": res["label"] if res["label"] != res["ring"] else "",
+            "status": res["status"],
+            "status_label": status_label(res["status"]),
+            "explain": describe(res["explain"], res["explain_args"]) if res["explain"] else "",
+            "issues": [describe(code, args) for _kind, code, args in res["issues"]],
+            "info": [describe(code, args) for code, args in res["info"]],
+            "notified": bool(res["notify"]),
+        })
+    counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("auto", "pend", "new", "ring", "disp")}
+    return render(request, "web/upload_result.html", {"upload": upload, "rows": rows, "counts": counts,
+                                                      "strike_limit": User.STRIKE_LIMIT})
+
+
+@login_required
+def upload_photo(request, public_id):
+    upload = _upload_for(request, public_id)
+    if not upload.photo:
+        raise Http404
+    response = FileResponse(upload.photo.open("rb"), content_type="image/jpeg")
+    response["Cache-Control"] = "private, max-age=600"
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@login_required
+@require_POST
+def upload_discard(request, public_id):
+    upload = _upload_for(request, public_id)
+    if upload.status != PedigreeUpload.Status.SAVED:
+        upload.status = PedigreeUpload.Status.DISCARDED
+        upload.save(update_fields=["status"])
+    return redirect("web:dashboard")

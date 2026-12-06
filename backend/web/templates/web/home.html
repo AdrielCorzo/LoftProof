@@ -1,0 +1,29 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Inicio" %}{% endblock %}
+{% block main %}
+<section class="hero" style="margin-top:-24px">
+  <div class="wrap">
+    <h1>{% translate "El pedigrí de cada paloma, comprobado con lo que hace su familia en la carrera" %}</h1>
+    <p>{% translate "Sube la foto del pedigrí, la IA lee las anillas, tú confirmas y LoftProof lo verifica con lo que ya declararon otros criadores." %}</p>
+    <div class="row" style="margin-top:20px">
+      {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
+        <a class="btn ghost" href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
+      {% else %}
+        <a class="btn" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
+        <a class="btn ghost" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<div class="wrap">
+  <h2>{% translate "Cómo funciona" %}</h2>
+  <ol class="steps mid">
+    <li><b>{% translate "Sube la foto del pedigrí." %}</b> {% translate "La IA lee las anillas y las pasa al formato de LoftProof (país-año-número)." %}</li>
+    <li><b>{% translate "Revisa y confirma." %}</b> {% translate "Compara cada anilla con la foto, corrige lo que haga falta y declara que la información es verdadera." %}</li>
+    <li><b>{% translate "LoftProof verifica." %}</b> {% translate "Los vínculos que ya están probados se marcan solos; los que chocan con el registro abren una disputa y se avisa a los criadores." %}</li>
+    <li><b>{% translate "La familia suma puntos." %}</b> {% translate "La puntuación de 0 a 100 sale de los resultados de la paloma y de sus parientes en carreras y derbies." %}</li>
+  </ol>
+  <p class="mut small" style="margin-top:24px">{% translate "La verificación y la puntuación son estimaciones basadas en los datos disponibles: no garantizan la ascendencia, la salud ni el rendimiento de ninguna paloma." %}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Políticas actualizadas" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <h1>{% translate "Actualizamos nuestras políticas" %}</h1>
+  <ul class="list" style="margin-top:12px">{% for item in items %}
+    <li><a href="{% url 'web:policy' item.policy.kind %}" target="_blank" rel="noopener"><b>{{ item.title }}</b></a>
+      · {% blocktranslate with v=item.policy.version d=item.policy.effective_date|date:"DATE_FORMAT" %}versión {{ v }}, vigente desde {{ d }}{% endblocktranslate %}
+      {% if item.note %}<p class="small mut" style="margin:4px 0 0">{% translate "Qué cambió" %}: {{ item.note }}</p>{% endif %}</li>
+  {% endfor %}</ul>
+  <form method="post" class="card" style="margin-top:16px">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <label class="check"><input type="checkbox" name="accept">
+      <span>{% if has_terms %}{% translate "Leí los cambios y acepto los Términos de uso." %}{% else %}{% translate "Leí los cambios." %}{% endif %}</span></label>
+    <button class="btn full" type="submit">{% translate "Aceptar y continuar" %}</button>
+  </form>
+</div>
+{% endblock %}

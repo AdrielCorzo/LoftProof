@@ -1,0 +1,41 @@
+"""Preparar la foto del pedigrí antes de guardarla o enviarla a la IA.
+
+- Acepta JPEG, PNG y WebP.
+- Gira la imagen según la orientación de la cámara.
+- La reduce a 1.568 px de lado mayor: más grande no lee mejor y gasta más tokens.
+- Quita todos los metadatos (EXIF, ubicación GPS del palomar, modelo del teléfono).
+"""
+from io import BytesIO
+
+from django.conf import settings
+from django.utils.translation import gettext as _
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "MPO"}
+Image.MAX_IMAGE_PIXELS = 60_000_000  # frena imágenes gigantes o maliciosas
+
+
+class ImageError(ValueError):
+    pass
+
+
+def prepare(file_obj) -> bytes:
+    max_bytes = settings.PEDIGREE_MAX_UPLOAD_MB * 1024 * 1024
+    if getattr(file_obj, "size", 0) > max_bytes:
+        raise ImageError(_("La foto pesa más de %(mb)s MB.") % {"mb": settings.PEDIGREE_MAX_UPLOAD_MB})
+    try:
+        with Image.open(file_obj) as probe:
+            fmt = probe.format
+            probe.verify()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise ImageError(_("No se pudo abrir la imagen. Usa una foto JPG o PNG."))
+    if fmt not in ALLOWED_FORMATS:
+        raise ImageError(_("Formato no admitido. Usa una foto JPG, PNG o WebP."))
+    file_obj.seek(0)
+    with Image.open(file_obj) as img:
+        img = ImageOps.exif_transpose(img)
+        img = img.convert("RGB")
+        img.thumbnail((settings.PEDIGREE_IMAGE_MAX_SIDE, settings.PEDIGREE_IMAGE_MAX_SIDE))
+        out = BytesIO()
+        img.save(out, format="JPEG", quality=85, optimize=True)  # sin exif=…: se guarda sin metadatos
+    return out.getvalue()

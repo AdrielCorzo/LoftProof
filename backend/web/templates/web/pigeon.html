@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{{ pigeon.ring }}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <div class="pig-head">
+    <div>
+      <p class="mono mut" style="margin:0 0 4px">{{ pigeon.ring }}</p>
+      <h1>{{ pigeon.name|default:pigeon.ring }}</h1>
+      <p class="mut" style="margin-top:6px">{% if pigeon.sex %}{{ pigeon.get_sex_display }} · {% endif %}{% if pigeon.year %}{{ pigeon.year }} · {% endif %}{{ pigeon.owner_display }}</p>
+      <span class="chip {{ pigeon.link_status }}">{{ pigeon.get_link_status_display }}</span>
+      {% if open_disputes %}<span class="chip disp">{% blocktranslate count n=open_disputes %}{{ n }} disputa abierta{% plural %}{{ n }} disputas abiertas{% endblocktranslate %}</span>{% endif %}
+    </div>
+    <div style="min-width:220px">
+      <div class="score">{{ pigeon.score|floatformat:1 }}<small> / 100</small></div>
+      <div class="meter"><i style="width:{{ pigeon.score|floatformat:0 }}%"></i></div>
+      <p class="small mut" style="margin:0">{% translate "Puntuación familiar" %}</p>
+    </div>
+  </div>
+
+  <h2>{% translate "Árbol" %}</h2>
+  <div class="tree">
+    <div class="lvl">{% for p in parents %}{% include "web/_node.html" with node=p role=forloop.counter0 gen=1 %}{% endfor %}</div>
+    <div class="lvl">{% for p in grand %}{% include "web/_node.html" with node=p role=forloop.counter0 gen=2 %}{% endfor %}</div>
+  </div>
+
+  {% if children %}
+    <h2>{% translate "Hijos" %}</h2>
+    <div class="tree"><div class="lvl">{% for c in children %}{% include "web/_node.html" with node=c gen=0 %}{% endfor %}</div></div>
+  {% endif %}
+
+  <h2>{% translate "Resultados" %}</h2>
+  {% if results %}
+    <table><thead><tr><th>{% translate "Carrera" %}</th><th>{% translate "Fecha" %}</th><th style="text-align:right">{% translate "Puesto" %}</th></tr></thead>
+      <tbody>{% for r in results %}<tr><td>{{ r.race.name }}</td><td class="mono">{{ r.race.date|date:"SHORT_DATE_FORMAT" }}</td>
+        <td style="text-align:right" class="mono">{% if r.rank %}{{ r.rank }} / {{ r.race.field_size }}{% else %}{% translate "Perdida" %}{% endif %}</td></tr>{% endfor %}</tbody></table>
+  {% else %}
+    <p class="mut">{% translate "Sin resultados registrados todavía." %}</p>
+  {% endif %}
+  {% if pigeon.attested_at %}
+    <p class="small mut" style="margin-top:24px">{% blocktranslate with who=pigeon.owner_display d=pigeon.attested_at|date:"DATE_FORMAT" %}Pedigrí declarado como verdadero por {{ who }} el {{ d }}.{% endblocktranslate %}</p>
+  {% endif %}
+</div>
+{% endblock %}
