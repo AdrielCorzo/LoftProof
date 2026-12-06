@@ -39,6 +39,10 @@ def dashboard(request):
         n = Dispute.objects.filter(status=Dispute.Status.OPEN).count()
         todo.append({"n": n, "label": "Disputas abiertas", "hint": "Vínculos que chocan con el registro",
                      "url": _url("pedigrees_dispute_changelist", "?status__exact=open"), "alert": n > 0})
+        n = Dispute.objects.filter(status=Dispute.Status.OPEN, escalated_at__isnull=False).count()
+        todo.insert(0, {"n": n, "label": "Casos que piden tu revisión", "hint": "Las partes no lo pudieron resolver",
+                        "url": _url("pedigrees_dispute_changelist", "?status__exact=open&escalated_at__isempty=0"),
+                        "alert": n > 0})
     if user.has_perm("accounts.view_user"):
         n = User.objects.filter(status=User.Status.REVIEW).count()
         todo.append({"n": n, "label": "Cuentas en revisión", "hint": "Detenidas por 3 pedigríes en conflicto",

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:38-0500\n"
+"POT-Creation-Date: 2026-12-06 17:49-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,6 +17,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Escribe un mensaje."
+msgstr "Write a message."
+
+msgid "El mensaje es demasiado largo (máximo 2.000 caracteres)."
+msgstr "The message is too long (2,000 characters maximum)."
+
+msgid "Este caso ya está cerrado."
+msgstr "This case is already closed."
+
+msgid "Esa acción no está disponible en este caso."
+msgstr "That action is not available in this case."
 
 #, python-format
 msgid "La foto pesa más de %(mb)s MB."
@@ -146,21 +158,32 @@ msgstr "Great-granddam"
 msgid "Conflicto con el registro"
 msgstr "Conflict with the record"
 
-#| msgctxt "verificación"
-#| msgid "Anilla dudosa"
 msgid "Anilla dudosa"
 msgstr "Doubtful ring"
 
 msgid "Abierta"
 msgstr "Open"
 
-#| msgid "Resultados"
 msgid "Resuelta"
 msgstr "Resolved"
 
-#| msgid "Vínculo"
 msgid "Vínculo rechazado"
 msgstr "Link rejected"
+
+msgid "Declaración retirada"
+msgstr "Declaration withdrawn"
+
+msgid "Anilla corregida"
+msgstr "Ring corrected"
+
+msgid "Vínculo declarado aceptado"
+msgstr "Declared link accepted"
+
+msgid "Vínculo declarado rechazado"
+msgstr "Declared link rejected"
+
+msgid "Cerrada sin cambios"
+msgstr "Closed without changes"
 
 msgid ""
 "Esa anilla ya está registrada por otro palomar. Si es tuya, abre una disputa"
@@ -185,20 +208,26 @@ msgstr "Cock"
 msgid "Hembra"
 msgstr "Hen"
 
-#| msgctxt "verificación"
-#| msgid "Verificado"
 msgid "Verificada"
 msgstr "Verified"
 
-#| msgctxt "verificación"
-#| msgid "Sin prueba todavía"
 msgid "Sin prueba todavía"
 msgstr "No evidence yet"
 
-#| msgctxt "verificación"
-#| msgid "En disputa"
 msgid "En disputa"
 msgstr "Disputed"
+
+msgid "Model name"
+msgstr ""
+
+msgid "Add link"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "You don’t have permission to view or edit anything."
+msgstr ""
 
 msgid "Estados Unidos"
 msgstr "United States"
@@ -339,11 +368,9 @@ msgstr "Enter at least the sire or the dam."
 msgid "Todo"
 msgstr "Everything"
 
-#| msgid "Paloma principal"
 msgid "Palomar"
 msgstr "Loft"
 
-#| msgid "Puntuación familiar"
 msgid "Puntuación"
 msgstr "Score"
 
@@ -358,7 +385,6 @@ msgstr "Loft: %(v)s"
 msgid "Puntuación ≥ %(v)s"
 msgstr "Score ≥ %(v)s"
 
-#| msgid "Resultados"
 msgid "Con resultados"
 msgstr "With results"
 
@@ -369,11 +395,9 @@ msgstr "Search in: %(v)s"
 msgid "Sin declarar"
 msgstr "Not declared"
 
-#| msgid "Mis palomas"
 msgid "Buscar palomas"
 msgstr "Search pigeons"
 
-#| msgid "Nombre del palomar"
 msgid "Anilla, nombre o palomar"
 msgstr "Ring, name or loft"
 
@@ -399,14 +423,12 @@ msgstr "Any"
 msgid "Estado del vínculo"
 msgstr "Link status"
 
-#| msgid "Puntuación familiar"
 msgid "Puntuación mínima"
 msgstr "Minimum score"
 
 msgid "Ordenar por"
 msgstr "Sort by"
 
-#| msgid "Resultados"
 msgid "Solo con resultados"
 msgstr "Only with results"
 
@@ -486,6 +508,76 @@ msgstr "Privacy Policy"
 msgid "Fuentes de datos y verificación"
 msgstr "Data Sources and Verification"
 
+msgid "Caso"
+msgstr "Case"
+
+msgid "En revisión por LoftProof"
+msgstr "Under review by LoftProof"
+
+msgid "ADN solicitado"
+msgstr "DNA requested"
+
+#| msgid "Sin declarar"
+msgid "anilla declarada"
+msgstr "declared ring"
+
+msgid "Partes"
+msgstr "Parties"
+
+msgid "Conversación"
+msgstr "Conversation"
+
+msgid "Todavía no hay mensajes. Explica tu versión y qué pruebas tienes."
+msgstr "No messages yet. Explain your side and what evidence you have."
+
+msgid "Tu mensaje"
+msgstr "Your message"
+
+msgid ""
+"Qué sabes del vínculo y qué pruebas tienes: factura, traspaso de anilla, "
+"declaración…"
+msgstr ""
+"What you know about the link and what evidence you have: invoice, ring "
+"transfer, declaration…"
+
+msgid "Enviar"
+msgstr "Send"
+
+msgid "Qué puedes hacer"
+msgstr "What you can do"
+
+#, python-format
+msgid "Confirmar que la anilla correcta es %(typo)s"
+msgstr "Confirm the correct ring is %(typo)s"
+
+msgid "Retirar mi declaración"
+msgstr "Withdraw my declaration"
+
+msgid "Solicitar prueba de ADN"
+msgstr "Request a DNA test"
+
+msgid "Pedir que LoftProof lo revise"
+msgstr "Ask LoftProof to review it"
+
+msgid "Aceptar el vínculo declarado"
+msgstr "Accept the declared link"
+
+msgid "Rechazar el vínculo declarado"
+msgstr "Reject the declared link"
+
+msgid "Cerrar sin cambios"
+msgstr "Close without changes"
+
+msgid "Resumen con IA"
+msgstr "AI summary"
+
+msgid ""
+"Los conflictos los decide el equipo de LoftProof con la evidencia "
+"disponible. Estar en disputa no significa que alguien mienta."
+msgstr ""
+"Conflicts are decided by the LoftProof team on the evidence available. Being"
+" disputed does not mean anyone is lying."
+
 msgid "Subir un pedigrí"
 msgstr "Upload a pedigree"
 
@@ -521,6 +613,9 @@ msgstr "Notices for you"
 #, python-format
 msgid "Alguien declaró %(ring)s como progenitor de"
 msgstr "Someone declared %(ring)s as a parent of"
+
+msgid "Abrir el caso"
+msgstr "Open the case"
 
 msgid "Tus vínculos en disputa"
 msgstr "Your disputed links"
@@ -691,13 +786,11 @@ msgid "Versión %(n)s · %(d)s"
 msgstr "Version %(n)s · %(d)s"
 
 #, python-format
-#| msgid "Mis palomas"
 msgid "%(n)s paloma"
 msgid_plural "%(n)s palomas"
 msgstr[0] "%(n)s pigeon"
 msgstr[1] "%(n)s pigeons"
 
-#| msgid "Resultados"
 msgid "Sin resultados"
 msgstr "No results"
 
@@ -930,6 +1023,24 @@ msgstr "Pedigree saved. Disputed links do not count until they are resolved."
 
 msgid "Pedigrí guardado y sellado en el registro."
 msgstr "Pedigree saved and sealed in the ledger."
+
+msgid "Demasiados mensajes seguidos. Espera un rato."
+msgstr "Too many messages in a row. Wait a while."
+
+msgid "No se pudo generar el resumen ahora."
+msgstr "The summary could not be generated right now."
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Resumen con IA (solo equipo)"
+msgstr "AI summary (team only)"
+
+#~ msgid "declarado"
+#~ msgstr "declared"
 
 #~ msgid "Puntos"
 #~ msgstr "Points"

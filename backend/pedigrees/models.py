@@ -67,6 +67,13 @@ class Dispute(models.Model):
         RESOLVED = "resolved", _("Resuelta")
         REJECTED = "rejected", _("Vínculo rechazado")
 
+    class Outcome(models.TextChoices):
+        WITHDRAWN = "withdrawn", _("Declaración retirada")
+        CORRECTED = "corrected", _("Anilla corregida")
+        APPLIED = "applied", _("Vínculo declarado aceptado")
+        REJECTED = "rejected", _("Vínculo declarado rechazado")
+        CLOSED = "closed", _("Cerrada sin cambios")
+
     upload = models.ForeignKey(PedigreeUpload, on_delete=models.CASCADE, related_name="disputes", verbose_name="subida")
     pigeon = models.ForeignKey(
         "pigeons.Pigeon", on_delete=models.CASCADE, related_name="disputes", verbose_name="paloma (hija)"
@@ -79,6 +86,9 @@ class Dispute(models.Model):
                                     verbose_name="avisar a")
     notify_labels = models.JSONField("palomares avisados", default=list, blank=True)
     status = models.CharField("estado", max_length=10, choices=Status.choices, default=Status.OPEN, db_index=True)
+    outcome = models.CharField("cómo se cerró", max_length=12, choices=Outcome.choices, blank=True)
+    escalated_at = models.DateTimeField("pasó al administrador", null=True, blank=True, db_index=True)
+    dna_requested_at = models.DateTimeField("prueba de ADN solicitada", null=True, blank=True)
     created_at = models.DateTimeField("abierta", auto_now_add=True)
     resolved_at = models.DateTimeField("resuelta", null=True, blank=True)
 
@@ -89,3 +99,29 @@ class Dispute(models.Model):
 
     def __str__(self):
         return f"{self.pigeon.ring} · {self.position} · {self.get_kind_display()}"
+
+
+class DisputeMessage(models.Model):
+    """Mensaje del chat de un caso. Lo ven las partes y el equipo; los internos, solo el equipo."""
+
+    class Kind(models.TextChoices):
+        USER = "user", "Parte"
+        STAFF = "staff", "LoftProof"
+        SYSTEM = "system", "Sistema"
+        AI = "ai", "Resumen con IA"
+
+    dispute = models.ForeignKey(Dispute, on_delete=models.CASCADE, related_name="messages", verbose_name="disputa")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="+", verbose_name="autor")
+    kind = models.CharField("tipo", max_length=6, choices=Kind.choices, default=Kind.USER)
+    body = models.TextField("mensaje", max_length=2000)
+    staff_only = models.BooleanField("solo para el equipo", default=False)
+    created_at = models.DateTimeField("fecha", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "mensaje de caso"
+        verbose_name_plural = "mensajes de casos"
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.dispute_id} · {self.get_kind_display()}"

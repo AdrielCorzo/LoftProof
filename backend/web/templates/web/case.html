@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Caso" %} {{ dispute.pigeon.ring }}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <p class="small"><a href="{% url 'web:dashboard' %}">← {% translate "Mi cuenta" %}</a></p>
+  <h1>{% translate "Caso" %}: <a href="{% url 'web:pigeon' dispute.pigeon.ring %}">{{ dispute.pigeon.name|default:dispute.pigeon.ring }}</a></h1>
+  <p style="margin-top:8px"><span class="chip {{ dispute.kind }}">{{ dispute.get_kind_display }}</span>
+    <span class="chip {% if dispute.status == 'open' %}pend{% else %}ok{% endif %}">{{ dispute.get_status_display }}{% if dispute.outcome %} · {{ dispute.get_outcome_display }}{% endif %}</span>
+    {% if dispute.escalated_at and dispute.status == 'open' %}<span class="chip pend">{% translate "En revisión por LoftProof" %}</span>{% endif %}
+    {% if dispute.dna_requested_at %}<span class="chip pend">{% translate "ADN solicitado" %}</span>{% endif %}</p>
+
+  <div class="card" style="margin-top:14px">
+    <p style="margin:0"><b>{{ position }}</b> · {% translate "anilla declarada" %}: <span class="mono">{{ dispute.declared_ring }}</span></p>
+    {% for i in issues %}<p class="small" style="margin:6px 0 0">{{ i }}</p>{% endfor %}
+    <p class="small mut" style="margin:8px 0 0">{% translate "Partes" %}: {{ parties|join:", " }}</p>
+  </div>
+
+  <h2>{% translate "Conversación" %}</h2>
+  <div class="thread">
+    {% for r in rows %}
+      <div class="msg {{ r.m.kind }}{% if r.mine %} mine{% endif %}">
+        <b>{{ r.who }}</b> <span class="mut small">{{ r.m.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+        <p>{{ r.m.body|linebreaksbr }}</p>
+      </div>
+    {% empty %}<p class="mut">{% translate "Todavía no hay mensajes. Explica tu versión y qué pruebas tienes." %}</p>{% endfor %}
+  </div>
+
+  {% if dispute.status == 'open' or role == 'staff' %}
+  <form method="post" class="card" style="margin-top:14px">
+    {% csrf_token %}<input type="hidden" name="action" value="message">
+    <label class="field"><span>{% translate "Tu mensaje" %}</span>
+      <textarea name="body" rows="3" maxlength="2000" required placeholder="{% translate 'Qué sabes del vínculo y qué pruebas tienes: factura, traspaso de anilla, declaración…' %}"></textarea></label>
+    <button class="btn" type="submit">{% translate "Enviar" %}</button>
+  </form>
+  {% endif %}
+
+  {% if actions %}
+  <h2>{% translate "Qué puedes hacer" %}</h2>
+  <div class="acts">
+    {% if "confirm_typo" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm_typo"><button class="btn" type="submit">{% blocktranslate %}Confirmar que la anilla correcta es {{ typo }}{% endblocktranslate %}</button></form>{% endif %}
+    {% if "withdraw" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><button class="btn ghost" type="submit">{% translate "Retirar mi declaración" %}</button></form>{% endif %}
+    {% if "dna" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="dna"><button class="btn ghost" type="submit">{% translate "Solicitar prueba de ADN" %}</button></form>{% endif %}
+    {% if "escalate" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="escalate"><button class="btn ghost" type="submit">{% translate "Pedir que LoftProof lo revise" %}</button></form>{% endif %}
+    {% if "apply" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="apply"><button class="btn" type="submit">{% translate "Aceptar el vínculo declarado" %}</button></form>{% endif %}
+    {% if "reject" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="reject"><button class="btn ghost" type="submit">{% translate "Rechazar el vínculo declarado" %}</button></form>{% endif %}
+    {% if "close" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="close"><button class="btn ghost" type="submit">{% translate "Cerrar sin cambios" %}</button></form>{% endif %}
+    {% if "summary" in actions %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="summary"><button class="btn ghost" type="submit">{% translate "Resumen con IA" %}</button></form>{% endif %}
+  </div>
+  <p class="small mut" style="margin-top:10px">{% translate "Los conflictos los decide el equipo de LoftProof con la evidencia disponible. Estar en disputa no significa que alguien mienta." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

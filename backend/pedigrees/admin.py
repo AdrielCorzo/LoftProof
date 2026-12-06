@@ -31,13 +31,23 @@ class PedigreeUploadAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
 @admin.register(Dispute)
 class DisputeAdmin(LedgerAdminMixin, admin.ModelAdmin):
-    list_display = ("created_at", "pigeon", "position", "declared_ring", "kind", "status")
-    list_filter = ("status", "kind")
+    list_display = ("created_at", "pigeon", "position", "declared_ring", "kind", "status", "escalated", "case_link")
+    list_filter = ("status", "kind", ("escalated_at", admin.EmptyFieldListFilter))
     search_fields = ("=pigeon__ring", "=declared_ring")
     list_select_related = ("pigeon",)
     autocomplete_fields = ("pigeon", "notify")
-    readonly_fields = ("upload", "created_at", "issues", "notify_labels")
+    readonly_fields = ("upload", "created_at", "issues", "notify_labels", "case_link")
     actions = ("mark_resolved", "mark_rejected")
+
+    @admin.display(description="pidieron revisión", boolean=True)
+    def escalated(self, obj):
+        return obj.escalated_at is not None
+
+    @admin.display(description="caso")
+    def case_link(self, obj):
+        if not obj.pk:
+            return "—"
+        return format_html('<a href="/caso/{}/">Abrir chat y decidir</a>', obj.pk)
 
     def _close(self, request, queryset, status):
         from django.utils import timezone

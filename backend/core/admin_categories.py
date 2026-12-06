@@ -27,10 +27,9 @@ CATEGORIES = (
         key="revision", title="Revisión", icon="📥",
         description="Lo que espera una decisión tuya.",
         models=(
-            ("pedigrees.Dispute", "Vínculos en conflicto y anillas dudosas por resolver."),
+            ("pedigrees.Dispute", "Vínculos en conflicto y anillas dudosas. Cada uno abre su chat con las partes."),
             ("pedigrees.PedigreeUpload", "Cada pedigrí subido: foto, lectura de la IA y tokens gastados."),
         ),
-        soon=("Chat de casos con los criadores", "Resumen del caso con IA"),
     ),
     Category(
         key="palomas", title="Palomas y pedigríes", icon="🕊️",

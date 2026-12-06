@@ -156,3 +156,12 @@ details.filters[open] summary{border-color:var(--teal);color:var(--teal)}
 .pill{background:var(--teal);color:#fff;font-weight:800;border-radius:99px;padding:1px 10px;font-size:14px;font-variant-numeric:tabular-nums}
 .sr .t .mono{display:block;white-space:normal;overflow-wrap:anywhere;font-size:14px}
 @media(max-width:480px){.nav{gap:0 10px}.nav a,.nav button{font-size:15px}.lang button{padding:6px 9px}.brand small{display:none}}
+
+/* Casos */
+.thread{display:grid;gap:10px}
+.msg{max-width:88%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);overflow-wrap:anywhere}
+.msg p{margin:4px 0 0}.msg.mine{justify-self:end;background:color-mix(in srgb,var(--teal) 12%,var(--bg));border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}
+.msg.system{max-width:100%;background:none;border-style:dashed;font-size:14px;color:var(--mut)}
+.msg.ai{max-width:100%;border-style:dashed;border-color:var(--amb)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px;margin-left:6px}

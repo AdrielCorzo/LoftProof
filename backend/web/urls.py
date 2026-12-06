@@ -20,5 +20,6 @@ urlpatterns = [
     path("pedigri/<uuid:public_id>/resultado/", views.upload_result, name="upload_result"),
     path("pedigri/<uuid:public_id>/foto/", views.upload_photo, name="upload_photo"),
     path("pedigri/<uuid:public_id>/descartar/", views.upload_discard, name="upload_discard"),
+    path("caso/<int:pk>/", views.case_detail, name="case"),
     path("paloma/<str:ring>/", views.pigeon_detail, name="pigeon"),
 ]

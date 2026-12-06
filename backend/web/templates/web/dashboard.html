@@ -34,7 +34,7 @@
       <li><span class="chip {{ d.kind }}">{{ d.get_kind_display }}</span>
         {% blocktranslate trimmed with ring=d.declared_ring %}Alguien declaró {{ ring }} como progenitor de{% endblocktranslate %}
         <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring }}</a>.
-        <span class="mut small">{{ d.created_at|date:"SHORT_DATE_FORMAT" }}</span></li>
+        <a class="btn ghost small" href="{% url 'web:case' d.pk %}">{% translate "Abrir el caso" %}</a></li>
     {% endfor %}</ul>
   {% endif %}
 
@@ -42,7 +42,8 @@
     <h2>{% translate "Tus vínculos en disputa" %}</h2>
     <ul class="list">{% for d in my_disputes %}
       <li><span class="chip {{ d.kind }}">{{ d.get_kind_display }}</span>
-        <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring }}</a> · {{ d.declared_ring }}</li>
+        <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring }}</a> · {{ d.declared_ring }}
+        <a class="btn ghost small" href="{% url 'web:case' d.pk %}">{% translate "Abrir el caso" %}</a></li>
     {% endfor %}</ul>
   {% endif %}
 

@@ -22,7 +22,7 @@ from core.ai import AIError
 from ledger.services import append
 from legal.models import PolicyVersion
 from legal.services import accept, pending_for
-from pedigrees import images
+from pedigrees import cases, images
 from pedigrees.messages import describe, position_label, status_label
 from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
 from pedigrees.reader import read_image
@@ -381,6 +381,50 @@ def upload_result(request, public_id):
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("auto", "pend", "new", "ring", "disp")}
     return render(request, "web/upload_result.html", {"upload": upload, "rows": rows, "counts": counts,
                                                       "strike_limit": User.STRIKE_LIMIT})
+
+
+@login_required
+def case_detail(request, pk):
+    dispute = get_object_or_404(Dispute.objects.select_related("pigeon", "upload__user"), pk=pk)
+    role = cases.role_of(dispute, request.user)
+    if role is None:
+        raise Http404
+    if request.method == "POST":
+        action = request.POST.get("action", "message")
+        ident = str(request.user.pk)
+        try:
+            if throttle.is_blocked("case", ident, 30):
+                raise cases.CaseError(_("Demasiados mensajes seguidos. Espera un rato."))
+            throttle.hit("case", ident, 3600)
+            if action == "message":
+                cases.post_message(dispute, request.user, role, request.POST.get("body"))
+            elif action == "summary" and role == "staff":
+                cases.ai_summary(dispute, request.user)
+            else:
+                cases.do_action(dispute, request.user, action)
+        except cases.CaseError as exc:
+            messages.error(request, str(exc))
+        except AIError:
+            messages.error(request, _("No se pudo generar el resumen ahora."))
+        return redirect("web:case", pk=dispute.pk)
+    thread = dispute.messages.select_related("author")
+    if role != "staff":
+        thread = thread.filter(staff_only=False)
+    rows = []
+    for m in thread:
+        if m.kind == "user":
+            who = _("Tú") if m.author_id == request.user.pk else (m.author.display_name if m.author else "—")
+        else:
+            who = {"staff": "LoftProof", "system": _("Sistema"), "ai": _("Resumen con IA (solo equipo)")}[m.kind]
+        rows.append({"m": m, "who": who, "mine": m.author_id == request.user.pk and m.kind in ("user", "staff")})
+    return render(request, "web/case.html", {
+        "dispute": dispute, "role": role, "rows": rows,
+        "actions": cases.allowed_actions(dispute, role),
+        "position": position_label(dispute.position),
+        "issues": [describe(code, args) for _k, code, args in dispute.issues],
+        "typo": cases.typo_suggestion(dispute),
+        "parties": [dispute.upload.user.display_name] + list(dispute.notify_labels),
+    })
 
 
 @login_required
