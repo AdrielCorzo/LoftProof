@@ -7,13 +7,8 @@
       <h1>{{ user.display_name }}</h1>
       <p class="mut" style="margin-top:6px">{{ user.email }}</p>
     </div>
-    <a class="btn" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
+    <a class="btn ghost" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
   </div>
-
-  <section class="card" style="margin-top:18px" aria-labelledby="buscar-h">
-    <h2 id="buscar-h" style="margin-top:0">{% translate "Buscar palomas" %}</h2>
-    {% include "web/_search_form.html" with compact=True %}
-  </section>
 
   {% if not user.can_upload %}
     <div class="card" style="margin-top:16px;border-color:var(--red)">
@@ -27,6 +22,44 @@
       Tienes {{ n }} pedigríes con conflictos. Con {{ limit }} la cuenta pasa a revisión.
     {% endblocktranslate %}</p>
   {% endif %}
+
+  <section aria-labelledby="anios-h">
+    <div class="row" style="justify-content:space-between;margin-top:22px">
+      <h2 id="anios-h" style="margin:0">{% translate "Mi palomar por años" %}</h2>
+      <a href="{% url 'web:seasons' %}">{% translate "Todos los años" %}</a>
+    </div>
+    <p class="mut small" style="margin-top:6px">{% translate "Cada año guarda tus parejas numeradas con sus pichones, todas tus palomas y las demás. Lo puedes subir por foto." %}</p>
+    <div class="years">
+      {% for s in seasons %}
+        <a class="yr" href="{% url 'web:season' s.year %}">
+          <b>{{ s.year }}</b>
+          <span>{% blocktranslate count n=s.n_pairs %}{{ n }} pareja{% plural %}{{ n }} parejas{% endblocktranslate %}</span>
+          <span>{% blocktranslate count n=s.n_young %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</span>
+          <span>{% blocktranslate count n=s.n_birds %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}</span>
+        </a>
+      {% endfor %}
+      {% if not has_this_year %}
+        <form class="yr new" method="post" action="{% url 'web:seasons' %}">{% csrf_token %}
+          <input type="hidden" name="year" value="{{ this_year }}">
+          <button type="submit"><b>+ {{ this_year }}</b><span>{% translate "Empezar este año" %}</span></button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:22px" aria-labelledby="buscar-h">
+    <h2 id="buscar-h" style="margin-top:0">{% translate "Buscar palomas" %}</h2>
+    <p class="small mut" style="margin-top:-4px">{% blocktranslate trimmed count n=n_mine %}
+      {{ n }} paloma ha sido tuya. Búscala para ver todo sobre ella y añadirle notas.
+    {% plural %}
+      {{ n }} palomas han sido tuyas. Búscalas para ver todo sobre ellas y añadirles notas.
+    {% endblocktranslate %}</p>
+    {% include "web/_search_form.html" with compact=True %}
+    {% if recent %}
+      <p class="gen">{% translate "Añadidas hace poco" %}</p>
+      <div class="sres" style="margin-top:0">{% for p in recent %}{% include "web/_pigeon_item.html" %}{% endfor %}</div>
+    {% endif %}
+  </section>
 
   {% if notices %}
     <h2>{% translate "Avisos para ti" %}</h2>
@@ -49,7 +82,7 @@
 
   {% if uploads %}
     <h2>{% translate "Pedigríes sin terminar" %}</h2>
-    <ul class="list">{% for u in uploads %}{% if u.status != "discarded" %}
+    <ul class="list">{% for u in uploads %}
       <li class="row" style="justify-content:space-between">
         <span>{{ u.root.ring|default:_("Sin anilla todavía") }} · <span class="mut small">{{ u.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
         <span class="row">
@@ -57,19 +90,7 @@
           <form method="post" action="{% url 'web:upload_discard' u.public_id %}">{% csrf_token %}<button class="lnk" type="submit">{% translate "Descartar" %}</button></form>
         </span>
       </li>
-    {% endif %}{% endfor %}</ul>
-  {% endif %}
-
-  <h2>{% translate "Mis palomas" %}</h2>
-  {% if page.object_list %}
-    <div class="sres">{% for p in page.object_list %}{% include "web/_pigeon_item.html" %}{% endfor %}</div>
-    {% if page.has_other_pages %}<div class="pager">
-      {% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">← {% translate "Anterior" %}</a>{% endif %}
-      <span class="mut small">{% blocktranslate with n=page.number total=page.paginator.num_pages %}Página {{ n }} de {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a href="?p={{ page.next_page_number }}">{% translate "Siguiente" %} →</a>{% endif %}
-    </div>{% endif %}
-  {% else %}
-    <p class="mut">{% translate "Todavía no tienes palomas registradas. Empieza subiendo el pedigrí de una." %}</p>
+    {% endfor %}</ul>
   {% endif %}
 </div>
 {% endblock %}

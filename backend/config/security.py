@@ -28,6 +28,18 @@ BAD_IMAGES_BLOCK_MINUTES = env_int("BAD_IMAGES_BLOCK_MINUTES", 60)    # …bloqu
 UPLOAD_BLOCKS_BEFORE_REVIEW = env_int("UPLOAD_BLOCKS_BEFORE_REVIEW", 3)  # con tantos bloqueos, la cuenta pasa a revisión
 PEDIGREE_CONFLICTS_BEFORE_REVIEW = 3                                  # pedigríes en conflicto → cuenta a revisión
 
+# --- Palomar por años: fotos de registros ------------------------------- loft/quality.py, loft/reader.py
+# Antes de gastar IA se descartan las fotos que seguro no se leen. Comparten el límite diario de IA.
+LOFT_PHOTO_MIN_SIDE = env_int("LOFT_PHOTO_MIN_SIDE", 700)             # px del lado mayor
+LOFT_PHOTO_MIN_BRIGHTNESS = env_int("LOFT_PHOTO_MIN_BRIGHTNESS", 40)  # 0 = negro, 255 = blanco
+LOFT_PHOTO_MIN_SHARPNESS = env_int("LOFT_PHOTO_MIN_SHARPNESS", 120)   # nitidez de la zona más nítida
+
+# --- Importación de resultados (scraping) ------------------------------- races/fetch.py, races/ingest.py
+SCRAPER_USER_AGENT = env("SCRAPER_USER_AGENT", "LoftProofBot/1.0 (+https://loftproof.cloud/politicas/sources/)")
+SCRAPER_TIMEOUT_SECONDS = env_int("SCRAPER_TIMEOUT_SECONDS", 20)
+SCRAPER_MAX_MB = env_int("SCRAPER_MAX_MB", 5)
+SCRAPER_JOBS_PER_RUN = env_int("SCRAPER_JOBS_PER_RUN", 5)              # páginas por ejecución del temporizador
+
 # --- Disputas ----------------------------------------------------------- pedigrees/cases.py
 DISPUTE_STAFF_AFTER_DAYS = env_int("DISPUTE_STAFF_AFTER_DAYS", 90)    # LoftProof decide tras 3 meses sin acuerdo
 CASE_MESSAGES_PER_HOUR = env_int("CASE_MESSAGES_PER_HOUR", 30)

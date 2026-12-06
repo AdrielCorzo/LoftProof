@@ -38,6 +38,8 @@ class Race(models.Model):
     )
     source_url = models.URLField("página de resultados", blank=True)
     organizer = models.CharField("organizador", max_length=160, blank=True)
+    source = models.ForeignKey("ResultSource", on_delete=models.SET_NULL, null=True, blank=True, related_name="races",
+                               verbose_name="fuente de resultados")
     created_at = models.DateTimeField("creada", auto_now_add=True)
     updated_at = models.DateTimeField("modificada", auto_now=True)
 
@@ -84,3 +86,80 @@ class Result(models.Model):
     def clean(self):
         if self.rank and self.race_id and self.rank > self.race.field_size:
             raise ValidationError({"rank": f"El puesto no puede superar las {self.race.field_size} palomas de la carrera."})
+
+
+class ResultSource(models.Model):
+    """Una web de resultados que LoftProof puede leer. Empieza desactivada: se activa al confirmar el permiso."""
+
+    class Adapter(models.TextChoices):
+        HTML_TABLE = "html_table", "Tabla en una página web"
+        CSV = "csv", "Archivo CSV"
+
+    name = models.CharField("nombre", max_length=160)
+    base_url = models.URLField("web", help_text="Solo se leen páginas de este mismo dominio.")
+    permission = models.CharField("permiso", max_length=12, choices=Race.Permission.choices,
+                                  default=Race.Permission.NOT_ALLOWED,
+                                  help_text="Con «No lo permite» no se importa nada (Fuentes de datos, apartado 2).")
+    permission_note = models.TextField("de dónde sale el permiso", blank=True,
+                                       help_text="Enlace a los términos de la web, email del organizador, acuerdo…")
+    adapter = models.CharField("formato", max_length=12, choices=Adapter.choices, default=Adapter.HTML_TABLE)
+    config = models.JSONField(
+        "columnas", default=dict, blank=True,
+        help_text='Opcional. Si no se indica, se detectan solas. Ejemplo: {"table": 0, "columns": '
+                  '{"rank": 0, "loft": 1, "ring": 3, "name": 4}}',
+    )
+    enabled = models.BooleanField("activa", default=False)
+    robots_allowed = models.BooleanField("robots.txt lo permite", null=True, blank=True)
+    robots_checked_at = models.DateTimeField("robots.txt revisado", null=True, blank=True)
+    created_at = models.DateTimeField("creada", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "fuente de resultados"
+        verbose_name_plural = "fuentes de resultados"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class ImportJob(models.Model):
+    """Una página de resultados para importar. Se crea en el panel y la procesa el temporizador."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "En cola"
+        RUNNING = "running", "Importando"
+        DONE = "done", "Importada"
+        FAILED = "failed", "Error"
+        BLOCKED = "blocked", "Bloqueada (permiso o robots.txt)"
+
+    source = models.ForeignKey(ResultSource, on_delete=models.PROTECT, related_name="jobs", verbose_name="fuente")
+    url = models.URLField("página de resultados", max_length=500)
+    race_name = models.CharField("nombre de la carrera", max_length=200)
+    race_date = models.DateField("fecha de la carrera")
+    tier = models.CharField("tipo", max_length=10, choices=Race.Tier.choices, default=Race.Tier.CLUB)
+    country = models.CharField("país", max_length=2)
+    field_size = models.PositiveIntegerField("palomas en la carrera", null=True, blank=True,
+                                             help_text="Vacío: el número de filas leídas.")
+    organizer = models.CharField("organizador", max_length=160, blank=True)
+    status = models.CharField("estado", max_length=8, choices=Status.choices, default=Status.QUEUED, db_index=True)
+    stats = models.JSONField("resumen", default=dict, blank=True)
+    error = models.CharField("error", max_length=500, blank=True)
+    race = models.ForeignKey(Race, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                             verbose_name="carrera creada")
+    created_by = models.ForeignKey("accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                                   verbose_name="creada por")
+    created_at = models.DateTimeField("creada", auto_now_add=True)
+    started_at = models.DateTimeField("empezó", null=True, blank=True)
+    finished_at = models.DateTimeField("terminó", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "importación de resultados"
+        verbose_name_plural = "importaciones de resultados"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.race_name} ({self.race_date:%Y-%m-%d})"
+
+    def save(self, *args, **kwargs):
+        self.country = (self.country or "").strip().upper()
+        super().save(*args, **kwargs)

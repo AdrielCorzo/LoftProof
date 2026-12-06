@@ -1,0 +1,40 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Subir registros por foto" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <p class="small"><a href="{% url 'web:season' season.year %}">← {{ season.year }}</a></p>
+  <h1>{% blocktranslate with y=season.year %}Subir registros de {{ y }} por foto{% endblocktranslate %}</h1>
+  {% if blocked %}
+    <div class="card" style="margin-top:16px;border-color:var(--red)"><p style="margin:0">{{ blocked }}</p></div>
+  {% else %}
+  <p class="mut">{% translate "Sirve una foto de tu libreta, de las tarjetas de nido o de una lista de anillas: parejas con su número, sus pichones u otras palomas." %}</p>
+  <ul class="small mut tips">
+    <li>{% translate "Hoja entera, recta y de cerca, con buena luz y sin flash." %}</li>
+    <li>{% translate "Si la foto no se ve bien, te pediremos otra antes de leerla." %}</li>
+    <li>{% translate "La IA solo copia lo que está escrito. Lo que no se lea claro queda en blanco para que lo completes tú." %}</li>
+  </ul>
+
+  {% if problem %}
+    <div class="card" role="alert" style="margin-top:14px;border-color:var(--amb)">
+      <b>{% translate "Sube otra foto" %}</b>
+      <p style="margin:6px 0 0">{{ problem_tip }}</p>
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="card" style="margin-top:16px">
+    {% csrf_token %}
+    {% include "web/_field.html" with field=form.photo %}
+    <p class="small mut">{% blocktranslate trimmed count n=reads_left %}
+      Te queda {{ n }} lectura con IA hoy.
+    {% plural %}
+      Te quedan {{ n }} lecturas con IA hoy.
+    {% endblocktranslate %}
+    {% translate "Las fotos borrosas u oscuras se rechazan sin gastar lecturas." %}
+    {% translate "La foto se guarda reducida y sin datos de ubicación." %}</p>
+    <button class="btn full" type="submit" {% if not reads_left %}disabled{% endif %}>{% translate "Leer la foto" %}</button>
+    <p class="small mut" style="margin:10px 0 0">{% translate "Puede tardar unos segundos." %}</p>
+  </form>
+  <p style="margin-top:14px"><a class="btn ghost full" href="{% url 'web:season' season.year %}">{% translate "Añadir a mano, sin foto" %}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

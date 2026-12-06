@@ -222,9 +222,36 @@ AccuracySec=10s
 [Install]
 WantedBy=timers.target
 EOF
+# Importación de resultados: un temporizador procesa la cola cada 5 minutos.
+cat > /etc/systemd/system/loftproof-import.service <<EOF
+[Unit]
+Description=LoftProof: importar resultados en cola
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py procesar_importaciones
+TimeoutStartSec=30min
+EOF
+cat > /etc/systemd/system/loftproof-import.timer <<EOF
+[Unit]
+Description=LoftProof: importar resultados cada 5 minutos
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
 systemctl enable loftproof >/dev/null
 systemctl enable --now loftproof-mail.timer >/dev/null
+systemctl enable --now loftproof-import.timer >/dev/null
 systemctl restart loftproof
 
 # ---------------------------------------------------------------------------

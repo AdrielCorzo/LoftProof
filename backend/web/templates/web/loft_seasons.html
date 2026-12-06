@@ -1,0 +1,35 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Mi palomar por años" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <p class="small"><a href="{% url 'web:dashboard' %}">← {% translate "Mi cuenta" %}</a></p>
+  <h1>{% translate "Mi palomar por años" %}</h1>
+  <p class="mut" style="margin-top:8px">{% translate "En cada año guardas tus parejas por número, los pichones de cada pareja, todas tus palomas y las demás (compradas, prestadas, de paso…)." %}</p>
+
+  <div class="years" style="margin-top:16px">
+    {% for s in seasons %}
+      <a class="yr" href="{% url 'web:season' s.year %}">
+        <b>{{ s.year }}</b>
+        <span>{% blocktranslate count n=s.n_pairs %}{{ n }} pareja{% plural %}{{ n }} parejas{% endblocktranslate %}</span>
+        <span>{% blocktranslate count n=s.n_young %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</span>
+        <span>{% blocktranslate count n=s.n_birds %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}</span>
+        {% if s.n_other %}<span>{% blocktranslate count n=s.n_other %}{{ n }} otra{% plural %}{{ n }} otras{% endblocktranslate %}</span>{% endif %}
+      </a>
+    {% empty %}
+      <p class="mut">{% translate "Todavía no tienes años. Crea el primero." %}</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="card row" style="margin-top:18px;align-items:flex-end" novalidate>
+    {% csrf_token %}
+    <div style="flex:1 1 160px">{% include "web/_field.html" with field=year_form.year %}</div>
+    <button class="btn" type="submit" style="margin-bottom:14px">{% translate "Abrir o crear el año" %}</button>
+  </form>
+
+  <h2>{% translate "Todas las palomas que han sido tuyas" %}</h2>
+  <div class="chips">
+    <a href="{% url 'web:search' %}?mias=1">{% translate "Todas" %} · {{ total }}</a>
+    {% for value, label, n in statuses %}<a href="{% url 'web:search' %}?mias=1&sit={{ value }}">{{ label }} · {{ n }}</a>{% endfor %}
+  </div>
+</div>
+{% endblock %}

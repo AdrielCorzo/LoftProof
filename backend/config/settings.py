@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "races",
     "legal",
     "pedigrees",
+    "loft",
     "notify",
     "web",
 ]

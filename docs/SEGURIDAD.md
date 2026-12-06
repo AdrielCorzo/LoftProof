@@ -29,6 +29,34 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 
 Las cuentas en revisión se ven en el panel: **Pendiente → Cuentas en revisión**. Para reactivar: Cuentas → seleccionar → «Reactivar». Cada detección queda en **Registro y seguridad → Eventos de seguridad**.
 
+## 2 bis. Palomar por años, fotos de registros y notas
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Palomar privado | Los años, apartados, situación (vendida, perdida…) y notas solo los ve su dueño | — | `web/views_loft.py`, `loft/profile.py` |
+| Foto revisada antes de la IA | Fotos pequeñas, oscuras o borrosas se rechazan sin gastar IA y se pide otra | `LOFT_PHOTO_MIN_SIDE` = 700, `LOFT_PHOTO_MIN_BRIGHTNESS` = 40, `LOFT_PHOTO_MIN_SHARPNESS` = 120 | `loft/quality.py` |
+| La IA no inventa | Copia solo lo escrito; si duda, deja el campo en blanco. El servidor borra anillas con «?» o «_» | — | `loft/reader.py` |
+| Confirmación final | El criador rellena lo que quedó en blanco y marca la casilla; se guarda todo o nada | — | `web/views_loft.py` (record_review) |
+| Mismo límite de IA | Pedigríes y fotos de registros comparten las lecturas del día | `AI_READS_PER_USER_PER_DAY` | `loft/services.py` (ai_reads_left) |
+| Fotos que no son registros | Cuentan igual que las fotos que no son pedigríes (pausa de 1 hora, revisión) | `BAD_IMAGES_LIMIT` | `core/security.py` |
+| Parejas como prueba | Una pareja solo cuenta como declaración de pichones si la cuenta es dueña del macho y de la hembra | — | `loft/services.py` (add_pair) |
+| Padres ajenos | Nadie pone padres a una paloma de otra cuenta ni cambia padres ya registrados | — | `loft/services.py` (add_youngster) |
+| Reclamar palomas importadas | Se reclama sola solo si el palomar de los resultados coincide con el de la cuenta; si no, pedido al administrador. Vale también al subir el pedigrí | — | `loft/services.py` (register_pigeon), `pedigrees/services.py` |
+| Cuenta en revisión | Puede ver su palomar pero no añadir datos | — | `web/views_loft.py` |
+
+Los pedidos de dueño están en el panel: **Pendiente → Pedidos de dueño** (acciones «Aprobar» y «Rechazar»).
+
+## 2 ter. Importación de resultados (scraping)
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Solo LoftProof añade resultados | Ningún criador sube resultados; los importa el temporizador o el equipo | — | `races/ingest.py` |
+| Permiso de la fuente | Cada web empieza desactivada; con «No lo permite» no se importa nada | — | `races/models.py` (ResultSource) |
+| robots.txt | Se respeta con el nombre de nuestro robot; si lo prohíbe, la importación queda bloqueada | `SCRAPER_USER_AGENT` | `races/fetch.py` |
+| Sin acceso a la red interna | Solo http/https, solo el dominio de la fuente, nunca direcciones privadas ni redirecciones a otra web | — | `races/fetch.py` |
+| Límites de descarga | Tiempo y tamaño máximos por página; pocas páginas por ejecución | `SCRAPER_TIMEOUT_SECONDS` = 20, `SCRAPER_MAX_MB` = 5, `SCRAPER_JOBS_PER_RUN` = 5 | `races/fetch.py`, `races/ingest.py` |
+| Sellado | Cada importación queda en el registro encadenado | — | `races/ingest.py` |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |

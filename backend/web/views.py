@@ -1,4 +1,3 @@
-from datetime import timedelta
 from functools import wraps
 
 from django.conf import settings
@@ -24,6 +23,7 @@ from core.ai import AIError
 from ledger.services import append
 from legal.models import PolicyVersion
 from legal.services import accept, pending_for
+from loft.services import ai_reads_left
 from notify.models import Notification
 from notify.services import UNSUB_SALT, send_now
 from pedigrees import cases, images
@@ -38,6 +38,7 @@ from pigeons.rings import normalize_ring, ring_country_year
 from . import throttle
 from .search import filter_options, search, without
 from .forms import LoginForm, PhotoForm, ResetForm, ReviewForm, SignupForm
+from .forms_loft import NoteForm
 from .markdown import render_policy
 
 
@@ -187,25 +188,45 @@ class ThrottledLoginView(LoginView):
         return super().form_valid(form)
 
 
-def _search_context(request):
-    qs, active, sort = search(request.GET)
+def _search_context(request, default_mine=False):
+    qs, active, sort = search(request.GET, user=request.user)
     return {
         "q": (request.GET.get("q") or "").strip(),
         "params": request.GET,
-        "active": [{"label": label, "remove": without(request.GET, key)} for key, label in active],
+        "active": [{"key": key, "label": label, "remove": without(request.GET, key)} for key, label in active],
+        "n_filters": sum(1 for key, _label in active if key != "mias"),
+        "filters_open": any(key != "mias" for key, _label in active),
         "sort": sort,
         "options": filter_options(),
+        "scope_mine": request.GET.get("mias") == "1" or (default_mine and "mias" not in request.GET),
     }, qs
 
 
 @login_required
 def search_view(request):
+    """Lista de resultados y, debajo, todo lo que sabemos de la paloma elegida (la primera, o ?sel=ANILLA)."""
+    from loft import profile
+
     context, qs = _search_context(request)
     searched = bool(context["q"] or context["active"] or request.GET.get("orden"))
     page = Paginator(qs, 20).get_page(request.GET.get("p")) if searched else None
     params = request.GET.copy()
     params.pop("p", None)
-    context.update({"page": page, "searched": searched, "qs_no_page": params.urlencode()})
+    selected = None
+    sel = (request.GET.get("sel") or "").strip()[:40]
+    if sel:
+        selected = Pigeon.objects.filter(ring=canonical(sel)).select_related("owner").first()
+    elif page and page.object_list:
+        selected = page.object_list[0]
+    sel_params = request.GET.copy()
+    sel_params.pop("sel", None)
+    params.pop("sel", None)
+    context.update({
+        "page": page, "searched": searched, "qs_no_page": params.urlencode(),
+        "sel_base": sel_params.urlencode(), "sel_missing": bool(sel and not selected),
+        "panel": profile.build(selected, request.user) if selected else None,
+        "note_form": NoteForm(),
+    })
     return render(request, "web/search.html", context)
 
 
@@ -298,14 +319,24 @@ def unsubscribe(request, token):
 
 @login_required
 def dashboard(request):
-    pigeons = Paginator(Pigeon.objects.filter(owner=request.user).order_by("-created_at"), 20)
-    page = pigeons.get_page(request.GET.get("p"))
-    uploads = PedigreeUpload.objects.filter(user=request.user).exclude(status=PedigreeUpload.Status.SAVED)[:5]
+    """Panel del criador: su palomar organizado por años, el buscador (por defecto, sus palomas) y los avisos."""
+    from loft.models import LoftBird
+    from .views_loft import seasons_summary
+
+    uploads = (PedigreeUpload.objects.filter(user=request.user)
+               .exclude(status__in=[PedigreeUpload.Status.SAVED, PedigreeUpload.Status.DISCARDED])[:5])
     notices = Dispute.objects.filter(notify=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
     my_disputes = Dispute.objects.filter(upload__user=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
-    context, _qs = _search_context(request)
+    context, _qs = _search_context(request, default_mine=True)
+    seasons = list(seasons_summary(request.user)[:12])
+    this_year = timezone.localdate().year
     context.update({
-        "page": page, "uploads": uploads, "notices": notices, "my_disputes": my_disputes,
+        "seasons": seasons, "this_year": this_year,
+        "has_this_year": any(s.year == this_year for s in seasons),
+        "n_mine": LoftBird.objects.filter(user=request.user).count(),
+        "recent": [r.pigeon for r in LoftBird.objects.filter(user=request.user)
+                   .select_related("pigeon").order_by("-created_at")[:6]],
+        "uploads": uploads, "notices": notices, "my_disputes": my_disputes,
         "strike_limit": User.STRIKE_LIMIT,
     })
     return render(request, "web/dashboard.html", context)
@@ -360,9 +391,7 @@ def _blocked_reason(user):
 @policies_accepted
 def upload_start(request):
     blocked = _blocked_reason(request.user)
-    since = timezone.now() - timedelta(days=1)
-    reads_today = PedigreeUpload.objects.filter(user=request.user, ai_used=True, created_at__gte=since).count()
-    reads_left = max(0, settings.AI_READS_PER_USER_PER_DAY - reads_today)
+    reads_left = ai_reads_left(request.user)  # pedigríes y fotos del palomar comparten el límite diario
     form = PhotoForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and not blocked:
         manual = "manual" in request.POST

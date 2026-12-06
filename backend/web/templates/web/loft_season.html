@@ -1,0 +1,128 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% blocktranslate with y=season.year %}Palomar {{ y }}{% endblocktranslate %}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <p class="small"><a href="{% url 'web:seasons' %}">← {% translate "Todos los años" %}</a></p>
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div class="row yearnav">
+      {% if prev_year %}<a class="btn ghost small" href="{% url 'web:season' prev_year %}?ver={{ tab }}" aria-label="{% translate 'Año anterior' %}">← {{ prev_year }}</a>{% endif %}
+      <h1>{{ season.year }}</h1>
+      {% if next_year %}<a class="btn ghost small" href="{% url 'web:season' next_year %}?ver={{ tab }}" aria-label="{% translate 'Año siguiente' %}">{{ next_year }} →</a>{% endif %}
+    </div>
+    {% if can_write %}<a class="btn" href="{% url 'web:record_upload' season.year %}">{% translate "Subir por foto" %}</a>{% endif %}
+  </div>
+
+  {% if pending_uploads %}
+    <div class="card" style="margin-top:14px;border-color:var(--amb)">
+      <b>{% translate "Fotos leídas sin confirmar" %}</b>
+      <ul class="list">{% for u in pending_uploads %}<li class="row" style="justify-content:space-between">
+        <span class="small">{{ u.created_at|date:"SHORT_DATETIME_FORMAT" }}</span>
+        <a href="{% url 'web:record_review' u.public_id %}">{% translate "Revisar y confirmar" %}</a></li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <nav class="tabs" aria-label="{% translate 'Apartados del año' %}">
+    <a href="?ver=parejas"{% if tab == "parejas" %} aria-current="page"{% endif %}>{% translate "Parejas" %} <b>{{ counts.parejas }}</b></a>
+    <a href="?ver=pichones"{% if tab == "pichones" %} aria-current="page"{% endif %}>{% translate "Pichones" %} <b>{{ counts.pichones }}</b></a>
+    <a href="?ver=todas"{% if tab == "todas" %} aria-current="page"{% endif %}>{% translate "Todas" %} <b>{{ counts.todas }}</b></a>
+    <a href="?ver=otras"{% if tab == "otras" %} aria-current="page"{% endif %}>{% translate "Otras" %} <b>{{ counts.otras }}</b></a>
+  </nav>
+
+  {% if tab == "parejas" %}
+    {% for pair in page.object_list %}
+      <article class="pair" id="pareja-{{ pair.number }}">
+        <header>
+          <h3>{% blocktranslate with n=pair.number %}Pareja {{ n }}{% endblocktranslate %}</h3>
+          {% if pair.declaration_id %}<span class="chip verified" title="{% translate 'Cuenta como prueba para verificar a sus pichones' %}">{% translate "Declarada" %}</span>
+          {% else %}<span class="chip pend" title="{% translate 'Una de las dos palomas no figura a tu nombre' %}">{% translate "Solo en tu palomar" %}</span>{% endif %}
+        </header>
+        <div class="mates">
+          <a href="{% url 'web:search' %}?mias=1&q={{ pair.sire.ring|urlencode }}&sel={{ pair.sire.ring|urlencode }}#ficha"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ pair.sire.ring }}</b>{% if pair.sire.name %}<span>{{ pair.sire.name }}</span>{% endif %}</a>
+          <span class="x" aria-hidden="true">×</span>
+          <a href="{% url 'web:search' %}?mias=1&q={{ pair.dam.ring|urlencode }}&sel={{ pair.dam.ring|urlencode }}#ficha"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ pair.dam.ring }}</b>{% if pair.dam.name %}<span>{{ pair.dam.name }}</span>{% endif %}</a>
+        </div>
+        <p class="small mut" style="margin:10px 0 6px">{% blocktranslate count n=pair.youngsters.all|length %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</p>
+        {% if pair.youngsters.all %}<div class="chips" style="margin-top:0">{% for y in pair.youngsters.all %}
+          <a href="{% url 'web:search' %}?mias=1&q={{ y.pigeon.ring|urlencode }}&sel={{ y.pigeon.ring|urlencode }}#ficha" class="mono">{{ y.pigeon.ring }}</a>{% endfor %}</div>{% endif %}
+        {% if can_write %}
+        <details class="add"{% if pair.young_form.errors %} open{% endif %}>
+          <summary>{% translate "Añadir pichones" %}</summary>
+          <form method="post" action="{% url 'web:pair_add_young' season.year pair.pk %}" novalidate>
+            {% csrf_token %}
+            {% include "web/_field.html" with field=pair.young_form.rings %}
+            <label class="check">{{ pair.young_form.attest }}<span>{% translate "Declaro que estos pichones son hijos de esta pareja." %}</span></label>
+            {{ pair.young_form.attest.errors }}
+            <button class="btn" type="submit">{% translate "Guardar pichones" %}</button>
+          </form>
+        </details>
+        {% endif %}
+        <details class="del">
+          <summary>{% translate "Borrar la pareja" %}</summary>
+          <form method="post" action="{% url 'web:pair_remove' season.year pair.pk %}">{% csrf_token %}
+            <p class="small">{% translate "Sus pichones siguen en el año y sus padres no cambian. Si la pareja estaba declarada, se retira la declaración." %}</p>
+            <button class="btn ghost small" type="submit">{% translate "Sí, borrar" %}</button></form>
+        </details>
+      </article>
+    {% empty %}
+      <p class="mut" style="margin-top:16px">{% blocktranslate with y=season.year %}No hay parejas en {{ y }}. Añade la primera o súbelas por foto.{% endblocktranslate %}</p>
+    {% endfor %}
+
+    {% if can_write %}
+    <section class="card" style="margin-top:20px" aria-labelledby="np-h">
+      <h2 id="np-h" style="margin-top:0">{% translate "Nueva pareja" %}</h2>
+      <form method="post" action="{% url 'web:season_add_pair' season.year %}" novalidate>
+        {% csrf_token %}
+        {% if pair_form.non_field_errors %}<ul class="errorlist" role="alert">{% for e in pair_form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        <div class="three">
+          {% include "web/_field.html" with field=pair_form.number %}
+          {% include "web/_field.html" with field=pair_form.sire %}
+          {% include "web/_field.html" with field=pair_form.dam %}
+        </div>
+        <label class="check">{{ pair_form.attest }}<span>{% translate "Declaro que la información es verdadera. Si las dos palomas figuran a mi nombre, la pareja cuenta como declaración de pichones." %}</span></label>
+        {{ pair_form.attest.errors }}
+        <button class="btn" type="submit">{% translate "Guardar pareja" %}</button>
+      </form>
+    </section>
+    {% endif %}
+  {% else %}
+    <div class="sres">
+      {% for b in page.object_list %}
+        <div class="sr bird">
+          <a class="t" href="{% url 'web:search' %}?mias=1&q={{ b.pigeon.ring|urlencode }}&sel={{ b.pigeon.ring|urlencode }}#ficha"><b class="mono">{{ b.pigeon.ring }}</b>{% if b.pigeon.name %} {{ b.pigeon.name }}{% endif %}</a>
+          <span class="m">{{ b.get_category_display }}{% if b.pair %} · {% blocktranslate with n=b.pair.number %}pareja {{ n }}{% endblocktranslate %}{% endif %}{% if b.pigeon.sex %} · {{ b.pigeon.get_sex_display }}{% endif %}</span>
+          <span class="r">
+            <span class="pill">{{ b.pigeon.score|floatformat:1 }}</span>
+            {% if b.loft_status != "active" %}<span class="chip bad">{{ b.loft_status_label }}</span>{% endif %}
+            <form method="post" action="{% url 'web:season_remove_bird' season.year b.pk %}">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button class="lnk small" type="submit" aria-label="{% translate 'Quitar de este año' %} {{ b.pigeon.ring }}">{% translate "Quitar" %}</button></form>
+          </span>
+        </div>
+      {% empty %}
+        <p class="none">{% if tab == "pichones" %}{% translate "Sin pichones este año. Añádelos desde cada pareja." %}{% elif tab == "otras" %}{% translate "Sin otras palomas este año (compradas, prestadas, de paso…)." %}{% else %}{% translate "Este año todavía no tiene palomas." %}{% endif %}</p>
+      {% endfor %}
+    </div>
+
+    {% if can_write and tab != "pichones" %}
+    <section class="card" style="margin-top:20px" aria-labelledby="nb-h">
+      <h2 id="nb-h" style="margin-top:0">{% translate "Añadir una paloma" %}</h2>
+      <form method="post" action="{% url 'web:season_add_bird' season.year %}" novalidate>
+        {% csrf_token %}
+        <div class="two">{% include "web/_field.html" with field=bird_form.ring %}{% include "web/_field.html" with field=bird_form.name %}</div>
+        <div class="two">{% include "web/_field.html" with field=bird_form.sex %}{% include "web/_field.html" with field=bird_form.category %}</div>
+        <label class="check">{{ bird_form.attest }}<span>{% translate "Declaro que la información es verdadera y que la paloma es o fue mía." %}</span></label>
+        {{ bird_form.attest.errors }}
+        <button class="btn" type="submit">{% translate "Añadir" %}</button>
+      </form>
+    </section>
+    {% endif %}
+  {% endif %}
+
+  {% if page.has_other_pages %}<div class="pager">
+    {% if page.has_previous %}<a href="?ver={{ tab }}&p={{ page.previous_page_number }}">← {% translate "Anterior" %}</a>{% endif %}
+    <span class="mut small">{% blocktranslate with n=page.number total=page.paginator.num_pages %}Página {{ n }} de {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?ver={{ tab }}&p={{ page.next_page_number }}">{% translate "Siguiente" %} →</a>{% endif %}
+  </div>{% endif %}
+  {% if not can_write %}<p class="small mut" style="margin-top:16px">{% translate "Tu cuenta está en revisión: puedes ver tu palomar, pero no añadir datos hasta que un administrador la revise." %}</p>{% endif %}
+</div>
+{% endblock %}

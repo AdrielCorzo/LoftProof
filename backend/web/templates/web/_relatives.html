@@ -1,0 +1,9 @@
+{% load i18n %}<p class="gen">{{ g.label }} · {{ g.count }}</p>
+<div class="rel">{% for row in g.rows %}
+  <a class="sr" href="?{{ sel_base }}&sel={{ row.p.ring|urlencode }}#ficha">
+    <span class="t"><b>{{ row.p.name|default:row.p.ring }}</b>{% if row.p.name %} <span class="mono mut">{{ row.p.ring }}</span>{% endif %}</span>
+    <span class="m">{{ row.label }}{% if row.p.year %} · {{ row.p.year }}{% endif %}{% if row.p.n_results %} · {% blocktranslate count n=row.p.n_results %}{{ n }} resultado{% plural %}{{ n }} resultados{% endblocktranslate %}{% endif %}</span>
+    <span class="r"><span class="pill">{{ row.p.score|floatformat:1 }}</span>{% if row.factor < 1 %}<span class="chip {{ row.p.link_status }}">{% if row.factor > 0 %}{% translate "Sin prueba" %}{% else %}{% translate "En disputa" %}{% endif %}</span>{% endif %}</span>
+  </a>{% endfor %}
+  {% if g.more %}<p class="none small">{% blocktranslate count n=g.more %}y {{ n }} más{% plural %}y {{ n }} más{% endblocktranslate %}</p>{% endif %}
+</div>

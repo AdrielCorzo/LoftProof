@@ -7,6 +7,8 @@ from django.utils.translation import gettext as _
 
 from accounts.models import User
 from ledger.services import append
+from loft.models import LoftBird
+from loft.services import request_claim, same_loft
 from legal.models import PolicyVersion
 from pigeons.models import Pigeon
 from pigeons.scoring import update_score
@@ -26,6 +28,12 @@ def root_ring_problem(ring: str, user) -> str | None:
         return None
     if existing.owner_id and existing.owner_id != user.pk:
         return _("Esa anilla ya está registrada por otro palomar. Si es tuya, abre una disputa desde su ficha.")
+    if not existing.owner_id and existing.owner_label and not same_loft(existing.owner_label, user):
+        # Paloma importada de resultados a nombre de otro palomar: decide un administrador.
+        request_claim(user, existing)
+        return _("Esa anilla figura en los resultados a nombre de «%(loft)s». Enviamos un pedido para que un "
+                 "administrador compruebe que es tuya; cuando lo apruebe podrás subir su pedigrí.") % {
+            "loft": existing.owner_label}
     if existing.sire_id or existing.dam_id:
         return _("Esa anilla ya tiene padres registrados.")
     return None  # existe sin dueño ni padres (p. ej. importada de resultados): se puede reclamar
@@ -85,6 +93,7 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
         main.attested_at = upload.attested_at or now
         main.attested_terms_version = terms.version if terms else None
         main.save()
+        LoftBird.objects.get_or_create(user=user, pigeon=main)
 
         disputes = 0
         for pos, res in results.items():

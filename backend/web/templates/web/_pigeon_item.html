@@ -1,4 +1,4 @@
-{% load i18n %}<a class="sr" href="{% url 'web:pigeon' p.ring %}">
+{% load i18n %}<a class="sr{% if selectable and panel.pigeon.pk == p.pk %} on{% endif %}" href="{% if selectable %}?{{ sel_base }}&sel={{ p.ring|urlencode }}#ficha{% else %}{% url 'web:pigeon' p.ring %}{% endif %}"{% if selectable and panel.pigeon.pk == p.pk %} aria-current="true"{% endif %}>
   <span class="t"><b>{{ p.name|default:p.ring }}</b>{% if p.name %} <span class="mono mut">{{ p.ring }}</span>{% endif %}</span>
   <span class="m">{{ p.owner_label|default:"—" }}{% if p.country %} · {{ p.country }}{% endif %}{% if p.year %} · {{ p.year }}{% endif %}{% if p.sex %} · {{ p.get_sex_display }}{% endif %}</span>
   <span class="r"><span class="pill">{{ p.score|floatformat:1 }}</span><span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span></span>

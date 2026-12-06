@@ -32,6 +32,7 @@ class Task:
 # Límite de respuesta por tarea: respuestas cortas = menos gasto.
 TASKS: dict[str, Task] = {
     "read_pedigree": Task(max_tokens=1500, fallback=True),
+    "read_loft_records": Task(max_tokens=2500, fallback=True),
     "summarize_case": Task(max_tokens=400, fallback=False),
 }
 

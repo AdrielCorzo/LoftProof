@@ -1,0 +1,64 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Revisar registros" %}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <p class="small"><a href="{% url 'web:season' season.year %}">← {{ season.year }}</a></p>
+  <h1>{% translate "Revisa lo que se leyó" %}</h1>
+  <p class="mut mid" style="margin-top:8px">{% translate "La IA copió solo lo que se ve claro. Los campos en ámbar quedaron en blanco porque no se leían bien: complétalos mirando la foto. Corrige lo que haga falta y marca «No guardar» en las filas que sobren." %}</p>
+  {% if blocked %}<div class="card" style="margin:16px 0;border-color:var(--red)"><p style="margin:0">{% translate "Tu cuenta está en revisión: no puedes guardar datos hasta que un administrador la revise." %}</p></div>{% endif %}
+  {% if apply_errors %}<div class="card" role="alert" style="margin:16px 0;border-color:var(--red)">
+    <b>{% translate "No se guardó nada. Corrige esto y vuelve a confirmar:" %}</b>
+    <ul class="errorlist">{% for e in apply_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+
+  <div class="review" style="margin-top:16px">
+    {% if upload.photo %}
+      <figure class="photo" style="margin:0"><a href="{% url 'web:record_photo' upload.public_id %}" target="_blank" rel="noopener"><img src="{% url 'web:record_photo' upload.public_id %}" alt="{% translate 'Foto de los registros subidos' %}"></a>
+        <figcaption class="small mut" style="padding:6px 10px">{% translate "Toca la foto para verla en grande." %}</figcaption></figure>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ pair_fs.management_form }}{{ bird_fs.management_form }}
+
+      <h2 style="margin-top:0">{% translate "Parejas" %}</h2>
+      {% for f in pair_fs %}
+        {% with filled=f.sire.value|default:f.dam.value|default:f.young.value %}
+        <fieldset class="rowcard{% if f.errors %} err{% endif %}">
+          <legend>{% if f.number.value %}{% blocktranslate with n=f.number.value %}Pareja {{ n }}{% endblocktranslate %}{% else %}{% translate "Pareja nueva" %}{% endif %}</legend>
+          <div class="three">
+            <label class="field"><span>{{ f.number.label }}</span>{{ f.number }}{{ f.number.errors }}</label>
+            <label class="field{% if filled and not f.sire.value %} fill{% endif %}"><span>♂ {{ f.sire.label }}</span>{{ f.sire }}{{ f.sire.errors }}</label>
+            <label class="field{% if filled and not f.dam.value %} fill{% endif %}"><span>♀ {{ f.dam.label }}</span>{{ f.dam }}{{ f.dam.errors }}</label>
+          </div>
+          <label class="field"><span>{{ f.young.label }} <span class="mut small">{% translate "(separadas por comas)" %}</span></span>{{ f.young }}{{ f.young.errors }}</label>
+          {% if f.non_field_errors %}{{ f.non_field_errors }}{% endif %}
+          <label class="check small">{{ f.skip }}<span>{{ f.skip.label }}</span></label>
+        </fieldset>
+        {% endwith %}
+      {% endfor %}
+
+      <h2>{% translate "Otras palomas de la foto" %}</h2>
+      {% for f in bird_fs %}
+        <fieldset class="rowcard{% if f.errors %} err{% endif %}">
+          <div class="four">
+            <label class="field{% if f.name.value and not f.ring.value %} fill{% endif %}"><span>{{ f.ring.label }}</span>{{ f.ring }}{{ f.ring.errors }}</label>
+            <label class="field"><span>{{ f.name.label }}</span>{{ f.name }}</label>
+            <label class="field"><span>{{ f.sex.label }}</span>{{ f.sex }}</label>
+            <label class="field"><span>{{ f.category.label }}</span>{{ f.category }}</label>
+          </div>
+          <label class="check small">{{ f.skip }}<span>{{ f.skip.label }}</span></label>
+        </fieldset>
+      {% endfor %}
+
+      <div class="card" style="margin-top:16px">
+        <label class="check" for="{{ confirm.attest.id_for_label }}">{{ confirm.attest }}
+          <span>{% translate "Comprobé cada dato con la foto, completé lo que estaba en blanco y todo está bien. Declaro, bajo mi responsabilidad, que la información es verdadera." %}</span></label>
+        {{ confirm.attest.errors }}
+        <p class="small mut">{% translate "Se guarda todo o nada: si una fila tiene un problema, te lo mostramos y no se guarda ninguna." %}</p>
+        <button class="btn full" type="submit" {% if blocked %}disabled{% endif %}>{% translate "Confirmar y guardar" %}</button>
+      </div>
+    </form>
+  </div>
+  <form method="post" action="{% url 'web:record_discard' upload.public_id %}" style="margin-top:14px">{% csrf_token %}
+    <button class="lnk" type="submit">{% translate "Descartar esta foto" %}</button></form>
+</div>
+{% endblock %}

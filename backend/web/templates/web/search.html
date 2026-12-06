@@ -6,9 +6,9 @@
   <div style="margin-top:14px">{% include "web/_search_form.html" %}</div>
   {% if searched %}
     <div class="sres">
-      <p class="sh">{% if page.paginator.count %}{% blocktranslate count n=page.paginator.count %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}{% else %}{% translate "Sin resultados" %}{% endif %}</p>
-      {% for p in page.object_list %}{% include "web/_pigeon_item.html" %}{% empty %}
-        <p class="none">{% translate "No hay palomas que coincidan. Prueba con menos filtros o con otra parte de la anilla." %}</p>
+      <p class="sh">{% if page.paginator.count %}{% blocktranslate count n=page.paginator.count %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %} · {% translate "toca una para ver todo debajo" %}{% else %}{% translate "Sin resultados" %}{% endif %}</p>
+      {% for p in page.object_list %}{% include "web/_pigeon_item.html" with selectable=True %}{% empty %}
+        <p class="none">{% if scope_mine %}{% translate "Ninguna de tus palomas coincide. Prueba en «Todo LoftProof» o con otra parte de la anilla." %}{% else %}{% translate "No hay palomas que coincidan. Prueba con menos filtros o con otra parte de la anilla." %}{% endif %}</p>
       {% endfor %}
     </div>
     {% if page.has_other_pages %}<div class="pager">
@@ -17,5 +17,7 @@
       {% if page.has_next %}<a href="?{{ qs_no_page }}&p={{ page.next_page_number }}">{% translate "Siguiente" %} →</a>{% endif %}
     </div>{% endif %}
   {% endif %}
+  {% if sel_missing %}<p class="mut" style="margin-top:16px">{% translate "Esa anilla no está en LoftProof." %}</p>{% endif %}
+  {% if panel %}{% include "web/_pigeon_panel.html" %}{% endif %}
 </div>
 {% endblock %}

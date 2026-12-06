@@ -48,6 +48,20 @@ def dashboard(request):
         n = User.objects.filter(status=User.Status.REVIEW).count()
         todo.append({"n": n, "label": "Cuentas en revisión", "hint": "Detenidas por 3 pedigríes en conflicto",
                      "url": _url("accounts_user_changelist", "?status__exact=review"), "alert": n > 0})
+    if user.has_perm("loft.view_ownershipclaim"):
+        from loft.models import OwnershipClaim
+
+        n = OwnershipClaim.objects.filter(status=OwnershipClaim.Status.OPEN).count()
+        todo.append({"n": n, "label": "Pedidos de dueño", "hint": "Palomas importadas a nombre de otro palomar",
+                     "url": _url("loft_ownershipclaim_changelist", "?status__exact=open"), "alert": n > 0})
+    if user.has_perm("races.view_importjob"):
+        from races.models import ImportJob
+
+        n = ImportJob.objects.filter(status__in=[ImportJob.Status.FAILED, ImportJob.Status.BLOCKED],
+                                     created_at__gte=now - timedelta(days=7)).count()
+        todo.append({"n": n, "label": "Importaciones con problemas (7 días)",
+                     "hint": "Página sin tabla, web caída, sin permiso o robots.txt",
+                     "url": _url("races_importjob_changelist", "?status__in=failed,blocked"), "alert": n > 0})
     if user.has_perm("pedigrees.view_pedigreeupload"):
         day = PedigreeUpload.objects.filter(created_at__gte=now - timedelta(days=1))
         todo.append({"n": day.count(), "label": "Pedigríes subidos (24 h)", "hint": "Incluye los que no se guardaron",

@@ -20,6 +20,14 @@
 | Avisos, correos y campañas | `backend/notify/services.py`; plantilla del email en `backend/notify/templates/notify/email.html` |
 | Las políticas | `docs/legal/*.md` (al desplegar se publican como versión nueva si cambiaron) |
 | El registro encadenado | `backend/ledger/services.py` |
+| El palomar por años (reglas de parejas, pichones, reclamar palomas, notas) | `backend/loft/services.py` |
+| Sus páginas | `backend/web/views_loft.py` y `backend/web/templates/web/loft_*.html` |
+| Cómo se revisa la nitidez de una foto antes de la IA | `backend/loft/quality.py` |
+| Cómo se leen con IA las fotos de registros | `backend/loft/reader.py` |
+| Lo que se ve debajo del buscador (puntuación, parientes, resultados, notas) | `backend/loft/profile.py` y `backend/web/templates/web/_pigeon_panel.html` |
+| Descargar páginas de resultados (robots.txt, dominios) | `backend/races/fetch.py` |
+| Leer tablas o CSV de resultados | `backend/races/parse.py` |
+| Guardar resultados y crear palomas sin reclamar | `backend/races/ingest.py` |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
 | Colores del panel | `backend/static/admin_loftproof/admin.css` |

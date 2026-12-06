@@ -21,10 +21,11 @@ Guías rápidas: [`docs/ESTRUCTURA.md`](docs/ESTRUCTURA.md) (dónde está cada c
 |---|---|
 | `accounts` | Cuentas con email, palomar, país, uso principal, estado (activa, en revisión, suspendida, cerrada) y conflictos. |
 | `pigeons` | Palomas con anilla normalizada (`PAÍS-AA-NÚMERO`), padres, estado del vínculo, puntuación familiar y declaración de veracidad. Declaraciones de pichones de cada criador. |
-| `races` | Carreras con tipo, tamaño del lote y permiso de la fuente; resultados por paloma. Solo cuentan las fuentes permitidas. |
+| `races` | Carreras con tipo, tamaño del lote y permiso de la fuente; resultados por paloma. Solo cuentan las fuentes permitidas. Importación de resultados (fuentes, robots.txt, tablas HTML o CSV): las palomas que no existen se crean sin reclamar. |
 | `ledger` | Registro encadenado con SHA-256. La base de datos impide borrar o editar entradas; solo se pueden anonimizar sin romper la cadena. |
 | `legal` | Versiones de las políticas (inmutables al publicarse) y aceptaciones con fecha, IP y huella del texto. |
 | `pedigrees` | Subida de pedigrí: foto reducida y sin metadatos → lectura con IA → revisión y declaración de veracidad → verificación contra el registro → guardar. Disputas y regla de los 3 conflictos. |
+| `loft` | Palomar por años: parejas numeradas con sus pichones, palomas del palomar y otras; subida por foto con control de nitidez y lectura con IA; todas las palomas que fueron del criador con notas privadas (vendida, regalada, perdida, muerta, otro); pedidos de dueño de palomas importadas. |
 | `notify` | Avisos en la web (campana), cola de correos y campañas de marketing con baja en un clic. |
 | `web` | Web pública en español e inglés: inicio, registro (por invitación), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
 | `core` | `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
@@ -35,6 +36,8 @@ Comandos útiles (dentro de `backend/`):
 
 - `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar.
 - `python manage.py verificar_registro`: comprueba que nadie alteró el registro encadenado. También hay un botón «Verificar la cadena» en el panel.
+- `python manage.py procesar_importaciones`: importa las páginas de resultados en cola (lo hace solo un temporizador cada 5 minutos).
+- `python manage.py importar_resultados --fuente ID --url … --carrera … --fecha AAAA-MM-DD --pais XX`: importa una página ahora mismo.
 - `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
 
 ### Desarrollo local
@@ -71,8 +74,8 @@ Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de
 ## Límites actuales
 
 - El registro es por invitación (`SIGNUP_INVITE_CODE` en `/etc/loftproof/loftproof.env`) hasta que un abogado revise las políticas. Para abrirlo: `SIGNUP_OPEN=1`.
-- Aún no hay buscador público, recuperación de contraseña por email ni avisos por email: faltan el buzón y el envío de correo.
 - La lectura con IA se hace dentro de la petición (unos segundos). Con mucho tráfico pasará a segundo plano.
+- Importación de resultados: hay un lector genérico de tablas HTML y CSV. Cada web nueva se da de alta en el panel (Carreras → Fuentes de resultados) con su permiso; si su tabla es rara, se ajustan las columnas en «columnas». Aún no se descubren solas las páginas de cada carrera: se añaden en Importaciones.
 - La puntuación se recalcula a mano o desde el panel. Con millones de palomas habrá que recalcular en segundo plano (Celery + Redis) solo la familia afectada por cada resultado nuevo.
 - Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.
 - Traducciones: `backend/locale/en`. Tras cambiar textos: `python manage.py makemessages -l en`, traducir y `compilemessages` (se suben los `.mo`).
