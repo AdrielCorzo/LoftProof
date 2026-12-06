@@ -57,6 +57,31 @@ Los pedidos de dueño están en el panel: **Pendiente → Pedidos de dueño** (a
 | Límites de descarga | Tiempo y tamaño máximos por página; pocas páginas por ejecución | `SCRAPER_TIMEOUT_SECONDS` = 20, `SCRAPER_MAX_MB` = 5, `SCRAPER_JOBS_PER_RUN` = 5 | `races/fetch.py`, `races/ingest.py` |
 | Sellado | Cada importación queda en el registro encadenado | — | `races/ingest.py` |
 
+## 2 quater. Copias de seguridad
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Copia diaria | Cada noche (03:30) base de datos + fotos + credenciales, comprobada antes de darla por buena | `loftproof-backup.timer` | `deploy/backup.sh` |
+| Cuánto se guardan | 14 días de copias diarias y 8 semanas de copias de domingo, en `/var/backups/loftproof` (solo root) | `KEEP_DAILY`, `KEEP_WEEKLY` | `deploy/backup.sh` |
+| Espacio en disco | Si no hay espacio suficiente, no se hace la copia y salta el aviso | — | `deploy/backup.sh` |
+| Aviso en el panel | La portada del panel muestra la última copia; en rojo si falló o tiene más de 36 h | `BACKUP_MAX_AGE_HOURS` = 36 | `core/admin_dashboard.py` |
+| Copia fuera del servidor | Opcional y **muy recomendable**: `BACKUP_REMOTE` en `/etc/loftproof/backup.conf` (rsync por SSH), o las copias automáticas del VPS en Hostinger | — | `deploy/backup.sh` |
+| Restaurar | Pide escribir RESTAURAR, hace antes una copia de lo actual, para la web y la vuelve a arrancar | — | `deploy/restore.sh` |
+
+Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash … restore.sh 20261206-033012` restaura esa.
+
+## 2 quinquies. Navegador y consultas
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Política de contenido (CSP) | El navegador solo ejecuta scripts del propio sitio y no deja meter la web dentro de otra | `CONTENT_SECURITY_POLICY` | `web/middleware.py` |
+| Permisos del navegador | Cámara, micrófono, ubicación y pagos desactivados para la página | `PERMISSIONS_POLICY` | `web/middleware.py` |
+| Límite de búsquedas | Frena que una cuenta se lleve la base de datos a base de búsquedas | `SEARCHES_PER_USER_PER_HOUR` = 300 | `web/views.py` (search_view) |
+| Fichas públicas | Sin cuenta, máximo de fichas de paloma por conexión y hora | `PIGEON_PAGES_PER_IP_PER_HOUR` = 300 | `web/views.py` (pigeon_detail) |
+| Páginas de error propias | 404, 403, 400, 500 y formulario caducado, sin mostrar detalles técnicos | — | `web/views.py`, `templates/500.html` |
+| Exportar a CSV | Solo los datos propios; los textos que empiezan por «=», «+», «-» o «@» no se ejecutan como fórmulas | — | `web/views_loft.py`, `loft/services.py` (csv_cell) |
+| Corregir una paloma | Solo el dueño; el sexo no cambia si ya figura como padre o madre; queda en el registro | — | `loft/services.py` (edit_pigeon) |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |

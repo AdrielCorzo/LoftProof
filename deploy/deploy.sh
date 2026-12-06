@@ -248,10 +248,39 @@ AccuracySec=30s
 [Install]
 WantedBy=timers.target
 EOF
+# Copia de seguridad: cada noche, base de datos + fotos (deploy/backup.sh).
+cat > /etc/systemd/system/loftproof-backup.service <<EOF
+[Unit]
+Description=LoftProof: copia de seguridad de la base de datos y las fotos
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash $APP_DIR/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle
+EOF
+cat > /etc/systemd/system/loftproof-backup.timer <<EOF
+[Unit]
+Description=LoftProof: copia de seguridad cada noche
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
 systemctl enable loftproof >/dev/null
 systemctl enable --now loftproof-mail.timer >/dev/null
 systemctl enable --now loftproof-import.timer >/dev/null
+systemctl enable --now loftproof-backup.timer >/dev/null
+# La primera copia se hace ahora mismo si todavía no hay ninguna.
+if [ ! -f /var/lib/loftproof/backup-status.json ]; then
+  bash "$APP_DIR/deploy/backup.sh" || echo "Aviso: la primera copia de seguridad falló; revisa journalctl -u loftproof-backup."
+fi
 systemctl restart loftproof
 
 # ---------------------------------------------------------------------------
@@ -397,6 +426,11 @@ echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"
 echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
 echo "Registro:            $SIGNUP_STATE"
+echo "Copias de seguridad: cada noche en /var/backups/loftproof (restaurar: bash $APP_DIR/deploy/restore.sh)"
+if ! grep -q '^BACKUP_REMOTE=.\+' /etc/loftproof/backup.conf 2>/dev/null; then
+  echo "                     Solo están en este servidor: activa las copias automáticas del VPS en Hostinger"
+  echo "                     o configura BACKUP_REMOTE en /etc/loftproof/backup.conf (ver deploy/backup.sh)."
+fi
 if grep -q '^EMAIL_HOST=.\+' "$ENV_FILE"; then echo "Correo saliente:     configurado"; else
   echo "Correo saliente:     SIN CONFIGURAR (no salen emails; ver docs/SEGURIDAD.md, apartado Correo)"; fi
 if [ -z "$DOMAIN" ]; then

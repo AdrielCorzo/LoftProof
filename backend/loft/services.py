@@ -350,3 +350,46 @@ OUTCOME_MESSAGES = {
 def outcome_message(ring, outcome):
     template = OUTCOME_MESSAGES.get(outcome)
     return str(template) % {"r": ring} if template else ""
+
+
+# ---------------------------------------------------------------- corregir datos de una paloma propia
+@transaction.atomic
+def edit_pigeon(user, pigeon, *, name: str, sex: str) -> list[str]:
+    """El dueño corrige nombre y sexo. El sexo no se cambia si ya actúa como padre o madre en algún sitio."""
+    pigeon = Pigeon.objects.select_for_update().get(pk=pigeon.pk)
+    if pigeon.owner_id != user.pk:
+        raise LoftError(_("Solo el dueño puede corregir los datos de esta paloma."))
+    name = (name or "").strip()[:120]
+    sex = sex if sex in ("M", "H") else ""
+    changed = []
+    if name != pigeon.name:
+        changed.append("name")
+    if sex != pigeon.sex:
+        acts_as_parent = (
+            Pigeon.objects.filter(models.Q(sire=pigeon) | models.Q(dam=pigeon)).exists()
+            or Pair.objects.filter(models.Q(sire=pigeon) | models.Q(dam=pigeon)).exists()
+            or BreedingDeclaration.objects.filter(models.Q(sire=pigeon) | models.Q(dam=pigeon)).exists()
+        )
+        if pigeon.sex and acts_as_parent:
+            raise LoftError(_("No se puede cambiar el sexo: la paloma ya figura como padre o madre. "
+                              "Si está mal, escríbenos."))
+        changed.append("sex")
+    if not changed:
+        return []
+    before = {"name": pigeon.name, "sex": pigeon.sex}
+    pigeon.name, pigeon.sex = name, sex
+    pigeon.save(update_fields=changed)
+    append(action="pigeon.edit", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
+           summary=f"{user.display_name} corrigió {', '.join(changed)} de {pigeon.ring}",
+           data={"before": before, "after": {"name": name, "sex": sex}})
+    return changed
+
+
+# ---------------------------------------------------------------- exportar a CSV
+_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_cell(value) -> str:
+    """Evita que una hoja de cálculo ejecute como fórmula un texto escrito por alguien."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(_FORMULA) else text

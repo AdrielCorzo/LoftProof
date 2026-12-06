@@ -9,7 +9,10 @@
       <h1>{{ season.year }}</h1>
       {% if next_year %}<a class="btn ghost small" href="{% url 'web:season' next_year %}?ver={{ tab }}" aria-label="{% translate 'Año siguiente' %}">{{ next_year }} →</a>{% endif %}
     </div>
-    {% if can_write %}<a class="btn" href="{% url 'web:record_upload' season.year %}">{% translate "Subir por foto" %}</a>{% endif %}
+    <div class="row">
+      <a class="btn ghost" href="{% url 'web:season_export' season.year %}" download>{% translate "Descargar CSV" %}</a>
+      {% if can_write %}<a class="btn" href="{% url 'web:record_upload' season.year %}">{% translate "Subir por foto" %}</a>{% endif %}
+    </div>
   </div>
 
   {% if pending_uploads %}

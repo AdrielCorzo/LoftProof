@@ -23,18 +23,31 @@
     <div class="lvl">{% for p in grand %}{% include "web/_node.html" with node=p role=forloop.counter0 gen=2 %}{% endfor %}</div>
   </div>
 
-  {% if children %}
-    <h2>{% translate "Hijos" %}</h2>
-    <div class="tree"><div class="lvl">{% for c in children %}{% include "web/_node.html" with node=c gen=0 %}{% endfor %}</div></div>
-  {% endif %}
+  {% if is_owner %}<div style="margin-top:8px">{% include "web/_edit_pigeon.html" %}</div>{% endif %}
+  {% if panel.record %}<p class="small" style="margin-top:12px"><a href="{% url 'web:search' %}?mias=1&q={{ pigeon.ring|urlencode }}&sel={{ pigeon.ring|urlencode }}#ficha">{% translate "Mis notas sobre esta paloma" %} →</a></p>{% endif %}
 
   <h2>{% translate "Resultados" %}</h2>
   {% if results %}
-    <table><thead><tr><th>{% translate "Carrera" %}</th><th>{% translate "Fecha" %}</th><th style="text-align:right">{% translate "Puesto" %}</th></tr></thead>
-      <tbody>{% for r in results %}<tr><td>{{ r.race.name }}</td><td class="mono">{{ r.race.date|date:"SHORT_DATE_FORMAT" }}</td>
-        <td style="text-align:right" class="mono">{% if r.rank %}{{ r.rank }} / {{ r.race.field_size }}{% else %}{% translate "Perdida" %}{% endif %}</td></tr>{% endfor %}</tbody></table>
+    <div class="tscroll"><table><thead><tr><th>{% translate "Carrera" %}</th><th>{% translate "Fecha" %}</th><th style="text-align:right">{% translate "Puesto" %}</th></tr></thead>
+      <tbody>{% for r in results %}<tr><td>{{ r.race.name }}<span class="mut small"> · {{ r.race.get_tier_display }} · {{ r.race.country }}</span></td><td class="mono">{{ r.race.date|date:"SHORT_DATE_FORMAT" }}</td>
+        <td style="text-align:right" class="mono">{% if r.rank %}{{ r.rank }} / {{ r.race.field_size }}{% else %}{% translate "Perdida" %}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
   {% else %}
     <p class="mut">{% translate "Sin resultados registrados todavía." %}</p>
+  {% endif %}
+
+  <h2>{% blocktranslate count n=panel.n_verified %}Pariente con vínculo verificado ({{ n }}){% plural %}Parientes con vínculo verificado ({{ n }}){% endblocktranslate %}</h2>
+  <p class="small mut">{% blocktranslate trimmed with r=panel.score.results_used k=panel.score.relatives_with_results %}Resultados usados: {{ r }} · parientes con resultados: {{ k }}{% endblocktranslate %}</p>
+  {% if panel.verified %}
+    {% for g in panel.verified %}{% include "web/_relatives.html" %}{% endfor %}
+  {% else %}
+    <p class="mut small">{% translate "Todavía no hay parientes con el vínculo verificado." %}</p>
+  {% endif %}
+  {% if panel.unverified %}
+    <details class="more">
+      <summary>{% blocktranslate count n=panel.n_unverified %}{{ n }} pariente sin verificar{% plural %}{{ n }} parientes sin verificar{% endblocktranslate %}</summary>
+      <p class="small mut">{% translate "Vínculos declarados sin prueba todavía o en disputa: cuentan a la mitad o nada en la puntuación." %}</p>
+      {% for g in panel.unverified %}{% include "web/_relatives.html" %}{% endfor %}
+    </details>
   {% endif %}
   {% if pigeon.attested_at %}
     <p class="small mut" style="margin-top:24px">{% blocktranslate with who=pigeon.owner_display d=pigeon.attested_at|date:"DATE_FORMAT" %}Pedigrí declarado como verdadero por {{ who }} el {{ d }}.{% endblocktranslate %}</p>

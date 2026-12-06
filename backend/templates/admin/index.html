@@ -19,7 +19,7 @@
   {% if lp.todo %}
   <h2 class="lp-h">Pendiente</h2>
   <div class="lp-kpis">
-    {% for k in lp.todo %}<a class="lp-kpi{% if k.alert %} lp-alert{% endif %}" href="{{ k.url }}"><b>{{ k.n }}</b><span>{{ k.label }}</span><small>{{ k.hint }}</small></a>{% endfor %}
+    {% for k in lp.todo %}{% if k.url %}<a class="lp-kpi{% if k.alert %} lp-alert{% endif %}" href="{{ k.url }}">{% else %}<div class="lp-kpi{% if k.alert %} lp-alert{% endif %}">{% endif %}<b>{{ k.n }}</b><span>{{ k.label }}</span><small>{{ k.hint }}</small>{% if k.url %}</a>{% else %}</div>{% endif %}{% endfor %}
   </div>
   {% endif %}
 

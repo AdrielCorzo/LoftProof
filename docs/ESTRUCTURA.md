@@ -28,6 +28,10 @@
 | Descargar páginas de resultados (robots.txt, dominios) | `backend/races/fetch.py` |
 | Leer tablas o CSV de resultados | `backend/races/parse.py` |
 | Guardar resultados y crear palomas sin reclamar | `backend/races/ingest.py` |
+| Las copias de seguridad y cómo restaurarlas | `deploy/backup.sh` y `deploy/restore.sh` |
+| Las páginas de error | `backend/web/templates/web/error.html` y `backend/templates/500.html` |
+| Las cabeceras de seguridad del navegador | `backend/web/middleware.py` (valores en `backend/config/security.py`) |
+| Exportar el palomar a CSV | `backend/web/views_loft.py` (season_export, loft_export) |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
 | Colores del panel | `backend/static/admin_loftproof/admin.css` |

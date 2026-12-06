@@ -26,7 +26,10 @@
     <button class="btn" type="submit" style="margin-bottom:14px">{% translate "Abrir o crear el año" %}</button>
   </form>
 
-  <h2>{% translate "Todas las palomas que han sido tuyas" %}</h2>
+  <div class="row" style="justify-content:space-between;margin-top:28px">
+    <h2 style="margin:0">{% translate "Todas las palomas que han sido tuyas" %}</h2>
+    {% if total %}<a href="{% url 'web:loft_export' %}" download>{% translate "Descargar CSV" %}</a>{% endif %}
+  </div>
   <div class="chips">
     <a href="{% url 'web:search' %}?mias=1">{% translate "Todas" %} · {{ total }}</a>
     {% for value, label, n in statuses %}<a href="{% url 'web:search' %}?mias=1&sit={{ value }}">{{ label }} · {{ n }}</a>{% endfor %}

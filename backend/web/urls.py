@@ -36,10 +36,13 @@ urlpatterns = [
     path("caso/<int:pk>/", views.case_detail, name="case"),
     path("paloma/<str:ring>/", views.pigeon_detail, name="pigeon"),
     path("paloma/<str:ring>/nota/", views_loft.pigeon_note, name="pigeon_note"),
+    path("paloma/<str:ring>/editar/", views_loft.pigeon_edit, name="pigeon_edit"),
     path("paloma/<str:ring>/en-mi-palomar/", views_loft.pigeon_back_in_loft, name="pigeon_back"),
     # Palomar por años
     path("cuenta/palomar/", views_loft.seasons, name="seasons"),
+    path("cuenta/palomar/exportar.csv", views_loft.loft_export, name="loft_export"),
     path("cuenta/palomar/<int:year>/", views_loft.season_detail, name="season"),
+    path("cuenta/palomar/<int:year>/exportar.csv", views_loft.season_export, name="season_export"),
     path("cuenta/palomar/<int:year>/paloma/", views_loft.season_add_bird, name="season_add_bird"),
     path("cuenta/palomar/<int:year>/pareja/", views_loft.season_add_pair, name="season_add_pair"),
     path("cuenta/palomar/<int:year>/pareja/<int:pk>/pichones/", views_loft.pair_add_young, name="pair_add_young"),

@@ -216,3 +216,6 @@ details.del summary{color:var(--mut);font-weight:600;font-size:14px}
 .notes{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
 .notes li{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.notes p{margin:6px 0 0;overflow-wrap:anywhere}
 .notef textarea{min-height:80px}
+
+/* Páginas de error */
+.errpage{padding-top:24px}.errpage .mono{font-size:15px;margin:0 0 6px}.errpage h1{margin-bottom:12px}

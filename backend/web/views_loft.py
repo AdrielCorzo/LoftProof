@@ -422,3 +422,106 @@ def pigeon_back_in_loft(request, ring):
     services.set_active(request.user, pigeon)
     return redirect(_safe_next(request, f"{reverse('web:search')}?{urlencode({'mias': '1', 'sel': pigeon.ring})}#ficha"))
 
+
+
+@login_required
+@policies_accepted
+@require_POST
+def pigeon_edit(request, ring):
+    from .forms_loft import EditPigeonForm
+
+    pigeon = get_object_or_404(Pigeon, ring=ring.upper())
+    form = EditPigeonForm(request.POST)
+    fallback = reverse("web:pigeon", args=[pigeon.ring])
+    if not _can_write(request):
+        return redirect(_safe_next(request, fallback))
+    if form.is_valid():
+        try:
+            changed = services.edit_pigeon(request.user, pigeon, name=form.cleaned_data["name"],
+                                           sex=form.cleaned_data["sex"])
+        except LoftError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, _("Datos corregidos.") if changed else _("No había nada que cambiar."))
+    return redirect(_safe_next(request, fallback))
+
+
+# ---------------------------------------------------------------- exportar
+class _Echo:
+    def write(self, value):
+        return value
+
+
+def _csv_response(filename, header, rows):
+    import csv
+
+    from django.http import StreamingHttpResponse
+
+    writer = csv.writer(_Echo())
+
+    def stream():
+        yield "﻿"  # para que Excel lea bien las tildes
+        yield writer.writerow(header)
+        for row in rows:
+            yield writer.writerow([services.csv_cell(v) for v in row])
+
+    response = StreamingHttpResponse(stream(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _sex(value):
+    return {"M": _("Macho"), "H": _("Hembra")}.get(value, "")
+
+
+@login_required
+def season_export(request, year):
+    season = _season(request, year)
+    status = dict(LoftBird.objects.filter(user=request.user).values_list("pigeon_id", "status"))
+    labels = dict(LoftBird.Status.choices)
+    roles = {}
+    for number, sire_id, dam_id in season.pairs.values_list("number", "sire_id", "dam_id"):
+        roles.setdefault(sire_id, []).append((number, _("Macho")))
+        roles.setdefault(dam_id, []).append((number, _("Hembra")))
+    entries = (season.birds.select_related("pigeon__sire", "pigeon__dam", "pair")
+               .order_by("category", "pair__number", "pigeon__ring"))
+
+    def rows():
+        for e in entries.iterator(chunk_size=1000):
+            p = e.pigeon
+            if e.pair_id:
+                pair_numbers, role = str(e.pair.number), _("Pichón")
+            else:
+                mine = roles.get(p.pk, [])
+                pair_numbers = " ".join(str(n) for n, _r in mine)
+                role = mine[0][1] if mine else ""
+            yield [season.year, e.get_category_display(), pair_numbers, role, p.ring, p.name, _sex(p.sex),
+                   p.year or "", round(p.score, 1), p.get_link_status_display(),
+                   labels.get(status.get(p.pk, "active"), ""), p.sire.ring if p.sire else "",
+                   p.dam.ring if p.dam else ""]
+
+    header = [_("Año del palomar"), _("Apartado"), _("Pareja"), _("Papel en la pareja"), _("Anilla"), _("Nombre"),
+              _("Sexo"), _("Año"), _("Puntuación"), _("Estado del vínculo"), _("Situación"), _("Padre"), _("Madre")]
+    return _csv_response(f"loftproof-{season.year}.csv", header, rows())
+
+
+@login_required
+def loft_export(request):
+    records = (LoftBird.objects.filter(user=request.user).select_related("pigeon__sire", "pigeon__dam")
+               .order_by("pigeon__ring"))
+    years = {}
+    for pid, year in SeasonBird.objects.filter(season__user=request.user).values_list("pigeon_id", "season__year"):
+        years.setdefault(pid, []).append(year)
+
+    def rows():
+        for r in records.iterator(chunk_size=1000):
+            p = r.pigeon
+            yield [p.ring, p.name, _sex(p.sex), p.year or "", r.get_status_display(),
+                   r.status_at.isoformat() if r.status_at else "", round(p.score, 1), p.get_link_status_display(),
+                   p.sire.ring if p.sire else "", p.dam.ring if p.dam else "",
+                   " ".join(str(y) for y in sorted(set(years.get(p.pk, []))))]
+
+    header = [_("Anilla"), _("Nombre"), _("Sexo"), _("Año"), _("Situación"), _("Desde"), _("Puntuación"),
+              _("Estado del vínculo"), _("Padre"), _("Madre"), _("Años en mi palomar")]
+    return _csv_response("loftproof-mis-palomas.csv", header, rows())

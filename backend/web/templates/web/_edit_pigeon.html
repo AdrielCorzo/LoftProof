@@ -1,0 +1,15 @@
+{% load i18n %}<details class="add">
+  <summary>{% translate "Corregir nombre o sexo" %}</summary>
+  <form method="post" action="{% url 'web:pigeon_edit' p.ring %}" novalidate>
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="two">
+      <label class="field"><span>{% translate "Nombre" %}</span><input name="name" value="{{ p.name }}" maxlength="120" autocomplete="off"></label>
+      <label class="field"><span>{% translate "Sexo" %}</span><select name="sex">
+        <option value="">{% translate "Sin indicar" %}</option>
+        <option value="M"{% if p.sex == "M" %} selected{% endif %}>{% translate "Macho" %}</option>
+        <option value="H"{% if p.sex == "H" %} selected{% endif %}>{% translate "Hembra" %}</option></select></label>
+    </div>
+    <button class="btn" type="submit">{% translate "Guardar" %}</button>
+    <p class="small mut" style="margin:8px 0 0">{% translate "El sexo no se puede cambiar si la paloma ya figura como padre o madre." %}</p>
+  </form>
+</details>

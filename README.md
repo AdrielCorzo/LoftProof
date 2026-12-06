@@ -65,6 +65,8 @@ curl -fsSLo deploy.sh https://raw.githubusercontent.com/AdrielCorzo/LoftProof/ma
 bash deploy.sh              # cada vez que haya código nuevo
 ```
 
+Copias de seguridad: `deploy.sh` programa una copia cada noche (base de datos y fotos) y hace la primera al instalarse. Para restaurar: `bash /srv/loftproof/app/deploy/restore.sh`. Las copias quedan en el propio servidor: activa también las copias automáticas del VPS en Hostinger o una copia externa (ver `deploy/backup.sh`).
+
 `deploy.sh` trae el código, instala dependencias, aplica migraciones, reinicia Gunicorn y configura Nginx con HTTPS. Sin dominio usa un certificado autofirmado para la IP. Con dominio: `bash deploy.sh --domain app.ejemplo.com --email tu@ejemplo.com`.
 
 La primera vez te pide crear la cuenta de administrador y al final muestra la dirección del panel. Esa dirección es aleatoria y está guardada en `/etc/loftproof/loftproof.env`, junto con las credenciales, nunca en GitHub.

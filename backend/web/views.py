@@ -9,7 +9,7 @@ from django.core import signing
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseServerError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -70,6 +70,39 @@ def _client_meta(request):
     return throttle.client_ip(request) or None, request.META.get("HTTP_USER_AGENT", "")[:300]
 
 
+# ---------------------------------------------------------------- páginas de error
+def page_not_found(request, exception=None):
+    return render(request, "web/error.html", {"code": 404}, status=404)
+
+
+def permission_denied(request, exception=None):
+    return render(request, "web/error.html", {"code": 403}, status=403)
+
+
+def bad_request(request, exception=None):
+    return render(request, "web/error.html", {"code": 400}, status=400)
+
+
+def csrf_failure(request, reason=""):
+    return render(request, "web/error.html", {"code": "csrf"}, status=403)
+
+
+def server_error(request):
+    """Sin consultas ni contexto: tiene que funcionar aunque falle la base de datos."""
+    from django.template import loader
+
+    return HttpResponseServerError(loader.get_template("500.html").render())
+
+
+def _throttled(request, scope, limit, ident=None):
+    """Cuenta una consulta y dice si se pasó del límite por hora."""
+    ident = ident or (str(request.user.pk) if request.user.is_authenticated else throttle.client_ip(request))
+    if throttle.is_blocked(scope, ident, limit):
+        return True
+    throttle.hit(scope, ident, 3600)
+    return False
+
+
 # ---------------------------------------------------------------- páginas públicas
 def home(request):
     stats = {
@@ -102,6 +135,8 @@ def policy_detail(request, kind, version=None):
 
 
 def pigeon_detail(request, ring):
+    if not request.user.is_authenticated and _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+        return render(request, "web/error.html", {"code": 429}, status=429)
     pigeon = Pigeon.objects.filter(ring=ring.upper()).select_related("owner", "sire", "dam").first()
     if pigeon is None:
         normalized = normalize_ring(ring)
@@ -112,16 +147,19 @@ def pigeon_detail(request, ring):
     grand = []
     for parent in parents:
         grand += [parent.sire if parent else None, parent.dam if parent else None]
-    results = pigeon.results.select_related("race").order_by("-race__date")[:30]
-    children = Pigeon.objects.filter(sire=pigeon) | Pigeon.objects.filter(dam=pigeon)
+    from loft import profile
+
+    panel = profile.build(pigeon, request.user)
     return render(request, "web/pigeon.html", {
         "pigeon": pigeon,
+        "p": pigeon,
         "parents": parents,
         "grand": grand,
-        "results": results,
-        "children": children.order_by("-year", "ring")[:24],
+        "panel": panel,
+        "results": panel["results"],
         "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
-        "is_owner": request.user.is_authenticated and pigeon.owner_id == request.user.pk,
+        "is_owner": panel["is_owner"],
+        "on_pigeon_page": True,
     })
 
 
@@ -209,6 +247,9 @@ def search_view(request):
 
     context, qs = _search_context(request)
     searched = bool(context["q"] or context["active"] or request.GET.get("orden"))
+    if (searched or request.GET.get("sel")) and _throttled(request, "search", settings.SEARCHES_PER_USER_PER_HOUR):
+        context.update({"page": None, "searched": False, "panel": None, "limited": True})
+        return render(request, "web/search.html", context, status=429)
     page = Paginator(qs, 20).get_page(request.GET.get("p")) if searched else None
     params = request.GET.copy()
     params.pop("p", None)

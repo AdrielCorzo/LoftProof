@@ -18,6 +18,35 @@ def fast_count(model, threshold=100_000):
     return model.objects.count(), False
 
 
+def backup_status(now=None):
+    """Estado de la última copia de seguridad (lo escribe deploy/backup.sh). None si no aplica (desarrollo)."""
+    import json
+    from datetime import datetime
+    from pathlib import Path
+
+    now = now or timezone.now()
+    path = Path(settings.BACKUP_STATUS_FILE)
+    try:
+        data = json.loads(path.read_text())
+        finished = datetime.fromisoformat(data["finished_at"].replace("Z", "+00:00"))
+    except FileNotFoundError:
+        if settings.DEBUG:
+            return None
+        return {"n": "—", "label": "Copias de seguridad", "hint": "Todavía no hay ninguna: ejecuta deploy.sh",
+                "url": "", "alert": True}
+    except (OSError, ValueError, KeyError):
+        return {"n": "?", "label": "Copias de seguridad", "hint": "No se puede leer el estado de la última copia",
+                "url": "", "alert": True}
+    hours = max(0, int((now - finished).total_seconds() // 3600))
+    too_old = hours > settings.BACKUP_MAX_AGE_HOURS
+    failed = data.get("status") != "ok"
+    hint = data.get("message", "") if failed else ("Hace más de un día y medio sin copia" if too_old else
+                                                   ("Fuera del servidor" if data.get("remote") else
+                                                    "Solo en este servidor: activa también una copia externa"))
+    return {"n": f"{hours} h", "label": "Última copia de seguridad", "hint": hint, "url": "",
+            "alert": failed or too_old}
+
+
 def _url(name, query=""):
     try:
         return reverse(f"admin:{name}") + query
@@ -89,6 +118,11 @@ def dashboard(request):
         todo.append({"n": waiting, "label": "Correos en cola", "hint": hint,
                      "url": _url("notify_emailjob_changelist", "?sent_at__isempty=1"),
                      "alert": waiting > 0 and not settings.EMAIL_CONFIGURED})
+
+    if user.is_superuser:
+        backup = backup_status(now)
+        if backup:
+            todo.insert(0 if backup["alert"] else len(todo), backup)
 
     ledger = None
     if user.has_perm("ledger.view_ledgerentry"):

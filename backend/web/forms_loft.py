@@ -182,3 +182,8 @@ BirdRowFormSet = formset_factory(BirdRowForm, extra=1, max_num=220, absolute_max
 class RecordConfirmForm(forms.Form):
     attest = forms.BooleanField(required=True, label="", error_messages={
         "required": _("Marca la casilla: comprueba cada dato con la foto antes de guardar.")})
+
+
+class EditPigeonForm(forms.Form):
+    name = forms.CharField(label=_("Nombre"), max_length=120, required=False)
+    sex = forms.ChoiceField(label=_("Sexo"), choices=SEX_CHOICES, required=False)

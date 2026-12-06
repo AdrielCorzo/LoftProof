@@ -8,6 +8,7 @@
       <span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span>
       {% if panel.record %}<span class="chip {% if panel.record.status == 'active' %}ok{% else %}bad{% endif %}">{{ panel.record.get_status_display }}</span>{% endif %}
       <p class="small" style="margin-top:10px"><a href="{% url 'web:pigeon' p.ring %}">{% translate "Abrir la ficha y el árbol" %} →</a></p>
+      {% if panel.is_owner %}{% include "web/_edit_pigeon.html" %}{% endif %}
     </div>
     <div style="min-width:220px">
       <div class="score">{{ p.score|floatformat:1 }}<small> / 100</small></div>

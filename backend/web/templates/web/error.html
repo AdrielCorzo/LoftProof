@@ -1,0 +1,28 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% if code == 404 %}{% translate "Página no encontrada" %}{% elif code == 429 %}{% translate "Demasiadas consultas" %}{% else %}{% translate "No se pudo abrir la página" %}{% endif %}{% endblock %}
+{% block main %}
+<div class="wrap narrow errpage">
+  <p class="mono mut">{% if code == "csrf" %}403{% else %}{{ code }}{% endif %}</p>
+  {% if code == 404 %}
+    <h1>{% translate "Esta página no existe" %}</h1>
+    <p class="mut">{% translate "Puede que el enlace esté mal escrito o que la página ya no exista. Si buscabas una paloma, búscala por su anilla." %}</p>
+  {% elif code == 403 %}
+    <h1>{% translate "No tienes acceso a esta página" %}</h1>
+    <p class="mut">{% translate "Si crees que es un error, entra con la cuenta correcta o escríbenos." %}</p>
+  {% elif code == "csrf" %}
+    <h1>{% translate "El formulario caducó" %}</h1>
+    <p class="mut">{% translate "Por seguridad, los formularios caducan. Vuelve atrás, recarga la página y envíalo otra vez. Si sigue pasando, comprueba que tu navegador acepta cookies de este sitio." %}</p>
+  {% elif code == 429 %}
+    <h1>{% translate "Demasiadas consultas seguidas" %}</h1>
+    <p class="mut">{% translate "Espera un rato y vuelve a probar. Con una cuenta puedes consultar más." %}</p>
+  {% else %}
+    <h1>{% translate "No pudimos procesar la petición" %}</h1>
+    <p class="mut">{% translate "Vuelve atrás y prueba otra vez." %}</p>
+  {% endif %}
+  <div class="row" style="margin-top:18px">
+    <a class="btn" href="{% url 'web:home' %}">{% translate "Ir al inicio" %}</a>
+    {% if user.is_authenticated %}<a class="btn ghost" href="{% url 'web:search' %}">{% translate "Buscar palomas" %}</a>{% endif %}
+  </div>
+  <p class="small mut" style="margin-top:22px">{% translate "¿Necesitas ayuda?" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
+</div>
+{% endblock %}

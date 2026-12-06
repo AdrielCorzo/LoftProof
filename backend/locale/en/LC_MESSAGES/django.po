@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 18:44-0500\n"
+"POT-Creation-Date: 2026-12-06 18:54-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -268,6 +268,16 @@ msgstr ""
 "%(r)s belongs to another account. It stays only in your private loft; its "
 "public page does not change."
 
+msgid "Solo el dueño puede corregir los datos de esta paloma."
+msgstr "Only the owner can correct this pigeon’s details."
+
+msgid ""
+"No se puede cambiar el sexo: la paloma ya figura como padre o madre. Si está"
+" mal, escríbenos."
+msgstr ""
+"The sex cannot be changed: the pigeon is already recorded as a sire or dam. "
+"If that is wrong, write to us."
+
 msgid "Abrir en LoftProof"
 msgstr "Open in LoftProof"
 
@@ -504,6 +514,22 @@ msgstr "No evidence yet"
 
 msgid "En disputa"
 msgstr "Disputed"
+
+msgid "Error del servidor"
+msgstr "Server error"
+
+msgid "Algo falló de nuestro lado"
+msgstr "Something went wrong on our side"
+
+msgid ""
+"No es culpa tuya. Ya quedó registrado el error. Prueba de nuevo en unos "
+"minutos; lo que guardaste antes sigue a salvo."
+msgstr ""
+"It is not your fault. The error has been logged. Try again in a few minutes;"
+" everything you saved before is safe."
+
+msgid "Ir al inicio"
+msgstr "Go to the home page"
 
 msgid "Model name"
 msgstr "Model name"
@@ -761,6 +787,17 @@ msgstr "With results"
 #, python-format
 msgid "Buscar en: %(v)s"
 msgstr "Search in: %(v)s"
+
+msgid "Corregir nombre o sexo"
+msgstr "Correct name or sex"
+
+msgid "Guardar"
+msgstr "Save"
+
+msgid "El sexo no se puede cambiar si la paloma ya figura como padre o madre."
+msgstr ""
+"The sex cannot be changed if the pigeon is already recorded as a sire or "
+"dam."
 
 msgid "Sin declarar"
 msgstr "Not declared"
@@ -1192,6 +1229,59 @@ msgstr "Continue"
 msgid "Descartar"
 msgstr "Discard"
 
+msgid "Página no encontrada"
+msgstr "Page not found"
+
+msgid "Demasiadas consultas"
+msgstr "Too many requests"
+
+msgid "No se pudo abrir la página"
+msgstr "The page could not be opened"
+
+msgid "Esta página no existe"
+msgstr "This page does not exist"
+
+msgid ""
+"Puede que el enlace esté mal escrito o que la página ya no exista. Si "
+"buscabas una paloma, búscala por su anilla."
+msgstr ""
+"The link may be mistyped or the page may no longer exist. If you were "
+"looking for a pigeon, search for it by ring."
+
+msgid "No tienes acceso a esta página"
+msgstr "You do not have access to this page"
+
+msgid "Si crees que es un error, entra con la cuenta correcta o escríbenos."
+msgstr ""
+"If you think this is a mistake, sign in with the right account or write to "
+"us."
+
+msgid "El formulario caducó"
+msgstr "The form expired"
+
+msgid ""
+"Por seguridad, los formularios caducan. Vuelve atrás, recarga la página y "
+"envíalo otra vez. Si sigue pasando, comprueba que tu navegador acepta "
+"cookies de este sitio."
+msgstr ""
+"For security, forms expire. Go back, reload the page and send it again. If "
+"it keeps happening, check that your browser accepts cookies from this site."
+
+msgid "Demasiadas consultas seguidas"
+msgstr "Too many requests in a row"
+
+msgid "Espera un rato y vuelve a probar. Con una cuenta puedes consultar más."
+msgstr "Wait a while and try again. With an account you can look up more."
+
+msgid "No pudimos procesar la petición"
+msgstr "We could not process the request"
+
+msgid "Vuelve atrás y prueba otra vez."
+msgstr "Go back and try again."
+
+msgid "¿Necesitas ayuda?"
+msgstr "Need help?"
+
 msgid "Inicio"
 msgstr "Home"
 
@@ -1340,6 +1430,9 @@ msgstr "Previous year"
 
 msgid "Año siguiente"
 msgstr "Next year"
+
+msgid "Descargar CSV"
+msgstr "Download CSV"
 
 msgid "Subir por foto"
 msgstr "Upload from a photo"
@@ -1539,9 +1632,6 @@ msgid "Los avisos sobre tus palomas, tus casos y tu cuenta se envían siempre."
 msgstr ""
 "Notices about your pigeons, your cases and your account are always sent."
 
-msgid "Guardar"
-msgstr "Save"
-
 msgid "Recuperar contraseña"
 msgstr "Recover password"
 
@@ -1598,6 +1688,9 @@ msgstr[1] "%(n)s open disputes"
 msgid "Árbol"
 msgstr "Tree"
 
+msgid "Mis notas sobre esta paloma"
+msgstr "My notes on this pigeon"
+
 msgid "Resultados"
 msgstr "Results"
 
@@ -1624,6 +1717,9 @@ msgstr "All versions"
 #, python-format
 msgid "Versión %(n)s · %(d)s"
 msgstr "Version %(n)s · %(d)s"
+
+msgid "Hiciste muchas búsquedas seguidas. Espera un rato y vuelve a probar."
+msgstr "You made many searches in a row. Wait a while and try again."
 
 msgid "toca una para ver todo debajo"
 msgstr "tap one to see everything below"
@@ -2033,6 +2129,30 @@ msgstr "Note saved. Only you can see it."
 
 msgid "Revisa la nota: falta la categoría o la fecha no es válida."
 msgstr "Check the note: the category is missing or the date is not valid."
+
+msgid "Datos corregidos."
+msgstr "Details corrected."
+
+msgid "No había nada que cambiar."
+msgstr "There was nothing to change."
+
+msgid "Año del palomar"
+msgstr "Loft year"
+
+msgid "Pareja"
+msgstr "Pair"
+
+msgid "Papel en la pareja"
+msgstr "Role in the pair"
+
+msgid "Situación"
+msgstr "Status"
+
+msgid "Desde"
+msgstr "Since"
+
+msgid "Años en mi palomar"
+msgstr "Years in my loft"
 
 #~ msgid ""
 #~ "Todavía no tienes palomas registradas. Empieza subiendo el pedigrí de una."

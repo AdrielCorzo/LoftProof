@@ -40,11 +40,28 @@ SCRAPER_TIMEOUT_SECONDS = env_int("SCRAPER_TIMEOUT_SECONDS", 20)
 SCRAPER_MAX_MB = env_int("SCRAPER_MAX_MB", 5)
 SCRAPER_JOBS_PER_RUN = env_int("SCRAPER_JOBS_PER_RUN", 5)              # páginas por ejecución del temporizador
 
+# --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py
+BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", "/var/lib/loftproof/backup-status.json")
+BACKUP_MAX_AGE_HOURS = env_int("BACKUP_MAX_AGE_HOURS", 36)            # más tiempo sin copia → aviso en el panel
+
 # --- Disputas ----------------------------------------------------------- pedigrees/cases.py
 DISPUTE_STAFF_AFTER_DAYS = env_int("DISPUTE_STAFF_AFTER_DAYS", 90)    # LoftProof decide tras 3 meses sin acuerdo
 CASE_MESSAGES_PER_HOUR = env_int("CASE_MESSAGES_PER_HOUR", 30)
 
-# --- Navegador, cookies y HTTPS ---------------------------------------- Django
+# --- Límites de consulta (evitan que alguien se lleve la base de datos) --- web/views.py
+SEARCHES_PER_USER_PER_HOUR = env_int("SEARCHES_PER_USER_PER_HOUR", 300)          # búsquedas y fichas abiertas
+PIGEON_PAGES_PER_IP_PER_HOUR = env_int("PIGEON_PAGES_PER_IP_PER_HOUR", 300)      # fichas públicas sin cuenta
+
+# --- Navegador, cookies y HTTPS ---------------------------------------- Django, web/middleware.py
+# Solo se cargan scripts, estilos e imágenes del propio sitio. Los estilos en línea (style="…") se permiten.
+CONTENT_SECURITY_POLICY = env(
+    "CONTENT_SECURITY_POLICY",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
+    "frame-ancestors 'none'",
+)
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+CSRF_FAILURE_VIEW = "web.views.csrf_failure"
 HTTPS = env_bool("DJANGO_HTTPS", False)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = HTTPS

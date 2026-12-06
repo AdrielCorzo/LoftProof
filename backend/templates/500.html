@@ -1,0 +1,21 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANG %}
+<html lang="{{ LANG|default:'es' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% translate "Error del servidor" %} · LoftProof</title>
+  <link rel="stylesheet" href="{% static 'css/loftproof.css' %}">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/">LoftProof <small>Prove your pedigree</small></a></div></header>
+<main><div class="wrap narrow errpage">
+  <p class="mono mut">500</p>
+  <h1>{% translate "Algo falló de nuestro lado" %}</h1>
+  <p class="mut">{% translate "No es culpa tuya. Ya quedó registrado el error. Prueba de nuevo en unos minutos; lo que guardaste antes sigue a salvo." %}</p>
+  <p style="margin-top:18px"><a class="btn" href="/">{% translate "Ir al inicio" %}</a></p>
+  <p class="small mut" style="margin-top:22px">contact@loftproof.cloud</p>
+</div></main>
+</body>
+</html>
