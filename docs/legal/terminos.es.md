@@ -1,0 +1,75 @@
+# Términos de uso
+
+Versión 1 · borrador del 6 de diciembre de 2026 · pendiente de revisión legal
+
+## 1. Quiénes somos y aceptación
+LoftProof es un servicio operado por [NOMBRE LEGAL DE LA EMPRESA], con domicilio en [DIRECCIÓN, MIAMI, FLORIDA, EE. UU.] («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
+
+## 2. Qué es LoftProof y qué no es
+- LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras y puntuaciones familiares.
+- Las puntuaciones y los estados de verificación son estimaciones basadas en los datos disponibles. No garantizan el rendimiento, la salud, la ascendencia ni el valor de ninguna paloma.
+- No somos parte en ninguna compraventa, subasta, apuesta ni acuerdo entre usuarios. Nada en LoftProof es asesoramiento de compra o de inversión.
+
+## 3. Tu cuenta
+- Debes darnos datos verdaderos y mantenerlos al día. Una persona o un palomar no puede abrir varias cuentas para eludir límites o sanciones.
+- Eres responsable de lo que ocurra con tu cuenta y de mantener tu contraseña en secreto. Avísanos si sospechas un uso no autorizado.
+
+## 4. Lo que subes y tu declaración de veracidad
+- Eres el único responsable de la información, las fotos y los documentos que subes («tu contenido»): pedigríes, anillas, declaraciones de pichones, ventas y mensajes.
+- Cada vez que subes o confirmas información declaras, bajo tu responsabilidad, que: (a) es verdadera y exacta según tu leal saber; (b) tienes derecho a subirla y a autorizar su uso según estos Términos; y (c) no infringe derechos de terceros ni ninguna ley.
+- Guardamos constancia de cada declaración: usuario, fecha y hora, versión de los Términos y huella en el registro encadenado. Podemos presentar esa constancia ante otros usuarios, ante autoridades o en un procedimiento.
+- Subir a sabiendas información falsa o engañosa puede causar la suspensión o el cierre de tu cuenta y puede constituir fraude según la ley aplicable. Respondes frente a quienes resulten perjudicados.
+- LoftProof no revisa el contenido antes de publicarlo y no lo respalda. Que algo aparezca en la plataforma no significa que lo consideremos verdadero.
+
+## 5. Permiso para usar tu contenido
+Conservas la propiedad de tu contenido. Nos concedes una licencia mundial, no exclusiva y gratuita, que podemos extender a nuestros proveedores, para alojarlo, copiarlo, procesarlo (también con inteligencia artificial), mostrarlo y crear información derivada, como árboles genealógicos, verificaciones y puntuaciones, con el fin de prestar y mejorar el servicio. Las entradas del registro encadenado no se borran, para proteger la integridad del historial; cuando la ley lo exija, las ocultamos o anonimizamos.
+
+## 6. Información pública de carreras
+- Los resultados de carreras y derbies provienen de fuentes públicas cuyo sitio permite importarlos, de acuerdos con organizadores o de datos que suben los propios organizadores. El detalle está en la Política de fuentes de datos y verificación.
+- Mostramos esa información tal como la publica su fuente y no garantizamos que sea exacta ni completa. Si detectas un error, o eres titular de una fuente y quieres que retiremos datos, escríbenos.
+
+## 7. Verificación, disputas y decisiones
+- Los estados «verificado», «sin prueba todavía» y «en disputa» describen la evidencia disponible en el sistema. No son un juicio sobre la honradez de nadie.
+- La inteligencia artificial nos ayuda a leer documentos y a resumir casos, pero las disputas y las suspensiones definitivas las revisa una persona.
+- Podemos pedir evidencia, incluida una prueba de ADN, y podemos corregir, ocultar o eliminar vínculos que no se puedan sostener.
+
+## 8. Usos prohibidos
+No puedes:
+- subir información falsa, documentos alterados o pedigríes que no puedas acreditar;
+- suplantar a otra persona o palomar;
+- acosar o difamar a otros usuarios;
+- extraer datos de LoftProof con robots, scrapers u otros medios automatizados sin nuestro permiso escrito;
+- eludir medidas de seguridad o límites del servicio;
+- usar LoftProof para engañar a compradores o para cualquier actividad ilegal.
+
+## 9. Suspensión y cierre de cuentas
+- Podemos limitar, suspender o cerrar cuentas que incumplan estos Términos o pongan en riesgo la fiabilidad de los datos.
+- Detención preventiva: si una cuenta acumula tres pedigríes en conflicto con registros verificados, el sistema detiene automáticamente la subida de nuevos pedigríes y abre una revisión. Un administrador revisa el caso antes de cualquier decisión definitiva.
+- Te informaremos del motivo, de los hechos en que se basa la decisión y de cómo reclamar. Puedes responder en el chat del caso o escribirnos; revisaremos tu reclamación sin coste.
+- Puedes cerrar tu cuenta cuando quieras.
+
+## 10. Propiedad intelectual y avisos de infracción
+El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a nuestro agente designado: [NOMBRE DEL AGENTE, DIRECCIÓN, EMAIL]. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
+
+## 11. Sin garantías
+El servicio se ofrece «tal cual» y «según disponibilidad». En la medida en que la ley lo permita, no garantizamos que los datos, las verificaciones o las puntuaciones sean exactos, completos o adecuados para un fin concreto, ni que el servicio funcione sin interrupciones.
+
+## 12. Limitación de responsabilidad
+En la medida en que la ley lo permita, LoftProof no responde de daños indirectos, lucro cesante o pérdida de datos, ni de decisiones de compra, venta o cría tomadas con base en la plataforma. Nuestra responsabilidad total frente a ti se limita a la cantidad mayor entre lo que nos hayas pagado en los 12 meses anteriores al hecho y 100 dólares estadounidenses. Nada de esto limita la responsabilidad que la ley no permite excluir, como la derivada de dolo o negligencia grave, ni tus derechos irrenunciables como consumidor.
+
+## 13. Indemnización
+Nos indemnizarás y mantendrás indemnes, a nosotros y a nuestro personal, frente a reclamaciones de terceros derivadas de tu contenido, de una declaración falsa o del incumplimiento de estos Términos.
+
+## 14. Sanciones y controles de exportación
+Cumplimos las normas de sanciones y de control de exportaciones de Estados Unidos. No puedes usar LoftProof si figuras en una lista de personas sancionadas o si la ley te prohíbe usarlo. En países sujetos a sanciones prestamos el servicio solo en la medida en que lo permita una licencia general o específica.
+
+## 15. Ley aplicable y resolución de conflictos
+- Estos Términos se rigen por las leyes del Estado de Florida y por las leyes federales de Estados Unidos.
+- Si resides en Estados Unidos, cualquier disputa se resolverá mediante arbitraje individual y vinculante en el condado de Miami-Dade, Florida, y renuncias a participar en demandas colectivas, salvo en reclamaciones de menor cuantía.
+- Si resides en la Unión Europea, el Reino Unido u otro país cuya ley te reconozca derechos irrenunciables como consumidor, conservas esos derechos y puedes acudir a los tribunales de tu país.
+
+## 16. Cambios en estos Términos
+Podemos modificar estos Términos. Publicaremos cada versión con su fecha. Si un cambio es importante, te pediremos que lo aceptes antes de seguir subiendo información.
+
+## 17. Contacto
+[NOMBRE LEGAL DE LA EMPRESA] · [DIRECCIÓN] · [EMAIL LEGAL]
