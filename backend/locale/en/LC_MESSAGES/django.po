@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:20-0500\n"
+"POT-Creation-Date: 2026-12-06 17:38-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -143,6 +143,25 @@ msgstr "Great-grandsire"
 msgid "Bisabuela"
 msgstr "Great-granddam"
 
+msgid "Conflicto con el registro"
+msgstr "Conflict with the record"
+
+#| msgctxt "verificación"
+#| msgid "Anilla dudosa"
+msgid "Anilla dudosa"
+msgstr "Doubtful ring"
+
+msgid "Abierta"
+msgstr "Open"
+
+#| msgid "Resultados"
+msgid "Resuelta"
+msgstr "Resolved"
+
+#| msgid "Vínculo"
+msgid "Vínculo rechazado"
+msgstr "Link rejected"
+
 msgid ""
 "Esa anilla ya está registrada por otro palomar. Si es tuya, abre una disputa"
 " desde su ficha."
@@ -159,6 +178,27 @@ msgid ""
 msgstr ""
 "Your account is under review: you cannot save pedigrees until an admin "
 "reviews it."
+
+msgid "Macho"
+msgstr "Cock"
+
+msgid "Hembra"
+msgstr "Hen"
+
+#| msgctxt "verificación"
+#| msgid "Verificado"
+msgid "Verificada"
+msgstr "Verified"
+
+#| msgctxt "verificación"
+#| msgid "Sin prueba todavía"
+msgid "Sin prueba todavía"
+msgstr "No evidence yet"
+
+#| msgctxt "verificación"
+#| msgid "En disputa"
+msgid "En disputa"
+msgstr "Disputed"
 
 msgid "Estados Unidos"
 msgstr "United States"
@@ -284,12 +324,6 @@ msgstr "Sex"
 msgid "Sin indicar"
 msgstr "Not stated"
 
-msgid "Macho"
-msgstr "Cock"
-
-msgid "Hembra"
-msgstr "Hen"
-
 msgid "Año"
 msgstr "Year"
 
@@ -302,8 +336,91 @@ msgstr "I do not recognise this ring format (country-year-number)."
 msgid "Indica al menos el padre o la madre."
 msgstr "Enter at least the sire or the dam."
 
+msgid "Todo"
+msgstr "Everything"
+
+#| msgid "Paloma principal"
+msgid "Palomar"
+msgstr "Loft"
+
+#| msgid "Puntuación familiar"
+msgid "Puntuación"
+msgstr "Score"
+
+msgid "Más recientes"
+msgstr "Most recent"
+
+#, python-format
+msgid "Palomar: %(v)s"
+msgstr "Loft: %(v)s"
+
+#, python-format
+msgid "Puntuación ≥ %(v)s"
+msgstr "Score ≥ %(v)s"
+
+#| msgid "Resultados"
+msgid "Con resultados"
+msgstr "With results"
+
+#, python-format
+msgid "Buscar en: %(v)s"
+msgstr "Search in: %(v)s"
+
 msgid "Sin declarar"
 msgstr "Not declared"
+
+#| msgid "Mis palomas"
+msgid "Buscar palomas"
+msgstr "Search pigeons"
+
+#| msgid "Nombre del palomar"
+msgid "Anilla, nombre o palomar"
+msgstr "Ring, name or loft"
+
+msgid "Buscar"
+msgstr "Search"
+
+msgid ""
+"Acepta anillas con o sin guiones (BE256100101, BE 2025 6100101), nombres de "
+"paloma o de palomar."
+msgstr ""
+"Rings with or without dashes (BE256100101, BE 2025 6100101), pigeon names or"
+" loft names."
+
+msgid "Filtros"
+msgstr "Filters"
+
+msgid "Buscar en"
+msgstr "Search in"
+
+msgid "Cualquiera"
+msgstr "Any"
+
+msgid "Estado del vínculo"
+msgstr "Link status"
+
+#| msgid "Puntuación familiar"
+msgid "Puntuación mínima"
+msgstr "Minimum score"
+
+msgid "Ordenar por"
+msgstr "Sort by"
+
+#| msgid "Resultados"
+msgid "Solo con resultados"
+msgstr "Only with results"
+
+msgid "Aplicar filtros"
+msgstr "Apply filters"
+
+msgid "Quitar filtros"
+msgstr "Clear filters"
+
+msgid "Filtros activos"
+msgstr "Active filters"
+
+msgid "Quitar"
+msgstr "Remove"
 
 msgid "Políticas actualizadas"
 msgstr "Policies updated"
@@ -423,12 +540,6 @@ msgstr "Discard"
 msgid "Mis palomas"
 msgstr "My pigeons"
 
-msgid "Vínculo"
-msgstr "Link"
-
-msgid "Puntos"
-msgstr "Points"
-
 msgid "Anterior"
 msgstr "Previous"
 
@@ -457,6 +568,12 @@ msgid ""
 msgstr ""
 "Upload the pedigree photo, AI reads the rings, you confirm, and LoftProof "
 "checks it against what other breeders have declared."
+
+msgid "Pareja de palomas mensajeras con su pichón en el palomar"
+msgstr "A pair of racing pigeons with their youngster in the loft"
+
+msgid "Padre, madre y pichón: el vínculo que verificamos"
+msgstr "Sire, dam and youngster: the link we verify"
 
 msgid "Cómo funciona"
 msgstr "How it works"
@@ -572,6 +689,22 @@ msgstr "All versions"
 #, python-format
 msgid "Versión %(n)s · %(d)s"
 msgstr "Version %(n)s · %(d)s"
+
+#, python-format
+#| msgid "Mis palomas"
+msgid "%(n)s paloma"
+msgid_plural "%(n)s palomas"
+msgstr[0] "%(n)s pigeon"
+msgstr[1] "%(n)s pigeons"
+
+#| msgid "Resultados"
+msgid "Sin resultados"
+msgstr "No results"
+
+msgid ""
+"No hay palomas que coincidan. Prueba con menos filtros o con otra parte de "
+"la anilla."
+msgstr "No pigeons match. Try fewer filters or another part of the ring."
 
 msgid ""
 "Para subir pedigríes y recibir avisos cuando alguien declare tus palomas."
@@ -797,3 +930,6 @@ msgstr "Pedigree saved. Disputed links do not count until they are resolved."
 
 msgid "Pedigrí guardado y sellado en el registro."
 msgstr "Pedigree saved and sealed in the ledger."
+
+#~ msgid "Puntos"
+#~ msgstr "Points"

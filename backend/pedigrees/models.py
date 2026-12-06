@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 # Posiciones del árbol: S = padre, D = madre; SD = madre del padre; hasta 4 generaciones.
 POSITIONS = ["S", "D", "SS", "SD", "DS", "DD", "SSS", "SSD", "SDS", "SDD", "DSS", "DSD", "DDS", "DDD"]
@@ -58,13 +59,13 @@ class Dispute(models.Model):
     """Un vínculo de un pedigrí subido que choca con el registro o necesita confirmación."""
 
     class Kind(models.TextChoices):
-        CONFLICT = "disp", "Conflicto con el registro"
-        RING = "ring", "Anilla dudosa"
+        CONFLICT = "disp", _("Conflicto con el registro")
+        RING = "ring", _("Anilla dudosa")
 
     class Status(models.TextChoices):
-        OPEN = "open", "Abierta"
-        RESOLVED = "resolved", "Resuelta"
-        REJECTED = "rejected", "Vínculo rechazado"
+        OPEN = "open", _("Abierta")
+        RESOLVED = "resolved", _("Resuelta")
+        REJECTED = "rejected", _("Vínculo rechazado")
 
     upload = models.ForeignKey(PedigreeUpload, on_delete=models.CASCADE, related_name="disputes", verbose_name="subida")
     pigeon = models.ForeignKey(

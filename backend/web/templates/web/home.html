@@ -1,19 +1,28 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n static %}
 {% block title %}{% translate "Inicio" %}{% endblock %}
 {% block main %}
 <section class="hero" style="margin-top:-24px">
-  <div class="wrap">
-    <h1>{% translate "El pedigrí de cada paloma, comprobado con lo que hace su familia en la carrera" %}</h1>
-    <p>{% translate "Sube la foto del pedigrí, la IA lee las anillas, tú confirmas y LoftProof lo verifica con lo que ya declararon otros criadores." %}</p>
-    <div class="row" style="margin-top:20px">
-      {% if user.is_authenticated %}
-        <a class="btn" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
-        <a class="btn ghost" href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
-      {% else %}
-        <a class="btn" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
-        <a class="btn ghost" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
-      {% endif %}
+  <div class="wrap hgrid">
+    <div class="htext">
+      <h1>{% translate "El pedigrí de cada paloma, comprobado con lo que hace su familia en la carrera" %}</h1>
+      <p>{% translate "Sube la foto del pedigrí, la IA lee las anillas, tú confirmas y LoftProof lo verifica con lo que ya declararon otros criadores." %}</p>
+      <div class="row" style="margin-top:20px">
+        {% if user.is_authenticated %}
+          <a class="btn" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
+          <a class="btn ghost" href="{% url 'web:search' %}">{% translate "Buscar palomas" %}</a>
+        {% else %}
+          <a class="btn" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
+          <a class="btn ghost" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
+        {% endif %}
+      </div>
     </div>
+    <figure class="hphoto">
+      <img src="{% static 'img/palomas-1200.jpg' %}"
+           srcset="{% static 'img/palomas-720.jpg' %} 720w, {% static 'img/palomas-1200.jpg' %} 1200w"
+           sizes="(max-width: 860px) 92vw, 540px" width="1200" height="900" fetchpriority="high"
+           alt="{% translate 'Pareja de palomas mensajeras con su pichón en el palomar' %}">
+      <figcaption>{% translate "Padre, madre y pichón: el vínculo que verificamos" %}</figcaption>
+    </figure>
   </div>
 </section>
 <div class="wrap">

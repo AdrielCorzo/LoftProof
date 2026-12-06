@@ -3,20 +3,21 @@ from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Upper
+from django.utils.translation import gettext_lazy as _
 
 from .rings import format_ring, normalize_ring, ring_country_year
 
 
 class Pigeon(models.Model):
     class Sex(models.TextChoices):
-        MALE = "M", "Macho"
-        FEMALE = "H", "Hembra"
+        MALE = "M", _("Macho")
+        FEMALE = "H", _("Hembra")
 
     class LinkStatus(models.TextChoices):
-        VERIFIED = "verified", "Verificada"
-        PENDING = "pending", "Sin prueba todavía"
-        DISPUTED = "disputed", "En disputa"
-        REJECTED = "rejected", "Vínculo rechazado"
+        VERIFIED = "verified", _("Verificada")
+        PENDING = "pending", _("Sin prueba todavía")
+        DISPUTED = "disputed", _("En disputa")
+        REJECTED = "rejected", _("Vínculo rechazado")
 
     ring = models.CharField("anilla", max_length=40, unique=True, help_text="Formato LoftProof: PAÍS-AA-NÚMERO.")
     ring_raw = models.CharField("anilla tal como se declaró", max_length=60, blank=True)

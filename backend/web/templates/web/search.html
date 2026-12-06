@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Buscar palomas" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <h1>{% translate "Buscar palomas" %}</h1>
+  <div style="margin-top:14px">{% include "web/_search_form.html" %}</div>
+  {% if searched %}
+    <div class="sres">
+      <p class="sh">{% if page.paginator.count %}{% blocktranslate count n=page.paginator.count %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}{% else %}{% translate "Sin resultados" %}{% endif %}</p>
+      {% for p in page.object_list %}{% include "web/_pigeon_item.html" %}{% empty %}
+        <p class="none">{% translate "No hay palomas que coincidan. Prueba con menos filtros o con otra parte de la anilla." %}</p>
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}<div class="pager">
+      {% if page.has_previous %}<a href="?{{ qs_no_page }}&p={{ page.previous_page_number }}">← {% translate "Anterior" %}</a>{% endif %}
+      <span class="mut small">{% blocktranslate with n=page.number total=page.paginator.num_pages %}Página {{ n }} de {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a href="?{{ qs_no_page }}&p={{ page.next_page_number }}">{% translate "Siguiente" %} →</a>{% endif %}
+    </div>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

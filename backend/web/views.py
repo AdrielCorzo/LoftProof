@@ -32,6 +32,7 @@ from pigeons.models import Pigeon
 from pigeons.rings import normalize_ring, ring_country_year
 
 from . import throttle
+from .search import filter_options, search, without
 from .forms import LoginForm, PhotoForm, ReviewForm, SignupForm
 from .markdown import render_policy
 
@@ -173,6 +174,28 @@ class ThrottledLoginView(LoginView):
         return super().form_valid(form)
 
 
+def _search_context(request):
+    qs, active, sort = search(request.GET)
+    return {
+        "q": (request.GET.get("q") or "").strip(),
+        "params": request.GET,
+        "active": [{"label": label, "remove": without(request.GET, key)} for key, label in active],
+        "sort": sort,
+        "options": filter_options(),
+    }, qs
+
+
+@login_required
+def search_view(request):
+    context, qs = _search_context(request)
+    searched = bool(context["q"] or context["active"] or request.GET.get("orden"))
+    page = Paginator(qs, 20).get_page(request.GET.get("p")) if searched else None
+    params = request.GET.copy()
+    params.pop("p", None)
+    context.update({"page": page, "searched": searched, "qs_no_page": params.urlencode()})
+    return render(request, "web/search.html", context)
+
+
 @login_required
 def dashboard(request):
     pigeons = Paginator(Pigeon.objects.filter(owner=request.user).order_by("-created_at"), 20)
@@ -180,10 +203,12 @@ def dashboard(request):
     uploads = PedigreeUpload.objects.filter(user=request.user).exclude(status=PedigreeUpload.Status.SAVED)[:5]
     notices = Dispute.objects.filter(notify=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
     my_disputes = Dispute.objects.filter(upload__user=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
-    return render(request, "web/dashboard.html", {
+    context, _qs = _search_context(request)
+    context.update({
         "page": page, "uploads": uploads, "notices": notices, "my_disputes": my_disputes,
         "strike_limit": User.STRIKE_LIMIT,
     })
+    return render(request, "web/dashboard.html", context)
 
 
 @login_required

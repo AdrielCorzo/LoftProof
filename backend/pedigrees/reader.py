@@ -3,6 +3,7 @@ import base64
 import re
 
 from core.ai import run_json
+from pigeons.rings import normalize_ring
 
 from .models import POSITIONS
 
@@ -33,6 +34,17 @@ def _clean(value, limit=60):
     return str(value or "").strip()[:limit]
 
 
+def _ring(item):
+    """La anilla impresa, normalizada por LoftProof, manda sobre la que interpretó la IA:
+    así una misma anilla impresa siempre da el mismo identificador."""
+    raw = _clean(item.get("raw"), 60)
+    if raw:
+        normalized = normalize_ring(raw)
+        if normalized.ok:
+            return normalized.ring
+    return _clean(item.get("ring") or raw, 40)
+
+
 def read_image(jpeg_bytes: bytes, client=None):
     """Devuelve (root, nodes, ai_result). root/nodes vacíos si la imagen no es un pedigrí."""
     content = [
@@ -44,7 +56,7 @@ def read_image(jpeg_bytes: bytes, client=None):
     data = result.data
     bird = data.get("bird") or {}
     root = {
-        "ring": _clean(bird.get("ring") or bird.get("raw"), 40),
+        "ring": _ring(bird),
         "raw": _clean(bird.get("raw"), 60),
         "name": _clean(bird.get("name"), 120),
         "sex": bird.get("sex") if bird.get("sex") in ("M", "H") else "",
@@ -60,7 +72,7 @@ def read_image(jpeg_bytes: bytes, client=None):
         except (TypeError, ValueError):
             conf = 1.0
         nodes[pos] = {
-            "ring": _clean(item.get("ring") or item.get("raw"), 40),
+            "ring": _ring(item),
             "raw": _clean(item.get("raw"), 60),
             "name": _clean(item.get("name"), 120),
             "conf": conf,

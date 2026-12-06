@@ -1,0 +1,28 @@
+{% load i18n %}<form class="search" method="get" action="{% url 'web:search' %}" role="search">
+  <div class="sbar">
+    <label class="sr-only" for="sq">{% translate "Buscar palomas" %}</label>
+    <input id="sq" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Anilla, nombre o palomar' %}"
+           autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <button class="btn" type="submit">{% translate "Buscar" %}</button>
+  </div>
+  <p class="shint">{% translate "Acepta anillas con o sin guiones (BE256100101, BE 2025 6100101), nombres de paloma o de palomar." %}</p>
+  <details class="filters"{% if active and not compact %} open{% endif %}>
+    <summary>{% translate "Filtros" %}{% if active %} <b class="count">{{ active|length }}</b>{% endif %}</summary>
+    <div class="fgrid">
+      <label>{% translate "Buscar en" %}<select name="en">{% for v, l in options.search_in %}<option value="{{ v }}"{% if params.en == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>{% translate "Palomar" %}<input name="palomar" value="{{ params.palomar|default:'' }}" placeholder="{% translate 'Cualquiera' %}" autocomplete="off"></label>
+      <label>{% translate "País" %}<select name="pais"><option value="">{% translate "Cualquiera" %}</option>{% for v, l in options.countries %}<option value="{{ v }}"{% if params.pais == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>{% translate "Año" %}<select name="anio"><option value="">{% translate "Cualquiera" %}</option>{% for y in options.years %}<option value="{{ y }}"{% if params.anio == y|stringformat:"s" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+      <label>{% translate "Sexo" %}<select name="sexo"><option value="">{% translate "Cualquiera" %}</option><option value="M"{% if params.sexo == "M" %} selected{% endif %}>{% translate "Macho" %}</option><option value="H"{% if params.sexo == "H" %} selected{% endif %}>{% translate "Hembra" %}</option></select></label>
+      <label>{% translate "Estado del vínculo" %}<select name="estado"><option value="">{% translate "Cualquiera" %}</option>{% for v, l in options.statuses %}<option value="{{ v }}"{% if params.estado == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>{% translate "Puntuación mínima" %}<select name="min"><option value="">{% translate "Cualquiera" %}</option>{% for m in options.min_scores %}<option value="{{ m }}"{% if params.min == m %} selected{% endif %}>{{ m }}+</option>{% endfor %}</select></label>
+      <label>{% translate "Ordenar por" %}<select name="orden">{% for v, l in options.sorts %}<option value="{{ v }}"{% if sort == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label class="ck"><input type="checkbox" name="res" value="1"{% if params.res == "1" %} checked{% endif %}> {% translate "Solo con resultados" %}</label>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">{% translate "Aplicar filtros" %}</button>
+      <a href="{% url 'web:search' %}{% if q %}?q={{ q|urlencode }}{% endif %}">{% translate "Quitar filtros" %}</a></div>
+  </details>
+  {% if active and not compact %}
+  <div class="chips" aria-label="{% translate 'Filtros activos' %}">{% for f in active %}<a href="{% url 'web:search' %}{{ f.remove }}" aria-label="{% translate 'Quitar' %} {{ f.label }}">{{ f.label }} ✕</a>{% endfor %}</div>
+  {% endif %}
+</form>

@@ -10,6 +10,11 @@
     <a class="btn" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
   </div>
 
+  <section class="card" style="margin-top:18px" aria-labelledby="buscar-h">
+    <h2 id="buscar-h" style="margin-top:0">{% translate "Buscar palomas" %}</h2>
+    {% include "web/_search_form.html" with compact=True %}
+  </section>
+
   {% if not user.can_upload %}
     <div class="card" style="margin-top:16px;border-color:var(--red)">
       <b>{% translate "Tu cuenta está en revisión." %}</b>
@@ -56,14 +61,7 @@
 
   <h2>{% translate "Mis palomas" %}</h2>
   {% if page.object_list %}
-    <table>
-      <thead><tr><th>{% translate "Anilla" %}</th><th>{% translate "Nombre" %}</th><th>{% translate "Vínculo" %}</th><th style="text-align:right">{% translate "Puntos" %}</th></tr></thead>
-      <tbody>{% for p in page.object_list %}
-        <tr><td><a class="mono" href="{% url 'web:pigeon' p.ring %}">{{ p.ring }}</a></td><td>{{ p.name|default:"—" }}</td>
-          <td><span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span></td>
-          <td style="text-align:right" class="mono">{{ p.score|floatformat:1 }}</td></tr>
-      {% endfor %}</tbody>
-    </table>
+    <div class="sres">{% for p in page.object_list %}{% include "web/_pigeon_item.html" %}{% endfor %}</div>
     {% if page.has_other_pages %}<div class="pager">
       {% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">← {% translate "Anterior" %}</a>{% endif %}
       <span class="mut small">{% blocktranslate with n=page.number total=page.paginator.num_pages %}Página {{ n }} de {{ total }}{% endblocktranslate %}</span>

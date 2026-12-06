@@ -165,3 +165,89 @@ class WebFlowTests(TestCase):
         self.assertContains(page, "How it works")
         self.assertContains(page, 'lang="en"')
         self.assertContains(self.client.get(reverse("web:policy", args=["terms"])), "Terms of Use")
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class SearchTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from races.models import Race, Result
+
+        cls.user = User.objects.create_user("ana@example.com", "paloma-mensajera-77", name="Ana", loft_name="Loft Ana")
+        cls.storm = Pigeon.objects.create(ring="BE-25-6100101", name="Storm Jr", sex="M", owner_label="Van Roy Duiven",
+                                          link_status="verified", score=72)
+        Pigeon.objects.create(ring="NL-17-1543210", name="Kanon Jr", sex="M", owner_label="De Vos", score=55)
+        Pigeon.objects.create(ring="CU-25-0412", name="Rayo", sex="H", owner_label="Loft Sanabria", score=48)
+        race = Race.objects.create(name="Gran Derby", date="2025-11-22", country="PR", tier="final", field_size=2000,
+                                   permission="allowed", source_status="imported")
+        Result.objects.create(race=race, pigeon=cls.storm, rank=3)
+
+    def setUp(self):
+        call_command("cargar_politicas", verbosity=0)
+        from legal.services import accept
+
+        for kind in PolicyVersion.Kind.values:
+            accept(self.user, PolicyVersion.current(kind))
+        self.client.force_login(self.user)
+
+    def rings(self, **params):
+        response = self.client.get(reverse("web:search"), params)
+        self.assertEqual(response.status_code, 200)
+        return [p.ring for p in response.context["page"].object_list] if response.context["page"] else []
+
+    def test_requires_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("web:search")).status_code, 302)
+
+    def test_text_search(self):
+        self.assertEqual(self.rings(q="BE256100101"), ["BE-25-6100101"])
+        self.assertEqual(self.rings(q="be 2025 6100101"), ["BE-25-6100101"])
+        self.assertEqual(self.rings(q="6100"), ["BE-25-6100101"])
+        self.assertEqual(self.rings(q="kanon"), ["NL-17-1543210"])
+        self.assertEqual(self.rings(q="sanabria"), ["CU-25-0412"])
+        self.assertEqual(self.rings(q="jr", en="name"), ["BE-25-6100101", "NL-17-1543210"])
+        self.assertEqual(self.rings(q="vos", en="ring"), [])
+
+    def test_filters_and_sorting(self):
+        self.assertEqual(self.rings(pais="CU"), ["CU-25-0412"])
+        self.assertEqual(self.rings(anio="2025", orden="ring"), ["BE-25-6100101", "CU-25-0412"])
+        self.assertEqual(self.rings(sexo="H"), ["CU-25-0412"])
+        self.assertEqual(self.rings(estado="verified"), ["BE-25-6100101"])
+        self.assertEqual(self.rings(min="50"), ["BE-25-6100101", "NL-17-1543210"])
+        self.assertEqual(self.rings(res="1"), ["BE-25-6100101"])
+        self.assertEqual(self.rings(palomar="vos"), ["NL-17-1543210"])
+        response = self.client.get(reverse("web:search"), {"pais": "CU", "min": "40"})
+        self.assertContains(response, "Cuba ✕")
+        self.assertContains(response, "?min=40")  # quitar el país deja el otro filtro
+
+    def test_dashboard_shows_search_and_home_shows_photo(self):
+        page = self.client.get(reverse("web:dashboard"))
+        self.assertContains(page, 'action="/buscar/"')
+        self.assertContains(page, 'name="estado"')
+        self.assertContains(self.client.get("/"), "img/palomas-1200.jpg")
+
+    def test_english_labels(self):
+        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
+        page = self.client.get(reverse("web:search"), {"q": "storm"})
+        self.assertContains(page, "Verified")
+        self.assertContains(page, "Filters")
+
+
+class ReaderTests(TestCase):
+    def test_printed_ring_wins_over_ai_interpretation(self):
+        from pedigrees.reader import read_image
+
+        class Client:
+            def __init__(self):
+                self.messages = self
+
+            def create(self, **kwargs):
+                text = ('{"bird":{"ring":"US-18-ARPU-62109","raw":"AU 2018 ARPU 62109","name":"VOS 9","sex":"M","year":"2018"},'
+                        '"ancestors":[{"pos":"S","ring":"NL-12-1999319","raw":"12-NL-1999319","name":"Vos","conf":0.9}]}')
+                return SimpleNamespace(content=[SimpleNamespace(type="text", text=text)],
+                                       usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+
+        with override_settings(ANTHROPIC_API_KEY="x"):
+            root, nodes, _ = read_image(b"jpeg", client=Client())
+        self.assertEqual(root["ring"], "US-18-AU-ARPU-62109")
+        self.assertEqual(nodes["S"]["ring"], "NL-12-1999319")

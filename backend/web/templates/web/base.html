@@ -15,6 +15,7 @@
     <a class="brand" href="{% url 'web:home' %}">LoftProof <small>Prove your pedigree</small></a>
     <nav class="nav" aria-label="{% translate 'Principal' %}">
       {% if user.is_authenticated %}
+        <a href="{% url 'web:search' %}">{% translate "Buscar" %}</a>
         <a href="{% url 'web:upload_start' %}">{% translate "Subir pedigrí" %}</a>
         <a href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
         <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>

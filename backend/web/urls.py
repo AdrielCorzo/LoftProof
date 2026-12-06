@@ -11,6 +11,7 @@ urlpatterns = [
     path("cuenta/entrar/", views.ThrottledLoginView.as_view(), name="login"),
     path("cuenta/salir/", LogoutView.as_view(), name="logout"),
     path("cuenta/", views.dashboard, name="dashboard"),
+    path("buscar/", views.search_view, name="search"),
     path("politicas/aceptar/", views.accept_policies, name="accept_policies"),
     path("politicas/<str:kind>/", views.policy_detail, name="policy"),
     path("politicas/<str:kind>/v<int:version>/", views.policy_detail, name="policy_version"),
