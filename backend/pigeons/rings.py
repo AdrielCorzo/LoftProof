@@ -29,6 +29,40 @@ COUNTRY_ALIASES = {
     "ZA": "ZA", "RSA": "ZA", "SA": "ZA",
     "TW": "TW", "ROC": "TW", "CN": "CN", "CHN": "CN",
 }
+# Todos los códigos ISO de 2 letras valen como país. Los alias de arriba mandan cuando chocan:
+# AU es la organización American Union y SA, Sudáfrica: Australia queda como AUS y Arabia Saudí como KSA.
+ISO_COUNTRIES = (
+    "AD AE AF AG AI AL AM AO AQ AR AS AT AW AX AZ BA BB BD BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY "
+    "BZ CA CC CD CF CG CI CK CL CM CO CR CV CW CX CY DJ DM DO DZ EC EE EG EH ER ET FI FJ FK FM FO GA GD GE "
+    "GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT ID IL IM IN IO IQ IR IS JE JM JO JP KE KG "
+    "KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ "
+    "MR MS MT MU MV MW MY MZ NA NC NE NF NG NI NO NP NR NU NZ OM PA PE PF PG PH PK PM PN PS PW PY QA RE RS "
+    "RU RW SB SC SD SG SH SI SJ SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV "
+    "TZ UA UG UM UY UZ VA VC VE VG VI VN VU WF WS YE YT ZM ZW"
+).split()
+# Prefijos de 3 letras y nombres que se ven en las anillas de derbies internacionales.
+EXTRA_ALIASES = {
+    "QATAR": "QA", "QAT": "QA", "KUWAIT": "KW", "KUW": "KW", "KWT": "KW", "UAE": "AE", "ARE": "AE",
+    "KSA": "KSA", "SAU": "KSA", "IRAQ": "IQ", "IRQ": "IQ", "IRAN": "IR", "IRN": "IR", "OMAN": "OM", "OMN": "OM",
+    "BHR": "BH", "BAHRAIN": "BH", "JOR": "JO", "SYR": "SY", "LBN": "LB", "ISR": "IL",
+    "EGYPT": "EG", "EGY": "EG", "ZIM": "ZW", "ZWE": "ZW", "ZAF": "ZA", "KEN": "KE", "NGR": "NG", "MAR": "MA",
+    "ALG": "DZ", "DZA": "DZ", "TUN": "TN",
+    "PHIL": "PH", "PHI": "PH", "PHL": "PH", "THAI": "TH", "THA": "TH", "CHINA": "CN", "TPE": "TW", "TWN": "TW",
+    "TAIWAN": "TW", "JPN": "JP", "KOR": "KR", "MAS": "MY", "MYS": "MY", "INA": "ID", "IDN": "ID", "VIE": "VN",
+    "VNM": "VN", "SGP": "SG", "IND": "IN", "PAK": "PK", "AUS": "AUS", "NZL": "NZ",
+    "ARG": "AR", "BRA": "BR", "BRASIL": "BR", "CHI": "CL", "CHL": "CL", "COL": "CO", "PER": "PE", "URU": "UY",
+    "URY": "UY", "VEN": "VE", "ECU": "EC", "CUBA": "CU", "PRI": "PR", "DOM": "DO", "MEXICO": "MX", "CAN": "CA",
+    "AUT": "AT", "SUI": "CH", "CHE": "CH", "DEN": "DK", "DNK": "DK", "SWE": "SE", "NOR": "NO", "FIN": "FI",
+    "CZE": "CZ", "SVK": "SK", "HUN": "HU", "ROM": "RO", "ROU": "RO", "BUL": "BG", "BGR": "BG", "SRB": "RS",
+    "CRO": "HR", "HRV": "HR", "SLO": "SI", "SVN": "SI", "LTU": "LT", "LAT": "LV", "LVA": "LV", "EST": "EE",
+    "UKR": "UA", "RUS": "RU", "BLR": "BY", "TUR": "TR", "GRE": "GR", "GRC": "GR", "CYP": "CY", "MLT": "MT",
+    "GER": "DE",
+}
+for _code in ISO_COUNTRIES:
+    COUNTRY_ALIASES.setdefault(_code, _code)
+for _alias, _code in EXTRA_ALIASES.items():
+    COUNTRY_ALIASES.setdefault(_alias, _code)
+
 # En EE. UU. la organización forma parte de la anilla (AU, IF, NPA, IPB) y se conserva.
 US_ORGS = {"AU", "IF", "NPA", "IPB"}
 

@@ -221,6 +221,14 @@ class RastrearFuenteTests(TestCase):
         self.assertIn("= 2026-11-21  Race 12 - FINAL  [Final de derby · 517 km]  · ya en cola",
                       self.run_command(temporada=["15"]))
 
+    def test_reimport_puts_done_races_back_in_the_queue(self):
+        self.run_command(temporada=["15"], encolar=True)
+        ImportJob.objects.update(status=ImportJob.Status.DONE)
+        text = self.run_command(temporada=["15"], reimportar=True)
+        self.assertIn("3 carreras ya importadas vuelven a la cola", text)
+        self.assertEqual(ImportJob.objects.filter(status=ImportJob.Status.QUEUED).count(), 3)
+        self.assertEqual(ImportJob.objects.count(), 3)  # no se duplican
+
     def test_blocked_or_unconfigured_sources(self):
         self.source.config = {}
         self.source.save()

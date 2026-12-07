@@ -80,7 +80,8 @@ class IngestTests(TestCase):
     def test_import_creates_unclaimed_pigeons_and_results(self):
         job = run_job(self.job(), fetcher=lambda url, base: DERBY_HTML)
         self.assertEqual(job.status, ImportJob.Status.DONE, job.error)
-        self.assertEqual((job.stats["results"], job.stats["new_pigeons"], job.stats["bad_rings"]), (3, 2, 1))
+        self.assertEqual((job.stats["results"], job.stats["new_pigeons"], job.stats["hidden"], job.stats["bad_rings"]),
+                         (3, 2, 1, 0))
         race = Race.objects.get()
         self.assertEqual((race.country, race.field_size, race.source, race.permission), ("PR", 1800, self.source, "allowed"))
         storm = Pigeon.objects.get(ring="BE-25-6100101")
@@ -95,6 +96,17 @@ class IngestTests(TestCase):
         run_job(self.job(), fetcher=lambda url, base: DERBY_HTML)
         self.assertEqual(Race.objects.count(), 1)
         self.assertEqual(Result.objects.count(), 3)
+
+    def test_hidden_and_unreadable_rings_are_counted_apart(self):
+        from races.ingest import import_rows
+        from races.parse import Row
+
+        race = Race.objects.create(name="Carrera", date=date(2026, 5, 2), country="ZW", field_size=10)
+        rows = [Row(1, "UNPAID"), Row(2, "-"), Row(3, "XX 12345"), Row(4, "XX 12345"), Row(5, "QATAR HPHC 25-96")]
+        stats, touched = import_rows(race, rows)
+        self.assertEqual((stats["hidden"], stats["bad_rings"], stats["results"]), (2, 2, 1))
+        self.assertEqual(stats["bad_ring_examples"], ["XX 12345"])
+        self.assertEqual(Pigeon.objects.get(pk=touched[0]).ring, "QA-25-HPHC-96")
 
     def test_unclaimed_pigeon_can_be_claimed_later(self):
         run_job(self.job(), fetcher=lambda url, base: DERBY_HTML)
