@@ -3,6 +3,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils.translation.trans_real import parse_accept_lang_header
 
+from . import seo
+
 
 class BrowserLanguageMiddleware:
     """Sin elección previa: español si el navegador lo pide; inglés para cualquier otro idioma.
@@ -53,4 +55,6 @@ class SecurityHeadersMiddleware:
         if settings.CONTENT_SECURITY_POLICY:
             response.headers.setdefault("Content-Security-Policy", settings.CONTENT_SECURITY_POLICY)
         response.headers.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
+        if response.status_code != 200 or not seo.is_indexable(request):
+            response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         return response

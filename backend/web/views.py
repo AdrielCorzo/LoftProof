@@ -1,3 +1,4 @@
+import json
 from functools import wraps
 
 from django.conf import settings
@@ -121,7 +122,21 @@ def home(request):
     stats = {
         "pigeons": Pigeon.objects.count() if request.user.is_authenticated else None,
     }
-    return render(request, "web/home.html", {"stats": stats, "top": ranking.top()})
+    from django.utils.safestring import mark_safe
+
+    from . import seo
+
+    site = request.build_absolute_uri("/")
+    description = seo.PAGES["home"][1]
+    data = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": site + "#web", "url": site, "name": "LoftProof", "description": str(description),
+         "inLanguage": request.LANGUAGE_CODE},
+        {"@type": "Organization", "@id": site + "#org", "name": "LoftProof", "url": site,
+         "logo": seo.absolute_static(request, "img/logo-512.png")},
+    ]}
+    # "<" escapado para que ningún texto pueda cerrar la etiqueta <script>
+    json_ld = mark_safe(json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+    return render(request, "web/home.html", {"stats": stats, "top": ranking.top(), "json_ld": json_ld})
 
 
 def ranking_view(request):

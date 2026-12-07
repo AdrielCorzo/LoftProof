@@ -4,8 +4,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="robots" content="noindex">
-  <title>{% block title %}LoftProof{% endblock %} · LoftProof</title>
+  <title>{% if seo_title %}{{ seo_title }}{% else %}{% block title %}LoftProof{% endblock %} · LoftProof{% endif %}</title>
+  <meta name="description" content="{% if seo_description %}{{ seo_description }}{% else %}{% block description %}{% translate 'Verifica el pedigrí de tus palomas mensajeras y guarda tu palomar por años.' %}{% endblock %}{% endif %}">
+  <meta name="robots" content="{% block robots %}{{ robots }}{% endblock %}">
+  {% if indexable %}<link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LoftProof">
+  <meta property="og:locale" content="{% if LANG == 'en' %}en_US{% else %}es_ES{% endif %}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:title" content="{% firstof seo_title title 'LoftProof' %}">
+  <meta property="og:description" content="{{ seo_description }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">{% endif %}
+  <meta name="theme-color" content="#1c2834">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'css/loftproof.css' %}">
   <script src="{% static 'js/nav.js' %}" defer></script>
   {% block head %}{% endblock %}
@@ -13,6 +29,7 @@
 <body{% if user.is_authenticated %} class="has-tabs"{% endif %}>
 <a class="skip" href="#main">{% translate "Saltar al contenido" %}</a>
 <svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-logo" viewBox="0 0 64 64"><path d="M10 33 32 13l22 20" fill="none" stroke="#eef3f7" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m21 42 8 8 15-16" fill="none" stroke="#33c7a8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-loft" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5h4v5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.7-4.7"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -21,7 +38,7 @@
 </svg>
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="{% url 'web:home' %}">LoftProof <small>Prove your pedigree</small></a>
+    <a class="brand" href="{% url 'web:home' %}"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>LoftProof <small>Prove your pedigree</small></a>
     {% if user.is_authenticated %}
       {# Orden por prioridad: lo que el criador hace cada día, luego avisos y créditos, y al final la cuenta. #}
       <nav class="nav" aria-label="{% translate 'Principal' %}">
