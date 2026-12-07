@@ -1,14 +1,9 @@
 {% extends "web/base.html" %}{% load i18n %}
-{% block title %}{% translate "Mi cuenta" %}{% endblock %}
+{% block title %}{% translate "Mi palomar" %}{% endblock %}
 {% block main %}
 <div class="wrap">
-  <div class="row" style="justify-content:space-between">
-    <div>
-      <h1>{{ user.display_name }}</h1>
-      <p class="mut" style="margin-top:6px">{{ user.email }}</p>
-    </div>
-    <a class="btn ghost" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
-  </div>
+  <h1>{{ user.display_name }}</h1>
+  <p class="mut" style="margin-top:6px">{{ user.email }}</p>
 
   {% if not user.can_upload %}
     <div class="card" style="margin-top:16px;border-color:var(--red)">
@@ -21,6 +16,43 @@
     {% plural %}
       Tienes {{ n }} pedigríes con conflictos. Con {{ limit }} la cuenta pasa a revisión.
     {% endblocktranslate %}</p>
+  {% endif %}
+
+  {% if notices or my_disputes or uploads %}
+  <section class="card attn" aria-labelledby="atencion-h">
+    <h2 id="atencion-h">{% translate "Necesita tu atención" %}</h2>
+  {% if notices %}
+    <h3>{% translate "Avisos para ti" %}</h3>
+    <ul class="list">{% for d in notices %}
+      <li><span class="chip {{ d.kind }}">{{ d.get_kind_display }}</span>
+        {% blocktranslate trimmed with ring=d.declared_ring %}Alguien declaró {{ ring }} como progenitor de{% endblocktranslate %}
+        <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring_display }}</a>.
+        <a class="btn ghost small" href="{% url 'web:case' d.pk %}">{% translate "Abrir el caso" %}</a></li>
+    {% endfor %}</ul>
+  {% endif %}
+
+  {% if my_disputes %}
+    <h3>{% translate "Tus vínculos en disputa" %}</h3>
+    <ul class="list">{% for d in my_disputes %}
+      <li><span class="chip {{ d.kind }}">{{ d.get_kind_display }}</span>
+        <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring_display }}</a> · {{ d.declared_ring }}
+        <a class="btn ghost small" href="{% url 'web:case' d.pk %}">{% translate "Abrir el caso" %}</a></li>
+    {% endfor %}</ul>
+  {% endif %}
+
+  {% if uploads %}
+    <h3>{% translate "Pedigríes sin terminar" %}</h3>
+    <ul class="list">{% for u in uploads %}
+      <li class="row" style="justify-content:space-between">
+        <span>{% if u.root.text or u.root.ring %}{% firstof u.root.text u.root.ring %}{% else %}{% translate "Sin anilla todavía" %}{% endif %} · <span class="mut small">{{ u.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
+        <span class="row">
+          <a href="{% if u.status == 'verified' %}{% url 'web:upload_result' u.public_id %}{% else %}{% url 'web:upload_review' u.public_id %}{% endif %}">{% translate "Continuar" %}</a>
+          <form method="post" action="{% url 'web:upload_discard' u.public_id %}">{% csrf_token %}<button class="lnk" type="submit">{% translate "Descartar" %}</button></form>
+        </span>
+      </li>
+    {% endfor %}</ul>
+  {% endif %}
+  </section>
   {% endif %}
 
   <section aria-labelledby="anios-h">
@@ -54,7 +86,8 @@
     {% plural %}
       {{ n }} palomas han sido tuyas. Búscalas para ver todo sobre ellas y añadirles notas.
     {% endblocktranslate %}</p>
-    <p class="small mut">{% blocktranslate trimmed count n=user.credits %}Tus palomas y las de tu palomar se ven completas y con su pedigrí de 4 generaciones, gratis. Para las de otros criadores tienes {{ n }} crédito.{% plural %}Tus palomas y las de tu palomar se ven completas y con su pedigrí de 4 generaciones, gratis. Para las de otros criadores tienes {{ n }} créditos.{% endblocktranslate %} <a href="{% url 'web:credits' %}">{% translate "Mis créditos" %}</a></p>
+    <p class="small mut">{% translate "Tus palomas y las de tu palomar se ven completas y con pedigrí de 4 generaciones, gratis." %}
+      <a href="{% url 'web:credits' %}">{% blocktranslate trimmed count n=user.credits %}Tienes {{ n }} crédito para las de otros criadores.{% plural %}Tienes {{ n }} créditos para las de otros criadores.{% endblocktranslate %}</a></p>
     {% include "web/_search_form.html" with compact=True %}
     {% if recent %}
       <p class="gen">{% translate "Añadidas hace poco" %}</p>
@@ -62,36 +95,5 @@
     {% endif %}
   </section>
 
-  {% if notices %}
-    <h2>{% translate "Avisos para ti" %}</h2>
-    <ul class="list">{% for d in notices %}
-      <li><span class="chip {{ d.kind }}">{{ d.get_kind_display }}</span>
-        {% blocktranslate trimmed with ring=d.declared_ring %}Alguien declaró {{ ring }} como progenitor de{% endblocktranslate %}
-        <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring_display }}</a>.
-        <a class="btn ghost small" href="{% url 'web:case' d.pk %}">{% translate "Abrir el caso" %}</a></li>
-    {% endfor %}</ul>
-  {% endif %}
-
-  {% if my_disputes %}
-    <h2>{% translate "Tus vínculos en disputa" %}</h2>
-    <ul class="list">{% for d in my_disputes %}
-      <li><span class="chip {{ d.kind }}">{{ d.get_kind_display }}</span>
-        <a href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring_display }}</a> · {{ d.declared_ring }}
-        <a class="btn ghost small" href="{% url 'web:case' d.pk %}">{% translate "Abrir el caso" %}</a></li>
-    {% endfor %}</ul>
-  {% endif %}
-
-  {% if uploads %}
-    <h2>{% translate "Pedigríes sin terminar" %}</h2>
-    <ul class="list">{% for u in uploads %}
-      <li class="row" style="justify-content:space-between">
-        <span>{% if u.root.text or u.root.ring %}{% firstof u.root.text u.root.ring %}{% else %}{% translate "Sin anilla todavía" %}{% endif %} · <span class="mut small">{{ u.created_at|date:"SHORT_DATETIME_FORMAT" }}</span></span>
-        <span class="row">
-          <a href="{% if u.status == 'verified' %}{% url 'web:upload_result' u.public_id %}{% else %}{% url 'web:upload_review' u.public_id %}{% endif %}">{% translate "Continuar" %}</a>
-          <form method="post" action="{% url 'web:upload_discard' u.public_id %}">{% csrf_token %}<button class="lnk" type="submit">{% translate "Descartar" %}</button></form>
-        </span>
-      </li>
-    {% endfor %}</ul>
-  {% endif %}
 </div>
 {% endblock %}

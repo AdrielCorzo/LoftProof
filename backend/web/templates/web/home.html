@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}{% load i18n static %}
 {% block title %}{% translate "Inicio" %}{% endblock %}
+{% block head %}<script type="application/ld+json">{{ json_ld }}</script>{% endblock %}
 {% block main %}
 <section class="hero" style="margin-top:-24px">
   <div class="wrap hgrid">

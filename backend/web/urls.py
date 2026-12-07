@@ -2,12 +2,15 @@ from django.contrib.auth.views import (LogoutView, PasswordResetCompleteView, Pa
                                        PasswordResetDoneView)
 from django.urls import path
 
-from . import views, views_credits, views_loft
+from . import views, views_credits, views_loft, views_seo
 
 app_name = "web"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("robots.txt", views_seo.robots_txt, name="robots"),
+    path("sitemap.xml", views_seo.sitemap_xml, name="sitemap"),
+    path("favicon.ico", views_seo.favicon, name="favicon"),
     path("ranking/", views.ranking_view, name="ranking"),
     path("pareja/<str:sire>/<str:dam>/", views.pair_detail, name="pair"),
     path("preguntas/", views.faq, name="faq"),
