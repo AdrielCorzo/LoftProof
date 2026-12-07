@@ -26,7 +26,9 @@ logger = logging.getLogger("loftproof.ingest")
 
 def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
     """Guarda los resultados de una carrera. Devuelve (resumen, ids de palomas con resultado)."""
-    stats = {"rows": len(rows), "results": 0, "new_pigeons": 0, "bad_rings": 0, "duplicates": 0}
+    # hidden: filas sin anilla publicada («UNPAID», «-»); bad_rings: anillas con números que no se entienden.
+    stats = {"rows": len(rows), "results": 0, "new_pigeons": 0, "hidden": 0, "bad_rings": 0, "duplicates": 0,
+             "bad_ring_examples": []}
     touched: list[int] = []
     seen = set()
     biggest = max((r.rank or 0 for r in rows), default=0)
@@ -36,7 +38,12 @@ def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
     for row in rows:
         normalized = normalize_ring(row.ring)
         if not normalized.ok:
+            if not any(c.isdigit() for c in row.ring):
+                stats["hidden"] += 1
+                continue
             stats["bad_rings"] += 1
+            if len(stats["bad_ring_examples"]) < 10 and row.ring[:40] not in stats["bad_ring_examples"]:
+                stats["bad_ring_examples"].append(row.ring[:40])
             continue
         if normalized.ring in seen:
             stats["duplicates"] += 1

@@ -27,6 +27,24 @@ class RingNormalizationTests(SimpleTestCase):
             with self.subTest(ring=bird["id"]):
                 self.assertEqual(normalize_ring(bird["id"]).ring, bird["id"])
 
+    def test_international_derby_rings(self):
+        for raw, ring in (("QATAR HPHC 25-96", "QA-25-HPHC-96"), ("KW CLUB 25-21032", "KW-25-CLUB-21032"),
+                          ("IRAQ UNION 22-9000179", "IQ-22-UNION-9000179"), ("TR25 16-03158", "TR-25-16-03158"),
+                          ("ZW25 VFWC 0540", "ZW-25-VFWC-0540"), ("UAE 25-1234", "AE-25-1234"),
+                          ("EG25-453", "EG-25-453"), ("ARG24-1746912", "AR-24-1746912"),
+                          ("THAI 25-123456", "TH-25-123456"), ("KSA 25 99", "KSA-25-99"),
+                          ("AUS 25 1234", "AUS-25-1234"), ("AU25 HASH 68", "US-25-AU-HASH-68"),
+                          ("SA 25 12345", "ZA-25-12345")):
+            with self.subTest(raw=raw):
+                result = normalize_ring(raw)
+                self.assertEqual((result.ring, result.ok), (ring, True))
+                self.assertEqual(normalize_ring(result.ring).ring, ring)  # estable al repetir
+
+    def test_every_country_code_maps_to_itself(self):
+        from pigeons.rings import COUNTRY_ALIASES
+
+        self.assertEqual({v for v in COUNTRY_ALIASES.values() if COUNTRY_ALIASES.get(v) != v}, set())
+
     def test_unreadable_ring_is_flagged(self):
         result = normalize_ring("sin anilla")
         self.assertFalse(result.ok)

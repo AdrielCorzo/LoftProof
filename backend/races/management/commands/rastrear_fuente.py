@@ -3,6 +3,7 @@
   python manage.py rastrear_fuente --fuente 1                     # lista las temporadas
   python manage.py rastrear_fuente --fuente 1 --temporada 15      # qué se importaría (no guarda nada)
   python manage.py rastrear_fuente --fuente 1 --todas --encolar   # todas las temporadas, a la cola
+  python manage.py rastrear_fuente --fuente 1 --temporada 15 --reimportar   # repetir las ya importadas
 
 Solo carreras de más de 100 millas (RACE_MIN_DISTANCE_KM): final, hot spots y las demás carreras. Los
 entrenamientos y las carreras más cortas no se importan. Lo que no se sabe clasificar se enseña con «?»,
@@ -29,6 +30,8 @@ class Command(BaseCommand):
                             help="Valor de la temporada en el desplegable (se puede repetir).")
         parser.add_argument("--todas", action="store_true", help="Todas las temporadas.")
         parser.add_argument("--encolar", action="store_true", help="Poner en cola las carreras nuevas.")
+        parser.add_argument("--reimportar", action="store_true",
+                            help="Volver a poner en cola las carreras ya importadas de esas temporadas.")
 
     def handle(self, *args, **o):
         source = ResultSource.objects.filter(pk=o["fuente"]).first()
@@ -71,6 +74,10 @@ class Command(BaseCommand):
                     f"{'  · ' + note if note else ''}")
                 out(f"      {event.url}")
 
+        if o["reimportar"]:
+            count = crawl.requeue(events)
+            out(self.style.SUCCESS(f"\n{count} carreras ya importadas vuelven a la cola. Se importan solas o ahora con: "
+                                   f"procesar_importaciones --max {max(count, 1)}"))
         new = [e for e in events if e.state == "new"]
         doubtful = [e for e in events if e.state in ("unknown", "no_date")]
         out("")

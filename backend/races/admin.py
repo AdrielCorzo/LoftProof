@@ -83,7 +83,10 @@ class ImportJobAdmin(LedgerAdminMixin, admin.ModelAdmin):
         if obj.error:
             return obj.error[:80]
         s = obj.stats or {}
-        return f"{s.get('results', 0)} resultados · {s.get('new_pigeons', 0)} nuevas" if s else "—"
+        if not s:
+            return "—"
+        bad = f" · {s['bad_rings']} anillas sin leer" if s.get("bad_rings") else ""
+        return f"{s.get('results', 0)} resultados · {s.get('new_pigeons', 0)} nuevas{bad}"
 
     def save_model(self, request, obj, form, change):
         if not change:
