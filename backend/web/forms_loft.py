@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from loft.models import PigeonNote, SeasonBird
 from loft.services import split_rings
-from pigeons.rings import normalize_ring
+from pigeons.rings import MAX_RING_LENGTH, is_ring, ring_key, tidy_ring
 
 SEX_CHOICES = [("", _("Sin indicar")), ("M", _("Macho")), ("H", _("Hembra"))]
 ATTEST_ERROR = {"required": _("Marca la casilla para confirmar.")}
@@ -23,10 +23,9 @@ def checked_ring(value, required=True):
         if required:
             raise forms.ValidationError(_("Escribe la anilla."))
         return ""
-    result = normalize_ring(value)
-    if not result.ok:
-        raise forms.ValidationError(_("No reconozco el formato de esta anilla (país-año-número)."))
-    return result.ring
+    if not is_ring(value):
+        raise forms.ValidationError(_("Esto no parece una anilla: tiene que llevar algún número."))
+    return tidy_ring(value)
 
 
 class YearForm(forms.Form):
@@ -38,7 +37,7 @@ class AttestMixin(forms.Form):
 
 
 class BirdForm(AttestMixin):
-    ring = forms.CharField(label=_("Anilla"), max_length=40)
+    ring = forms.CharField(label=_("Anilla"), max_length=MAX_RING_LENGTH)
     name = forms.CharField(label=_("Nombre"), max_length=120, required=False)
     sex = forms.ChoiceField(label=_("Sexo"), choices=SEX_CHOICES, required=False)
     category = forms.ChoiceField(label=_("Apartado"), choices=[
@@ -86,15 +85,14 @@ class YoungForm(AttestMixin):
     def clean_rings(self):
         rings, bad = [], []
         for raw in split_rings(self.cleaned_data.get("rings")):
-            result = normalize_ring(raw)
-            (rings if result.ok else bad).append(result.ring if result.ok else raw)
+            (rings if is_ring(raw) else bad).append(tidy_ring(raw))
         if bad:
             raise forms.ValidationError(_("No reconozco estas anillas: %(r)s") % {"r": ", ".join(bad[:5])})
         if not rings:
             raise forms.ValidationError(_("Escribe al menos una anilla."))
         if len(rings) > 40:
             raise forms.ValidationError(_("Como máximo 40 pichones a la vez."))
-        return list(dict.fromkeys(rings))
+        return list({ring_key(r): r for r in rings}.values())
 
 
 class NoteForm(forms.Form):
@@ -140,16 +138,15 @@ class PairRowForm(forms.Form):
             self.add_error("dam", _("El macho y la hembra no pueden ser la misma paloma."))
         rings, bad = [], []
         for raw in split_rings(data.get("young")):
-            result = normalize_ring(raw)
-            (rings if result.ok else bad).append(result.ring if result.ok else raw)
+            (rings if is_ring(raw) else bad).append(tidy_ring(raw))
         if bad:
             self.add_error("young", _("No reconozco estas anillas: %(r)s") % {"r": ", ".join(bad[:5])})
-        data["young_list"] = list(dict.fromkeys(rings))[:40]
+        data["young_list"] = list({ring_key(r): r for r in rings}.values())[:40]
         return data
 
 
 class BirdRowForm(forms.Form):
-    ring = forms.CharField(label=_("Anilla"), max_length=40, required=False)
+    ring = forms.CharField(label=_("Anilla"), max_length=MAX_RING_LENGTH, required=False)
     name = forms.CharField(label=_("Nombre"), max_length=120, required=False)
     sex = forms.ChoiceField(label=_("Sexo"), choices=SEX_CHOICES, required=False)
     category = forms.ChoiceField(label=_("Apartado"), choices=SeasonBird.Category.choices,

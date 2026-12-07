@@ -4,14 +4,14 @@ Reglas que se le dan a la IA y que el servidor vuelve a aplicar:
 - Si la foto no se puede leer bien, lo dice (ok=false y el motivo) y no devuelve datos.
 - Copia solo lo que está escrito. Si duda de un dato, lo deja en blanco: el criador lo rellena.
 - Nunca completa anillas ni inventa palomas.
-El servidor además borra cualquier anilla con caracteres dudosos («?», «_», «…») y pasa las
-anillas al formato de LoftProof con el mismo algoritmo que el resto de la web.
+El servidor además borra cualquier anilla con caracteres dudosos («?», «_», «…»). Las anillas se
+guardan tal como están escritas; la clave interna para no duplicar palomas se calcula al guardar.
 """
 import base64
 import re
 
 from core.ai import run_json
-from pigeons.rings import normalize_ring
+from pigeons.rings import tidy_ring
 
 PROMPT = """You read photos of a racing pigeon breeder's own loft records for one season: breeding cards, pair lists, nest cards, ring lists or notebook pages.
 Reply with JSON only: {"ok":true,"problem":"","pairs":[{"no":"","sire":"","dam":"","young":[""]}],"birds":[{"ring":"","name":"","sex":""}]}
@@ -43,12 +43,11 @@ def _text(value, limit):
 
 
 def ring_field(value) -> str:
-    """La anilla en formato LoftProof; tal como se escribió si no se reconoce; vacía si hay dudas."""
+    """La anilla tal como está escrita en la foto (sin abreviar); vacía si hay dudas."""
     raw = _text(value, 60)
     if not raw or _DOUBT.search(raw):
         return ""
-    normalized = normalize_ring(raw)
-    return normalized.ring if normalized.ok else raw.upper()
+    return tidy_ring(raw)
 
 
 def tidy(data: dict) -> dict:

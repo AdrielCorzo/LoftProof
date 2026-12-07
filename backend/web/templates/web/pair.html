@@ -1,13 +1,13 @@
 {% extends "web/base.html" %}{% load i18n %}
-{% block title %}{{ sire.ring }} × {{ dam.ring }}{% endblock %}
+{% block title %}{{ sire.ring_display }} × {{ dam.ring_display }}{% endblock %}
 {% block main %}
 <div class="wrap mid">
   <p class="small"><a href="{% url 'web:ranking' %}">← {% translate "Ranking de parejas" %}</a></p>
   <h1>{% translate "Pareja reproductora" %}</h1>
   <div class="mates" style="margin-top:14px">
-    <a href="{% url 'web:pigeon' sire.ring %}"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ sire.ring }}</b>{% if sire.name %}<span>{{ sire.name }}</span>{% endif %}<span class="mut small">{{ sire.owner_display }}</span></a>
+    <a href="{% url 'web:pigeon' sire.ring %}"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ sire.ring_display }}</b>{% if sire.name %}<span>{{ sire.name }}</span>{% endif %}<span class="mut small">{{ sire.owner_display }}</span></a>
     <span class="x" aria-hidden="true">×</span>
-    <a href="{% url 'web:pigeon' dam.ring %}"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ dam.ring }}</b>{% if dam.name %}<span>{{ dam.name }}</span>{% endif %}<span class="mut small">{{ dam.owner_display }}</span></a>
+    <a href="{% url 'web:pigeon' dam.ring %}"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ dam.ring_display }}</b>{% if dam.name %}<span>{{ dam.name }}</span>{% endif %}<span class="mut small">{{ dam.owner_display }}</span></a>
   </div>
 
   {% if overall %}
@@ -42,7 +42,7 @@
   <h2>{% blocktranslate count n=children|length %}{{ n }} hijo registrado{% plural %}{{ n }} hijos registrados{% endblocktranslate %}</h2>
   <div class="sres">{% for p in children %}
     <a class="sr" href="{% url 'web:pigeon' p.ring %}">
-      <span class="t"><b>{{ p.name|default:p.ring }}</b>{% if p.name %} <span class="mono mut">{{ p.ring }}</span>{% endif %}</span>
+      <span class="t"><b>{{ p.name|default:p.ring_display }}</b>{% if p.name %} <span class="mono mut">{{ p.ring_display }}</span>{% endif %}</span>
       <span class="m">{% if p.year %}{{ p.year }} · {% endif %}{% if p.sex %}{{ p.get_sex_display }} · {% endif %}{% blocktranslate count n=p.n_results %}{{ n }} resultado{% plural %}{{ n }} resultados{% endblocktranslate %}</span>
       <span class="r"><span class="pill">{{ p.score|floatformat:2 }}</span><span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span></span>
     </a>{% empty %}<p class="none">{% translate "Sin hijos registrados." %}</p>{% endfor %}

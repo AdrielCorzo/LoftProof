@@ -69,11 +69,16 @@ def _results_by_pigeon(ids, per_pigeon=None) -> dict[int, list]:
     return out
 
 
+def _shown(node: dict) -> str:
+    """La anilla tal como apareció (los PDF anteriores a este cambio solo guardaron la clave)."""
+    return node.get("ring_display") or node["ring"]
+
+
 def _node(p: Pigeon | None, best: list) -> dict | None:
     if p is None:
         return None
     return {
-        "ring": p.ring, "name": p.name, "sex": p.sex, "year": p.year,
+        "ring": p.ring, "ring_display": p.ring_display, "name": p.name, "sex": p.sex, "year": p.year,
         "owner": p.owner_display, "link_status": p.link_status, "score": round(p.score, 2),
         "best": best[:BEST_PER_ANCESTOR],
     }
@@ -139,7 +144,8 @@ def snapshot(pigeon: Pigeon, photo: bytes | None = None) -> dict:
     for p in rel_list:
         rows = rel_results.get(p.pk, [])
         relatives.append({
-            "relation": relations[p.pk], "ring": p.ring, "name": p.name, "sex": p.sex, "year": p.year,
+            "relation": relations[p.pk], "ring": p.ring, "ring_display": p.ring_display, "name": p.name,
+            "sex": p.sex, "year": p.year,
             "score": round(p.score, 2), "link_status": p.link_status,
             "n_results": len(rows), "results": rows[:RESULTS_PER_RELATIVE],
         })
@@ -226,7 +232,7 @@ def _render(data, code, verify_url, photo=None):
     warn = colors.HexColor("#a45d00")
     subject = data["tree"][0]
     generated = _date(data["generated_at"])
-    title = subject["name"] or subject["ring"]
+    title = subject["name"] or _shown(subject)
 
     def footer(canvas):
         canvas.setFont("Helvetica", 7.5)
@@ -359,7 +365,7 @@ def _render(data, code, verify_url, photo=None):
         ty -= 10 if small else 11
         canvas.setFillColor(ink)
         canvas.setFont("Helvetica-Bold", 8 if small else 9.5)
-        canvas.drawString(x + pad, ty, node["ring"][:34])
+        canvas.drawString(x + pad, ty, _shown(node)[:34])
         details = " · ".join(v for v in (node["name"], _sex(node["sex"]), str(node["year"] or "")) if v)
         lines = []
         if details:
@@ -391,7 +397,7 @@ def _render(data, code, verify_url, photo=None):
 
     buffer = io.BytesIO()
     doc = BaseDocTemplate(buffer, pagesize=(page_w, page_h), leftMargin=margin, rightMargin=margin,
-                          topMargin=margin, bottomMargin=16 * mm, title=_("Pedigrí %(ring)s") % {"ring": subject["ring"]},
+                          topMargin=margin, bottomMargin=16 * mm, title=_("Pedigrí %(ring)s") % {"ring": _shown(subject)},
                           author="LoftProof", subject=code)
     frame = Frame(margin, 16 * mm, page_w - 2 * margin, page_h - margin - 16 * mm, id="body")
     doc.addPageTemplates([PageTemplate(id="tree", frames=[frame], onPage=draw_tree),
@@ -440,7 +446,7 @@ def _render(data, code, verify_url, photo=None):
     if data["relatives"]:
         for rel in data["relatives"]:
             head = " · ".join(v for v in (
-                str(relation_label(rel["relation"], rel["sex"])), rel["ring"], rel["name"],
+                str(relation_label(rel["relation"], rel["sex"])), _shown(rel), rel["name"],
                 _("puntuación %(s)s") % {"s": f"{rel['score']:.2f}"}, _link(rel["link_status"])) if v)
             rows = [[_("Carrera"), _("Tipo"), _("Fecha"), _("Puesto")]]
             rows += [[p(r["race"]), p(_tier(r["tier"])), _date(r["date"]), _place(r)] for r in rel["results"]]

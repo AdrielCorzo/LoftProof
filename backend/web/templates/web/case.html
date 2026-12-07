@@ -1,9 +1,9 @@
 {% extends "web/base.html" %}{% load i18n %}
-{% block title %}{% translate "Caso" %} {{ dispute.pigeon.ring }}{% endblock %}
+{% block title %}{% translate "Caso" %} {{ dispute.pigeon.ring_display }}{% endblock %}
 {% block main %}
 <div class="wrap mid">
   <p class="small"><a href="{% url 'web:dashboard' %}">← {% translate "Mi cuenta" %}</a></p>
-  <h1>{% translate "Caso" %}: <a href="{% url 'web:pigeon' dispute.pigeon.ring %}">{{ dispute.pigeon.name|default:dispute.pigeon.ring }}</a></h1>
+  <h1>{% translate "Caso" %}: <a href="{% url 'web:pigeon' dispute.pigeon.ring %}">{{ dispute.pigeon.name|default:dispute.pigeon.ring_display }}</a></h1>
   <p style="margin-top:8px"><span class="chip {{ dispute.kind }}">{{ dispute.get_kind_display }}</span>
     <span class="chip {% if dispute.status == 'open' %}pend{% else %}ok{% endif %}">{{ dispute.get_status_display }}{% if dispute.outcome %} · {{ dispute.get_outcome_display }}{% endif %}</span>
     {% if staff_can_decide %}<span class="chip pend">{% translate "Sin acuerdo: decide LoftProof" %}</span>{% endif %}

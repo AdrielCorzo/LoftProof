@@ -3,7 +3,7 @@
 {% block main %}
 <div class="wrap">
   <h1>{% translate "Revisa lo que se leyó" %}</h1>
-  <p class="mut mid" style="margin-top:8px">{% if upload.ai_used and not upload.ai_error %}{% translate "La IA pasó las anillas al formato de LoftProof (país-año-número). Compáralas con la foto y corrige lo que haga falta. Las marcadas en ámbar tienen poca confianza." %}{% else %}{% translate "Escribe las anillas tal como aparecen en el pedigrí: LoftProof las pasa a su formato." %}{% endif %}</p>
+  <p class="mut mid" style="margin-top:8px">{% if upload.ai_used and not upload.ai_error %}{% translate "La IA copió las anillas tal como están impresas. Compáralas con la foto y corrige lo que haga falta. Las marcadas en ámbar tienen poca confianza." %}{% else %}{% translate "Escribe las anillas tal como aparecen en el pedigrí, sin abreviarlas." %}{% endif %}</p>
   {% if blocked %}<div class="card" style="margin:16px 0;border-color:var(--red)"><p style="margin:0">{{ blocked }}</p></div>{% endif %}
   <div class="review" style="margin-top:16px">
     {% if upload.photo %}

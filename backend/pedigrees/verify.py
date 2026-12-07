@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 from pigeons.models import BreedingDeclaration, DeclaredYoungster, Pigeon
-from pigeons.rings import format_ring, normalize_ring, ring_country_year
+from pigeons.rings import is_ring, ring_country_year, ring_key
 
 from .models import POSITIONS
 
@@ -30,8 +30,7 @@ def fold(text: str) -> str:
 
 
 def canonical(ring: str) -> str:
-    result = normalize_ring(ring)
-    return result.ring if result.ok else format_ring(ring)
+    return ring_key(ring)
 
 
 def near(declared: str, recorded: str) -> bool:
@@ -106,7 +105,10 @@ def verify_tree(root: dict, nodes: dict, user) -> dict:
         issues, info, notify = [], [], set()
 
         if not parsed and not rec:
-            issues.append([RING, "v_fmt", []])
+            if is_ring(node["ring"]):
+                info.append(["v_custom", []])  # anilla personalizada: vale tal como está escrita
+            else:
+                issues.append([RING, "v_fmt", []])
         if year and child_year and year > child_year:
             issues.append([RING, "v_age", [year, child_year]])
         if rec and rec.sex and rec.sex != role:

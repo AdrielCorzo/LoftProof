@@ -249,5 +249,9 @@ class ReaderTests(TestCase):
 
         with override_settings(ANTHROPIC_API_KEY="x"):
             root, nodes, _ = read_image(b"jpeg", client=Client())
-        self.assertEqual(root["ring"], "US-18-AU-ARPU-62109")
-        self.assertEqual(nodes["S"]["ring"], "NL-12-1999319")
+        # Se enseña tal como está impreso; la clave interna es la misma que con el formato de LoftProof.
+        self.assertEqual(root["ring"], "AU 2018 ARPU 62109")
+        self.assertEqual(nodes["S"]["ring"], "12-NL-1999319")
+        from pedigrees.verify import canonical
+
+        self.assertEqual(canonical(root["ring"]), "US-18-AU-ARPU-62109")
