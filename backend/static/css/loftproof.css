@@ -321,3 +321,101 @@ details.del summary{color:var(--mut);font-weight:600;font-size:14px}
 .ped .pn.empty{background:var(--card)}
 .ped .pn-top{display:flex;justify-content:space-between;gap:6px}
 .ped .chip{font-size:11px;justify-self:start}
+
+/* Portada (home): beneficios, rankings y gráficas. Sin imágenes extra ni librerías: SVG y CSS. */
+.hx{margin-top:-24px;padding:44px 0 56px;background:radial-gradient(120% 90% at 100% 0,#21483f 0,transparent 55%),radial-gradient(90% 80% at 0 100%,#22364c 0,transparent 60%),var(--slate)}
+.eyebrow{display:inline-block;margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#33c7a8}
+.hero .eyebrow{background:rgba(51,199,168,.12);border:1px solid rgba(51,199,168,.35);border-radius:99px;padding:4px 12px;font-size:12px;color:#5fe0c4;max-width:none}
+.eyebrow.dark{color:var(--teal)}
+.btn.big{min-height:54px;padding:0 26px;font-size:17px;box-shadow:0 10px 26px rgba(51,199,168,.28)}
+.hero .btn.big{background:#33c7a8;color:#0c1b17}.hero .btn.big:hover{background:#4ad6b8}
+.ticks{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;color:#cfd9e2;font-size:14px;font-weight:600}
+.ticks li{display:inline-flex;align-items:center;gap:6px}.ticks .ico{width:18px;height:18px;color:#33c7a8;stroke-width:3}
+.hx .hphoto{margin:8px 8px 18px}
+.float{position:absolute;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);color:#121820;border-radius:14px;padding:10px 14px;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:bob 6s ease-in-out infinite}
+.float small{display:block;font-size:12px;color:#566270;font-weight:600}.float b{display:block;font-size:14px}
+.float .ico{width:30px;height:30px;color:#08826c}
+.f1{top:-12px;left:-8px}
+.f2{right:-8px;bottom:-14px;flex-direction:column;gap:0;padding:10px 14px 8px;animation-delay:-3s;text-align:center}
+.gauge{width:96px;height:56px;display:block}.gauge path{fill:none;stroke-width:12;stroke-linecap:round}
+.g-bg{stroke:#e3e9ee}.g-val{stroke:#08826c}
+.gnum{font-size:22px;font-weight:900;margin-top:-26px;font-variant-numeric:tabular-nums;line-height:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(min-width:521px){.hx .hphoto figcaption{max-width:calc(100% - 160px)}}
+@media(max-width:520px){.hx .hphoto figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}.f1{left:-4px;top:-16px}.f2{right:-4px}.float{padding:8px 10px}.gauge{width:80px;height:46px}.gnum{font-size:19px;margin-top:-22px}}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0 0}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats>div{display:flex;flex-direction:column-reverse;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.stats dd{margin:0;font-size:clamp(24px,4vw,34px);font-weight:900;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1.1}
+.stats dt{font-size:13px;font-weight:700;color:var(--mut)}
+
+.center{text-align:center}.lead{max-width:620px;margin:0 auto 22px;font-size:17px}
+.split{display:grid;gap:28px;align-items:center;margin:48px 0 8px}
+@media(min-width:860px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
+.split h2{margin-top:0;font-size:clamp(24px,3.4vw,32px)}
+.benefits{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:14px}
+.benefits li{display:flex;gap:12px;align-items:flex-start}
+.benefits .ico{width:40px;height:40px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--teal) 14%,var(--bg));color:var(--teal)}
+
+/* Ilustración: libreta → foto → temporada digital */
+.digi{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr);gap:10px;align-items:center;padding:22px 16px 34px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--teal) 10%,var(--card)),var(--card));border:1px solid var(--line);position:relative}
+.digi figcaption{position:absolute;left:16px;bottom:10px;font-size:12px;color:var(--mut);font-weight:600}
+.note{background:#fdf8e7;color:#36404a;border-radius:6px 10px 10px 6px;padding:12px 10px 12px 18px;transform:rotate(-3deg);box-shadow:0 8px 20px rgba(0,0,0,.18);background-image:repeating-linear-gradient(#fdf8e7 0 25px,#d8e4ef 25px 26px);border-left:3px solid #e79b8f;display:grid;gap:1px}
+.hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:13px;line-height:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.via{display:grid;gap:4px;justify-items:center;color:var(--teal)}.via .ico{width:26px;height:26px}
+.season{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 28px rgba(0,0,0,.14);display:grid;gap:8px;font-size:13px}
+.season>b{font-size:14px}
+.sp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;padding:8px;border-radius:10px;background:var(--card)}
+.sp .tag{grid-column:2;font-size:12px;font-weight:700;color:var(--teal)}
+.sp.dim{opacity:.65}
+.season .pn{width:24px;height:24px;border-radius:50%;background:var(--teal);color:var(--on-teal);display:grid;place-items:center;font-weight:800;font-size:12px;grid-row:span 2}
+@media(max-width:420px){.digi{grid-template-columns:1fr;justify-items:stretch}.via{grid-auto-flow:column;transform:rotate(90deg);justify-self:center}.note{transform:rotate(-1.5deg)}}
+
+/* Tarjetas de funciones */
+.feats{list-style:none;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.feats li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .2s,border-color .2s}
+.feats li:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}
+.feats h3{margin:12px 0 6px;font-size:17px}.feats p{margin:0;color:var(--mut);font-size:15px}
+.fi{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--teal);color:var(--on-teal)}
+.fi .ico{width:24px;height:24px}
+section[aria-labelledby=feat-h]{margin-top:56px}
+
+/* Rankings de la portada: parejas por zona (pestañas sin JavaScript) y pichones */
+.hx~.wrap .hrank{margin-top:56px;border-top:0;padding-top:0}
+.rgrid{display:grid;gap:18px}
+@media(min-width:900px){.rgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.rbox{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.rbox h3{margin:4px 0 6px}
+.rbox .more{margin:12px 0 0}
+.zlabels{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:thin}
+.zlabels label{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;background:var(--card);white-space:nowrap}
+.zp{display:none}
+#z0:checked~.zpanes .zp:nth-child(1),#z1:checked~.zpanes .zp:nth-child(2),#z2:checked~.zpanes .zp:nth-child(3),#z3:checked~.zpanes .zp:nth-child(4),#z4:checked~.zpanes .zp:nth-child(5){display:block}
+#z0:checked~.zlabels label[for=z0],#z1:checked~.zlabels label[for=z1],#z2:checked~.zlabels label[for=z2],#z3:checked~.zlabels label[for=z3],#z4:checked~.zlabels label[for=z4]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+#z0:focus-visible~.zlabels label[for=z0],#z1:focus-visible~.zlabels label[for=z1],#z2:focus-visible~.zlabels label[for=z2],#z3:focus-visible~.zlabels label[for=z3],#z4:focus-visible~.zlabels label[for=z4]{outline:3px solid var(--teal);outline-offset:2px}
+
+/* Gráfica de pesos por parentesco */
+.why{margin-top:56px}
+.bars{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.bars ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.bars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bl{font-weight:600;overflow-wrap:anywhere}
+.bt{height:12px;border-radius:99px;background:color-mix(in srgb,var(--teal) 12%,var(--bg));overflow:hidden}
+.bf{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),#33c7a8)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-weight:700}
+
+/* «Cómo funciona», plegado */
+details.how{margin:48px 0 0;border:1px solid var(--line);border-radius:18px;padding:0 18px;background:var(--card)}
+details.how summary{display:flex;align-items:center;gap:12px;min-height:64px;cursor:pointer;list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary h2{margin:0;font-size:20px}
+details.how .hint{color:var(--mut);font-size:14px;font-weight:600}
+details.how summary::after{content:"+";margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--on-teal);font-weight:900;font-size:20px}
+details.how[open] summary::after{content:"−"}
+details.how .steps{padding:4px 0 20px}
+
+/* Cierre */
+.cta-end{margin-top:56px;padding:48px 0;background:radial-gradient(80% 120% at 50% 0,#21483f 0,transparent 70%),var(--slate)}
+.cta-end h2{margin:0 auto;max-width:720px;font-size:clamp(24px,3.6vw,34px);color:#fff}
+.cta-end p{margin:12px auto 22px}

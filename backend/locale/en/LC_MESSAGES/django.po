@@ -3740,3 +3740,273 @@ msgid ""
 msgstr ""
 "Pedigree and family score of the racing pigeon %(bird)s: %(score)s out of "
 "100. Links verified with other breeders on LoftProof."
+
+# Portada (home)
+
+msgid "Para colombófilos"
+msgstr "For pigeon fanciers"
+
+msgid "Gratis para empezar"
+msgstr "Free to start"
+
+msgid ""
+"Tu palomar digital: pichones, reproductoras y pedigríes, siempre en orden"
+msgstr ""
+"Your digital loft: young birds, breeders and pedigrees, always in order"
+
+msgid ""
+"Guarda cada temporada organizada por años y no pierdas nunca más un apunte. "
+"¿Tienes libretas de años anteriores? Hazles una foto y la IA las pasa a "
+"limpio."
+msgstr ""
+"Keep every season organized by year and never lose a note again. Got "
+"notebooks from past years? Take a photo and the AI types them up for you."
+
+msgid "Ir a mi palomar"
+msgstr "Go to my loft"
+
+msgid "Crear mi palomar gratis"
+msgstr "Create my loft for free"
+
+msgid "Ver el ranking"
+msgstr "See the rankings"
+
+msgid "Subir tus palomas es gratis"
+msgstr "Adding your pigeons is free"
+
+msgid "En el móvil y en el ordenador"
+msgstr "On your phone and your computer"
+
+msgid "Pedigrí verificado"
+msgstr "Verified pedigree"
+
+msgid "Padre y madre comprobados"
+msgstr "Sire and dam confirmed"
+
+msgid "Puntuación familiar · ejemplo"
+msgstr "Family score · example"
+
+msgid "Palomas registradas"
+msgstr "Pigeons registered"
+
+msgid "Carreras y derbies"
+msgstr "Races and one loft races"
+
+msgid "Países"
+msgstr "Countries"
+
+msgid "Parejas en el ranking"
+msgstr "Pairs in the rankings"
+
+msgid "Temporada 2023"
+msgstr "2023 season"
+
+msgid "Pareja 1 — Azul × Pinta"
+msgstr "Pair 1 — Blue × Pied"
+
+msgid "pichones: 4"
+msgstr "young birds: 4"
+
+msgid "Pareja 2 — Rojo × Gris"
+msgstr "Pair 2 — Red × Grizzle"
+
+msgid "Azul"
+msgstr "Blue"
+
+msgid "Pinta"
+msgstr "Pied"
+
+msgid "Rojo"
+msgstr "Red"
+
+msgid "Gris"
+msgstr "Grizzle"
+
+msgid "Palomas sueltas y vendidas"
+msgstr "Other birds and sold birds"
+
+msgid "Ejemplo ilustrativo"
+msgstr "Illustrative example"
+
+msgid "Tu libreta, ahora digital"
+msgstr "Your loft book, now digital"
+
+msgid "Todo tu palomar organizado, en un solo lugar y sin perder nada"
+msgstr "Your whole loft organized in one place, with nothing lost"
+
+msgid "Organizado por años."
+msgstr "Organized by year."
+
+msgid ""
+"Cada temporada con sus parejas numeradas, sus pichones y el resto de tus "
+"palomas."
+msgstr ""
+"Every season with its numbered pairs, their young birds and the rest of your "
+"pigeons."
+
+msgid "Tus años anteriores con una foto."
+msgstr "Past years with one photo."
+
+msgid ""
+"Fotografía tus apuntes y la IA los pasa a limpio. Lo que no se lee bien queda"
+" en blanco: nada se inventa y tú lo confirmas."
+msgstr ""
+"Photograph your notes and the AI types them up. Anything it can't read is "
+"left blank: nothing is made up, and you confirm it."
+
+msgid "Seguro y siempre contigo."
+msgstr "Safe and always with you."
+
+msgid ""
+"Tu información es privada: nadie más puede cambiarla. Ábrela desde el móvil "
+"en el palomar o en el ordenador, y descárgala cuando quieras."
+msgstr ""
+"Your information is private: nobody else can change it. Open it on your phone"
+" in the loft or on your computer, and download it whenever you like."
+
+msgid "La historia de cada paloma."
+msgstr "Every pigeon's history."
+
+msgid ""
+"Encuentra cualquier paloma que fue tuya, aunque la vendieras, la regalaras o "
+"se perdiera, con su ficha completa."
+msgstr ""
+"Find any pigeon you ever owned, even if you sold it, gave it away or lost it,"
+" with its full record."
+
+msgid "Pasar mis libretas a LoftProof"
+msgstr "Move my loft books to LoftProof"
+
+msgid "Todo lo que tu palomar necesita"
+msgstr "Everything your loft needs"
+
+msgid "Desde el primer pichón hasta el pedigrí que entregas al vender."
+msgstr "From the first young bird to the pedigree you hand over when you sell."
+
+msgid ""
+"Cada padre y madre se cruza con lo que declararon otros criadores. Si algo no"
+" cuadra, se abre una disputa y se avisa a los dueños."
+msgstr ""
+"Every sire and dam is checked against what other breeders declared. If "
+"something doesn't match, a dispute is opened and the owners are notified."
+
+msgid "Puntuación familiar de 0 a 100"
+msgstr "Family score from 0 to 100"
+
+msgid ""
+"Sale de los resultados de la paloma y de su familia, con nota de velocidad, "
+"medio fondo y fondo."
+msgstr ""
+"Based on the results of the pigeon and its family, with sprint, middle "
+"distance and long distance scores."
+
+msgid "Ranking de parejas por zonas"
+msgstr "Breeding pair rankings by region"
+
+msgid ""
+"Las mejores parejas reproductoras de tu país o del mundo, de este año o de "
+"años anteriores."
+msgstr ""
+"The best breeding pairs in your country or worldwide, this year or in past "
+"years."
+
+msgid "Ranking de pichones"
+msgstr "Young bird rankings"
+
+msgid ""
+"Los pichones que más destacan en la temporada, con su familia a un clic."
+msgstr ""
+"The standout young birds of the season, with their family one click away."
+
+msgid "Resultados automáticos"
+msgstr "Automatic results"
+
+msgid ""
+"LoftProof importa los resultados de derbies one loft y carreras. No tienes "
+"que cargarlos a mano."
+msgstr ""
+"LoftProof imports results from one loft races and club races. You don't have "
+"to enter them by hand."
+
+msgid "Pedigrí en PDF con foto"
+msgstr "PDF pedigree with photo"
+
+msgid ""
+"Descárgalo con los resultados de su familia y, si quieres, la foto de la "
+"paloma. Listo para vender o regalar."
+msgstr ""
+"Download it with its family's results and, if you like, a photo of the "
+"pigeon. Ready to sell or give away."
+
+msgid "Los mejores, a la vista"
+msgstr "The best, at a glance"
+
+msgid "Se actualizan solos con cada resultado nuevo."
+msgstr "They update automatically with every new result."
+
+msgid "Mundial"
+msgstr "Worldwide"
+
+msgid "Mejores pichones de la temporada"
+msgstr "Top young birds of the season"
+
+msgid ""
+"Los pichones aparecerán cuando tengan sus primeros resultados en carreras."
+msgstr "Young birds will appear once they have their first race results."
+
+msgid "Transparente"
+msgstr "Transparent"
+
+msgid "La familia entera suma puntos"
+msgstr "The whole family adds points"
+
+msgid ""
+"La puntuación de una pareja sale de los resultados de toda su familia en "
+"carreras de al menos 100 palomas. Los hijos de la pareja pesan más que los "
+"parientes lejanos, y cuenta el puesto y cuántas palomas compitieron."
+msgstr ""
+"A pair's score comes from the results of its whole family in races with at "
+"least 100 birds. The pair's own offspring weigh more than distant relatives, "
+"and both the position and the number of birds competing count."
+
+msgid "Ver la fórmula completa"
+msgstr "See the full formula"
+
+msgid "Peso de cada pariente en la puntuación de la pareja"
+msgstr "Weight of each relative in the pair's score"
+
+msgid "4 pasos"
+msgstr "4 steps"
+
+msgid "Empieza hoy con la temporada que tienes en la libreta"
+msgstr "Start today with the season in your loft book"
+
+msgid ""
+"Crea tu cuenta, sube la foto de tus apuntes y ten tu palomar en orden desde "
+"el primer día."
+msgstr ""
+"Create your account, upload a photo of your notes and have your loft in order"
+" from day one."
+
+msgid "Zona"
+msgstr "Region"
+
+msgid "El macho y la hembra"
+msgstr "The cock and the hen"
+
+msgid "Hijos con otra pareja"
+msgstr "Offspring with another mate"
+
+#, python-format
+msgid "Ranking completo de %(c)s"
+msgstr "Full rankings for %(c)s"
+
+#, python-format
+msgid "Mejores pichones de %(y)s"
+msgstr "Top young birds of %(y)s"
+
+#, python-format
+msgid "%(n)s crédito de regalo al activar la cuenta"
+msgid_plural "%(n)s créditos de regalo al activar la cuenta"
+msgstr[0] "%(n)s free credit when you activate your account"
+msgstr[1] "%(n)s free credits when you activate your account"
