@@ -15,6 +15,17 @@ SOURCES = [
             "robots": "https://www.victoriafallswcpr.com/robots.txt",
             "terms": "https://www.victoriafallswcpr.com/terms.php",
         },
+        # Temporadas en el desplegable seasonId (la web la recuerda en una cookie de sesión); cada evento lleva
+        # su enlace «Results» (results.php?opt=1&id=…). Revisado en el servidor el 2026-12-06.
+        "config": {
+            "crawl": {
+                "list_url": "https://www.victoriafallswcpr.com/results.php?opt=1",
+                "season_field": "seasonId",
+                "results_href": "opt=1&id=",
+                "country": "ZW",
+                "race_prefix": "Victoria Falls",
+            },
+        },
         "note": (
             f"Revisado {REVIEWED}: robots.txt (User-agent: *) solo bloquea /agent/, /fancier/, /admin/, /includes/ y "
             "carpetas técnicas; /results.php y /news.php están permitidos. Los términos "

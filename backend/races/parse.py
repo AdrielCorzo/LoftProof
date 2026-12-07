@@ -140,6 +140,23 @@ def to_rows(table: list[list[str]], columns: dict | None = None, skip: int | Non
     return out
 
 
+_FIELD_SIZE = re.compile(
+    r"(?:basketed|birds\s+entered|enjauladas|encestadas|ingekorfd|engaiolad[ao]s)\s*(?:birds)?\s*[:=]?\s*"
+    r"(\d{1,3}(?:[.,]\d{3})+|\d{1,6})\b",
+    re.I,
+)
+
+
+def field_size_hint(text: str) -> int | None:
+    """Palomas enjauladas que dice la página de resultados («Basketed: 1728»), si lo dice."""
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or ""))
+    match = _FIELD_SIZE.search(plain)
+    if not match:
+        return None
+    number = int(re.sub(r"\D", "", match.group(1)))
+    return number or None
+
+
 def parse(text: str, adapter: str, config: dict | None = None) -> list[Row]:
     config = config or {}
     columns = config.get("columns") or None

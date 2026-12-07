@@ -19,7 +19,7 @@ from pigeons.scoring import family, update_score
 
 from . import fetch as fetch_module
 from .models import ImportJob, Race, Result
-from .parse import Row, parse
+from .parse import Row, field_size_hint, parse
 
 logger = logging.getLogger("loftproof.ingest")
 
@@ -125,7 +125,9 @@ def run_job(job: ImportJob, fetcher=None) -> ImportJob:
         race.date = job.race_date
         race.country = job.country
         race.tier = job.tier
-        race.field_size = max(job.field_size or 0, len(rows), 1)
+        # Palomas que compitieron: las que indique la importación, si no las que dice la página
+        # («Basketed: 1728») y como mínimo las filas leídas. Cuenta para la puntuación.
+        race.field_size = max(job.field_size or field_size_hint(text) or 0, len(rows), 1)
         race.organizer = job.organizer or race.organizer
         race.permission = source.permission
         race.source_status = Race.SourceStatus.IMPORTED

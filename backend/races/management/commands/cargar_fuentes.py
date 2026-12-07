@@ -33,9 +33,13 @@ class Command(BaseCommand):
                     enabled = False
                 if robots is False:
                     enabled = False
+            existing = ResultSource.objects.filter(base_url=item["base_url"]).first()
+            # La configuración de la lista se suma a la que ya tenga la fuente (lo cambiado en el panel se conserva).
+            config = {**(existing.config if existing else {}), **item.get("config", {})}
             source, created = ResultSource.objects.update_or_create(
                 base_url=item["base_url"],
                 defaults={
+                    "config": config,
                     "name": item["name"],
                     "permission": Race.Permission.ALLOWED if enabled else Race.Permission.NOT_ALLOWED,
                     "permission_note": item["note"] + extra,
