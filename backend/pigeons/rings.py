@@ -56,15 +56,35 @@ EXTRA_ALIASES = {
     "CZE": "CZ", "SVK": "SK", "HUN": "HU", "ROM": "RO", "ROU": "RO", "BUL": "BG", "BGR": "BG", "SRB": "RS",
     "CRO": "HR", "HRV": "HR", "SLO": "SI", "SVN": "SI", "LTU": "LT", "LAT": "LV", "LVA": "LV", "EST": "EE",
     "UKR": "UA", "RUS": "RU", "BLR": "BY", "TUR": "TR", "GRE": "GR", "GRC": "GR", "CYP": "CY", "MLT": "MT",
-    "GER": "DE",
+    "GER": "DE", "MOZ": "MZ", "NAM": "NA", "BOT": "BW", "ZAM": "ZM", "ANG": "AO", "GHA": "GH", "SEN": "SN",
+    # Nombres de país, en inglés y en el idioma local, como aparecen en las anillas.
+    "AUSTRIA": "AT", "OSTERREICH": "AT", "BULGARIA": "BG", "SLOVENIJA": "SI", "SLOVENIA": "SI",
+    "MAROC": "MA", "MOROCCO": "MA", "ROMANIA": "RO", "HUNGARY": "HU", "MAGYAR": "HU", "POLSKA": "PL",
+    "POLAND": "PL", "SLOVAKIA": "SK", "CZECH": "CZ", "CROATIA": "HR", "HRVATSKA": "HR", "SERBIA": "RS",
+    "SRBIJA": "RS", "BOSNIA": "BA", "GREECE": "GR", "HELLAS": "GR", "CYPRUS": "CY", "TURKEY": "TR",
+    "TURKIYE": "TR", "PORTUGAL": "PT", "SPAIN": "ES", "ESPANA": "ES", "ITALIA": "IT", "ITALY": "IT",
+    "FRANCE": "FR", "GERMANY": "DE", "BELGIUM": "BE", "BELGIE": "BE", "NETHERLANDS": "NL", "HOLLAND": "NL",
+    "DENMARK": "DK", "SWEDEN": "SE", "NORWAY": "NO", "FINLAND": "FI", "IRELAND": "IE", "UKRAINE": "UA",
+    "RUSSIA": "RU", "LITHUANIA": "LT", "LATVIA": "LV", "ESTONIA": "EE", "MALTA": "MT", "BRAZIL": "BR",
+    "ARGENTINA": "AR", "CHILE": "CL", "COLOMBIA": "CO", "PERU": "PE", "URUGUAY": "UY", "VENEZUELA": "VE",
+    "ECUADOR": "EC", "CANADA": "CA", "AUSTRALIA": "AUS", "SAUDI": "KSA", "ZIMBABWE": "ZW", "ZAMBIA": "ZM",
+    "KENYA": "KE", "NIGERIA": "NG", "ALGERIA": "DZ", "TUNISIA": "TN", "LIBYA": "LY", "JORDAN": "JO",
+    "LEBANON": "LB", "SYRIA": "SY", "JAPAN": "JP", "KOREA": "KR", "MALAYSIA": "MY", "INDONESIA": "ID",
+    "VIETNAM": "VN", "SINGAPORE": "SG", "INDIA": "IN", "PAKISTAN": "PK", "THAILAND": "TH",
+    "PHILIPPINES": "PH", "MOZAMBIQUE": "MZ", "NAMIBIA": "NA", "BOTSWANA": "BW", "ANGOLA": "AO",
+    "TANZANIA": "TZ", "UGANDA": "UG", "GHANA": "GH", "SENEGAL": "SN",
 }
 for _code in ISO_COUNTRIES:
     COUNTRY_ALIASES.setdefault(_code, _code)
 for _alias, _code in EXTRA_ALIASES.items():
     COUNTRY_ALIASES.setdefault(_alias, _code)
 
-# En EE. UU. la organización forma parte de la anilla (AU, IF, NPA, IPB) y se conserva.
-US_ORGS = {"AU", "IF", "NPA", "IPB"}
+# Federaciones que forman parte de la anilla y se conservan: las de EE. UU. (AU, IF, NPA, IPB) y la
+# Philippine Homing Association (PHA): «PHA 25-1310902» → «PH-25-PHA-1310902».
+FEDERATIONS = {"PHA": "PH"}
+for _alias, _code in FEDERATIONS.items():
+    COUNTRY_ALIASES.setdefault(_alias, _code)
+US_ORGS = {"AU", "IF", "NPA", "IPB", *FEDERATIONS}
 
 _TOKENS = re.compile(r"[A-Z]+|\d+")
 _RING_YEAR = re.compile(r"^([A-Z]{1,3})-?(\d{4}|\d{2})-?([A-Z0-9][A-Z0-9-]*)$")
