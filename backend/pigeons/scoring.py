@@ -1,13 +1,16 @@
-"""Puntuación familiar de 0 a 100 (mismo cálculo que el prototipo).
+"""Puntuación familiar de 0 a 100.
 
 1. Cada resultado se convierte en un rendimiento: ganar = 100, mitad de tabla ≈ 51,
    paloma perdida = 15 (curva 35 + 65·p², con p = 1 − (puesto − 1)/(palomas − 1)).
 2. Se pondera por parentesco (padres, hijos y hermanos 0,5; medios hermanos, abuelos,
    nietos, tíos y sobrinos 0,25; primos 0,125; la propia paloma 1), por tipo de carrera, por
-   tamaño del lote (log10 del número de palomas, hasta 1.000), por antigüedad (−15 % al año)
-   y por verificación del vínculo (verificado 1; sin prueba 0,5; en disputa o rechazado 0).
+   tamaño del lote (log10(palomas) ÷ log10(1.000): 1.000 palomas = 1, 10.000 = 1,33; sin tope,
+   porque hay derbies de más de 10.000 palomas), por antigüedad (−15 % al año) y por
+   verificación del vínculo (verificado 1; sin prueba 0,5; en disputa o rechazado 0).
 3. Puntuación = 50 + Σ(peso·(rendimiento − 50)) / (Σpeso + K). K = 3 evita que un solo
    resultado dispare la puntuación cuando hay pocos datos.
+4. Además de la general, cada paloma tiene una puntuación por distancia (velocidad, medio fondo
+   y fondo, con los cortes de la AU) que usa solo las carreras de esa distancia.
 """
 from __future__ import annotations
 
@@ -57,7 +60,14 @@ VERIFY_FACTOR = {
 TIER_WEIGHT = {"final": 1.5, "national": 1.3, "hotspot": 1.0, "club": 0.7}
 K = 3.0
 YEARLY_DECAY = 0.85
+PAIR_YEARLY_DECAY = 0.90  # ranking de parejas de todos los años: los hijos antiguos siguen diciendo algo de la genética
 FIELD_SIZE_ADJUST = True
+MILES_PER_KM = 1 / 1.609344
+# Distancias (millas), con los cortes de la AU: medio fondo por debajo de 350 y fondo desde 350
+# (Ace Pigeon y Hall of Fame); velocidad, por debajo de 250 (la carrera «corta» del All Distance Ace).
+MIDDLE_FROM_MILES = 250.0
+LONG_FROM_MILES = 350.0
+DISTANCES = ("sprint", "middle", "long")
 STORE_DECIMALS = 4  # 97,5021: con millones de palomas, 2 decimales en pantalla y 4 para desempatar
 
 
@@ -70,12 +80,16 @@ class Params:
     decay: float = YEARLY_DECAY
     field_adjust: bool = FIELD_SIZE_ADJUST
     field_full: int = 1000
+    field_cap: float = 0.0  # tope del factor de lote; 0 = sin tope
     lost: float = 15.0
     manual_limit: float = 10.0
     pair_weights: dict = field(default_factory=lambda: dict(PAIR_WEIGHTS))
     pair_result_k: float = 1.0
-    pair_min_competitors: int = 2
+    pair_min_children: int = 2
     pair_k: float = 2.0
+    pair_decay: float = PAIR_YEARLY_DECAY
+    middle_from_miles: float = MIDDLE_FROM_MILES
+    long_from_miles: float = LONG_FROM_MILES
     ranking_home_size: int = 10
 
     @classmethod
@@ -93,10 +107,11 @@ class Params:
                     Pigeon.LinkStatus.DISPUTED: 0.0, Pigeon.LinkStatus.REJECTED: 0.0},
             tiers={"final": c.tier_final, "national": c.tier_national, "hotspot": c.tier_hotspot, "club": c.tier_club},
             k=c.smoothing_k, decay=c.yearly_decay, field_adjust=c.field_size_adjust, field_full=c.field_size_full,
-            lost=c.lost_performance, manual_limit=c.manual_adjust_limit,
+            field_cap=c.field_size_cap, lost=c.lost_performance, manual_limit=c.manual_adjust_limit,
             pair_weights={key: getattr(c, f"pair_w_{key}") for key in PAIR_WEIGHTS},
             pair_result_k=c.pair_result_k,
-            pair_min_competitors=c.pair_min_competitors, pair_k=c.pair_smoothing_k,
+            pair_min_children=c.pair_min_children, pair_k=c.pair_smoothing_k, pair_decay=c.pair_yearly_decay,
+            middle_from_miles=c.middle_from_miles, long_from_miles=c.long_from_miles,
             ranking_home_size=c.ranking_home_size,
         )
 
@@ -122,6 +137,7 @@ class ScoreResult:
     results_used: int
     relatives_with_results: int
     by_relation: dict = field(default_factory=dict)
+    by_distance: dict = field(default_factory=dict)  # velocidad / medio fondo / fondo → puntuación o None
 
 
 def _ids(qs):
@@ -178,12 +194,34 @@ def performance(rank: int | None, field_size: int, lost: float = 15.0) -> float:
     return 35 + 65 * p * p
 
 
-def result_weight(tier: str, field_size: int, race_date: date, today: date, params: Params | None = None) -> float:
+def lot_factor(field_size: int, params: Params) -> float:
+    """Tamaño del lote: log10(palomas) ÷ log10(lote de referencia). 100 palomas = 0,67; 1.000 = 1;
+    10.000 = 1,33; 50.000 = 1,57. Sin tope (salvo que el panel ponga uno): un derby de 10.000 vale más."""
+    if not params.field_adjust:
+        return 1.0
+    lot = math.log10(max(field_size, 10)) / math.log10(max(params.field_full, 10))
+    return min(params.field_cap, lot) if params.field_cap > 0 else lot
+
+
+def distance_band(distance_km, params: Params | None = None) -> str | None:
+    """velocidad («sprint»), medio fondo («middle») o fondo («long»); None si la fuente no da la distancia."""
+    if distance_km is None:
+        return None
+    params = params or Params.defaults()
+    miles = round(float(distance_km) * MILES_PER_KM, 1)  # la distancia viene en km con 1 decimal
+    if miles >= params.long_from_miles:
+        return "long"
+    if miles >= params.middle_from_miles:
+        return "middle"
+    return "sprint"
+
+
+def result_weight(tier: str, field_size: int, race_date: date, today: date, params: Params | None = None,
+                  decay: float | None = None) -> float:
     params = params or Params.defaults()
     years = max(0.0, (today - race_date).days / 365.25)
-    full = math.log10(max(params.field_full, 10))
-    lot = min(1.0, math.log10(max(field_size, 10)) / full) if params.field_adjust else 1.0
-    return params.tiers.get(tier, 1.0) * lot * (params.decay ** years)
+    decay = params.decay if decay is None else decay
+    return params.tiers.get(tier, 1.0) * lot_factor(field_size, params) * (decay ** years)
 
 
 def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | None = None) -> ScoreResult:
@@ -201,12 +239,13 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
         .exclude(race__permission=Race.Permission.NOT_ALLOWED)
         .exclude(race__source_status=Race.SourceStatus.EXCLUDED)
         .select_related("race")
-        .only("pigeon_id", "rank", "race__tier", "race__field_size", "race__date")
+        .only("pigeon_id", "rank", "race__tier", "race__field_size", "race__date", "race__distance_km")
     )
     total_weight = total_delta = 0.0
     used = 0
     with_results = set()
     groups: dict[str, float] = {}
+    bands = {band: [0.0, 0.0] for band in DISTANCES}  # distancia → [Σ peso, Σ peso·(rendimiento − 50)]
     for res in results:
         relation = members[res.pigeon_id]
         other_factor = params.verify.get(statuses.get(res.pigeon_id), 0.0)
@@ -226,6 +265,10 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
         delta = (performance(res.rank, race.field_size, params.lost) - 50) * weight
         total_weight += weight
         total_delta += delta
+        band = distance_band(race.distance_km, params)
+        if band:
+            bands[band][0] += weight
+            bands[band][1] += delta
         groups[relation] = groups.get(relation, 0.0) + delta
         used += 1
         if relation != "self":
@@ -238,6 +281,8 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
         results_used=used,
         relatives_with_results=len(with_results),
         by_relation={k: v / denominator for k, v in groups.items()},
+        by_distance={band: (max(0.0, min(100.0, 50 + d / (w + params.k))) if w > 0 else None)
+                     for band, (w, d) in bands.items()},
     )
 
 
@@ -256,6 +301,9 @@ def update_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
     new = round(final_score(result.score, row["manual_adjust"], params), STORE_DECIMALS)
     fields = {"score": new, "score_confidence": round(result.confidence, 4), "score_updated_at": timezone.now(),
               "score_results": result.results_used, "score_relatives": result.relatives_with_results}
+    for band in DISTANCES:
+        value = result.by_distance.get(band)
+        fields[f"score_{band}"] = None if value is None else round(value, STORE_DECIMALS)
     delta = round(new - row["score"], STORE_DECIMALS)
     if row["score_updated_at"] is not None and abs(delta) >= 0.0001:
         fields["score_delta"] = delta  # la flecha ▲/▼ muestra el último cambio real

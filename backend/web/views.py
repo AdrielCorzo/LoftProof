@@ -153,14 +153,14 @@ def ranking_view(request):
         number = int(request.GET.get("p") or 1)
     except ValueError:
         number = 1
-    result = ranking.page(qs, number)
+    result = ranking.page(qs, number, active.get("orden", ranking.ALL))
     params = request.GET.copy()
     params.pop("p", None)
     return render(request, "web/ranking.html", {
         "result": result, "active": active, "qs_no_page": params.urlencode(),
         "options": {"countries": filter_options()["countries"], "years": ranking.available_years()},
         "country_label": country_name(active["pais"]) if "pais" in active else "",
-        "min_competitors": ranking.get_params().pair_min_competitors,
+        "min_children": ranking.get_params().pair_min_children, "returned_order": ranking.RETURNED,
     })
 
 
@@ -182,6 +182,7 @@ def pair_detail(request, sire, dam):
     overall = next((r for r in rows if r.year == 0), None)
     for row in rows:
         row.position = ranking.position(row)
+        row.position_returned = ranking.position(row, ranking.RETURNED)
     children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p)
                 .annotate(n_results=Count("results")).order_by("-score", "ring")[:200])
     from .faq import pair_relation_labels
@@ -196,7 +197,7 @@ def pair_detail(request, sire, dam):
     return render(request, "web/pair.html", {
         "sire": sire_p, "dam": dam_p, "overall": overall, "years": [r for r in rows if r.year],
         "breakdown": breakdown,
-        "children": children, "min_competitors": ranking.get_params().pair_min_competitors,
+        "children": children, "min_children": ranking.get_params().pair_min_children,
     })
 
 

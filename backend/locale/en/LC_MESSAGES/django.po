@@ -3298,6 +3298,259 @@ msgstr ""
 "Write the rings exactly as they appear on the pedigree, without abbreviating"
 " them."
 
+msgid "Velocidad"
+msgstr "Sprint"
+
+#, python-format
+msgid "de %(a)s a %(b)s millas (%(ka)s a %(kb)s km)"
+msgstr "%(a)s to %(b)s miles (%(ka)s to %(kb)s km)"
+
+msgid "Medio fondo"
+msgstr "Middle distance"
+
+msgid "Fondo"
+msgstr "Long distance"
+
+#, python-format
+msgid "%(a)s millas o más (desde %(ka)s km)"
+msgstr "%(a)s miles or more (from %(ka)s km)"
+
+msgid "Sin tope: hay derbies de más de 10.000 palomas y cuentan más."
+msgstr ""
+"No cap: some one loft races have more than 10,000 pigeons and they count "
+"more."
+
+#, python-format
+msgid "Como máximo vale %(cap)s."
+msgstr "It is worth %(cap)s at most."
+
+#, python-format
+msgid "%(n)s palomas"
+msgstr "%(n)s pigeons"
+
+#, python-format
+msgid ""
+"Ganar vale 100; quedar a mitad de tabla, unos 51; perderse, %(lost)s. La "
+"curva premia más los primeros puestos: 35 + 65 × p², donde p es la posición "
+"relativa en la carrera (el primero tiene p = 1 y el último p = 0)."
+msgstr ""
+"Winning is worth 100; finishing mid-table, about 51; being lost, %(lost)s. "
+"The curve rewards top places more: 35 + 65 × p², where p is the relative "
+"position in the race (the winner has p = 1 and the last bird p = 0)."
+
+#, python-format
+msgid ""
+"El peso multiplica el parentesco, el tipo de carrera, el tamaño del lote "
+"(cuantas más palomas, más vale; %(full)s palomas valen 1), la antigüedad "
+"(cada año pierde un %(decay)s %%) y la verificación del vínculo (verificado "
+"cuenta entero, sin prueba un %(pending)s %%, en disputa o rechazado nada)."
+msgstr ""
+"The weight multiplies the relationship, the race type, the field size (the "
+"more pigeons, the more it is worth; %(full)s pigeons are worth 1), age (each "
+"year it loses %(decay)s %%) and link verification (verified counts in full, "
+"unproven %(pending)s %%, disputed or rejected nothing)."
+
+msgid "p = 1 − (puesto − 1) ÷ (palomas − 1)  ·  rendimiento = 35 + 65 × p²"
+msgstr "p = 1 − (place − 1) ÷ (pigeons − 1)  ·  performance = 35 + 65 × p²"
+
+#, python-format
+msgid "Lote = log10(palomas) ÷ log10(%(full)s)"
+msgstr "Field = log10(pigeons) ÷ log10(%(full)s)"
+
+msgid "Cuánto vale cada tamaño de lote"
+msgstr "What each field size is worth"
+
+msgid "Puntuación por distancia"
+msgstr "Score by distance"
+
+msgid ""
+"Cada paloma tiene una puntuación general, con todas las carreras, y una para "
+"cada distancia (velocidad, medio fondo y fondo), con el mismo cálculo pero "
+"solo con las carreras de esa distancia. Los cortes siguen a la AU (American "
+"Racing Pigeon Union): medio fondo por debajo de 350 millas y fondo desde "
+"350. Si la familia no tiene resultados de una distancia, sale «—». Las "
+"carreras sin distancia publicada solo cuentan en la general."
+msgstr ""
+"Each pigeon has an overall score, with all races, and one for each distance "
+"(sprint, middle distance and long distance), with the same calculation but "
+"only with the races of that distance. The cut-offs follow the AU (American "
+"Racing Pigeon Union): middle distance below 350 miles and long distance from "
+"350. If the family has no results at a distance, it shows “—”. Races without "
+"a published distance only count in the overall score."
+
+msgid ""
+"Para cada pariente que compitió se calcula su rendimiento medio: cada "
+"resultado vale según el puesto y las palomas que compitieron en la carrera "
+"(misma curva y mismo lote que la puntuación de cada paloma), el tipo de "
+"carrera y su antigüedad."
+msgstr ""
+"For each relative that competed we calculate its average performance: each "
+"result is valued by the placing and the number of pigeons in the race (same "
+"curve and same field size as each pigeon's score), the race type and its age."
+
+#, python-format
+msgid ""
+"Cada pariente pesa según su parentesco con la pareja (tabla de abajo), la "
+"verificación de su vínculo y cuántos resultados tiene: fiabilidad = W ÷ (W + "
+"%(rk)s), donde W es la suma de los pesos de sus resultados, así que un "
+"pariente con muchas carreras pesa más que uno con una sola. Quien es "
+"pariente por los dos lados cuenta una sola vez, con el peso más alto."
+msgstr ""
+"Each relative weighs according to its relationship to the pair (table "
+"below), the verification of its link and how many results it has: "
+"reliability = W ÷ (W + %(rk)s), where W is the sum of the weights of its "
+"results, so a relative with many races weighs more than one with a single "
+"race. A relative on both sides counts only once, with the higher weight."
+
+#, python-format
+msgid ""
+"Para entrar en el ranking hacen falta al menos %(n)s pichones de la pareja "
+"con resultados."
+msgstr ""
+"To enter the ranking, a pair needs at least %(n)s of its youngsters with "
+"results."
+
+#, python-format
+msgid "Peso del pariente = parentesco × verificación × W ÷ (W + %(rk)s)"
+msgstr "Relative's weight = relationship × verification × W ÷ (W + %(rk)s)"
+
+msgid "Dos puntuaciones para cada pareja"
+msgstr "Two scores for each pair"
+
+msgid "Todos los hijos (con perdidas)."
+msgstr "All offspring (including losses)."
+
+#, python-format
+msgid ""
+"Cuenta todos los resultados de la familia, también los de las palomas que se "
+"perdieron (rendimiento %(lost)s). Mide qué parte de lo que cría la pareja "
+"vuelve y rinde."
+msgstr ""
+"It counts all the family's results, including those of pigeons that were "
+"lost (performance %(lost)s). It measures how much of what the pair breeds "
+"comes home and performs."
+
+msgid "Sin perdidas."
+msgstr "Without losses."
+
+msgid ""
+"La misma fórmula, pero solo con los pichones y parientes que no se perdieron "
+"en ninguna carrera (hasta la final). Mide cómo rinden los que regresan. Si "
+"ninguno llegó sin perderse, sale «—»."
+msgstr ""
+"The same formula, but only with the youngsters and relatives that were not "
+"lost in any race (up to the final). It measures how the birds that come home "
+"perform. If none came home from every race, it shows “—”."
+
+#, python-format
+msgid ""
+"Hay dos rankings: el de todos los años, donde cada año un resultado pierde "
+"un %(decay)s %% (los hijos antiguos siguen contando para valorar a los "
+"reproductores), y el de cada año, que solo usa los resultados de las "
+"carreras de ese año, sin antigüedad. La portada muestra las mejores y el "
+"ranking completo, 100 por página."
+msgstr ""
+"There are two rankings: the all-years ranking, where a result loses "
+"%(decay)s %% each year (older offspring still count when judging breeders), "
+"and each year's ranking, which only uses the results of that year's races, "
+"without ageing. The home page shows the best pairs and the full ranking "
+"shows 100 per page."
+
+#, python-format
+msgid ""
+"Porque todavía no tiene suficientes pichones con resultados (al menos "
+"%(n)s), porque sus vínculos aún no tienen prueba o están en disputa, o "
+"porque el equipo la sacó temporalmente mientras revisa un posible error o "
+"fraude. En el ranking «sin perdidas» hacen falta al menos %(n)s pichones que "
+"no se hayan perdido."
+msgstr ""
+"Because it does not yet have enough youngsters with results (at least "
+"%(n)s), because its links have no evidence yet or are disputed, or because "
+"the team removed it temporarily while reviewing a possible error or fraud. "
+"The “without losses” ranking needs at least %(n)s youngsters that were not "
+"lost."
+
+msgid "Falta un resultado de mi paloma, ¿qué hago?"
+msgstr "A result of my pigeon is missing. What do I do?"
+
+#, python-format
+msgid ""
+"Los resultados solo los importa LoftProof. Si falta un resultado de una "
+"paloma o de un pichón (por ejemplo, porque la web de la carrera no permite "
+"importarlo o todavía no la hemos dado de alta), escríbenos a %(email)s con "
+"la anilla, la carrera, la fecha y un enlace a los resultados publicados. El "
+"equipo lo revisa y lo añade a mano; la puntuación se recalcula sola."
+msgstr ""
+"Only LoftProof imports results. If a result of a pigeon or a youngster is "
+"missing (for example, because the race website does not allow importing it "
+"or we have not added it yet), write to us at %(email)s with the ring, the "
+"race, the date and a link to the published results. The team checks it and "
+"adds it manually; the score is recalculated automatically."
+
+#, python-format
+msgid "%(n)s pichón con resultados"
+msgid_plural "%(n)s pichones con resultados"
+msgstr[0] "%(n)s youngster with results"
+msgstr[1] "%(n)s youngsters with results"
+
+#, python-format
+msgid "sin perdidas %(s)s"
+msgstr "without losses %(s)s"
+
+msgid "Todos los hijos (con perdidas), todos los años"
+msgstr "All offspring (including losses), all years"
+
+msgid "Sin perdidas"
+msgstr "Without losses"
+
+#, python-format
+msgid ""
+"%(k)s pichones con resultados (%(v)s sin perderse) · %(c)s parientes "
+"compitieron · %(r)s resultados"
+msgstr ""
+"%(k)s youngsters with results (%(v)s never lost) · %(c)s relatives competed "
+"· %(r)s results"
+
+#, python-format
+msgid ""
+"Para entrar en el ranking hace falta al menos %(n)s pichón de la pareja con "
+"resultados."
+msgid_plural ""
+"Para entrar en el ranking hacen falta al menos %(n)s pichones de la pareja "
+"con resultados."
+msgstr[0] ""
+"To enter the ranking, a pair needs at least %(n)s of its youngsters with "
+"results."
+msgstr[1] ""
+"To enter the ranking, a pair needs at least %(n)s of its youngsters with "
+"results."
+
+msgid "Todos los hijos"
+msgstr "All offspring"
+
+msgid "Todos los hijos (con perdidas)"
+msgstr "All offspring (including losses)"
+
+msgid ""
+"Sin perdidas: solo cuentan los pichones y parientes que no se perdieron en "
+"ninguna carrera."
+msgstr ""
+"Without losses: only youngsters and relatives that were not lost in any race "
+"count."
+
+msgid ""
+"Todos los hijos: cuentan todos los resultados, también los de las palomas "
+"que se perdieron."
+msgstr ""
+"All offspring: all results count, including those of pigeons that were lost."
+
+#, python-format
+msgid "Solo entran parejas con al menos %(n)s pichón con resultados."
+msgid_plural "Solo entran parejas con al menos %(n)s pichones con resultados."
+msgstr[0] "Only pairs with at least %(n)s youngster with results are included."
+msgstr[1] ""
+"Only pairs with at least %(n)s youngsters with results are included."
+
 #~ msgid "Tus palomas y las de tu palomar se ven completas sin pagar."
 #~ msgstr "Your pigeons and those in your loft are shown in full for free."
 

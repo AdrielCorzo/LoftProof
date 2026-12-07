@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 4,
     "privacy": 6,
-    "sources": 8
+    "sources": 9
   },
   "importante": false,
-  "nota_es": "Fuentes de datos: los códigos provisionales de los derbies (como KW020, sin año) no se importan, y al volver a importar una carrera sus resultados quedan como los publica la fuente.",
-  "nota_en": "Data sources: provisional one loft race codes (such as KW020, without a year) are not imported, and when a race is imported again its results stay as the source publishes them."
+  "nota_es": "Fuentes de datos: puntuación por distancia (velocidad, medio fondo y fondo, con los cortes de la AU), lote sin tope, dos puntuaciones por pareja (todos los hijos y sin perdidas), mínimo de 2 pichones para el ranking y resultados que faltan añadidos por soporte.",
+  "nota_en": "Data sources: score by distance (sprint, middle and long distance, with AU cut-offs), field size without a cap, two scores per pair (all offspring and without losses), a minimum of 2 youngsters for the ranking, and missing results added by support."
 }

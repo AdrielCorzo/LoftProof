@@ -56,6 +56,10 @@ class Pigeon(models.Model):
     score_delta = models.FloatField("variación en el último cálculo", default=0.0)
     score_results = models.PositiveIntegerField("resultados usados en la puntuación", default=0)
     score_relatives = models.PositiveIntegerField("parientes con resultados", default=0)
+    # Por distancia (cortes de la AU, en el panel). Vacío = la familia no tiene resultados de esa distancia.
+    score_sprint = models.FloatField("puntuación de velocidad", null=True, blank=True)
+    score_middle = models.FloatField("puntuación de medio fondo", null=True, blank=True)
+    score_long = models.FloatField("puntuación de fondo", null=True, blank=True)
     manual_adjust = models.FloatField(
         "ajuste manual (puntos)", default=0.0,
         help_text="Se suma a la puntuación calculada. Solo para corregir errores de datos; se muestra en la ficha.")
@@ -209,13 +213,25 @@ class ScoringConfig(models.Model):
     yearly_decay = models.FloatField("lo que conserva un resultado cada año", default=0.85,
                                      help_text="0,85 = cada año un resultado pesa un 15 % menos.")
     field_size_adjust = models.BooleanField("tener en cuenta el tamaño del lote", default=True)
-    field_size_full = models.PositiveIntegerField("palomas para que un lote cuente entero", default=1000)
+    field_size_full = models.PositiveIntegerField(
+        "lote de referencia (vale 1)", default=1000,
+        help_text="El lote vale log10(palomas) ÷ log10(este número): con 1.000, 100 palomas = 0,67 y 10.000 = 1,33.")
+    field_size_cap = models.FloatField(
+        "tope del factor de lote", default=0.0,
+        help_text="0 = sin tope: un derby de 10.000 o más palomas cuenta más que uno de 1.000.")
     lost_performance = models.FloatField("rendimiento de una paloma perdida", default=15.0,
                                          help_text="De 0 a 100. Ganar = 100; mitad de tabla ≈ 51.")
     verify_pending = models.FloatField("peso de un vínculo sin prueba", default=0.5,
                                        help_text="Verificado = 1; en disputa o rechazado = 0.")
     smoothing_k = models.FloatField("prudencia con pocos datos (K)", default=3.0,
                                     help_text="Más alto = hacen falta más resultados para alejarse de 50.")
+    # Distancias (millas), con los cortes de la AU.
+    middle_from_miles = models.FloatField(
+        "medio fondo desde (millas)", default=250.0,
+        help_text="Por debajo es velocidad. La AU usa 250 millas como carrera corta en el All Distance Ace.")
+    long_from_miles = models.FloatField(
+        "fondo desde (millas)", default=350.0,
+        help_text="La AU: medio fondo hasta 349 millas, fondo desde 350.")
     manual_adjust_limit = models.FloatField("ajuste manual máximo (± puntos)", default=10.0)
     # Ranking de parejas reproductoras: cuánto cuenta el resultado de cada pariente de la pareja.
     pair_w_child = models.FloatField("hijos de la pareja (de los dos)", default=1.0)
@@ -232,10 +248,13 @@ class ScoringConfig(models.Model):
     pair_result_k = models.FloatField(
         "fiabilidad de cada pariente (K)", default=1.0,
         help_text="Un pariente con muchos resultados pesa más que uno con un solo resultado. 0 = todos pesan igual.")
-    pair_min_competitors = models.PositiveSmallIntegerField(
-        "parientes que compitieron, como mínimo", default=2,
-        help_text="Evita que una pareja con un solo pariente afortunado encabece el ranking.")
+    pair_min_children = models.PositiveSmallIntegerField(
+        "pichones de la pareja con resultados, como mínimo", default=2,
+        help_text="Evita que una pareja con un solo pichón afortunado encabece el ranking.")
     pair_smoothing_k = models.FloatField("prudencia con pocos datos en parejas (K)", default=2.0)
+    pair_yearly_decay = models.FloatField(
+        "lo que conserva un resultado cada año (ranking de parejas, todos los años)", default=0.90,
+        help_text="0,90 = cada año pesa un 10 % menos. El ranking de un año no usa antigüedad.")
     ranking_home_size = models.PositiveSmallIntegerField("parejas del ranking en la portada", default=10)
     change_note = models.CharField("motivo del último cambio", max_length=300, blank=True)
     updated_at = models.DateTimeField("modificado", auto_now=True)
@@ -255,8 +274,13 @@ class ScoringConfig(models.Model):
                      "w_uncle", "w_cousin", "tier_final", "tier_national", "tier_hotspot", "tier_club"):
             if not 0 <= getattr(self, name) <= 5:
                 errors[name] = "Entre 0 y 5."
-        if not 0 < self.yearly_decay <= 1:
-            errors["yearly_decay"] = "Entre 0 (sin incluir) y 1."
+        for name in ("yearly_decay", "pair_yearly_decay"):
+            if not 0 < getattr(self, name) <= 1:
+                errors[name] = "Entre 0 (sin incluir) y 1."
+        if self.field_size_cap < 0:
+            errors["field_size_cap"] = "0 (sin tope) o más."
+        if not 0 < self.middle_from_miles < self.long_from_miles <= 2000:
+            errors["long_from_miles"] = "El fondo tiene que empezar después del medio fondo (y hasta 2.000 millas)."
         if not 0 <= self.lost_performance <= 100:
             errors["lost_performance"] = "Entre 0 y 100."
         if not 0 <= self.verify_pending <= 1:
@@ -274,8 +298,8 @@ class ScoringConfig(models.Model):
             errors["pair_result_k"] = "Entre 0 y 50."
         if not 0 < self.pair_smoothing_k <= 50:
             errors["pair_smoothing_k"] = "Entre 0 (sin incluir) y 50."
-        if not 1 <= self.pair_min_competitors <= 100:
-            errors["pair_min_competitors"] = "Entre 1 y 100."
+        if not 1 <= self.pair_min_children <= 100:
+            errors["pair_min_children"] = "Entre 1 y 100."
         if self.field_size_full < 10:
             errors["field_size_full"] = "Al menos 10."
         if not 1 <= self.ranking_home_size <= 100:
@@ -303,11 +327,18 @@ class PairScore(models.Model):
     sire = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_sire", verbose_name="macho")
     dam = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_dam", verbose_name="hembra")
     year = models.PositiveSmallIntegerField("año de las carreras", default=0, help_text="0 = todos los años.")
-    score = models.FloatField("puntuación", default=50.0)
+    score = models.FloatField("puntuación (todos los hijos)", default=50.0,
+                              help_text="Cuenta todos los resultados, también las palomas perdidas.")
     score_delta = models.FloatField("variación en el último cálculo", default=0.0)
     confidence = models.FloatField("confianza", default=0.0)
+    score_returned = models.FloatField(
+        "puntuación sin perdidas", null=True, blank=True,
+        help_text="Solo los parientes que no se perdieron en ninguna carrera (hasta la final).")
+    confidence_returned = models.FloatField("confianza sin perdidas", default=0.0)
     competitors = models.PositiveIntegerField("parientes que compitieron", default=0)
     children = models.PositiveIntegerField("hijos registrados", default=0)
+    children_competed = models.PositiveIntegerField("pichones de la pareja con resultados", default=0)
+    children_returned = models.PositiveIntegerField("pichones de la pareja sin perderse", default=0)
     results = models.PositiveIntegerField("resultados", default=0)
     breakdown = models.JSONField("de dónde sale", default=dict, blank=True,
                                  help_text="Por parentesco: cuántos compitieron y su rendimiento medio.")
@@ -322,7 +353,11 @@ class PairScore(models.Model):
         verbose_name_plural = "parejas reproductoras (ranking)"
         ordering = ["year", "-score"]
         constraints = [models.UniqueConstraint(fields=["sire", "dam", "year"], name="unique_pair_score")]
-        indexes = [models.Index(fields=["year", "-score", "-confidence", "id"], name="pairscore_ranking")]
+        indexes = [
+            models.Index(fields=["year", "-score", "-confidence", "id"], name="pairscore_ranking"),
+            models.Index(fields=["year", "-score_returned", "-confidence_returned", "id"],
+                         name="pairscore_ranking_returned"),
+        ]
 
     def __str__(self):
         label = f" ({self.year})" if self.year else ""

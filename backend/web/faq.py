@@ -1,6 +1,7 @@
 """Preguntas frecuentes. Las cifras de la puntuación salen de los parámetros del panel,
 así que la explicación siempre coincide con el cálculo real."""
 import json
+import math
 
 from django.conf import settings
 from django.utils.html import format_html, format_html_join, strip_tags
@@ -14,6 +15,13 @@ def _num(value):
 
     text = f"{value:.3f}".rstrip("0").rstrip(".")
     return number_format(float(text), decimal_pos=len(text.split(".")[1]) if "." in text else 0)
+
+
+def _int(value):
+    """Entero con separador de miles: 10.000 en español, 10,000 en inglés."""
+    from django.utils.formats import number_format
+
+    return number_format(int(value), force_grouping=True)
 
 
 def pair_relation_labels():
@@ -33,10 +41,28 @@ def pair_relation_labels():
     }
 
 
+def distance_labels(params):
+    """Velocidad, medio fondo y fondo con sus millas y km (cortes de la AU, editables en el panel)."""
+    mid, long_ = params.middle_from_miles, params.long_from_miles
+    min_miles = round(settings.RACE_MIN_DISTANCE_KM / 1.609344)
+    km = lambda miles: _num(round(miles * 1.609344, 1))  # noqa: E731
+    return [
+        (_("Velocidad"), _("de %(a)s a %(b)s millas (%(ka)s a %(kb)s km)") % {
+            "a": _num(min_miles), "b": _num(mid - 1), "ka": _num(round(settings.RACE_MIN_DISTANCE_KM)),
+            "kb": km(mid)}),
+        (_("Medio fondo"), _("de %(a)s a %(b)s millas (%(ka)s a %(kb)s km)") % {
+            "a": _num(mid), "b": _num(long_ - 1), "ka": km(mid), "kb": km(long_)}),
+        (_("Fondo"), _("%(a)s millas o más (desde %(ka)s km)") % {"a": _num(long_), "ka": km(long_)}),
+    ]
+
+
 def items(params):
     w, t = params.weights, params.tiers
     pending = params.verify.get(Pigeon.LinkStatus.PENDING, 0.5)
     decay_pct = round((1 - params.decay) * 100, 1)
+    pair_decay_pct = round((1 - params.pair_decay) * 100, 1)
+    full = params.field_full
+    lot = lambda n: _num(round(math.log10(n) / math.log10(full), 2))  # noqa: E731
     min_km = _num(settings.RACE_MIN_DISTANCE_KM)
     min_miles = _num(round(settings.RACE_MIN_DISTANCE_KM / 1.609344))
     weights_rows = format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
@@ -50,6 +76,11 @@ def items(params):
         (_("Final de derby"), _num(t["final"])), (_("Nacional"), _num(t["national"])),
         (_("Hot spot"), _num(t["hotspot"])), (_("Club"), _num(t["club"])),
     ])
+    distance_rows = format_html_join("", "<tr><td>{}</td><td>{}</td></tr>", distance_labels(params))
+    cap_text = (_("Sin tope: hay derbies de más de 10.000 palomas y cuentan más.") if params.field_cap <= 0
+                else _("Como máximo vale %(cap)s.") % {"cap": _num(params.field_cap)})
+    lot_rows = format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
+        (_("%(n)s palomas") % {"n": _int(n)}, lot(n)) for n in (100, 500, full, 5000, 10000, 50000)])
     score_answer = format_html(
         "<p>{intro}</p><ol>"
         "<li><b>{s1}</b> {s1b}</li>"
@@ -57,20 +88,24 @@ def items(params):
         "<li><b>{s3}</b> {s3b}</li>"
         "<li><b>{s4}</b> {s4b}</li></ol>"
         "<p class='formula'>{formula}</p>"
+        "<p class='formula'>{pformula}</p>"
+        "<p class='formula'>{lformula}</p>"
+        "<h3>{lt}</h3><table class='ftable'><tbody>{lots}</tbody></table><p>{cap}</p>"
         "<h3>{wt}</h3><table class='ftable'><tbody>{weights}</tbody></table>"
         "<h3>{tt}</h3><table class='ftable'><tbody>{tiers}</tbody></table>"
+        "<h3>{dt}</h3><p>{dintro}</p><table class='ftable'><tbody>{distances}</tbody></table>"
         "<p>{precision}</p>",
         intro=_("La puntuación va de 0 a 100 y parte de 50, que significa «sin datos» o «en la media». "
                 "Sale de los resultados de la propia paloma y de los de su familia en carreras y derbies."),
         s1=_("Cada resultado se convierte en un rendimiento."),
         s1b=_("Ganar vale 100; quedar a mitad de tabla, unos 51; perderse, %(lost)s. La curva premia más los "
-              "primeros puestos: 35 + 65 × p², donde p es la posición relativa en la carrera.") % {
-            "lost": _num(params.lost)},
+              "primeros puestos: 35 + 65 × p², donde p es la posición relativa en la carrera (el primero tiene "
+              "p = 1 y el último p = 0).") % {"lost": _num(params.lost)},
         s2=_("Cada resultado tiene un peso."),
-        s2b=_("El peso multiplica el parentesco, el tipo de carrera, el tamaño del lote (un lote cuenta entero desde "
-              "%(full)s palomas), la antigüedad (cada año pierde un %(decay)s %%) y la verificación del vínculo "
-              "(verificado cuenta entero, sin prueba un %(pending)s %%, en disputa o rechazado nada).") % {
-            "full": params.field_full, "decay": _num(decay_pct), "pending": round(pending * 100)},
+        s2b=_("El peso multiplica el parentesco, el tipo de carrera, el tamaño del lote (cuantas más palomas, más "
+              "vale; %(full)s palomas valen 1), la antigüedad (cada año pierde un %(decay)s %%) y la verificación "
+              "del vínculo (verificado cuenta entero, sin prueba un %(pending)s %%, en disputa o rechazado "
+              "nada).") % {"full": _int(full), "decay": _num(decay_pct), "pending": round(pending * 100)},
         s3=_("Se hace la media ponderada con prudencia."),
         s3b=_("Con pocos datos la puntuación se queda cerca de 50: hace falta una familia con muchos buenos "
               "resultados para acercarse a 100 (constante de prudencia K = %(k)s).") % {"k": _num(params.k)},
@@ -78,8 +113,18 @@ def items(params):
         s4b=_("El equipo puede sumar o restar como máximo %(limit)s puntos para corregir un error comprobado. "
               "Siempre se indica en la ficha de la paloma, con el motivo.") % {"limit": _num(params.manual_limit)},
         formula=_("Puntuación = 50 + Σ(peso × (rendimiento − 50)) ÷ (Σ peso + K) + ajuste manual"),
+        pformula=_("p = 1 − (puesto − 1) ÷ (palomas − 1)  ·  rendimiento = 35 + 65 × p²"),
+        lformula=_("Lote = log10(palomas) ÷ log10(%(full)s)") % {"full": _int(full)},
+        lt=_("Cuánto vale cada tamaño de lote"), lots=lot_rows, cap=cap_text,
         wt=_("Cuánto cuenta cada pariente"), weights=weights_rows,
         tt=_("Cuánto cuenta cada tipo de carrera"), tiers=tiers_rows,
+        dt=_("Puntuación por distancia"),
+        dintro=_("Cada paloma tiene una puntuación general, con todas las carreras, y una para cada distancia "
+                 "(velocidad, medio fondo y fondo), con el mismo cálculo pero solo con las carreras de esa "
+                 "distancia. Los cortes siguen a la AU (American Racing Pigeon Union): medio fondo por debajo de "
+                 "350 millas y fondo desde 350. Si la familia no tiene resultados de una distancia, sale «—». "
+                 "Las carreras sin distancia publicada solo cuentan en la general."),
+        distances=distance_rows,
         precision=_("La puntuación se guarda con 4 decimales y se muestra con 2 (por ejemplo, 97,50). "
                     "Con millones de palomas, en caso de empate decide la confianza (cuántos datos hay detrás) "
                     "y después la anilla."),
@@ -93,35 +138,58 @@ def items(params):
         (_("¿Cómo se calcula el ranking de parejas reproductoras?"), format_html(
             "<p>{a}</p><ol><li>{b}</li><li>{c}</li><li>{d}</li><li>{e}</li></ol>"
             "<h3>{tt}</h3><table class='ftable'><tbody>{table}</tbody></table>"
-            "<p class='formula'>{f}</p><p>{g}</p>",
+            "<p class='formula'>{f}</p><p class='formula'>{f2}</p>"
+            "<h3>{st}</h3><ul><li><b>{s1}</b> {s1b}</li><li><b>{s2}</b> {s2b}</li></ul><p>{g}</p>",
             a=_("Una pareja es un macho y una hembra con hijos registrados en LoftProof. Su puntuación sale de los "
                 "resultados de toda su familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, "
                 "tíos, abuelos y primos, además de los resultados propios del macho y de la hembra."),
             b=_("Para cada pariente que compitió se calcula su rendimiento medio: cada resultado vale según el "
-                "puesto y las palomas que compitieron en la carrera, el tipo de carrera y su antigüedad."),
+                "puesto y las palomas que compitieron en la carrera (misma curva y mismo lote que la puntuación de "
+                "cada paloma), el tipo de carrera y su antigüedad."),
             c=_("Cada pariente pesa según su parentesco con la pareja (tabla de abajo), la verificación de su "
-                "vínculo y cuántos resultados tiene: un pariente con muchas carreras pesa más que uno con una sola. "
-                "Quien es pariente por los dos lados cuenta una sola vez, con el peso más alto."),
+                "vínculo y cuántos resultados tiene: fiabilidad = W ÷ (W + %(rk)s), donde W es la suma de los pesos "
+                "de sus resultados, así que un pariente con muchas carreras pesa más que uno con una sola. "
+                "Quien es pariente por los dos lados cuenta una sola vez, con el peso más alto.") % {
+                "rk": _num(params.pair_result_k)},
             d=_("Se suman los rendimientos y se dividen entre los parientes que compitieron, con prudencia "
                 "(K = %(k)s): una pareja con un solo pariente afortunado no supera a una pareja probada.") % {
                 "k": _num(params.pair_k)},
-            e=_("Para entrar en el ranking hacen falta al menos %(n)s parientes que hayan competido.") % {
-                "n": params.pair_min_competitors},
+            e=_("Para entrar en el ranking hacen falta al menos %(n)s pichones de la pareja con resultados.") % {
+                "n": params.pair_min_children},
             tt=_("Cuánto cuenta cada pariente de la pareja"),
             table=format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
                 (label, _num(params.pair_weights[key])) for key, label in pair_relation_labels().items()]),
             f=_("Pareja = 50 + Σ(peso × (rendimiento − 50)) ÷ (Σ peso + K) + ajuste manual"),
-            g=_("Se puede ver por años: el ranking de un año solo usa los resultados de las carreras de ese año. "
-                "La portada muestra las mejores y el ranking completo, 100 por página."),
+            f2=_("Peso del pariente = parentesco × verificación × W ÷ (W + %(rk)s)") % {
+                "rk": _num(params.pair_result_k)},
+            st=_("Dos puntuaciones para cada pareja"),
+            s1=_("Todos los hijos (con perdidas)."),
+            s1b=_("Cuenta todos los resultados de la familia, también los de las palomas que se perdieron "
+                  "(rendimiento %(lost)s). Mide qué parte de lo que cría la pareja vuelve y rinde.") % {
+                "lost": _num(params.lost)},
+            s2=_("Sin perdidas."),
+            s2b=_("La misma fórmula, pero solo con los pichones y parientes que no se perdieron en ninguna carrera "
+                  "(hasta la final). Mide cómo rinden los que regresan. Si ninguno llegó sin perderse, sale «—»."),
+            g=_("Hay dos rankings: el de todos los años, donde cada año un resultado pierde un %(decay)s %% (los "
+                "hijos antiguos siguen contando para valorar a los reproductores), y el de cada año, que solo usa "
+                "los resultados de las carreras de ese año, sin antigüedad. La portada muestra las mejores y el "
+                "ranking completo, 100 por página.") % {"decay": _num(pair_decay_pct)},
         )),
         (_("¿Por qué sube o baja la puntuación de una paloma?"), format_html("<p>{}</p>", _(
             "Cambia sola cuando hay resultados nuevos de la paloma o de un pariente, cuando un vínculo se verifica "
             "o entra en disputa, cuando se añaden hijos o hermanos y, poco a poco, con el paso del tiempo, porque "
             "los resultados antiguos pesan menos. La flecha ▲/▼ indica el último cambio."))),
         (_("¿Por qué una pareja no sale en el ranking?"), format_html("<p>{}</p>", _(
-            "Porque todavía no tiene suficientes parientes con resultados (al menos %(n)s), porque sus "
+            "Porque todavía no tiene suficientes pichones con resultados (al menos %(n)s), porque sus "
             "vínculos aún no tienen prueba o están en disputa, o porque el equipo la sacó temporalmente mientras "
-            "revisa un posible error o fraude.") % {"n": params.pair_min_competitors})),
+            "revisa un posible error o fraude. En el ranking «sin perdidas» hacen falta al menos %(n)s pichones "
+            "que no se hayan perdido.") % {"n": params.pair_min_children})),
+        (_("Falta un resultado de mi paloma, ¿qué hago?"), format_html("<p>{}</p>", _(
+            "Los resultados solo los importa LoftProof. Si falta un resultado de una paloma o de un pichón (por "
+            "ejemplo, porque la web de la carrera no permite importarlo o todavía no la hemos dado de alta), "
+            "escríbenos a %(email)s con la anilla, la carrera, la fecha y un enlace a los resultados publicados. "
+            "El equipo lo revisa y lo añade a mano; la puntuación se recalcula sola.") % {
+            "email": settings.CONTACT_EMAIL})),
         (_("¿Qué significa que un vínculo esté verificado?"), format_html("<p>{}</p>", _(
             "Que la relación entre padres e hijo está respaldada: la declaró el dueño de la pareja, coincide con "
             "un pedigrí ya verificado o lo confirmaron los criadores en una disputa. Los vínculos sin prueba "

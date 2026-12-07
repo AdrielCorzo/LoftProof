@@ -6,10 +6,12 @@
   <p class="mut" style="margin-top:8px">{% translate "Parejas (macho × hembra) ordenadas por los resultados de toda su familia en carreras y derbies: los hijos y hermanos cuentan más que los parientes lejanos. Se actualiza solo con cada resultado nuevo." %} <a href="{% url 'web:faq' %}#q3">{% translate "Cómo se calcula" %}</a></p>
   <form method="get" class="fgrid rfil" role="search" aria-label="{% translate 'Filtrar el ranking' %}">
     <label>{% translate "Año de las carreras" %}<select name="anio"><option value="">{% translate "Todos los años" %}</option>{% for y in options.years %}<option value="{{ y }}"{% if active.anio == y %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+    <label>{% translate "Puntuación" %}<select name="orden"><option value="">{% translate "Todos los hijos (con perdidas)" %}</option><option value="{{ returned_order }}"{% if active.orden %} selected{% endif %}>{% translate "Sin perdidas" %}</option></select></label>
     <label>{% translate "País" %}<select name="pais"><option value="">{% translate "Todos" %}</option>{% for v, l in options.countries %}<option value="{{ v }}"{% if active.pais == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
     <button class="btn" type="submit" style="align-self:end">{% translate "Ver" %}</button>
   </form>
   {% if active.anio %}<p class="small mut" style="margin:10px 0 0">{% blocktranslate with y=active.anio %}Solo cuentan los resultados de las carreras de {{ y }}.{% endblocktranslate %}</p>{% endif %}
+  <p class="small mut" style="margin:6px 0 0">{% if active.orden %}{% translate "Sin perdidas: solo cuentan los pichones y parientes que no se perdieron en ninguna carrera." %}{% else %}{% translate "Todos los hijos: cuentan todos los resultados, también los de las palomas que se perdieron." %}{% endif %}</p>
   {% if result.rows %}
     {% include "web/_ranking_rows.html" with rows=result.rows %}
   {% else %}
@@ -20,6 +22,6 @@
     <span class="mut small">{% blocktranslate with n=result.number %}Página {{ n }}{% endblocktranslate %}</span>
     {% if result.has_next %}<a href="?{{ qs_no_page }}&p={{ result.number|add:1 }}">{% translate "100 más" %} →</a>{% endif %}
   </div>{% endif %}
-  <p class="small mut" style="margin-top:20px">{% blocktranslate trimmed count n=min_competitors %}Solo entran parejas con al menos {{ n }} pariente que haya competido.{% plural %}Solo entran parejas con al menos {{ n }} parientes que hayan competido.{% endblocktranslate %} {% translate "La puntuación es una estimación basada en los datos disponibles y no garantiza el rendimiento de ninguna paloma." %}</p>
+  <p class="small mut" style="margin-top:20px">{% blocktranslate trimmed count n=min_children %}Solo entran parejas con al menos {{ n }} pichón con resultados.{% plural %}Solo entran parejas con al menos {{ n }} pichones con resultados.{% endblocktranslate %} {% translate "La puntuación es una estimación basada en los datos disponibles y no garantiza el rendimiento de ninguna paloma." %}</p>
 </div>
 {% endblock %}

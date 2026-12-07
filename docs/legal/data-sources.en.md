@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 8 · December 7, 2026
+Version 9 · December 7, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -13,7 +13,7 @@ LoftProof combines two kinds of information:
 - Our importer identifies itself as “LoftProofBot”, limits how often it visits (at least 3 seconds between pages of the same site, or longer if its robots.txt asks), only reads pages of the registered site and stops if the owner asks or if robots.txt forbids it.
 - When a site keeps the chosen season in a session cookie, we use it only while reading those pages and do not keep it. We never log in to the site.
 - From one loft races we only import races longer than 100 miles (160.9 km): the final, the hot spots and any other race of that distance. Training flights and shorter races are not imported and count toward no score. The number of pigeons in each race is the number basketed that the source publishes, and the distance is the one the source publishes.
-- Results are added only by LoftProof. Breeders cannot upload or modify results.
+- Results are added only by LoftProof. Breeders cannot upload or modify results. If a result of a pigeon or a youngster is missing, the breeder can write to contact@loftproof.cloud with the ring, the race, the date and a link to the published results; the team checks it and, if it is correct, adds it manually. That result counts the same as an imported one and is recorded in the chained ledger.
 - If a pigeon in the results was not on LoftProof, it is created as “unclaimed”, with the loft named in the source, until its breeder claims it. If the loft in the source does not match the claiming account's, an administrator reviews it.
 - We also receive results through data agreements or because the organizers upload them.
 - Each race shows its permission status: allows import, data agreement, organizer uploads or not allowed. Races that do not allow it are not imported and count toward no score.
@@ -36,11 +36,15 @@ A result being public does not release us from protecting the personal data it c
 
 ## 6. Family score
 The 0–100 score is calculated with a method published on the platform (“FAQ”), from the pigeon's own results and its relatives' results (parents, offspring, siblings, half-siblings, grandparents, grandchildren, uncles and aunts, nephews and nieces, and cousins), weighted by kinship, race type, field size, age and verification. It is stored with 4 decimals and shown with 2. It is a statistical estimate, not a guarantee of performance.
+- Field size has no cap: a race with more pigeons counts more (for example, 10,000 pigeons count more than 1,000). The value grows more and more slowly with the number of pigeons.
+- Each pigeon has an overall score, with all its races, and one for each distance: sprint, middle distance and long distance. The cut-offs follow the AU (American Racing Pigeon Union): middle distance from 250 miles, long distance from 350 miles, and sprint below 250 miles. The distance is the one the source publishes; races without a published distance only count in the overall score.
 
 ### Breeding pair ranking
 - A pair is a cock and a hen with registered offspring. Its score comes from the results of its whole family: the pair's own offspring count most; then offspring of only one of them, siblings, parents and their own results; and with less weight, grandchildren, nephews and nieces, half-siblings, grandparents, uncles and aunts, and cousins.
-- Each result is valued by the placing and the number of pigeons that competed. A relative with many results weighs more than one with a single result, and a minimum number of relatives that have competed is required to enter the ranking.
-- The ranking can be viewed by year (results of that year's races) or across all years.
+- Each result is valued by the placing and the number of pigeons that competed. A relative with many results weighs more than one with a single result.
+- Each pair has two overall scores: one with all offspring, in which lost pigeons count with a low performance, and one "without losses", which only uses the youngsters and relatives that were not lost in any race (up to the final). The ranking can be sorted by either.
+- To enter the ranking, a pair needs at least 2 youngsters with results (and, in the "without losses" order, at least 2 that were not lost).
+- The ranking can be viewed across all years, where older results weigh slightly less each year, or by year, with only the results of that year's races.
 - The exact values are published under “FAQ” and may change; every change is recorded.
 
 ### Manual adjustments

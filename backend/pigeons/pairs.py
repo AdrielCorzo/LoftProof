@@ -11,8 +11,12 @@ Cómo se calcula (los pesos están en el panel, «Parámetros de la puntuación�
    que un pariente con muchos resultados pese más que uno con uno solo: W ÷ (W + K_fiabilidad).
 4. Se suman los rendimientos y se dividen entre los parientes que compitieron, con prudencia:
    puntuación = 50 + Σ peso·(rendimiento − 50) ÷ (Σ peso + K).
-5. Se guarda para «todos los años» (year = 0, los resultados antiguos pesan menos) y para cada
-   año de carreras (solo los resultados de ese año, todos con el mismo peso de antigüedad).
+5. Dos puntuaciones generales con la misma fórmula:
+   - «todos los hijos»: cuenta todos los resultados, también las palomas perdidas (rendimiento 15);
+   - «sin perdidas»: solo los parientes que no se perdieron en ninguna carrera (hasta la final).
+6. Se guarda para «todos los años» (year = 0, los resultados antiguos pesan menos: −10 % al año) y
+   para cada año de carreras (solo los resultados de ese año, sin antigüedad).
+7. Para entrar en el ranking hacen falta al menos 2 pichones de la pareja con resultados (panel).
 """
 from __future__ import annotations
 
@@ -79,15 +83,15 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
     members = pair_members(birds[sire_id], birds[dam_id], params)
     children = Pigeon.objects.filter(sire_id=sire_id, dam_id=dam_id).count()
 
-    # (año, paloma) → [Σ peso·rendimiento, Σ peso, nº de resultados]
-    acc = defaultdict(lambda: [0.0, 0.0, 0])
+    # (año, paloma) → [Σ peso·rendimiento, Σ peso, nº de resultados, ¿se perdió?]
+    acc = defaultdict(lambda: [0.0, 0.0, 0, False])
     results = (Result.objects.filter(pigeon_id__in=[pid for pid, (_k, w) in members.items() if w > 0])
                .exclude(race__permission=Race.Permission.NOT_ALLOWED)
                .exclude(race__source_status=Race.SourceStatus.EXCLUDED)
                .values_list("pigeon_id", "rank", "race__tier", "race__field_size", "race__date"))
     for pigeon_id, rank, tier, field_size, race_date in results.iterator(chunk_size=5000):
         perf = performance(rank, field_size, params.lost)
-        for year, weight in ((0, result_weight(tier, field_size, race_date, today, params)),
+        for year, weight in ((0, result_weight(tier, field_size, race_date, today, params, decay=params.pair_decay)),
                              (race_date.year, result_weight(tier, field_size, race_date, race_date, params))):
             if weight <= 0:
                 continue
@@ -95,21 +99,33 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
             slot[0] += weight * perf
             slot[1] += weight
             slot[2] += 1
+            slot[3] = slot[3] or not rank  # sin puesto = se perdió en esa carrera
 
-    totals = defaultdict(lambda: {"w": 0.0, "delta": 0.0, "competitors": 0, "results": 0,
-                                  "by": defaultdict(lambda: [0, 0.0, 0.0])})
-    for (year, pigeon_id), (weighted, result_w, n) in acc.items():
+    def blank():
+        return {"w": 0.0, "delta": 0.0, "competitors": 0, "results": 0, "children": 0,
+                "w_ret": 0.0, "delta_ret": 0.0, "returned": 0, "children_ret": 0,
+                "by": defaultdict(lambda: [0, 0.0, 0.0])}
+
+    totals = defaultdict(blank)
+    for (year, pigeon_id), (weighted, result_w, n, lost) in acc.items():
         relation, base = members[pigeon_id]
         reliability = result_w / (result_w + params.pair_result_k) if params.pair_result_k > 0 else 1.0
         weight = base * reliability
         if weight <= 0:
             continue
         member_perf = weighted / result_w
+        is_child = relation == "child"
         t = totals[year]
         t["w"] += weight
         t["delta"] += weight * (member_perf - 50)
         t["competitors"] += 1
         t["results"] += n
+        t["children"] += is_child
+        if not lost:  # «sin perdidas»: el pariente entero queda fuera si se perdió en alguna carrera
+            t["w_ret"] += weight
+            t["delta_ret"] += weight * (member_perf - 50)
+            t["returned"] += 1
+            t["children_ret"] += is_child
         group = t["by"][relation]
         group[0] += 1
         group[1] += weight
@@ -118,12 +134,17 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
     out = {}
     for year, t in totals.items():
         denominator = t["w"] + params.pair_k
+        denominator_ret = t["w_ret"] + params.pair_k
         out[year] = {
             "score": 50 + t["delta"] / denominator,
             "confidence": t["w"] / denominator,
+            "score_returned": 50 + t["delta_ret"] / denominator_ret if t["returned"] else None,
+            "confidence_returned": t["w_ret"] / denominator_ret,
             "competitors": t["competitors"],
             "results": t["results"],
             "children": children,
+            "children_competed": t["children"],
+            "children_returned": t["children_ret"],
             "breakdown": {rel: {"n": n, "w": round(w, 3), "avg": round(wp / w, 2) if w else 0}
                           for rel, (n, w, wp) in t["by"].items()},
         }
@@ -144,15 +165,21 @@ def save_pair(sire_id: int, dam_id: int, today: date | None = None) -> int:
             row.score_delta = round(new - row.score, STORE_DECIMALS)
         row.score = new
         row.confidence = round(data["confidence"], 4)
+        returned = data["score_returned"]
+        row.score_returned = (None if returned is None
+                              else round(final_score(returned, row.manual_adjust, params), STORE_DECIMALS))
+        row.confidence_returned = round(data["confidence_returned"], 4)
         row.competitors, row.results, row.children = data["competitors"], data["results"], data["children"]
+        row.children_competed, row.children_returned = data["children_competed"], data["children_returned"]
         row.breakdown = data["breakdown"]
         row.stale, row.updated_at = False, now
         row.save()
     for row in existing.values():
         if row.year == 0 or row.manual_adjust or row.ranking_hidden:
             # La fila general se conserva (sin datos no entra en el ranking): así no se pierde la pareja.
-            row.competitors = row.results = 0
+            row.competitors = row.results = row.children_competed = row.children_returned = 0
             row.score, row.confidence, row.breakdown = 50.0, 0.0, {}
+            row.score_returned, row.confidence_returned = None, 0.0
             row.stale, row.updated_at = False, now
             row.save()
         else:

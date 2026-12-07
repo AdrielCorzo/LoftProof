@@ -3,7 +3,7 @@
 <div class="sres">{% for r in pairs %}
   <a class="sr" href="{% url 'web:pair' r.sire.ring r.dam.ring %}">
     <span class="t"><b class="mono">{{ r.sire.ring_display }} × {{ r.dam.ring_display }}</b></span>
-    <span class="m">{% blocktranslate count n=r.competitors %}{{ n }} pariente compitió{% plural %}{{ n }} parientes compitieron{% endblocktranslate %}</span>
+    <span class="m">{% blocktranslate count n=r.children_competed %}{{ n }} pichón con resultados{% plural %}{{ n }} pichones con resultados{% endblocktranslate %}{% if r.score_returned is not None %} · {% blocktranslate with s=r.score_returned|floatformat:2 %}sin perdidas {{ s }}{% endblocktranslate %}{% endif %}</span>
     <span class="r"><span class="pill">{{ r.score|floatformat:2 }}</span>{% include "web/_delta.html" with d=r.score_delta %}</span>
   </a>{% endfor %}
 </div>{% endif %}

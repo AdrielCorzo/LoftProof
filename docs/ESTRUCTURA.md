@@ -29,6 +29,8 @@
 | Las versiones exactas de las librerías | `backend/requirements.lock` |
 | Las preguntas frecuentes (/preguntas/) | `backend/web/faq.py`: las cifras salen de los parámetros del panel |
 | Ajuste manual de una paloma o sacarla del ranking | Panel → Palomas → la paloma → «Ajuste manual y ranking» |
+| Añadir a mano un resultado que falta (lo pide el criador a soporte) | Panel → Palomas → la paloma → «Resultados de esta paloma» → elegir la carrera y el puesto (vacío = perdida). Al guardar se recalcula la paloma, su familia y sus parejas |
+| Cortes de distancia (velocidad, medio fondo, fondo), lote sin tope, mínimo de pichones y antigüedad del ranking de parejas | Panel → Parámetros de la puntuación → «Distancias» y «Ranking de parejas: reglas» |
 | Las pruebas automáticas en GitHub | `.github/workflows/pruebas.yml` |
 | Avisos, correos y campañas | `backend/notify/services.py`; plantilla del email en `backend/notify/templates/notify/email.html` |
 | Las políticas | `docs/legal/*.md` (al desplegar se publican como versión nueva si cambiaron) |
