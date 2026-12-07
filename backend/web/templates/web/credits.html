@@ -1,0 +1,62 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Mis créditos" %}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <h1>{% translate "Mis créditos" %}</h1>
+  <div class="card">
+    <p class="score" style="margin:0">{{ balance }}<small> {% translate "créditos" %}</small></p>
+    <p class="small mut" style="margin:6px 0 0">{% blocktranslate trimmed with l=lookup_price d=lookup_days p=pedigree_price r=redownload_days %}
+      1 crédito = 1 dólar. Ver toda la información de una paloma: {{ l }} crédito (queda desbloqueada {{ d }} días).
+      Descargar su pedigrí en PDF: {{ p }} créditos (volver a bajarlo es gratis durante {{ r }} días).
+      Subir tus palomas, buscar y el ranking son gratis. Tus palomas y las de tu palomar se ven completas sin pagar.{% endblocktranslate %}</p>
+    {% if next %}<p style="margin:10px 0 0"><a href="{{ next }}">{% translate "Volver a la paloma" %}</a></p>{% endif %}
+  </div>
+
+  <h2>{% translate "Comprar créditos" %}</h2>
+  {% if stripe %}
+    <div class="grid four">{% for pack in packs %}
+      <form method="post" action="{% url 'web:credits_buy' %}" class="card" style="text-align:center">
+        {% csrf_token %}<input type="hidden" name="credits" value="{{ pack.credits }}"><input type="hidden" name="next" value="{{ next }}">
+        <p class="score" style="margin:0">{{ pack.credits }}</p>
+        <p class="mut small" style="margin:0 0 10px">{% translate "créditos" %}</p>
+        <button class="btn full" type="submit">{% blocktranslate with p=pack.price|floatformat:2 %}Pagar {{ p }} USD{% endblocktranslate %}</button>
+      </form>{% endfor %}
+    </div>
+    <p class="small mut">{% translate "El pago se hace con tarjeta en la página segura de Stripe. LoftProof no ve ni guarda los datos de tu tarjeta. Los créditos no caducan ni se pueden cambiar por dinero." %}</p>
+  {% else %}
+    <div class="card"><p style="margin:0">{% blocktranslate trimmed with email=CONTACT_EMAIL %}El pago con tarjeta todavía no está activo. Escríbenos a <a href="mailto:{{ email }}">{{ email }}</a> con los créditos que quieres y te los añadimos a tu cuenta.{% endblocktranslate %}</p></div>
+  {% endif %}
+
+  {% if unlocked %}
+  <h2>{% translate "Palomas desbloqueadas" %}</h2>
+  <div class="sres">{% for a in unlocked %}
+    <a class="sr" href="{% url 'web:pigeon' a.pigeon.ring %}"><span class="t"><b class="mono">{{ a.pigeon.ring }}</b> {{ a.pigeon.name }}</span>
+      <span class="m">{% blocktranslate with d=a.expires_at|date:"SHORT_DATE_FORMAT" %}hasta el {{ d }}{% endblocktranslate %}</span></a>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if downloads %}
+  <h2>{% translate "Pedigríes descargados" %}</h2>
+  <div class="tscroll"><table><thead><tr><th>{% translate "Paloma" %}</th><th>{% translate "Fecha" %}</th><th>{% translate "Código de verificación" %}</th></tr></thead>
+    <tbody>{% for d in downloads %}<tr><td>{% if d.pigeon %}<a class="mono" href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring }}</a>{% else %}—{% endif %}</td>
+      <td class="mono">{{ d.created_at|date:"SHORT_DATE_FORMAT" }}</td>
+      <td><a class="mono" href="{% url 'web:verify_pedigree' d.code %}">{{ d.code }}</a></td></tr>{% endfor %}</tbody></table></div>
+  {% endif %}
+
+  <h2>{% translate "Movimientos" %}</h2>
+  {% if page.object_list %}
+  <div class="tscroll"><table><thead><tr><th>{% translate "Fecha" %}</th><th>{% translate "Concepto" %}</th><th style="text-align:right">{% translate "Créditos" %}</th><th style="text-align:right">{% translate "Saldo" %}</th></tr></thead>
+    <tbody>{% for m in page.object_list %}<tr>
+      <td class="mono">{{ m.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+      <td>{% if m.kind == "purchase" %}{% translate "Compra" %}{% elif m.kind == "admin" %}{% translate "Ajuste de LoftProof" %}{% elif m.kind == "lookup" %}{% translate "Ver toda la información" %}{% elif m.kind == "pedigree" %}{% translate "Pedigrí en PDF" %}{% else %}{% translate "Devolución" %}{% endif %}
+        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring }}</a>{% elif m.note and m.kind != "lookup" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
+      <td class="mono" style="text-align:right">{% if m.amount > 0 %}+{% endif %}{{ m.amount }}</td>
+      <td class="mono" style="text-align:right">{{ m.balance_after }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if page.has_other_pages %}<p class="pager">{% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">{% translate "Anteriores" %}</a>{% endif %}
+    <span class="mut small">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?p={{ page.next_page_number }}">{% translate "Siguientes" %}</a>{% endif %}</p>{% endif %}
+  {% else %}
+    <p class="mut">{% translate "Todavía no hay movimientos." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

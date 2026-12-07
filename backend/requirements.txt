@@ -5,3 +5,5 @@ gunicorn>=23,<24
 anthropic>=0.40,<3
 Pillow>=11,<13
 redis>=5,<7
+reportlab>=5.1,<6
+stripe>=17,<18

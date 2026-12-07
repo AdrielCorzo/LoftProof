@@ -1,0 +1,42 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Comprobar un pedigrí" %}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <h1>{% translate "Comprobar un pedigrí" %}</h1>
+  <form method="get" action="{% url 'web:verify_form' %}" class="card">
+    <div class="field"><label for="codigo">{% translate "Código de verificación (aparece al pie del PDF)" %}</label>
+      <input id="codigo" name="codigo" value="{{ code }}" maxlength="16" autocomplete="off" class="mono"></div>
+    <button class="btn" type="submit">{% translate "Comprobar" %}</button>
+  </form>
+
+  {% if not form_only %}
+  {% if download %}
+    {% if intact %}
+      <p class="flash"><span class="chip verified">{% translate "Auténtico" %}</span>
+        {% blocktranslate with d=download.created_at|date:"DATETIME_FORMAT" %}LoftProof generó este pedigrí el {{ d }}. Si los datos de tu PDF coinciden con los de abajo, no se alteró.{% endblocktranslate %}</p>
+    {% else %}
+      <p class="flash"><span class="chip disputed">{% translate "No coincide" %}</span>
+        {% translate "El registro de este código no pasa la comprobación. Escríbenos antes de fiarte de este pedigrí." %}</p>
+    {% endif %}
+    {% if subject %}
+    <div class="card">
+      <p class="mono mut" style="margin:0">{{ subject.ring }}</p>
+      <h2 style="margin:4px 0">{{ subject.name|default:subject.ring }}</h2>
+      <p class="small mut" style="margin:0">{{ subject.owner }} · {% blocktranslate with s=subject.score|floatformat:2 %}puntuación {{ s }} / 100 en esa fecha{% endblocktranslate %}</p>
+      <p class="small mut">{% blocktranslate trimmed with r=n_results k=n_relatives %}{{ r }} resultados propios y {{ k }} parientes con resultados en el PDF.{% endblocktranslate %}</p>
+      <div class="tscroll"><table><thead><tr><th>{% translate "Posición" %}</th><th>{% translate "Anilla" %}</th><th>{% translate "Nombre" %}</th></tr></thead><tbody>
+        {% for n in parents %}<tr><td>{% if forloop.first %}{% translate "Padre" %}{% else %}{% translate "Madre" %}{% endif %}</td><td class="mono">{{ n.ring|default:"—" }}</td><td>{{ n.name }}</td></tr>{% endfor %}
+        {% for n in grandparents %}<tr><td>{% cycle _("Abuelo") _("Abuela") %}</td><td class="mono">{{ n.ring|default:"—" }}</td><td>{{ n.name }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <p class="small mut">{% blocktranslate with f=download.fingerprint %}Huella SHA-256 de los datos: {{ f }}{% endblocktranslate %}</p>
+    {% if download.pigeon %}<p class="small"><a href="{% url 'web:pigeon' download.pigeon.ring %}">{% translate "Ver la ficha actual de esta paloma" %}</a></p>{% endif %}
+    {% endif %}
+  {% else %}
+    <p class="flash"><span class="chip rejected">{% translate "Código no encontrado" %}</span>
+      {% translate "Ningún pedigrí de LoftProof tiene este código. Revisa que esté bien escrito: son 12 letras y números." %}</p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

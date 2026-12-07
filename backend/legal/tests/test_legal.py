@@ -33,6 +33,8 @@ class LegalTests(TestCase):
         from django.conf import settings
         from django.test import override_settings
 
+        from legal.management.commands.cargar_politicas import header_version
+
         tmp = Path(tempfile.mkdtemp())
         for f in settings.LEGAL_DOCS_DIR.iterdir():
             shutil.copy(f, tmp / f.name)
@@ -44,7 +46,7 @@ class LegalTests(TestCase):
             call_command("cargar_politicas", verbosity=0)  # la segunda vez no publica nada
         shutil.rmtree(tmp)
         terms = PolicyVersion.current("terms")
-        self.assertEqual(terms.version, 2)
+        self.assertEqual(terms.version, header_version(settings.LEGAL_DOCS_DIR / "terminos.es.md"))
         self.assertFalse(terms.requires_acceptance)
         self.assertEqual(terms.change_note_es, "Texto revisado.")
         self.assertEqual(PolicyVersion.current("privacy").version, 1)
@@ -89,7 +91,7 @@ class LegalTests(TestCase):
 class PlannedChangeTests(TestCase):
     """docs/legal/cambio.json: nota y «importante» para la versión que se publica al desplegar."""
 
-    def test_repo_policies_publish_version_2_as_important_change(self):
+    def test_repo_policies_publish_the_header_version_as_important_change(self):
         import json
         import shutil
         import tempfile
@@ -123,4 +125,38 @@ class PlannedChangeTests(TestCase):
         self.assertIn("Ranking de parejas reproductoras", sources.body_es)
         self.assertIn("Breeding pair ranking", sources.body_en)
         self.assertIn("notas privadas", PolicyVersion.current("privacy").body_es)
+        self.assertIn("Créditos y pagos", PolicyVersion.current("terms").body_es)
+        self.assertIn("Credits and payments", PolicyVersion.current("terms").body_en)
+        self.assertIn("Stripe", PolicyVersion.current("privacy").body_es)
+        self.assertIn("código de verificación", sources.body_es)
         shutil.rmtree(old, ignore_errors=True)
+
+    def test_a_server_on_version_2_also_gets_the_planned_note(self):
+        import json
+        from pathlib import Path
+
+        from django.conf import settings
+        from django.core.management import call_command
+
+        from legal.models import PolicyVersion
+        from legal.services import new_draft_from, publish
+
+        call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
+        for kind in PolicyVersion.Kind.values:  # el servidor ya estaba en la versión anterior a la planificada
+            current = PolicyVersion.current(kind)
+            plan = json.loads((Path(settings.LEGAL_DOCS_DIR) / "cambio.json").read_text(encoding="utf-8"))
+            while current.version < plan["versiones"][kind] - 2:
+                draft = new_draft_from(current)
+                draft.body_es += "\n\nx"
+                draft.save()
+                publish(draft)
+                current = PolicyVersion.current(kind)
+            draft = new_draft_from(current)
+            draft.body_es = "Texto viejo."
+            draft.save()
+            publish(draft)
+        call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
+        for kind in PolicyVersion.Kind.values:
+            current = PolicyVersion.current(kind)
+            self.assertEqual(current.version, plan["versiones"][kind])
+            self.assertTrue(current.requires_acceptance)

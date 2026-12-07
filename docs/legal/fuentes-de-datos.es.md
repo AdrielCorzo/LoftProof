@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 2 · 6 de diciembre de 2026
+Versión 3 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -43,18 +43,23 @@ La puntuación de 0 a 100 se calcula con un método publicado en la plataforma (
 ### Ajustes manuales
 El equipo puede sumar o restar un número limitado de puntos para corregir un error de datos comprobado (por ejemplo, un resultado duplicado en la fuente) y puede sacar una paloma o una pareja del ranking mientras revisa un posible error o fraude. El ajuste y su motivo se muestran en la ficha y quedan en el registro encadenado.
 
-## 7. Disputas
+## 7. Pedigrí en PDF y código de verificación
+- El pedigrí en PDF recoge lo que LoftProof tenía registrado el día de la descarga: árbol de 4 generaciones con la puntuación, el estado del vínculo y los mejores resultados de cada paloma, y después los resultados de la paloma y de sus parientes. Solo incluye resultados de fuentes que permiten importarlos.
+- Cada PDF lleva un código de verificación y un código QR. Guardamos una copia de los datos impresos y su huella digital (SHA-256). En loftproof.cloud/verificar cualquiera puede comprobar que el PDF lo generó LoftProof y que el registro no se alteró, comparando los datos con los del papel.
+- Si los datos cambian después (un resultado nuevo, un vínculo verificado o una disputa), el PDF ya descargado no cambia: para ver lo último, consulta la ficha actual de la paloma.
+
+## 8. Disputas
 - Cuando dos declaraciones chocan, avisamos a las partes y pedimos evidencia: confirmación del criador, factura, traspaso de la anilla o prueba de ADN.
 - Las disputas las resuelven las partes entre ellas, en el chat del caso: quien declaró puede retirar su declaración y el criador avisado puede aceptarla.
 - Si pasan 3 meses sin acuerdo, o si las dos partes indican que no hay acuerdo, decide el equipo de LoftProof con la evidencia disponible.
 - El coste de una prueba de ADN lo asume quien la solicita, salvo que el administrador decida otra cosa.
 
-## 8. Prevención de fraude
+## 9. Prevención de fraude
 Si una cuenta suma tres pedigríes en conflicto con registros verificados, se detiene la subida de nuevos pedigríes y se abre una revisión. Informamos del motivo y de cómo reclamar, y un administrador revisa el caso antes de cualquier decisión definitiva.
 
 La inteligencia artificial comprueba que cada foto subida sea un pedigrí o un registro de palomas. Tres fotos seguidas que no lo sean pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión de un administrador. Una foto borrosa u oscura no cuenta como infracción.
 
 Limitamos las búsquedas y las consultas por cuenta y por conexión para impedir la extracción masiva de datos.
 
-## 9. Correcciones y retiradas
+## 10. Correcciones y retiradas
 Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.cloud indicando la carrera, la anilla o el dato concreto.

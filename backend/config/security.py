@@ -55,11 +55,12 @@ PIGEON_PAGES_PER_IP_PER_HOUR = env_int("PIGEON_PAGES_PER_IP_PER_HOUR", 300)     
 
 # --- Navegador, cookies y HTTPS ---------------------------------------- Django, web/middleware.py
 # Solo se cargan scripts, estilos e imágenes del propio sitio. Los estilos en línea (style="…") se permiten.
+# form-action incluye Stripe: el botón «Pagar» redirige a su página de pago (Chrome lo bloquearía sin esto).
 CONTENT_SECURITY_POLICY = env(
     "CONTENT_SECURITY_POLICY",
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
-    "frame-ancestors 'none'",
+    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+    "form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'",
 )
 PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 CSRF_FAILURE_VIEW = "web.views.csrf_failure"

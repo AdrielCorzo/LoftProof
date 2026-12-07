@@ -69,8 +69,18 @@ CATEGORIES = (
         key="cuentas", title="Cuentas", icon="👤",
         description="Criadores, estado de la cuenta y permisos del equipo.",
         models=(
-            ("accounts.User", "Palomares: estado, conflictos y acceso al panel."),
+            ("accounts.User", "Palomares: estado, conflictos, créditos (busca la cuenta y pulsa «Créditos») y acceso al panel."),
             ("auth.Group", "Grupos de permisos para el equipo (moderadores, etc.)."),
+        ),
+    ),
+    Category(
+        key="creditos", title="Créditos y pagos", icon="💳",
+        description="Saldo de cada cuenta, compras con tarjeta y lo que se pagó con créditos.",
+        models=(
+            ("credits.CreditTransaction", "Cada movimiento: compras, ajustes tuyos, consultas y pedigríes."),
+            ("credits.Purchase", "Pagos con tarjeta (Stripe). El mismo pago nunca suma dos veces."),
+            ("credits.PigeonAccess", "Palomas desbloqueadas con 1 crédito y hasta cuándo."),
+            ("credits.PedigreeDownload", "Pedigríes descargados con su código de verificación."),
         ),
     ),
     Category(

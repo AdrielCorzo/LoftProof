@@ -1,12 +1,12 @@
 # Terms of Use
 
-Version 2 · December 6, 2026
+Version 3 · December 7, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
 
 ## 2. What LoftProof is and is not
-- LoftProof organizes information about racing pigeons: rings, pedigrees, race results, family scores and a breeding pair ranking. It also lets you keep your loft by year, with your pairs, youngsters and private notes.
+- LoftProof organizes information about racing pigeons: rings, pedigrees, race results, family scores and a breeding pair ranking. It also lets you keep your loft by year, with your pairs, youngsters and private notes, and download pedigrees as PDF.
 - Scores and verification statuses are estimates based on the data available. They do not guarantee the performance, health, ancestry or value of any pigeon.
 - We are not a party to any sale, auction, bet or agreement between users. Nothing on LoftProof is purchase or investment advice.
 
@@ -47,6 +47,7 @@ You may not:
 - extract data from LoftProof with robots, scrapers or other automated means without our written permission, or deliberately exceed the search and lookup limits;
 - claim pigeons that are not yours, or register false pairs or youngsters to alter scores or the ranking;
 - circumvent security measures or service limits;
+- resell or massively redistribute unlocked information or downloaded pedigrees, or alter a downloaded pedigree and present it as issued by LoftProof;
 - use LoftProof to deceive buyers or for any illegal activity.
 
 ## 9. Account suspension and closure
@@ -59,25 +60,38 @@ You may not:
 ## 10. Intellectual property and infringement notices
 The software, the design, the LoftProof brand and the database belong to us or our licensors. If you believe content infringes your copyright, send a notice to contact@loftproof.cloud with the protected work, the link to the infringing content and your contact details. We will remove content where appropriate and may close the accounts of repeat infringers.
 
-## 11. No warranties
+## 11. Credits and payments
+- Uploading your information, searching for pigeons, viewing their basic page (ring, name, loft, link status and score) and the ranking are free.
+- Some features are paid with credits. 1 credit equals 1 US dollar (USD). The price of each feature is shown before you are charged.
+- Viewing all the information on a pigeon (tree, relatives with their scores, results of the pigeon and its family) costs 1 credit and stays unlocked for 30 days. It is free for pigeons in your name or in your loft.
+- Downloading a pigeon's pedigree as PDF costs 3 credits; downloading it again within the next 7 days is free. The PDF includes a 4-generation tree and, on the following pages, the results of the pigeon and its relatives. It reflects the data we had that day and is not a certificate of ancestry, health or performance.
+- Each downloaded pedigree carries a verification code. Anyone can check it on loftproof.cloud and see the date, the pigeon and its ancestors, but not who downloaded it.
+- You buy credits by card through Stripe, our payment provider. LoftProof does not see or store your card details. We may also add credits manually, for example after a payment agreed by other means or as compensation.
+- Credits do not expire, are not money or a deposit, earn no interest and cannot be transferred to another account or exchanged for money. They are for your personal use.
+- When you use a credit you receive the content immediately, so used credits are not returned, unless you did not receive the content because of a technical failure on our side: in that case we return the credits. Purchased credits are not refunded, unless applicable law gives you a right of withdrawal or refund.
+- If a payment is reversed or disputed with the bank (chargeback), we may deduct the corresponding credits and limit the account while it is resolved.
+- If we close your account for breaching these Terms, you lose unused credits. If we close the service or your account through no fault of yours, we refund the amount of purchased credits you have not used.
+- We may change prices for the future; the change does not affect what you have already paid.
+
+## 12. No warranties
 The service is provided "as is" and "as available". To the extent permitted by law, we do not guarantee that data, verifications or scores are accurate, complete or fit for a particular purpose, or that the service will run without interruption. The service may be temporarily out of service for maintenance, updates or faults; we will show a notice. We make daily backups, but we recommend keeping your own documents and downloading your loft from time to time.
 
-## 12. Limitation of liability
+## 13. Limitation of liability
 To the extent permitted by law, LoftProof is not liable for indirect damages, lost profits or data loss, or for purchase, sale or breeding decisions made based on the platform. Our total liability to you is limited to the greater of what you paid us in the 12 months before the event and 100 US dollars. Nothing here limits liability that the law does not allow to be excluded, such as liability for fraud or gross negligence, or your non-waivable rights as a consumer.
 
-## 13. Indemnity
+## 14. Indemnity
 You will indemnify and hold harmless us and our staff against third-party claims arising from your content, a false declaration or a breach of these Terms.
 
-## 14. Sanctions and export controls
+## 15. Sanctions and export controls
 We comply with US sanctions and export control rules. You may not use LoftProof if you are on a sanctions list or if the law prohibits you from using it. In sanctioned countries we provide the service only as far as a general or specific license allows.
 
-## 15. Governing law and dispute resolution
+## 16. Governing law and dispute resolution
 - These Terms are governed by the laws of the State of Florida and the federal laws of the United States.
 - If you live in the United States, any dispute will be resolved by individual, binding arbitration in Miami-Dade County, Florida, and you waive the right to take part in class actions, except for small-claims matters.
 - If you live in the European Union, the United Kingdom or another country whose law gives you non-waivable consumer rights, you keep those rights and may go to the courts of your country.
 
-## 16. Changes to these Terms
-We may change these Terms. We will publish each version with its date. If a change is material, we will ask you to accept it before you upload more information.
+## 17. Changes to these Terms
+We may change these Terms. We will publish each version with its date. If a change is material, we will ask you to accept it before you upload more information or use credits.
 
-## 17. Contact
+## 18. Contact
 For any question about these Terms, write to contact@loftproof.cloud.

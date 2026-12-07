@@ -19,8 +19,12 @@
     </div>
   </div>
 
+  {% include "web/_pedigree_button.html" %}
+  {% if panel.access_until %}<p class="small mut" style="margin:6px 0 0">{% blocktranslate with d=panel.access_until|date:"SHORT_DATE_FORMAT" %}Información desbloqueada hasta el {{ d }}.{% endblocktranslate %}</p>{% endif %}
+
   {% include "web/_pigeon_pairs.html" %}
 
+  {% if not panel.full %}{% include "web/_unlock.html" %}{% else %}
   <h3>{% translate "Resultados de esta paloma" %}</h3>
   {% if panel.results %}
     <div class="tscroll"><table><thead><tr><th>{% translate "Carrera" %}</th><th>{% translate "Fecha" %}</th><th style="text-align:right">{% translate "Puesto" %}</th></tr></thead>
@@ -42,6 +46,7 @@
       <p class="small mut">{% translate "Vínculos declarados sin prueba todavía o en disputa: cuentan a la mitad o nada en la puntuación." %}</p>
       {% for g in panel.unverified %}{% include "web/_relatives.html" %}{% endfor %}
     </details>
+  {% endif %}
   {% endif %}
 
   {% if panel.record %}

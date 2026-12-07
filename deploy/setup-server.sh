@@ -106,6 +106,9 @@ DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}
 REDIS_URL=redis://127.0.0.1:6379/0
 # Rellenar cuando exista el backend:
 ANTHROPIC_API_KEY=
+# Pagos con tarjeta (Stripe). Vacías = la compra de créditos queda desactivada.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
 EOF
   umask "$OLD_UMASK"
   chown root:"$APP_USER" "$ENV_FILE"
