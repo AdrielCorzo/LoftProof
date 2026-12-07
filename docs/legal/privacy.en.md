@@ -14,7 +14,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Invitations: your invitation code and, if you created your account with another fancier's code, which account invited you. We tell the person who invited you the name of your loft.
 - Credits and payments: your balance and each movement (purchases, adjustments, invitations, lookups and downloads), the pigeons you unlock and until when, and the pedigrees you download with their code and a copy of the printed data. If you pay by card we keep the quantity, amount, date, status and the Stripe payment identifier. Card details are processed by Stripe: we do not see or store them.
 - Technical data: IP address, device, browser, and access and security logs.
-- Data from public sources: names of breeders and lofts, and results published by races, derbies and federations.
+- Data from public sources: names of breeders and lofts, and results published by races, one loft races and federations.
 - Data other users provide about you: for example, when they name you as the breeder or a previous owner of a pigeon.
 
 ## 3. Why we use it and on what legal basis
