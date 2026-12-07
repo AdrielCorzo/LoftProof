@@ -1,0 +1,34 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% blocktranslate with r=pigeon.ring %}Pedigrí {{ r }}{% endblocktranslate %}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <p class="small"><a href="{% url 'web:pigeon' pigeon.ring %}">{% translate "Volver a la ficha" %}</a></p>
+  <h1>{% blocktranslate with name=pigeon.name|default:pigeon.ring %}Pedigrí de {{ name }}{% endblocktranslate %}</h1>
+  <p class="small mut">{% translate "Cuatro generaciones con la puntuación, el estado del vínculo y los mejores resultados de cada paloma. Se actualiza solo cuando llegan datos nuevos." %}</p>
+  {% include "web/_pedigree_button.html" %}
+
+  <div class="tscroll" style="margin-top:16px">
+    <div class="ped">{% for col in columns %}
+      <div class="col">{% for item in col %}{% with n=item.node %}
+        <div class="pn{% if not n %} empty{% endif %}">
+          <div class="pn-top"><span class="mut small">{{ item.role|upper }}</span>{% if n %}<span class="mono small">{{ n.score|floatformat:2 }}</span>{% endif %}</div>
+          {% if n %}
+            <a class="mono" href="{% url 'web:pigeon' n.ring %}"><b>{{ n.ring }}</b></a>
+            <div class="small mut">{% if n.name %}{{ n.name }} · {% endif %}{% if n.sex == "M" %}{% translate "Macho" %}{% elif n.sex == "H" %}{% translate "Hembra" %}{% endif %}{% if n.year %} · {{ n.year }}{% endif %}</div>
+            {% if item.pos < 7 %}<div class="small mut">{{ n.owner }}</div>{% endif %}
+            <span class="chip {{ n.link_status }}">{% for code, label, text in notes %}{% if code == n.link_status %}{{ label }}{% endif %}{% endfor %}</span>
+            {% for line in n.best_lines %}<div class="small">{{ line }}</div>{% endfor %}
+          {% else %}
+            <div class="small mut">{% translate "Sin datos" %}</div>
+          {% endif %}
+        </div>{% endwith %}{% endfor %}
+      </div>{% endfor %}
+    </div>
+  </div>
+
+  <h2>{% translate "Qué significa el estado de cada paloma" %}</h2>
+  <ul class="notes">{% for code, label, text in notes %}
+    <li><span class="chip {{ code }}">{{ label }}</span> <span class="small">{{ text }}</span></li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

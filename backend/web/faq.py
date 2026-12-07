@@ -144,7 +144,9 @@ def items(params):
                 "n": settings.CREDITS_LOOKUP, "d": settings.LOOKUP_ACCESS_DAYS},
             _("Descargar su pedigrí en PDF: %(n)s créditos. Volver a descargarlo en %(d)s días es gratis.") % {
                 "n": settings.CREDITS_PEDIGREE, "d": settings.PEDIGREE_REDOWNLOAD_DAYS},
-            _("Tus palomas y las de tu palomar se ven completas sin pagar."))),
+            _("Tus palomas y las de tu palomar se ven completas sin pagar, con su pedigrí de 4 generaciones. "
+              "Al crear tu cuenta te regalamos %(n)s créditos para probar. Si de una paloma no tenemos más "
+              "información que la ficha básica, te lo decimos y no se cobra.") % {"n": settings.CREDITS_WELCOME})),
         (_("¿Cómo compro créditos?"), format_html("<p>{}</p>", _(
             "En «Créditos» (arriba, junto a «Mi cuenta») eliges un paquete y pagas con tarjeta en la página segura "
             "de Stripe. LoftProof no ve ni guarda tu tarjeta. Los créditos no caducan. Si el pago con tarjeta no "
@@ -154,6 +156,11 @@ def items(params):
             "vínculo está verificado y sus mejores resultados. En las siguientes, los resultados de la paloma y de "
             "todos sus parientes con resultados (hijos, hermanos, sobrinos, primos…). Recoge los datos del día en "
             "que lo descargas."))),
+        (_("¿Por qué una paloma del pedigrí dice «sin prueba todavía»?"), format_html("<p>{}</p>", _(
+            "Porque quien subió el pedigrí declaró a sus padres, pero aún no hay prueba que lo confirme: ni un "
+            "vínculo ya verificado, ni la declaración de pichones del criador de los padres, ni una prueba de ADN. "
+            "Esas palomas salen en el pedigrí con su estado y cuentan a la mitad en la puntuación. «En disputa» "
+            "significa que hay datos que lo contradicen; entonces no cuenta."))),
         (_("¿Cómo sé que un pedigrí de LoftProof es auténtico?"), format_html("<p>{}</p>", _(
             "Cada PDF lleva al pie un código de verificación y un código QR. Ábrelo o escribe el código en "
             "loftproof.cloud/verificar: verás la fecha, la paloma y sus ascendientes tal como se imprimieron. Si no "

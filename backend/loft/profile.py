@@ -129,6 +129,7 @@ def build(pigeon: Pigeon, user=None) -> dict:
         "results": results,
         **(relatives(pigeon) if full else EMPTY_RELATIVES),
         "full": full,
+        "has_info": credits.has_more_info(pigeon),
         "free": free,
         "access_until": until,
         "lookup_price": settings.CREDITS_LOOKUP,

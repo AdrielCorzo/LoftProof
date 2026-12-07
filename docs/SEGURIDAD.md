@@ -113,6 +113,8 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Saldo que no se toca a mano | El saldo solo cambia con un movimiento (compra, ajuste del administrador con motivo, consulta o pedigrí); en el panel es de solo lectura | — | `credits/services.py` |
 | Nunca en negativo | Se bloquea la cuenta en la base de datos mientras se cobra, y una restricción impide un saldo menor que cero | `user_credits_not_negative` | `credits/services.py`, `accounts/models.py` |
 | Sin cobros dobles | Dos clics seguidos no cobran dos veces; si la paloma ya está desbloqueada o el pedigrí se pagó hace menos de 7 días, no se cobra | `LOOKUP_ACCESS_DAYS` = 30, `PEDIGREE_REDOWNLOAD_DAYS` = 7 | `credits/services.py` |
+| Sin información, sin cobro | Si la paloma no tiene padres, hijos ni resultados, no se ofrece pagar y el servidor rechaza el cobro aunque se llame a mano | — | `credits/services.py` (has_more_info) |
+| Créditos de bienvenida | Una sola vez por cuenta (la referencia `welcome:ID` no se repite); con verificación de email, al activarla, no al registrarse | `CREDITS_WELCOME` = 5 | `credits/services.py`, `web/views.py` |
 | Primero el PDF, después el cobro | Si el PDF falla al generarse, no se cobra nada | — | `web/views_credits.py` |
 | Tarjeta fuera de LoftProof | El pago se hace en la página de Stripe; nunca vemos ni guardamos la tarjeta | — | `credits/payments.py` |
 | Aviso de Stripe firmado | Sin firma válida no se suma nada; se comprueba el importe y la moneda; el mismo pago nunca suma dos veces | `STRIPE_WEBHOOK_SECRET` | `credits/payments.py` |

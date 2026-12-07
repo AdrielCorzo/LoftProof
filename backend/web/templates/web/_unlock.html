@@ -1,4 +1,10 @@
 {% load i18n %}{# Tarjeta para ver toda la información de una paloma. Necesita: panel (loft.profile.build) #}
+{% if not panel.has_info %}
+<div class="card unlock" id="desbloquear">
+  <h3 style="margin-top:0">{% translate "No tenemos más información de esta paloma" %}</h3>
+  <p class="small mut" style="margin:0">{% translate "Lo sentimos: en nuestra base de datos no tiene padres, hijos ni resultados registrados todavía, así que no hay nada más que ver y no se cobra ningún crédito. Si es tuya, sube su pedigrí y se completará." %}</p>
+</div>
+{% else %}
 <div class="card unlock" id="desbloquear">
   <h3 style="margin-top:0">{% translate "Toda la información de esta paloma" %}</h3>
   <p class="small mut">{% blocktranslate trimmed with r=panel.score.results_used k=panel.score.relatives_with_results %}
@@ -18,3 +24,4 @@
     <p class="small mut" style="margin:0">{% blocktranslate trimmed with n=panel.lookup_price %}Con una cuenta, ver toda la información de una paloma cuesta {{ n }} crédito (1 crédito = 1 dólar). Subir tus palomas es gratis.{% endblocktranslate %}</p>
   {% endif %}
 </div>
+{% endif %}

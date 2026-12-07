@@ -7,7 +7,7 @@
       <p class="mut" style="margin:6px 0">{% if p.sex %}{{ p.get_sex_display }} · {% endif %}{% if p.year %}{{ p.year }} · {% endif %}{% if p.owner_id %}{{ p.owner_display }}{% elif p.owner_label %}{{ p.owner_label }} · {% translate "sin reclamar" %}{% else %}{% translate "Sin dueño en LoftProof" %}{% endif %}</p>
       <span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span>
       {% if panel.record %}<span class="chip {% if panel.record.status == 'active' %}ok{% else %}bad{% endif %}">{{ panel.record.get_status_display }}</span>{% endif %}
-      <p class="small" style="margin-top:10px"><a href="{% url 'web:pigeon' p.ring %}">{% translate "Abrir la ficha y el árbol" %} →</a></p>
+      <p class="small" style="margin-top:10px"><a href="{% url 'web:pigeon' p.ring %}">{% translate "Abrir la ficha y el árbol" %} →</a>{% if panel.full %} · <a href="{% url 'web:pedigree' p.ring %}">{% translate "Ver el pedigrí de 4 generaciones" %}</a>{% endif %}</p>
       {% if panel.is_owner %}{% include "web/_edit_pigeon.html" %}{% endif %}
     </div>
     <div style="min-width:220px">

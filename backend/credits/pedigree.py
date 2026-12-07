@@ -98,10 +98,29 @@ def _tree(pigeon: Pigeon) -> list:
     return nodes
 
 
-def snapshot(pigeon: Pigeon) -> dict:
+def tree(pigeon: Pigeon) -> list:
+    """Las 15 posiciones del árbol (None donde no hay paloma), cada una con sus mejores resultados.
+    Lo usan el PDF y la página «Ver pedigrí»."""
     nodes = _tree(pigeon)
-    tree_ids = {p.pk for p in nodes if p is not None}
-    best = _results_by_pigeon(tree_ids - {pigeon.pk}, BEST_PER_ANCESTOR)
+    best = _results_by_pigeon({p.pk for p in nodes if p is not None}, BEST_PER_ANCESTOR)
+    return [_node(p, best.get(p.pk, []) if p else []) for p in nodes]
+
+
+def status_notes() -> list:
+    """Qué significa el estado de cada paloma (el vínculo con sus padres). Mismo texto en la web y en el PDF."""
+    return [
+        ("verified", _("Verificada"), _("Hay prueba del vínculo con sus padres: un vínculo ya verificado, la "
+                                         "declaración de pichones del criador o una prueba de ADN.")),
+        ("pending", _("Sin prueba todavía"), _("Lo declaró quien subió el pedigrí, pero aún no hay prueba que lo "
+                                               "confirme. Cuenta a la mitad en la puntuación.")),
+        ("disputed", _("En disputa"), _("Hay datos que contradicen el vínculo y todavía no se ha resuelto. "
+                                        "No cuenta en la puntuación.")),
+        ("rejected", _("Vínculo rechazado"), _("Se comprobó que el vínculo no es correcto. No cuenta.")),
+    ]
+
+
+def snapshot(pigeon: Pigeon) -> dict:
+    tree_nodes = tree(pigeon)
     own = _results_by_pigeon([pigeon.pk]).get(pigeon.pk, [])
     own.sort(key=lambda r: r["date"], reverse=True)
 
@@ -124,12 +143,10 @@ def snapshot(pigeon: Pigeon) -> dict:
             "n_results": len(rows), "results": rows[:RESULTS_PER_RELATIVE],
         })
 
-    tree = [_node(p, best.get(p.pk, []) if p else []) for p in nodes]
-    tree[0]["best"] = sorted(own, key=_quality)[:BEST_PER_ANCESTOR]
     return {
         "v": SNAPSHOT_VERSION,
         "generated_at": timezone.now().isoformat(timespec="seconds"),
-        "tree": tree,
+        "tree": tree_nodes,
         "results": own[:MAX_OWN_RESULTS],
         "n_results": len(own),
         "relatives": relatives,
@@ -251,8 +268,11 @@ def _render(data, code, verify_url):
             for k in range(count):
                 pos = first + k
                 cy = top - slot * (k + 0.5)
+                if col == 0:
+                    cy = top - box_h / 2 - 8 * mm  # arriba: debajo va la explicación de los estados
                 centers[pos] = (x, cy, box_h)
                 _box(canvas, x, cy, col_w, box_h, data["tree"][pos], pos, col)
+        _legend(canvas, margin, centers[0][1] - centers[0][2] / 2 - 7 * mm, col_w, bottom)
         # líneas entre generaciones
         canvas.setStrokeColor(line)
         canvas.setLineWidth(0.8)
@@ -266,6 +286,31 @@ def _render(data, code, verify_url):
                 canvas.line(mid, ccy, cx, ccy)
         footer(canvas)
         canvas.restoreState()
+
+    def _legend(canvas, x, y, w, bottom):
+        """Por qué una paloma sale «sin prueba todavía», «en disputa»…"""
+        canvas.setFillColor(ink)
+        canvas.setFont("Helvetica-Bold", 7.5)
+        canvas.drawString(x, y, _("Qué significa el estado de cada paloma"))
+        y -= 3
+        for code, label, text in status_notes():
+            lines = simpleSplit(f"{label}: {text}", "Helvetica", 6.4, w)
+            if y - 7.8 * len(lines) - 3 < bottom:
+                break
+            y -= 3
+            for i, part in enumerate(lines):
+                y -= 7.8
+                canvas.setFont("Helvetica-Bold" if i == 0 else "Helvetica", 6.4)
+                canvas.setFillColor((ok if code == "verified" else warn) if i == 0 else muted)
+                if i == 0:  # la etiqueta en negrita y color, el resto normal
+                    head = f"{label}:"
+                    canvas.drawString(x, y, head)
+                    canvas.setFont("Helvetica", 6.4)
+                    canvas.setFillColor(muted)
+                    canvas.drawString(x + canvas.stringWidth(head + " ", "Helvetica-Bold", 6.4), y,
+                                      part[len(head):].lstrip())
+                else:
+                    canvas.drawString(x, y, part)
 
     def _box(canvas, x, cy, w, h, node, pos, col):
         y = cy - h / 2

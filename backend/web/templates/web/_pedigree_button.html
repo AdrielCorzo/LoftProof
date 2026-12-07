@@ -1,5 +1,5 @@
 {% load i18n %}{# Botón para descargar el pedigrí en PDF. Necesita: panel #}
-{% if user.is_authenticated %}
+{% if user.is_authenticated and panel.has_info %}
 <form method="post" action="{% url 'web:pedigree_pdf' panel.pigeon.ring %}" class="pdf-form">
   {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
   <button class="btn ghost" type="submit">

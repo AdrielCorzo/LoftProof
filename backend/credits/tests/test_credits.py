@@ -375,3 +375,99 @@ class StripeTests(CreditsBase):
             self.client.get(url)
         self.bob.refresh_from_db()
         self.assertEqual(self.bob.credits, 10)
+
+
+SIGNUP = {"name": "Nuevo", "loft_name": "Loft Nuevo", "email": "nuevo@example.com", "country": "CU",
+          "role": "breeder", "password1": PASSWORD, "password2": PASSWORD, "accept": "on"}
+
+
+@override_settings(SIGNUP_OPEN=True, SIGNUP_INVITE_CODE="")
+class WelcomeCreditsTests(CreditsBase):
+    def test_new_account_gets_five_credits_once(self):
+        response = self.client.post(reverse("web:signup"), SIGNUP, follow=True)
+        self.assertContains(response, "Te regalamos 5 créditos")
+        user = User.objects.get(email="nuevo@example.com")
+        self.assertEqual(user.credits, 5)
+        services.grant_welcome(user)  # repetido: no suma otra vez
+        user.refresh_from_db()
+        self.assertEqual(user.credits, 5)
+        self.assertEqual(CreditTransaction.objects.get(user=user).kind, "bonus")
+
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=True)
+    def test_with_email_verification_they_arrive_on_activation(self):
+        from django.core import signing
+
+        from web.views import ACTIVATE_SALT
+
+        self.client.post(reverse("web:signup"), SIGNUP)
+        user = User.objects.get(email="nuevo@example.com")
+        self.assertEqual(user.credits, 0)
+        token = signing.dumps({"u": user.pk, "e": user.email}, salt=ACTIVATE_SALT)
+        self.client.get(reverse("web:activate", args=[token]))
+        self.client.get(reverse("web:activate", args=[token]))  # el enlace dos veces: un solo regalo
+        user.refresh_from_db()
+        self.assertEqual(user.credits, 5)
+
+    @override_settings(CREDITS_WELCOME=0)
+    def test_can_be_turned_off(self):
+        self.client.post(reverse("web:signup"), SIGNUP)
+        self.assertEqual(User.objects.get(email="nuevo@example.com").credits, 0)
+
+
+class NoInfoAndPedigreePageTests(CreditsBase):
+    def setUp(self):
+        super().setUp()
+        self.lonely = Pigeon.objects.create(ring="CU-24-5550001", owner=self.ana)  # sin padres, hijos ni resultados
+
+    def test_nothing_more_to_show_is_never_charged(self):
+        self.give(self.bob, 5)
+        self.client.force_login(self.bob)
+        page = reverse("web:pigeon", args=[self.lonely.ring])
+        response = self.client.get(page)
+        self.assertContains(response, "No tenemos más información de esta paloma")
+        self.assertNotContains(response, reverse("web:pigeon_unlock", args=[self.lonely.ring]))
+        self.assertNotContains(response, reverse("web:pedigree_pdf", args=[self.lonely.ring]))
+        response = self.client.post(reverse("web:pigeon_unlock", args=[self.lonely.ring]), {"next": page}, follow=True)
+        self.assertContains(response, "no tenemos más información")
+        self.client.post(reverse("web:pedigree_pdf", args=[self.lonely.ring]))
+        self.bob.refresh_from_db()
+        self.assertEqual(self.bob.credits, 5)
+        self.assertFalse(PigeonAccess.objects.exists())
+        self.assertFalse(PedigreeDownload.objects.exists())
+
+    def test_a_pigeon_with_only_children_has_information(self):
+        Pigeon.objects.create(ring="CU-25-5550002", owner=self.ana, sire=self.lonely)
+        self.assertTrue(services.has_more_info(self.lonely))
+
+    def test_owner_sees_the_four_generation_pedigree_for_free(self):
+        self.client.force_login(self.ana)
+        response = self.client.get(reverse("web:pedigree", args=[self.bird.ring]))
+        self.assertEqual(response.status_code, 200)
+        for ring in (self.sire.ring, self.dam.ring, self.gsire.ring):
+            self.assertContains(response, ring)
+        self.assertContains(response, "Qué significa el estado de cada paloma")
+        self.assertContains(response, "Sin prueba todavía")
+
+    def test_others_need_to_unlock_it_first(self):
+        url = reverse("web:pedigree", args=[self.bird.ring])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.give(self.bob, 1)
+        self.client.force_login(self.bob)
+        self.assertRedirects(self.client.get(url), reverse("web:pigeon", args=[self.bird.ring]) + "#desbloquear",
+                             fetch_redirect_response=False)
+        services.unlock(self.bob, self.bird)
+        self.assertContains(self.client.get(url), self.gsire.ring)
+
+    def test_pdf_explains_unverified_links(self):
+        from reportlab import rl_config
+
+        data = pedigree.snapshot(self.bird)
+        self.assertEqual(data["tree"][1]["link_status"], "pending")
+        old = rl_config.pageCompression
+        rl_config.pageCompression = 0  # texto legible dentro del PDF
+        try:
+            pdf = pedigree.render(data, "ABCDEF123456", "https://loftproof.cloud/verificar/ABCDEF123456/")
+        finally:
+            rl_config.pageCompression = old
+        self.assertIn(b"Sin prueba todav", pdf)
+        self.assertIn(b"Lo declar", pdf)  # «Lo declaró quien subió el pedigrí, pero aún no hay prueba…»

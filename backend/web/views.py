@@ -21,6 +21,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import User
 from core import security
 from core.ai import AIError
+from credits import services as credits_services
 from ledger.services import append
 from legal.models import PolicyVersion
 from legal.services import accept, pending_for
@@ -259,6 +260,7 @@ def signup(request):
             messages.error(request, _("Demasiados registros desde esta conexión. Prueba más tarde."))
         elif form.is_valid():
             data = form.cleaned_data
+            welcome = None
             with transaction.atomic():
                 user = User.objects.create_user(
                     data["email"], data["password1"], name=data["name"], loft_name=data["loft_name"],
@@ -268,6 +270,8 @@ def signup(request):
                 )
                 append(action="user.signup", actor=user, object_type=user._meta.label, object_id=str(user.pk),
                        summary=f"Nuevo palomar registrado: {user.display_name}")
+                if user.email_verified:
+                    welcome = credits_services.grant_welcome(user)
                 ip_addr, agent = _client_meta(request)
                 for kind in PolicyVersion.Kind.values:
                     policy = PolicyVersion.current(kind)
@@ -280,6 +284,9 @@ def signup(request):
                 messages.success(request, _("Cuenta creada. Te enviamos un email para activarla."))
             else:
                 messages.success(request, _("Cuenta creada. Ya puedes subir el pedigrí de tus palomas."))
+                if welcome:
+                    messages.info(request, _("Te regalamos %(n)s créditos para que pruebes LoftProof.") % {
+                        "n": welcome.amount})
             return redirect("web:dashboard")
     return render(request, "web/signup.html", {"form": form, "invite": "invite_code" in form.fields})
 
@@ -377,6 +384,9 @@ def activate(request, token):
         user.save(update_fields=["email_verified"])
         append(action="user.activate", actor=user, object_type=user._meta.label, object_id=str(user.pk),
                summary=f"Email confirmado: {user.display_name}")
+        welcome = credits_services.grant_welcome(user)
+        if welcome:
+            messages.info(request, _("Te regalamos %(n)s créditos para que pruebes LoftProof.") % {"n": welcome.amount})
     messages.success(request, _("Cuenta activada. Ya puedes subir el pedigrí de tus palomas."))
     return redirect("web:dashboard" if request.user.is_authenticated else "web:login")
 

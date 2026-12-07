@@ -54,6 +54,9 @@ def pigeon_unlock(request, ring):
     back = _safe_next(request, reverse("web:pigeon", args=[pigeon.ring]))
     try:
         access = services.unlock(request.user, pigeon)
+    except services.NoMoreInfo as exc:
+        messages.info(request, str(exc))
+        return redirect(back)
     except services.NotEnoughCredits as exc:
         messages.warning(request, str(exc) + " " + _("Compra créditos para seguir."))
         return redirect(f"{reverse('web:credits')}?next={back}")
@@ -61,6 +64,31 @@ def pigeon_unlock(request, ring):
         messages.success(request, _("Listo: puedes ver toda la información de %(ring)s hasta el %(d)s.") % {
             "ring": pigeon.ring, "d": timezone.localtime(access.expires_at).strftime("%d/%m/%Y")})
     return redirect(back)
+
+
+# ---------------------------------------------------------------- ver el pedigrí en pantalla
+def pedigree_view(request, ring):
+    """Árbol de 4 generaciones en pantalla. Gratis para sus palomas; para las demás, tras desbloquearlas."""
+    pigeon = _pigeon(ring)
+    if not services.can_see_full(request.user, pigeon):
+        return redirect(reverse("web:pigeon", args=[pigeon.ring]) + "#desbloquear")
+    if _throttled(request, "search", settings.SEARCHES_PER_USER_PER_HOUR):
+        return render(request, "web/error.html", {"code": 429}, status=429)
+    roles = [_("Paloma")] + [_("Padre") if i % 2 == 1 else _("Madre") for i in range(1, 15)]
+    nodes = []
+    for pos, node in enumerate(pedigree_pdf.tree(pigeon)):
+        if node:
+            node = {**node, "best_lines": [pedigree_pdf._result_line(r) for r in node["best"]]}
+        nodes.append({"pos": pos, "role": roles[pos], "node": node})
+    columns = [nodes[0:1], nodes[1:3], nodes[3:7], nodes[7:15]]
+    return render(request, "web/pedigree.html", {
+        "pigeon": pigeon,
+        "columns": columns,
+        "notes": pedigree_pdf.status_notes(),
+        "panel": {"pigeon": pigeon, "has_info": True,
+                  "pedigree_price": services.pedigree_price(request.user, pigeon),
+                  "redownload_until": services.free_redownload_until(request.user, pigeon)},
+    })
 
 
 # ---------------------------------------------------------------- pedigrí en PDF
@@ -72,6 +100,9 @@ def pedigree_download(request, ring):
     back = _safe_next(request, reverse("web:pigeon", args=[pigeon.ring]))
     if _throttled(request, "pedigree_pdf", settings.PEDIGREES_PER_USER_PER_HOUR):
         messages.error(request, _("Has descargado muchos pedigríes en poco tiempo. Prueba dentro de una hora."))
+        return redirect(back)
+    if not services.has_more_info(pigeon):
+        messages.info(request, str(services.NoMoreInfo()))
         return redirect(back)
     price = services.pedigree_price(request.user, pigeon)
     if price and services.balance(request.user) < price:
@@ -145,6 +176,7 @@ def credits_page(request):
         "pedigree_price": settings.CREDITS_PEDIGREE,
         "lookup_days": settings.LOOKUP_ACCESS_DAYS,
         "redownload_days": settings.PEDIGREE_REDOWNLOAD_DAYS,
+        "welcome": settings.CREDITS_WELCOME,
     })
 
 

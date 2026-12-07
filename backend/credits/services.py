@@ -5,6 +5,8 @@
 - spend(): resta solo si hay saldo; si no, NotEnoughCredits y no cambia nada.
 - Ver toda la información de una paloma: 1 crédito, desbloqueada LOOKUP_ACCESS_DAYS días.
   Gratis para el dueño, para quien la tiene o la tuvo en su palomar y para el administrador.
+  Si no hay nada más que la ficha básica, no se cobra: se avisa de que no tenemos esa información.
+- Al crear la cuenta (al activarla, si se exige el email) se regalan CREDITS_WELCOME créditos.
 - Descargar pedigrí: 3 créditos; durante PEDIGREE_REDOWNLOAD_DAYS se puede volver a bajar gratis.
 """
 from __future__ import annotations
@@ -24,6 +26,14 @@ from .models import CreditTransaction, PedigreeDownload, PigeonAccess
 
 class CreditError(Exception):
     pass
+
+
+class NoMoreInfo(CreditError):
+    """La paloma no tiene nada más que la ficha básica: no se cobra."""
+
+    def __init__(self):
+        super().__init__(_("Lo sentimos, no tenemos más información de esta paloma en nuestra base de datos. "
+                           "No se cobró nada."))
 
 
 class NotEnoughCredits(CreditError):
@@ -94,7 +104,28 @@ def spend(user, amount: int, kind: str, *, note="", pigeon=None, reference="") -
     return tx
 
 
+def grant_welcome(user) -> CreditTransaction | None:
+    """Los créditos de regalo para probar LoftProof. Una sola vez por cuenta, aunque se llame dos veces."""
+    amount = settings.CREDITS_WELCOME
+    if amount <= 0:
+        return None
+    return add(user, amount, CreditTransaction.Kind.BONUS, note="Créditos de bienvenida", reference=f"welcome:{user.pk}")
+
+
 # ---------------------------------------------------------------- ver toda la información
+def has_more_info(pigeon) -> bool:
+    """¿Hay algo más que la ficha básica? Padres, hijos o resultados (los demás parientes salen de ahí)."""
+    if pigeon.sire_id or pigeon.dam_id or pigeon.score_results or pigeon.score_relatives:
+        return True
+    from django.db.models import Q
+
+    from loft.profile import allowed_results
+    from pigeons.models import Pigeon
+
+    return (allowed_results(pigeon.results.all()).exists()
+            or Pigeon.objects.filter(Q(sire_id=pigeon.pk) | Q(dam_id=pigeon.pk)).exists())
+
+
 def is_free_for(user, pigeon) -> bool:
     """El dueño, quien la tiene o tuvo en su palomar y el administrador no pagan."""
     if not user or not user.is_authenticated:
@@ -122,6 +153,8 @@ def unlock(user, pigeon) -> PigeonAccess | None:
     """Cobra 1 crédito y desbloquea la paloma. Si ya estaba desbloqueada o es gratis, no cobra."""
     if is_free_for(user, pigeon):
         return None
+    if not has_more_info(pigeon):
+        raise NoMoreInfo()
     User.objects.select_for_update().get(pk=user.pk)  # dos clics seguidos no cobran dos veces
     current = PigeonAccess.objects.filter(user=user, pigeon=pigeon, expires_at__gt=timezone.now()).first()
     if current:
