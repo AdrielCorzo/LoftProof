@@ -90,6 +90,10 @@ _TOKENS = re.compile(r"[A-Z]+|\d+")
 _RING_YEAR = re.compile(r"^([A-Z]{1,3})-?(\d{4}|\d{2})-?([A-Z0-9][A-Z0-9-]*)$")
 
 
+def _year_shaped(tok: str) -> bool:
+    return len(tok) == 2 or (len(tok) == 4 and tok[:2] in ("19", "20"))
+
+
 @dataclass(frozen=True)
 class RingResult:
     ring: str
@@ -118,6 +122,15 @@ def normalize_ring(raw: str) -> RingResult:
 
     def keep(i: int) -> bool:
         return i != country_idx or tokens[country_idx] in US_ORGS
+
+    # Formato del Florida Pigeon Derby y otros one loft de EE. UU.: el número va delante y el año pegado a la
+    # federación («080-AU26-CORZO», «18-AU26-CORZO»). Se reordena como las demás: «US-26-AU-CORZO-080».
+    after = country_idx + 1
+    if (tokens[country_idx] in US_ORGS and len(numbers) == 2 and numbers[0][1] < country_idx
+            and after < len(tokens) and tokens[after].isdigit() and _year_shaped(tokens[after])):
+        serial = numbers[0]
+        rest = [tok for i, tok in enumerate(tokens) if i not in (after, serial[1]) and keep(i)]
+        return RingResult("-".join([country, tokens[after][-2:], *rest, serial[0]]), True)
 
     year_token = next(
         (

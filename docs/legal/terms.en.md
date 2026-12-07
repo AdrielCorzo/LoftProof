@@ -1,6 +1,6 @@
 # Terms of Use
 
-Version 5 · December 7, 2026
+Version 6 · December 7, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
@@ -20,6 +20,7 @@ LoftProof is an online service ("LoftProof" or "we"). By creating an account and
 - A pair in your loft made of two pigeons listed in your name counts as a youngster declaration: it is public as evidence and is used to verify their offspring. You cannot set parents for a pigeon belonging to another account or change parents already registered; that is what disputes are for.
 - Each pair is declared for the region where its youngsters fly. For that region's pair ranking, only the youngsters you declare in their pair before the young bird season starts there count (your dashboard shows the dates and the days left), plus the old birds you declared on time when they were youngsters. Anything you declare later stays in your loft but does not add to the ranking. If a declared youngster is lost or dies before racing, you must mark it as such: it counts as lost for its pair.
 - The ring series you enter as bought for a year are also a declaration of truth: we use them to work out whether you have a "complete loft".
+- If you ask us to load your loft from a file or from your records (assisted import), we load it in your name with what you confirm to us, as if you had uploaded it yourself: it is your content and your declaration of truth. Parent links are loaded as "unverified". Anything unclear is not loaded and is sent back to you to correct. Check your loft after the import and correct or tell us about any error.
 - Each time you upload or confirm information you declare, under your own responsibility, that: (a) it is true and accurate to the best of your knowledge; (b) you have the right to upload it and to authorize its use under these Terms; and (c) it does not infringe the rights of others or any law.
 - We keep a record of every declaration: user, date and time, Terms version and fingerprint in the chained ledger. We may present that record to other users, to authorities or in legal proceedings.
 - Knowingly uploading false or misleading information may lead to the suspension or closure of your account and may amount to fraud under applicable law. You are liable to anyone harmed by it.

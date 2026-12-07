@@ -15,6 +15,7 @@ from django.db.models.deletion import Collector
 from django.utils import timezone
 
 from ledger.services import append
+from pigeons.lookup import find_pigeon
 from pigeons.models import Pigeon
 from pigeons.rings import is_placeholder, is_ring, normalize_ring, ring_key, tidy_ring
 from pigeons.scoring import family, update_score
@@ -58,7 +59,7 @@ def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
             stats["duplicates"] += 1
             continue
         seen.add(key)
-        pigeon = Pigeon.objects.filter(ring=key).first()
+        pigeon = find_pigeon(key, is_key=True)
         if pigeon is None:
             pigeon = Pigeon.objects.create(ring=text, name=row.name[:120], owner_label=row.loft[:120],
                                            link_status=Pigeon.LinkStatus.PENDING)

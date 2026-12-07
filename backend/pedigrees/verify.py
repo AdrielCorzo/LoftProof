@@ -45,7 +45,9 @@ def near(declared: str, recorded: str) -> bool:
 def find_pigeon(ring: str):
     if not str(ring or "").strip():
         return None
-    return Pigeon.objects.filter(ring=canonical(ring)).first()
+    from pigeons.lookup import find_pigeon as find_by_ring
+
+    return find_by_ring(ring)
 
 
 def breeder_of(pigeon):

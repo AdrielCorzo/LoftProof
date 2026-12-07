@@ -32,6 +32,7 @@ from django.utils.translation import gettext_lazy
 
 from ledger.services import append
 from legal.models import PolicyVersion
+from pigeons.lookup import find_pigeon, own_match
 from pigeons.models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, Region
 from pigeons.rings import is_ring, ring_key, tidy_ring
 from pigeons.scoring import refresh_family
@@ -137,7 +138,12 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
     ring = clean_ring(ring)
     sex = sex if sex in ("M", "H") else ""
     name = (name or "").strip()[:120]
-    pigeon = Pigeon.objects.select_for_update().filter(ring=ring_key(ring)).first()
+    pigeon = find_pigeon(ring, for_update=True)
+    if pigeon is None or pigeon.owner_id != user.pk:
+        # «015/26» en la libreta del criador es su «AU 26 015 Corzo Loft» si es la única que encaja.
+        own = own_match(user, ring)
+        if own is not None:
+            pigeon = Pigeon.objects.select_for_update().get(pk=own.pk)
     now = timezone.now()
     if pigeon is None:
         pigeon = Pigeon.objects.create(
@@ -149,7 +155,8 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
                summary=f"{user.display_name} registró la paloma {pigeon.ring_display} en su palomar y declaró que es suya")
         return pigeon, "new"
 
-    if not pigeon.ring_raw and ring != pigeon.ring:
+    if not pigeon.ring_raw and ring != pigeon.ring and ring_key(ring) == pigeon.ring:
+        # Solo si es la misma anilla escrita de otra forma, no una variante («AU-2026-CORZ-15») ni una corta.
         pigeon.ring_raw = ring
         pigeon.save(update_fields=["ring_raw"])
 

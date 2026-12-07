@@ -145,6 +145,52 @@ class Pigeon(models.Model):
         super().save(*args, **kwargs)
 
 
+class RingAlias(models.Model):
+    """Otra forma de escribir la anilla de una paloma («AU-2026-CORZ-15», «15-AU26-CORZO»…).
+
+    Cada fuente (derbies, Benzing, libretas) escribe la misma anilla a su manera. Las variantes las añade el
+    equipo o el criador al importar su palomar, y sirven para que los resultados y las búsquedas encuentren la
+    paloma aunque la anilla venga escrita distinto. Solo se guardan variantes completas (país o federación,
+    año y, en EE. UU., el club); las cortas como «015/26» se reconocen solo dentro del palomar de su dueño
+    (pigeons/lookup.py)."""
+
+    pigeon = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="ring_aliases", verbose_name="paloma")
+    key = models.CharField("clave de la variante", max_length=MAX_RING_LENGTH, unique=True)
+    raw = models.CharField("variante tal como aparece", max_length=MAX_RING_LENGTH)
+    source = models.CharField("de dónde sale", max_length=120, blank=True)
+    created_at = models.DateTimeField("añadida", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "variante de anilla"
+        verbose_name_plural = "variantes de anilla"
+        ordering = ["pigeon", "raw"]
+
+    def __str__(self):
+        return self.raw
+
+    def clean(self):
+        from .lookup import is_complete
+
+        text = tidy_ring(self.raw)
+        key = ring_key(text)
+        if not key:
+            raise ValidationError({"raw": "Escribe la anilla."})
+        if not is_complete(text):
+            raise ValidationError({"raw": "Solo variantes completas: país o federación, año y, en EE. UU., el club "
+                                          "(por ejemplo «AU-2026-CORZ-15»). Las cortas solo valen dentro del palomar."})
+        if self.pigeon_id and key == Pigeon.objects.filter(pk=self.pigeon_id).values_list("ring", flat=True).first():
+            raise ValidationError({"raw": "Es la misma anilla de la paloma."})
+        if Pigeon.objects.filter(ring=key).exclude(pk=self.pigeon_id).exists():
+            raise ValidationError({"raw": "Esa anilla es de otra paloma."})
+        if RingAlias.objects.filter(key=key).exclude(pk=self.pk).exists():
+            raise ValidationError({"raw": "Esa variante ya está guardada en otra paloma."})
+
+    def save(self, *args, **kwargs):
+        self.raw = tidy_ring(self.raw)
+        self.key = ring_key(self.raw)
+        super().save(*args, **kwargs)
+
+
 class Region(models.Model):
     """Zona donde vuelan los pichones de una pareja, con sus épocas de cría y de carreras.
 

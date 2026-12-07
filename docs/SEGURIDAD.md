@@ -47,6 +47,9 @@ Las cuentas en revisión se ven en el panel: **Pendiente → Cuentas en revisió
 | Padres ajenos | Nadie pone padres a una paloma de otra cuenta ni cambia padres ya registrados | — | `loft/services.py` (add_youngster) |
 | Reclamar palomas importadas | Se reclama sola solo si el palomar de los resultados coincide con el de la cuenta; si no, pedido al administrador. Vale también al subir el pedigrí | — | `loft/services.py` (register_pigeon), `pedigrees/services.py` |
 | Cuenta en revisión | Puede ver su palomar pero no añadir datos | — | `web/views_loft.py` |
+| Variantes de anilla | Solo se guardan variantes completas (federación o país, año y, en EE. UU., club) y que no sean la anilla o la variante de otra paloma. Así una variante nunca apunta a la paloma de otro criador | — | `pigeons/lookup.py` (add_alias), `pigeons/models.py` (RingAlias.clean) |
+| Anillas cortas de la libreta | «015/26» se reconoce solo dentro del palomar de la cuenta y solo si coincide con una única paloma suya (mismo año, número y club compatible). Si hay dos, no adivina | — | `pigeons/lookup.py` (own_match) |
+| Importación asistida | Solo desde la consola del servidor. Sin `--aplicar` simula y deshace todo. Usa las mismas reglas del panel (no toca palomas de otras cuentas ni cambia padres registrados), todo entra sin verificar, se puede repetir sin duplicar y queda en el registro encadenado. El archivo con datos del criador no se sube al repositorio | — | `loft/management/commands/importar_palomar.py` |
 
 Los pedidos de dueño están en el panel: **Pendiente → Pedidos de dueño** (acciones «Aprobar» y «Rechazar»).
 

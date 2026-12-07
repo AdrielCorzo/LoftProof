@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from loft.models import LoftBird
+from pigeons.lookup import alias_owner_ids
 from pigeons.models import Pigeon
 from pigeons.rings import ring_key
 from races.models import Race, Result
@@ -52,7 +53,8 @@ def search(params, user=None):
         active.insert(0, ("mias", _("Solo mis palomas")))
     if q:
         # La anilla se encuentra escrita como apareció, como en la clave interna o de cualquier otra forma equivalente.
-        ring_q = Q(ring__icontains=_ring_like(q)) | Q(ring_raw__icontains=q) | Q(ring=ring_key(q))
+        ring_q = (Q(ring__icontains=_ring_like(q)) | Q(ring_raw__icontains=q) | Q(ring=ring_key(q))
+                  | Q(pk__in=alias_owner_ids(q)))
         name_q, loft_q = Q(name__icontains=q), Q(owner_label__icontains=q)
         qs = qs.filter({"ring": ring_q, "name": name_q, "loft": loft_q}.get(where, ring_q | name_q | loft_q))
 

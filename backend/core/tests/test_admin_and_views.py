@@ -54,6 +54,8 @@ class AdminTests(TestCase):
             "ring": "BE-25-6100101", "name": "Storm Junior", "sex": "M", "year": "2025", "country": "BE",
             "owner": "", "owner_label": "Van Roy Duiven", "sire": "", "dam": "", "link_status": "pending",
             "attested_by": "", "attested_at_0": "", "attested_at_1": "", "attested_terms_version": "",
+            "ring_aliases-TOTAL_FORMS": "0", "ring_aliases-INITIAL_FORMS": "0", "ring_aliases-MIN_NUM_FORMS": "0",
+            "ring_aliases-MAX_NUM_FORMS": "1000",
             "results-TOTAL_FORMS": "1", "results-INITIAL_FORMS": "1", "results-MIN_NUM_FORMS": "0",
             "results-MAX_NUM_FORMS": "1000", "results-0-id": str(self.pigeon.results.first().pk),
             "results-0-pigeon": str(self.pigeon.pk), "results-0-race": str(self.race.pk), "results-0-rank": "3",

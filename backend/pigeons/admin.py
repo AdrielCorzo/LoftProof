@@ -3,9 +3,18 @@ from django.contrib import admin, messages
 from core.admin_mixins import LedgerAdminMixin
 from races.models import Result
 
-from .models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, Region, ScoringConfig
+from .lookup import alias_owner_ids
+from .models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, Region, RingAlias, ScoringConfig
 from .rings import ring_key
 from .scoring import get_params, refresh_family, update_score
+
+
+class RingAliasInline(admin.TabularInline):
+    model = RingAlias
+    extra = 0
+    fields = ("raw", "key", "source", "created_at")
+    readonly_fields = ("key", "created_at")
+    verbose_name_plural = "otras formas de escribir su anilla (resultados y búsquedas la encuentran también así)"
 
 
 class ResultInline(admin.TabularInline):
@@ -26,7 +35,7 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
     autocomplete_fields = ("owner", "sire", "dam", "attested_by")
     readonly_fields = ("ring_raw", "score", "score_confidence", "score_delta", "score_results", "score_relatives",
                        "score_sprint", "score_middle", "score_long", "score_updated_at", "created_at", "updated_at")
-    inlines = (ResultInline,)
+    inlines = (RingAliasInline, ResultInline)
     actions = ("recalculate_scores", "mark_verified", "mark_disputed")
     fieldsets = (
         (None, {"fields": ("ring", "ring_raw", "name", "sex", "year", "country")}),
@@ -45,7 +54,7 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
     def get_search_results(self, request, queryset, search_term):
         qs, may_have_duplicates = super().get_search_results(request, queryset, search_term)
         if search_term.strip():
-            qs = qs | queryset.filter(ring=ring_key(search_term))
+            qs = qs | queryset.filter(ring=ring_key(search_term)) | queryset.filter(pk__in=alias_owner_ids(search_term))
         return qs, may_have_duplicates
 
     @admin.display(description="palomar", ordering="owner_label")

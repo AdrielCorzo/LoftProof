@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 7 · 7 de diciembre de 2026
+Versión 8 · 7 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
@@ -9,6 +9,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Datos de cuenta: nombre, nombre del palomar, email, país, uso principal y contraseña cifrada.
 - Tu contenido: palomas, anillas, pedigríes, fotos, declaraciones y mensajes en disputas.
 - Tu palomar por años: los años que creas, tus parejas numeradas y sus pichones, la región de cada pareja, la fecha y la hora en que declaraste cada pichón, en qué apartado está cada paloma, su situación (en el palomar, vendida, regalada, perdida o muerta), las series de anillas que compraste y las fotos de tus registros.
+- Otras formas de escribir tus anillas: cada fuente escribe la misma anilla a su manera (tu libreta, un derby, Benzing). Guardamos las variantes completas de la anilla de tus palomas (con federación, año y club) para que los resultados y las búsquedas encuentren la paloma; no se muestran como dato aparte. Las anillas cortas de tu libreta (por ejemplo, «015/26») solo se reconocen dentro de tu palomar, cuando coinciden con una sola de tus palomas.
 - Qué parte de eso es pública: la región y los recuentos que salen en el ranking de parejas (pichones declarados a tiempo y con resultados, temporadas e insignia «Palomar completo»). La situación de cada paloma no se muestra: solo se usa para que un pichón declarado y marcado como perdido o muerto cuente como perdido en la puntuación de su pareja. Tus series de anillas tampoco se muestran.
 - La foto de tu paloma (opcional): al descargar el pedigrí de una paloma de tu palomar puedes subir una foto para que salga en la 1.ª página del PDF. Antes de guardarla la reducimos y le quitamos los metadatos (como la ubicación). La guardamos de forma privada en tu cuenta: solo la ves tú y el equipo de LoftProof; no se publica ni aparece en la ficha de la paloma ni al comprobar el código del pedigrí, solo en el PDF que descargas tú. Si subes otra foto de esa paloma, reemplaza a la anterior. Del PDF solo conservamos la huella de la foto, no la foto. Sube únicamente fotos que puedas compartir.
 - Tus notas privadas sobre tus palomas (por ejemplo, a quién vendiste una paloma). Evita escribir en ellas datos personales de otras personas que no hagan falta.
