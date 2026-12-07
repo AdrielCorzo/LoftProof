@@ -139,6 +139,9 @@ LOGOUT_REDIRECT_URL = "web:home"
 # Ruta del panel: en producción es una ruta difícil de adivinar (la genera el despliegue).
 ADMIN_URL = env("DJANGO_ADMIN_URL", "admin/").strip("/") + "/"
 
+# Carreras que se importan de los derbies: solo las de más de esta distancia (150 millas = 241,4 km).
+RACE_MIN_DISTANCE_KM = float(env("RACE_MIN_DISTANCE_KM", "241.4"))
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

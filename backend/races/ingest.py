@@ -129,6 +129,7 @@ def run_job(job: ImportJob, fetcher=None) -> ImportJob:
         # («Basketed: 1728») y como mínimo las filas leídas. Cuenta para la puntuación.
         race.field_size = max(job.field_size or field_size_hint(text) or 0, len(rows), 1)
         race.organizer = job.organizer or race.organizer
+        race.distance_km = job.distance_km or race.distance_km
         race.permission = source.permission
         race.source_status = Race.SourceStatus.IMPORTED
         race.source = source

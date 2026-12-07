@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 3,
     "privacy": 3,
-    "sources": 4
+    "sources": 5
   },
   "importante": false,
-  "nota_es": "Fuentes de datos: de los derbies importamos solo carreras (hot spots y final), no los vuelos de entrenamiento. Explicamos la pausa entre visitas y el uso de la cookie de sesión del sitio.",
-  "nota_en": "Data sources: from derbies we only import races (hot spots and the final), not training flights. We explain the pause between visits and the use of the site's session cookie."
+  "nota_es": "Fuentes de datos: de los derbies importamos solo carreras de más de 150 millas (241,4 km). Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan.",
+  "nota_en": "Data sources: from derbies we only import races longer than 150 miles (241.4 km). Training flights and shorter races are not imported and do not count."
 }

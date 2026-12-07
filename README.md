@@ -41,7 +41,7 @@ Comandos útiles (dentro de `backend/`):
 - `python manage.py procesar_importaciones`: importa las páginas de resultados en cola (lo hace solo un temporizador cada 5 minutos).
 - `python manage.py importar_resultados --fuente ID --url … --carrera … --fecha AAAA-MM-DD --pais XX`: importa una página ahora mismo.
 - `python manage.py inspeccionar_fuente --fuente ID --url … [--elegir seasonId=15] [--abrir N] [--breve]`: enseña las tablas y enlaces de una página antes de importarla; no guarda nada.
-- `python manage.py rastrear_fuente --fuente ID [--temporada VALOR | --todas] [--encolar]`: encuentra las carreras (final y hot spots, sin entrenamientos) de una fuente por temporadas. Sin `--encolar` solo enseña lo que haría.
+- `python manage.py rastrear_fuente --fuente ID [--temporada VALOR | --todas] [--encolar]`: encuentra las carreras de más de 150 millas (final, hot spots y demás carreras; nunca entrenamientos) de una fuente por temporadas. La distancia mínima se cambia con `RACE_MIN_DISTANCE_KM` en `/etc/loftproof/loftproof.env`. Sin `--encolar` solo enseña lo que haría.
 - `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
 
 ### Dependencias

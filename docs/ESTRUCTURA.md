@@ -37,7 +37,7 @@
 | Descargar páginas de resultados (robots.txt, dominios, pausa entre visitas) | `backend/races/fetch.py` |
 | Ver cómo está hecha una página antes de importarla (tablas, enlaces, desplegables) | `python manage.py inspeccionar_fuente` y `backend/races/outline.py` |
 | Leer tablas o CSV de resultados (y las palomas enjauladas) | `backend/races/parse.py` |
-| Encontrar solas las carreras de una fuente por temporadas y qué cuenta como carrera (final, hot spot, entrenamiento) | `backend/races/crawl.py` y `python manage.py rastrear_fuente`; cómo es cada web, en la configuración de la fuente (`races/sources.py`, clave `crawl`) |
+| Encontrar solas las carreras de una fuente por temporadas y qué cuenta como carrera (final, hot spot, carrera normal, entrenamiento; mínimo 150 millas en `RACE_MIN_DISTANCE_KM`, `config/settings.py`) | `backend/races/crawl.py` y `python manage.py rastrear_fuente`; cómo es cada web, en la configuración de la fuente (`races/sources.py`, clave `crawl`) |
 | Guardar resultados y crear palomas sin reclamar | `backend/races/ingest.py` |
 | Las copias de seguridad y cómo restaurarlas | `deploy/backup.sh` y `deploy/restore.sh` |
 | Las páginas de error | `backend/web/templates/web/error.html` y `backend/templates/500.html` |

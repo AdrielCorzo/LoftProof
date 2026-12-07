@@ -10,7 +10,7 @@ from .models import ImportJob, Race, Result, ResultSource
 
 @admin.register(Race)
 class RaceAdmin(LedgerAdminMixin, admin.ModelAdmin):
-    list_display = ("name", "date", "country", "tier", "field_size", "permission", "source_status")
+    list_display = ("name", "date", "country", "tier", "distance_km", "field_size", "permission", "source_status")
     list_filter = ("tier", "permission", "source_status", "country")
     search_fields = ("name", "name_en", "organizer")
     date_hierarchy = "date"
@@ -73,7 +73,7 @@ class ImportJobAdmin(LedgerAdminMixin, admin.ModelAdmin):
     fieldsets = (
         (None, {"fields": ("source", "url"),
                 "description": "Se importa sola en unos minutos. Las palomas que no existan se crean sin dueño."}),
-        ("Carrera", {"fields": ("race_name", "race_date", "tier", "country", "field_size", "organizer")}),
+        ("Carrera", {"fields": ("race_name", "race_date", "tier", "country", "distance_km", "field_size", "organizer")}),
         ("Resultado", {"fields": ("status", "stats", "error", "race", "created_by", "created_at", "started_at",
                                   "finished_at")}),
     )
