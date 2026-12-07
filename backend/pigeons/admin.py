@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 from core.admin_mixins import LedgerAdminMixin
 from races.models import Result
 
-from .models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, ScoringConfig
+from .models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, Region, ScoringConfig
 from .rings import ring_key
 from .scoring import get_params, refresh_family, update_score
 
@@ -148,6 +148,9 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
                        ("pair_w_grandparent", "pair_w_uncle", "pair_w_cousin"))}),
         ("Ranking de parejas: reglas", {"fields": (
             ("pair_result_k", "pair_smoothing_k"), "pair_yearly_decay", "pair_min_children", "ranking_home_size")}),
+        ("Palomar completo y revisión de coherencia", {
+            "description": "Las fechas de cierre de cada región están en «Regiones y temporadas».",
+            "fields": ("complete_coverage", "max_young_per_pair")}),
         ("Ajustes manuales", {"fields": ("manual_adjust_limit",)}),
         ("Cambio", {"fields": ("change_note", "updated_at", "updated_by", "pending_now"),
                     "description": "Explica el motivo: queda en el registro encadenado. Las palomas se "
@@ -182,24 +185,59 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
         PairScore.objects.update(stale=True)  # el ranking de parejas se recalcula en la próxima hora
 
 
+@admin.register(Region)
+class RegionAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    """Regiones del ranking y sus fechas. El cierre de declaraciones es el primer día de la temporada de pichones."""
+
+    list_display = ("name_es", "code", "active", "young_column", "deadline_column", "position")
+    list_editable = ("active", "position")
+    fieldsets = (
+        (None, {"fields": (("name_es", "name_en"), ("code", "position"), "active", "countries")}),
+        ("Cría", {"fields": (("breeding_start_day", "breeding_start_month", "breeding_start_offset"),
+                             ("breeding_end_day", "breeding_end_month"))}),
+        ("Temporada de pichones (su primer día es el cierre de declaraciones)", {
+            "fields": (("young_start_day", "young_start_month", "young_start_offset"),
+                       ("young_end_day", "young_end_month"))}),
+        ("Temporada de adultas", {"fields": (("old_start_day", "old_start_month"), ("old_end_day", "old_end_month"))}),
+        (None, {"fields": ("notes",)}),
+    )
+
+    @admin.display(description="pichones")
+    def young_column(self, obj):
+        return f"{obj.young_start_day}/{obj.young_start_month} – {obj.young_end_day}/{obj.young_end_month}"
+
+    @admin.display(description="próximo cierre")
+    def deadline_column(self, obj):
+        from django.utils import timezone
+
+        today = timezone.localdate()
+        return obj.deadline(obj.open_season(today)).strftime("%d/%m/%Y")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if change and form.changed_data:
+            PairScore.objects.filter(region=obj).update(stale=True)  # las fechas cambian qué pichones cuentan
+
+
 @admin.register(PairScore)
 class PairScoreAdmin(LedgerAdminMixin, admin.ModelAdmin):
     """Ranking de parejas: se calcula solo. Aquí solo se ajusta a mano o se saca del ranking."""
 
-    list_display = ("pair_column", "year", "score_column", "score_returned", "children_competed", "competitors",
-                    "results", "ranking_hidden", "updated_at")
-    list_filter = ("year", "ranking_hidden", "stale")
+    list_display = ("pair_column", "region", "year", "age", "score_column", "score_returned", "children_competed",
+                    "children_declared", "seasons", "complete", "ranking_hidden", "updated_at")
+    list_filter = ("region", "age", "complete", "year", "ranking_hidden", "stale")
     search_fields = ("=sire__ring", "=dam__ring")
     search_help_text = "Anilla exacta del macho o de la hembra."
-    list_select_related = ("sire", "dam")
+    list_select_related = ("sire", "dam", "region")
     raw_id_fields = ("sire", "dam")
-    readonly_fields = ("sire", "dam", "year", "score", "score_delta", "confidence", "score_returned",
+    readonly_fields = ("sire", "dam", "region", "year", "age", "score", "score_delta", "confidence", "score_returned",
                        "confidence_returned", "competitors", "children", "children_competed", "children_returned",
-                       "results", "breakdown", "stale", "updated_at")
+                       "children_declared", "seasons", "complete", "results", "breakdown", "stale", "updated_at")
     fieldsets = (
-        (None, {"fields": (("sire", "dam"), "year")}),
+        (None, {"fields": (("sire", "dam"), ("region", "year", "age"))}),
         ("Calculado", {"fields": (("score", "score_delta", "confidence"), ("score_returned", "confidence_returned"),
-                                  ("children", "children_competed", "children_returned"), ("competitors", "results"),
+                                  ("children", "children_declared", "children_competed", "children_returned"),
+                                  ("seasons", "complete"), ("competitors", "results"),
                                   "breakdown", ("stale", "updated_at"))}),
         ("Ajuste manual y ranking", {"fields": ("manual_adjust", "manual_reason", "ranking_hidden"),
                                      "description": "Solo para corregir errores de datos. Se muestra en la ficha "

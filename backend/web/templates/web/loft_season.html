@@ -24,6 +24,8 @@
     </div>
   {% endif %}
 
+  {% if deadlines %}<div class="deadlines">{% for d in deadlines %}{% include "web/_deadline.html" %}{% endfor %}</div>{% endif %}
+
   <nav class="tabs" aria-label="{% translate 'Apartados del año' %}">
     <a href="?ver=parejas"{% if tab == "parejas" %} aria-current="page"{% endif %}>{% translate "Parejas" %} <b>{{ counts.parejas }}</b></a>
     <a href="?ver=pichones"{% if tab == "pichones" %} aria-current="page"{% endif %}>{% translate "Pichones" %} <b>{{ counts.pichones }}</b></a>
@@ -38,6 +40,7 @@
           <h3>{% blocktranslate with n=pair.number %}Pareja {{ n }}{% endblocktranslate %}</h3>
           {% if pair.declaration_id %}<span class="chip verified" title="{% translate 'Cuenta como prueba para verificar a sus pichones' %}">{% translate "Declarada" %}</span>
           {% else %}<span class="chip pend" title="{% translate 'Una de las dos palomas no figura a tu nombre' %}">{% translate "Solo en tu palomar" %}</span>{% endif %}
+          {% if pair.region %}<span class="chip ok">{{ pair.region.name }}</span>{% else %}<span class="chip bad">{% translate "Sin región" %}</span>{% endif %}
         </header>
         <div class="mates">
           <a href="{% url 'web:search' %}?mias=1&q={{ pair.sire.ring_display|urlencode }}&sel={{ pair.sire.ring|urlencode }}#ficha"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ pair.sire.ring_display }}</b>{% if pair.sire.name %}<span>{{ pair.sire.name }}</span>{% endif %}</a>
@@ -46,7 +49,8 @@
         </div>
         <p class="small mut" style="margin:10px 0 6px">{% blocktranslate count n=pair.youngsters.all|length %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</p>
         {% if pair.youngsters.all %}<div class="chips" style="margin-top:0">{% for y in pair.youngsters.all %}
-          <a href="{% url 'web:search' %}?mias=1&q={{ y.pigeon.ring_display|urlencode }}&sel={{ y.pigeon.ring|urlencode }}#ficha" class="mono">{{ y.pigeon.ring_display }}</a>{% endfor %}</div>{% endif %}
+          <a href="{% url 'web:search' %}?mias=1&q={{ y.pigeon.ring_display|urlencode }}&sel={{ y.pigeon.ring|urlencode }}#ficha" class="mono{% if y.late %} late{% endif %}"{% if y.late %} title="{% translate 'Declarado después del cierre: no suma al ranking' %}"{% endif %}>{{ y.pigeon.ring_display }}{% if y.late %} *{% endif %}</a>{% endfor %}</div>
+        {% if pair.region %}<p class="small mut" style="margin:6px 0 0">{% blocktranslate trimmed with last=pair.deadline|date:"j M Y" %}Cuentan para el ranking los pichones declarados antes del {{ last }}. Los marcados con * llegaron tarde.{% endblocktranslate %}</p>{% endif %}{% endif %}
         {% if can_write %}
         <details class="add"{% if pair.young_form.errors %} open{% endif %}>
           <summary>{% translate "Añadir pichones" %}</summary>
@@ -81,12 +85,42 @@
           {% include "web/_field.html" with field=pair_form.sire %}
           {% include "web/_field.html" with field=pair_form.dam %}
         </div>
+        {% if pair_form.regions|length > 1 %}{% include "web/_field.html" with field=pair_form.region %}
+        {% elif pair_form.regions %}<input type="hidden" name="region" value="{{ pair_form.regions.0.code }}">
+        <p class="small mut" style="margin:0 0 10px">{% blocktranslate with r=pair_form.regions.0.name %}Sus pichones compiten en el ranking de {{ r }}. Pronto podrás elegir otras regiones.{% endblocktranslate %}</p>{% endif %}
         <label class="check">{{ pair_form.attest }}<span>{% translate "Declaro que la información es verdadera. Si las dos palomas figuran a mi nombre, la pareja cuenta como declaración de pichones." %}</span></label>
         {{ pair_form.attest.errors }}
         <button class="btn" type="submit">{% translate "Guardar pareja" %}</button>
       </form>
     </section>
     {% endif %}
+
+    <section class="card" id="anillas" style="margin-top:20px" aria-labelledby="an-h">
+      <h2 id="an-h" style="margin-top:0">{% translate "Anillas compradas y palomar completo" %}</h2>
+      <p class="small mut" style="margin-top:-4px">{% blocktranslate trimmed with p=complete_pct %}Escribe las series de anillas que compraste para este año. Si declaras como pichones de tus parejas al menos el {{ p }} %, tus parejas salen en el ranking principal con la insignia «Palomar completo».{% endblocktranslate %}</p>
+      {% if series %}
+        {% for s in series %}<div class="series"><span class="mono">{{ s.prefix }} {{ s.first }} – {{ s.last }}</span><span class="small mut">{% blocktranslate count n=s.size %}{{ n }} anilla{% plural %}{{ n }} anillas{% endblocktranslate %}</span>
+          {% if can_write %}<form method="post" action="{% url 'web:season_remove_series' season.year s.pk %}">{% csrf_token %}<button class="lnk small" type="submit">{% translate "Borrar" %}</button></form>{% endif %}</div>{% endfor %}
+        <p style="margin:12px 0 0">{% if complete %}<span class="chip verified">{% translate "Palomar completo" %}</span>{% else %}<span class="chip pend">{% translate "Incompleto" %}</span>{% endif %}
+          <span class="small">{% blocktranslate trimmed with d=season.ring_declared t=season.ring_total p=coverage_pct %}{{ d }} de {{ t }} anillas declaradas ({{ p }} %).{% endblocktranslate %}</span></p>
+      {% else %}
+        <p class="small">{% translate "Todavía no diste ninguna serie: tus parejas solo salen en el ranking abierto." %}</p>
+      {% endif %}
+      {% if can_write %}
+      <form method="post" action="{% url 'web:season_add_series' season.year %}" style="margin-top:12px" novalidate>
+        {% csrf_token %}
+        {% if series_form.non_field_errors %}<ul class="errorlist" role="alert">{% for e in series_form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        <div class="three">
+          {% include "web/_field.html" with field=series_form.prefix %}
+          {% include "web/_field.html" with field=series_form.first %}
+          {% include "web/_field.html" with field=series_form.last %}
+        </div>
+        <label class="check">{{ series_form.attest }}<span>{% translate "Declaro que compré estas anillas para este año." %}</span></label>
+        {{ series_form.attest.errors }}
+        <button class="btn ghost" type="submit">{% translate "Añadir serie" %}</button>
+      </form>
+      {% endif %}
+    </section>
   {% else %}
     <div class="sres">
       {% for b in page.object_list %}

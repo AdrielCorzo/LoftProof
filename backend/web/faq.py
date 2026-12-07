@@ -2,8 +2,10 @@
 así que la explicación siempre coincide con el cálculo real."""
 import json
 import math
+from datetime import timedelta
 
 from django.conf import settings
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.translation import gettext as _
 
@@ -54,6 +56,24 @@ def distance_labels(params):
             "a": _num(mid), "b": _num(long_ - 1), "ka": km(mid), "kb": km(long_)}),
         (_("Fondo"), _("%(a)s millas o más (desde %(ka)s km)") % {"a": _num(long_), "ka": km(long_)}),
     ]
+
+
+def region_rows():
+    """Una fila por región disponible: cría, temporada de pichones y último día para declarar."""
+    from django.utils.formats import date_format
+
+    from pigeons.models import Region
+
+    def md(day):
+        return date_format(day, "MONTH_DAY_FORMAT")
+
+    rows = []
+    for region in Region.available():
+        year = region.open_season(timezone.localdate())
+        breeding, young = region.breeding(year), region.young_season(year)
+        rows.append((region.name, f"{md(breeding[0])} – {md(breeding[1])}", f"{md(young[0])} – {md(young[1])}",
+                     md(region.deadline(year) - timedelta(days=1))))
+    return rows
 
 
 def items(params):
@@ -140,9 +160,12 @@ def items(params):
             "<h3>{tt}</h3><table class='ftable'><tbody>{table}</tbody></table>"
             "<p class='formula'>{f}</p><p class='formula'>{f2}</p>"
             "<h3>{st}</h3><ul><li><b>{s1}</b> {s1b}</li><li><b>{s2}</b> {s2b}</li></ul><p>{g}</p>",
-            a=_("Una pareja es un macho y una hembra con hijos registrados en LoftProof. Su puntuación sale de los "
-                "resultados de toda su familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, "
-                "tíos, abuelos y primos, además de los resultados propios del macho y de la hembra."),
+            a=_("Una pareja es un macho y una hembra que un criador declaró en su palomar para una región (por "
+                "ahora, Estados Unidos). Cada región tiene su ranking. La puntuación sale de los resultados de su "
+                "familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, "
+                "además de los resultados propios del macho y de la hembra. Solo cuentan las palomas declaradas "
+                "como pichón de su pareja antes de que empiece la temporada de pichones de la región, y solo sus "
+                "carreras posteriores a esa declaración."),
             b=_("Para cada pariente que compitió se calcula su rendimiento medio: cada resultado vale según el "
                 "puesto y las palomas que compitieron en la carrera (misma curva y mismo lote que la puntuación de "
                 "cada paloma), el tipo de carrera y su antigüedad."),
@@ -170,20 +193,57 @@ def items(params):
             s2=_("Sin perdidas."),
             s2b=_("La misma fórmula, pero solo con los pichones y parientes que no se perdieron en ninguna carrera "
                   "(hasta la final). Mide cómo rinden los que regresan. Si ninguno llegó sin perderse, sale «—»."),
-            g=_("Hay dos rankings: el de todos los años, donde cada año un resultado pierde un %(decay)s %% (los "
-                "hijos antiguos siguen contando para valorar a los reproductores), y el de cada año, que solo usa "
-                "los resultados de las carreras de ese año, sin antigüedad. La portada muestra las mejores y el "
-                "ranking completo, 100 por página.") % {"decay": _num(pair_decay_pct)},
+            g=_("Puedes verlo con todos los años, donde cada año un resultado pierde un %(decay)s %% (los hijos "
+                "antiguos siguen contando para valorar a los reproductores), o con un solo año, que usa los "
+                "resultados de las carreras de ese año sin antigüedad. También puedes elegir las carreras: todas, "
+                "solo como pichones (su primera temporada en la región) o solo como adultas. La portada muestra las "
+                "mejores y el ranking completo va de 100 en 100.") % {"decay": _num(pair_decay_pct)},
         )),
+        (_("¿Qué tengo que declarar y hasta cuándo?"), format_html(
+            "<p>{a}</p><table class='ftable'><thead><tr><th>{h1}</th><th>{h2}</th><th>{h3}</th><th>{h4}</th></tr>"
+            "</thead><tbody>{rows}</tbody></table><ul><li>{b}</li><li>{c}</li><li>{d}</li><li>{e}</li></ul>",
+            a=_("En «Mi palomar», en el año de las anillas de los pichones, añade cada pareja reproductora con la "
+                "región donde van a volar sus pichones y, dentro de la pareja, sus pichones. Tiene que estar todo "
+                "antes de que empiece la temporada de pichones de la región: tu panel muestra las fechas y los días "
+                "que faltan."),
+            h1=_("Región"), h2=_("Cría"), h3=_("Vuelos de pichones"), h4=_("Último día para declarar"),
+            rows=format_html_join("", "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>", region_rows()),
+            b=_("Lo que declares después queda en tu palomar, pero no suma al ranking de la región. Si cambias un "
+                "pichón de pareja, cuenta la fecha del cambio."),
+            c=_("Las adultas cuentan si las declaraste a tiempo cuando eran pichones. Una paloma que no se declaró "
+                "en su año no entra nunca en el ranking."),
+            d=_("Puedes declarar parejas en otra región aunque vivas en otro país: por ejemplo, si sus pichones van "
+                "a un derby one loft de Estados Unidos, esa pareja compite en Estados Unidos. Tus demás parejas "
+                "compiten en la región donde las declares."),
+            e=_("Los resultados los busca e importa LoftProof. Ningún criador sube resultados. Si falta alguno, "
+                "escríbenos a %(email)s.") % {"email": settings.CONTACT_EMAIL},
+        )),
+        (_("¿Qué es el ranking principal y el palomar completo?"), format_html(
+            "<p>{}</p><p>{}</p>",
+            _("En «Mi palomar», en cada año, escribe las series de anillas que compraste (por ejemplo, AU 2027 "
+              "ARPU de la 1001 a la 1100). Si declaras como pichones de tus parejas al menos el %(p)s %% de esas "
+              "anillas, ese año tiene «palomar completo» y tus parejas salen en el ranking principal con la "
+              "insignia.") % {"p": round(params.complete_coverage * 100)},
+            _("El ranking abierto incluye a todas las parejas con datos suficientes, hayan declarado o no sus "
+              "anillas. El principal solo a las de palomares completos: así se ve qué parejas rinden contando "
+              "todo lo que criaron, no solo lo que salió bien."))),
+        (_("¿Qué pasa con los pichones que se pierden?"), format_html("<p>{}</p>", _(
+            "Si un pichón se pierde en una carrera, ese resultado cuenta como perdido (rendimiento %(lost)s). Si "
+            "se pierde o se muere antes de correr, márcalo así en tu palomar: cuenta como perdido en la puntuación "
+            "«todos los hijos» de su pareja, y no cuenta en «sin perdidas». Esconder pérdidas no ayuda: la "
+            "pareja solo entra en el ranking principal si declaraste casi todas las anillas que compraste.") % {
+            "lost": _num(params.lost)})),
         (_("¿Por qué sube o baja la puntuación de una paloma?"), format_html("<p>{}</p>", _(
             "Cambia sola cuando hay resultados nuevos de la paloma o de un pariente, cuando un vínculo se verifica "
             "o entra en disputa, cuando se añaden hijos o hermanos y, poco a poco, con el paso del tiempo, porque "
             "los resultados antiguos pesan menos. La flecha ▲/▼ indica el último cambio."))),
         (_("¿Por qué una pareja no sale en el ranking?"), format_html("<p>{}</p>", _(
-            "Porque todavía no tiene suficientes pichones con resultados (al menos %(n)s), porque sus "
-            "vínculos aún no tienen prueba o están en disputa, o porque el equipo la sacó temporalmente mientras "
-            "revisa un posible error o fraude. En el ranking «sin perdidas» hacen falta al menos %(n)s pichones "
-            "que no se hayan perdido.") % {"n": params.pair_min_children})),
+            "Porque nadie la declaró en una región, porque sus pichones se declararon después de que empezara la "
+            "temporada de pichones, porque todavía no tiene suficientes pichones declarados a tiempo con "
+            "resultados (al menos %(n)s), porque sus vínculos están en disputa, o porque el equipo la sacó "
+            "temporalmente mientras revisa un posible error o fraude. En el ranking principal, además, el criador "
+            "tiene que tener «palomar completo». En «sin perdidas» hacen falta al menos %(n)s pichones que no se "
+            "hayan perdido.") % {"n": params.pair_min_children})),
         (_("Falta un resultado de mi paloma, ¿qué hago?"), format_html("<p>{}</p>", _(
             "Los resultados solo los importa LoftProof. Si falta un resultado de una paloma o de un pichón (por "
             "ejemplo, porque la web de la carrera no permite importarlo o todavía no la hemos dado de alta), "

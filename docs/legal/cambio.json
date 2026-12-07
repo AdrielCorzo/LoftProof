@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 4,
-    "privacy": 6,
-    "sources": 9
+    "terms": 5,
+    "privacy": 7,
+    "sources": 10
   },
-  "importante": false,
-  "nota_es": "Fuentes de datos: puntuación por distancia (velocidad, medio fondo y fondo, con los cortes de la AU), lote sin tope, dos puntuaciones por pareja (todos los hijos y sin perdidas), mínimo de 2 pichones para el ranking y resultados que faltan añadidos por soporte.",
-  "nota_en": "Data sources: score by distance (sprint, middle and long distance, with AU cut-offs), field size without a cap, two scores per pair (all offspring and without losses), a minimum of 2 youngsters for the ranking, and missing results added by support."
+  "importante": true,
+  "nota_es": "Ranking de parejas por región (por ahora, EE. UU.): solo cuentan los pichones declarados antes de la temporada de pichones y las adultas declaradas a tiempo de pichones; pichones marcados como perdidos; series de anillas y «palomar completo»; revisión de coherencia.",
+  "nota_en": "Pair ranking by region (for now, the US): only youngsters declared before the young bird season and old birds declared on time as youngsters count; youngsters marked as lost; ring series and \"complete loft\"; consistency review."
 }

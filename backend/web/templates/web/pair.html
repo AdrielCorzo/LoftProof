@@ -2,7 +2,7 @@
 {% block title %}{{ sire.ring_display }} × {{ dam.ring_display }}{% endblock %}
 {% block main %}
 <div class="wrap mid">
-  <p class="small"><a href="{% url 'web:ranking' %}">← {% translate "Ranking de parejas" %}</a></p>
+  <p class="small"><a href="{% url 'web:ranking' %}{% if region %}?region={{ region.code }}{% endif %}">← {% translate "Ranking de parejas" %}</a></p>
   <h1>{% translate "Pareja reproductora" %}</h1>
   <div class="mates" style="margin-top:14px">
     <a href="{% url 'web:pigeon' sire.ring %}"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ sire.ring_display }}</b>{% if sire.name %}<span>{{ sire.name }}</span>{% endif %}<span class="mut small">{{ sire.owner_display }}</span></a>
@@ -10,34 +10,45 @@
     <a href="{% url 'web:pigeon' dam.ring %}"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ dam.ring_display }}</b>{% if dam.name %}<span>{{ dam.name }}</span>{% endif %}<span class="mut small">{{ dam.owner_display }}</span></a>
   </div>
 
+  {% if pair_regions|length > 1 %}
+  <nav class="tabs" aria-label="{% translate 'Región' %}">{% for r in pair_regions %}
+    <a href="?region={{ r.code }}"{% if r.code == region.code %} aria-current="page"{% endif %}>{{ r.name }}</a>{% endfor %}
+  </nav>
+  {% elif region %}<p class="small mut" style="margin:14px 0 0">{% blocktranslate with r=region.name %}Compite en el ranking de {{ r }}.{% endblocktranslate %}</p>{% endif %}
+
   {% if overall %}
     <div class="pig-head" style="margin-top:18px">
       <div style="min-width:220px">
         <div class="score">{{ overall.score|floatformat:2 }}<small> / 100</small></div>
         <div class="meter"><i style="width:{{ overall.score|floatformat:0 }}%"></i></div>
         <p class="small mut" style="margin:0">{% translate "Todos los hijos (con perdidas), todos los años" %}
-          {% include "web/_delta.html" with d=overall.score_delta %}{% if overall.position %} · <b>#{{ overall.position }}</b> {% translate "en el ranking" %}{% endif %}</p>
-        <p style="margin:10px 0 0"><b class="mono">{% if overall.score_returned is not None %}{{ overall.score_returned|floatformat:2 }}{% else %}—{% endif %}</b> <span class="small mut">{% translate "Sin perdidas" %}{% if overall.position_returned %} · <b>#{{ overall.position_returned }}</b> {% translate "en el ranking" %}{% endif %}</span></p>
-        <p class="small mut" style="margin:4px 0 0">{% blocktranslate trimmed with k=overall.children_competed v=overall.children_returned c=overall.competitors r=overall.results %}{{ k }} pichones con resultados ({{ v }} sin perderse) · {{ c }} parientes compitieron · {{ r }} resultados{% endblocktranslate %}</p>
+          {% include "web/_delta.html" with d=overall.score_delta %}</p>
+        <p class="small" style="margin:6px 0 0">{% if overall.complete %}<span class="chip verified">{% translate "Palomar completo" %}</span>{% if overall.position %} <b>#{{ overall.position }}</b> {% translate "en el ranking principal" %}{% endif %}{% endif %}{% if overall.position_open %} · <b>#{{ overall.position_open }}</b> {% translate "en el ranking abierto" %}{% endif %}</p>
+        <p style="margin:10px 0 0"><b class="mono">{% if overall.score_returned is not None %}{{ overall.score_returned|floatformat:2 }}{% else %}—{% endif %}</b> <span class="small mut">{% translate "Sin perdidas" %}{% if overall.position_returned %} · <b>#{{ overall.position_returned }}</b> {% translate "en el ranking abierto" %}{% endif %}</span></p>
+        <p class="small mut" style="margin:4px 0 0">{% blocktranslate trimmed with k=overall.children_competed d=overall.children_declared v=overall.children_returned %}{{ k }} pichones con resultados de {{ d }} declarados a tiempo ({{ v }} sin perderse){% endblocktranslate %} · {% blocktranslate count n=overall.seasons %}{{ n }} temporada{% plural %}{{ n }} temporadas{% endblocktranslate %} · {% blocktranslate trimmed with c=overall.competitors r=overall.results %}{{ c }} parientes cuentan · {{ r }} resultados{% endblocktranslate %}</p>
+        {% if young or old %}<p class="small" style="margin:8px 0 0">{% if young %}{% translate "Pichones" %} <b class="mono">{{ young.score|floatformat:2 }}</b>{% endif %}{% if young and old %} · {% endif %}{% if old %}{% translate "Adultas" %} <b class="mono">{{ old.score|floatformat:2 }}</b>{% endif %}</p>{% endif %}
         {% if overall.manual_adjust %}<p class="small" style="margin:6px 0 0"><span class="chip pend">{% blocktranslate with n=overall.manual_adjust|floatformat:2 %}Ajuste manual: {{ n }}{% endblocktranslate %}</span> <span class="mut">{{ overall.manual_reason }}</span></p>{% endif %}
         {% if overall.ranking_hidden %}<p class="small"><span class="chip bad">{% translate "Fuera del ranking mientras se revisa" %}</span></p>{% endif %}
       </div>
     </div>
-    {% if not overall.position and not overall.ranking_hidden %}<p class="small mut">{% blocktranslate trimmed count n=min_children %}Para entrar en el ranking hace falta al menos {{ n }} pichón de la pareja con resultados.{% plural %}Para entrar en el ranking hacen falta al menos {{ n }} pichones de la pareja con resultados.{% endblocktranslate %}</p>{% endif %}
+    {% if not overall.position_open and not overall.ranking_hidden %}<p class="small mut">{% blocktranslate trimmed count n=min_children %}Para entrar en el ranking hace falta al menos {{ n }} pichón de la pareja declarado a tiempo y con resultados.{% plural %}Para entrar en el ranking hacen falta al menos {{ n }} pichones de la pareja declarados a tiempo y con resultados.{% endblocktranslate %}</p>{% endif %}
+    {% if not overall.complete and overall.position_open %}<p class="small mut">{% blocktranslate trimmed with p=coverage_pct %}Para el ranking principal, el criador tiene que declarar al menos el {{ p }} % de las anillas que compró en los años de estos pichones.{% endblocktranslate %}</p>{% endif %}
+  {% elif region %}
+    <p class="mut" style="margin-top:16px">{% translate "Ningún pariente declarado a tiempo en esta región tiene resultados todavía." %}</p>
   {% else %}
-    <p class="mut" style="margin-top:16px">{% translate "Ningún pariente de esta pareja tiene resultados todavía." %}</p>
+    <p class="mut" style="margin-top:16px">{% translate "Ningún criador declaró esta pareja en una región disponible." %}</p>
   {% endif %}
 
   {% if years %}
     {% if breakdown %}
     <h2>{% translate "De dónde sale la puntuación" %}</h2>
-    <div class="tscroll"><table><thead><tr><th>{% translate "Parentesco con la pareja" %}</th><th style="text-align:right">{% translate "Compitieron" %}</th><th style="text-align:right">{% translate "Rendimiento medio" %}</th><th style="text-align:right">{% translate "Peso" %}</th></tr></thead>
+    <div class="tscroll"><table><thead><tr><th>{% translate "Parentesco con la pareja" %}</th><th style="text-align:right">{% translate "Cuentan" %}</th><th style="text-align:right">{% translate "Rendimiento medio" %}</th><th style="text-align:right">{% translate "Peso" %}</th></tr></thead>
       <tbody>{% for b in breakdown %}<tr><td>{{ b.label }}</td><td class="mono" style="text-align:right">{{ b.n }}</td><td class="mono" style="text-align:right">{{ b.avg|floatformat:1 }}</td><td class="mono" style="text-align:right">{{ b.w|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>
-    <p class="small mut" style="margin-top:8px">{% translate "Rendimiento: 100 = ganar, 50 = mitad de tabla. El peso suma el parentesco, la verificación del vínculo y cuántos resultados tiene cada pariente." %}</p>
+    <p class="small mut" style="margin-top:8px">{% translate "Rendimiento: 100 = ganar, 50 = mitad de tabla. El peso suma el parentesco, la verificación del vínculo y cuántos resultados tiene cada pariente. Solo cuentan las palomas declaradas a tiempo en la región." %}</p>
     {% endif %}
     <h2>{% translate "Por año de las carreras" %}</h2>
     <div class="tscroll"><table><thead><tr><th>{% translate "Año" %}</th><th style="text-align:right">{% translate "Todos los hijos" %}</th><th style="text-align:right">{% translate "Sin perdidas" %}</th><th style="text-align:right">{% translate "Pichones" %}</th><th style="text-align:right">{% translate "Puesto" %}</th></tr></thead>
-      <tbody>{% for y in years %}<tr><td><a href="{% url 'web:ranking' %}?anio={{ y.year }}">{{ y.year }}</a></td><td class="mono" style="text-align:right">{{ y.score|floatformat:2 }}</td><td class="mono" style="text-align:right">{% if y.score_returned is not None %}{{ y.score_returned|floatformat:2 }}{% else %}—{% endif %}</td><td class="mono" style="text-align:right">{{ y.children_competed }}</td><td class="mono" style="text-align:right">{% if y.position %}#{{ y.position }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      <tbody>{% for y in years %}<tr><td><a href="{% url 'web:ranking' %}?region={{ region.code }}&anio={{ y.year }}&lista=abierto">{{ y.year }}</a></td><td class="mono" style="text-align:right">{{ y.score|floatformat:2 }}</td><td class="mono" style="text-align:right">{% if y.score_returned is not None %}{{ y.score_returned|floatformat:2 }}{% else %}—{% endif %}</td><td class="mono" style="text-align:right">{{ y.children_competed }}</td><td class="mono" style="text-align:right">{% if y.position_open %}#{{ y.position_open }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
   {% endif %}
 
   <h2>{% blocktranslate count n=children|length %}{{ n }} hijo registrado{% plural %}{{ n }} hijos registrados{% endblocktranslate %}</h2>

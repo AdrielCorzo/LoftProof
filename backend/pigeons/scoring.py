@@ -91,6 +91,8 @@ class Params:
     middle_from_miles: float = MIDDLE_FROM_MILES
     long_from_miles: float = LONG_FROM_MILES
     ranking_home_size: int = 10
+    complete_coverage: float = 0.90
+    max_young_per_pair: int = 14
 
     @classmethod
     def defaults(cls):
@@ -112,7 +114,8 @@ class Params:
             pair_result_k=c.pair_result_k,
             pair_min_children=c.pair_min_children, pair_k=c.pair_smoothing_k, pair_decay=c.pair_yearly_decay,
             middle_from_miles=c.middle_from_miles, long_from_miles=c.long_from_miles,
-            ranking_home_size=c.ranking_home_size,
+            ranking_home_size=c.ranking_home_size, complete_coverage=c.complete_coverage,
+            max_young_per_pair=c.max_young_per_pair,
         )
 
 

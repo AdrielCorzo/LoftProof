@@ -23,6 +23,11 @@
 | La puntuación familiar | `backend/pigeons/scoring.py`; sus **parámetros se cambian en el panel** (Palomas y pedigríes → Parámetros de la puntuación) |
 | El ranking de parejas (portada y /ranking/) | `backend/web/ranking.py` y `backend/web/templates/web/_ranking_rows.html` |
 | Cómo se puntúa una pareja (tabla de parentesco) | `backend/pigeons/pairs.py`; los pesos se cambian en el panel |
+| Qué palomas cuentan en el ranking de una región (declaradas antes de la temporada de pichones, perdidas marcadas, palomar completo) | `backend/pigeons/pairs.py` (`declared_in`, `compute_pair`) |
+| Regiones y sus fechas (cría, pichones, adultas; cierre = primer día de pichones) | Panel → Palomas y pedigríes → Regiones y temporadas; modelo `Region` en `backend/pigeons/models.py` |
+| Fechas y días que faltan en el panel del criador | `backend/loft/deadlines.py`, `backend/web/templates/web/_deadline.html` y `backend/static/js/countdown.js` |
+| Series de anillas y «palomar completo» | `backend/loft/services.py` (`add_ring_series`, `update_coverage`); el porcentaje se cambia en Parámetros de la puntuación |
+| Revisión de coherencia (pichones declarados después de correr, demasiados pichones, anillas de otro año…) | `backend/loft/coherence.py`; Panel → Revisión → Revisión de coherencia |
 | La lectura de fotos en segundo plano | `backend/core/management/commands/procesar_lecturas.py`, `backend/pedigrees/processing.py`, `backend/loft/processing.py` |
 | El aviso de fuera de servicio | `deploy/fuera-de-servicio.html` y `deploy/mantenimiento.sh` |
 | La nota de cambio de las políticas | `docs/legal/cambio.json` (qué versión, si es importante y qué cambió) |

@@ -30,6 +30,8 @@ CATEGORIES = (
             ("pedigrees.Dispute", "Las resuelven los palomeros; a ti te llegan tras 3 meses o si no hay acuerdo."),
             ("pedigrees.PedigreeUpload", "Cada pedigrí subido: foto, lectura de la IA y tokens gastados."),
             ("loft.OwnershipClaim", "Criadores que piden figurar como dueños de palomas importadas de resultados."),
+            ("loft.CoherenceReview", "Pichones declarados después de correr, demasiados por pareja, anillas de otro "
+                                     "año, pichones en dos parejas y padres que no coinciden."),
         ),
     ),
     Category(
@@ -38,7 +40,9 @@ CATEGORIES = (
         models=(
             ("pigeons.Pigeon", "Anilla, dueño, padres, estado del vínculo y puntuación."),
             ("pigeons.BreedingDeclaration", "«Esta temporada, esta pareja tuvo estos pichones.»"),
-            ("pigeons.PairScore", "Ranking de parejas reproductoras: ajuste manual o sacar una pareja del ranking."),
+            ("pigeons.PairScore", "Ranking de parejas por región: ajuste manual o sacar una pareja del ranking."),
+            ("pigeons.Region", "Regiones del ranking: fechas de cría, de pichones (cierre de declaraciones) y de "
+                               "adultas. Activa una región para que se pueda elegir."),
             ("pigeons.ScoringConfig", "Cómo se calcula la puntuación y el ranking: pesos, carreras, tiempo, ajustes."),
         ),
     ),
@@ -47,7 +51,8 @@ CATEGORIES = (
         description="Lo que cada criador organiza por años: parejas, pichones, palomas y notas privadas.",
         models=(
             ("loft.Season", "Años de cada palomar, con sus parejas."),
-            ("loft.Pair", "Parejas numeradas. Las de palomas propias cuentan como declaración de pichones."),
+            ("loft.Pair", "Parejas numeradas con su región. Las de palomas propias cuentan como declaración de pichones."),
+            ("loft.RingSeries", "Series de anillas que compró cada criador por año (palomar completo)."),
             ("loft.SeasonBird", "Cada paloma en cada año: del palomar, pichón u otra."),
             ("loft.LoftBird", "Todas las palomas que tuvo cada criador y su situación."),
             ("loft.PigeonNote", "Notas privadas de los criadores (vendida, regalada, perdida…). Solo para soporte."),

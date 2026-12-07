@@ -4,9 +4,13 @@
 - LoftBird: «esta paloma es o fue mía». Sirve para buscar todas las palomas que tuvo el criador
   y guarda su situación (en el palomar, vendida, regalada, perdida, muerta).
 - SeasonBird: la paloma en ese año y en qué apartado está (del palomar, pichón u otra).
-- Pair: pareja numerada del año. Si el criador es dueño de los dos, se convierte en una
-  declaración de pichones (pigeons.BreedingDeclaration), que es prueba para verificar filiaciones.
+- Pair: pareja numerada del año, con la región donde vuelan sus pichones (EE. UU., por ahora). Si el
+  criador es dueño de los dos, se convierte en una declaración de pichones (pigeons.BreedingDeclaration),
+  que es prueba para verificar filiaciones. Para el ranking de la región solo cuentan los pichones
+  declarados antes de que empiece allí la temporada de pichones (SeasonBird.declared_at).
   Puede tener una foto de la paloma (privada) que sale en el pedigrí en PDF que descargue esa cuenta.
+- RingSeries: series de anillas que compró el criador ese año. Si declara casi todas (panel), el año
+  tiene «palomar completo» y sus parejas salen en el ranking principal.
 - PigeonNote: notas privadas del criador sobre una de sus palomas, con categoría.
 - RecordUpload: foto de registros del palomar leída con IA, pendiente de revisar.
 - OwnershipClaim: pedido para figurar como dueño de una paloma importada de resultados
@@ -24,6 +28,10 @@ class Season(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="seasons",
                              verbose_name="cuenta")
     year = models.PositiveSmallIntegerField("año")
+    ring_total = models.PositiveIntegerField("anillas compradas", default=0)
+    ring_declared = models.PositiveIntegerField("anillas declaradas como pichones", default=0)
+    ring_coverage = models.FloatField("fracción declarada", null=True, blank=True,
+                                      help_text="Vacío = el criador no dio sus series de anillas.")
     created_at = models.DateTimeField("creado", auto_now_add=True)
 
     class Meta:
@@ -34,6 +42,9 @@ class Season(models.Model):
 
     def __str__(self):
         return f"{self.year} · {self.user.display_name}"
+
+    def is_complete(self, threshold: float) -> bool:
+        return self.ring_coverage is not None and self.ring_coverage >= threshold - 1e-9
 
 
 def bird_photo_path(instance, filename):
@@ -76,6 +87,10 @@ class Pair(models.Model):
                              verbose_name="macho")
     dam = models.ForeignKey("pigeons.Pigeon", on_delete=models.PROTECT, related_name="loft_pairs_as_dam",
                             verbose_name="hembra")
+    region = models.ForeignKey(
+        "pigeons.Region", on_delete=models.PROTECT, null=True, blank=True, related_name="loft_pairs",
+        verbose_name="región donde vuelan sus pichones",
+        help_text="La pareja compite en el ranking de esta región. Sin región no entra en ningún ranking.")
     declaration = models.OneToOneField(
         "pigeons.BreedingDeclaration", on_delete=models.SET_NULL, null=True, blank=True, related_name="loft_pair",
         verbose_name="declaración de pichones",
@@ -109,6 +124,9 @@ class SeasonBird(models.Model):
     category = models.CharField("apartado", max_length=5, choices=Category.choices, default=Category.LOFT)
     pair = models.ForeignKey(Pair, on_delete=models.SET_NULL, null=True, blank=True, related_name="youngsters",
                              verbose_name="hijo de la pareja")
+    declared_at = models.DateTimeField(
+        "declarado como pichón de la pareja", null=True, blank=True, db_index=True,
+        help_text="Cuándo se puso en esta pareja. Para el ranking tiene que ser antes de la temporada de pichones.")
     created_at = models.DateTimeField("añadida", auto_now_add=True)
 
     class Meta:
@@ -120,6 +138,40 @@ class SeasonBird(models.Model):
 
     def __str__(self):
         return f"{self.season.year} · {self.pigeon_id} · {self.category}"
+
+
+class RingSeries(models.Model):
+    """Serie de anillas compradas para un año, por ejemplo «AU 2027 ARPU» de la 1001 a la 1100."""
+
+    MAX_SIZE = 2000
+
+    season = models.ForeignKey(Season, on_delete=models.CASCADE, related_name="ring_series", verbose_name="año")
+    prefix = models.CharField("principio de la anilla", max_length=30,
+                              help_text="Todo menos el número final, como en la anilla: «AU 2027 ARPU».")
+    first = models.PositiveIntegerField("desde el número")
+    last = models.PositiveIntegerField("hasta el número")
+    created_at = models.DateTimeField("añadida", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "serie de anillas"
+        verbose_name_plural = "series de anillas"
+        ordering = ["season", "prefix", "first"]
+
+    def __str__(self):
+        return f"{self.prefix} {self.first}–{self.last}"
+
+    @property
+    def size(self):
+        return self.last - self.first + 1
+
+
+class CoherenceReview(Pair):
+    """Solo para el panel: la página «Revisión de coherencia» (loft/coherence.py)."""
+
+    class Meta:
+        proxy = True
+        verbose_name = "revisión de coherencia"
+        verbose_name_plural = "revisión de coherencia"
 
 
 class PigeonNote(models.Model):

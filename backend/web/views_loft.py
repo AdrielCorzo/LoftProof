@@ -18,14 +18,14 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from core import security
-from loft import quality, services
-from loft.models import LoftBird, Pair, RecordUpload, Season, SeasonBird
+from loft import deadlines, quality, services
+from loft.models import LoftBird, Pair, RecordUpload, RingSeries, Season, SeasonBird
 from loft.services import LoftError
 from pedigrees import images
 from pigeons.models import Pigeon
 
 from .forms_loft import (BirdForm, BirdRowFormSet, NoteForm, PairForm, PairRowFormSet, RecordConfirmForm,
-                         RecordPhotoForm, YearForm, YoungForm)
+                         RecordPhotoForm, RingSeriesForm, YearForm, YoungForm)
 from .views import _blocked_reason, _safe_next, policies_accepted
 
 TABS = ("parejas", "pichones", "todas", "otras")
@@ -84,7 +84,7 @@ def seasons(request):
 
 
 @login_required
-def season_detail(request, year, bird_form=None, pair_form=None, young_forms=None):
+def season_detail(request, year, bird_form=None, pair_form=None, young_forms=None, series_form=None):
     season = _season(request, year)
     tab = request.GET.get("ver") if request.GET.get("ver") in TABS else "parejas"
     years = list(Season.objects.filter(user=request.user).values_list("year", flat=True).order_by("year"))
@@ -104,14 +104,23 @@ def season_detail(request, year, bird_form=None, pair_form=None, young_forms=Non
         },
         "can_write": request.user.can_upload,
         "pending_uploads": season.uploads.filter(status=RecordUpload.Status.READ).order_by("-created_at")[:5],
+        "deadlines": deadlines.for_season(season),
+        "series": list(season.ring_series.all()),
+        "series_form": series_form or RingSeriesForm(),
+        "coverage_pct": round(season.ring_coverage * 100) if season.ring_coverage is not None else None,
+        "complete_pct": round(services.complete_threshold() * 100),
+        "complete": season.is_complete(services.complete_threshold()),
     }
     if tab == "parejas":
-        pairs = (season.pairs.select_related("sire", "dam")
-                 .prefetch_related(Prefetch("youngsters", queryset=SeasonBird.objects.select_related("pigeon")
+        pairs = (season.pairs.select_related("sire", "dam", "region")
+                 .prefetch_related(Prefetch("youngsters", queryset=SeasonBird.objects.select_related("pigeon", "season")
                                             .order_by("pigeon__ring"))))
         context["page"] = Paginator(pairs, 40).get_page(request.GET.get("p"))
         for pair in context["page"].object_list:
             pair.young_form = context["young_forms"].get(pair.pk) or YoungForm(prefix=f"y{pair.pk}")
+            pair.deadline = pair.region.deadline(season.year) if pair.region_id else None
+            for young in pair.youngsters.all():
+                young.late = pair.region is None or deadlines.declared_late(young, pair.region)
     else:
         birds = season.birds.select_related("pigeon", "pair")
         if tab == "pichones":
@@ -126,7 +135,7 @@ def season_detail(request, year, bird_form=None, pair_form=None, young_forms=Non
         for bird in context["page"].object_list:
             bird.loft_status = status.get(bird.pigeon_id, "active")
             bird.loft_status_label = LoftBird.Status(bird.loft_status).label
-    status = 400 if any(f is not None and f.errors for f in (bird_form, pair_form)) or young_forms else 200
+    status = 400 if any(f is not None and f.errors for f in (bird_form, pair_form, series_form)) or young_forms else 200
     return render(request, "web/loft_season.html", context, status=status)
 
 
@@ -161,7 +170,8 @@ def season_add_pair(request, year):
         return season_detail(request, year, pair_form=form)
     data = form.cleaned_data
     try:
-        pair, outcomes = services.add_pair(season, data["number"], data["sire"], data["dam"])
+        pair, outcomes = services.add_pair(season, data["number"], data["sire"], data["dam"],
+                                           region=data.get("region") or None)
     except LoftError as exc:
         form.add_error(None, str(exc))
         return season_detail(request, year, pair_form=form)
@@ -172,6 +182,35 @@ def season_add_pair(request, year):
         messages.info(request, _("Esta pareja queda en tu palomar privado. Cuenta como declaración de pichones "
                                  "cuando las dos palomas figuran a tu nombre."))
     return redirect(f"{reverse('web:season', args=[season.year])}#pareja-{pair.number}")
+
+
+@login_required
+@policies_accepted
+@require_POST
+def season_add_series(request, year):
+    season = _season(request, year)
+    form = RingSeriesForm(request.POST)
+    if not _can_write(request) or not form.is_valid():
+        return season_detail(request, year, series_form=form)
+    data = form.cleaned_data
+    try:
+        series = services.add_ring_series(season, data["prefix"], data["first"], data["last"])
+    except LoftError as exc:
+        form.add_error(None, str(exc))
+        return season_detail(request, year, series_form=form)
+    messages.success(request, _("Serie %(s)s guardada.") % {"s": str(series)})
+    return redirect(f"{reverse('web:season', args=[season.year])}#anillas")
+
+
+@login_required
+@require_POST
+def season_remove_series(request, year, pk):
+    season = _season(request, year)
+    series = get_object_or_404(RingSeries, season=season, pk=pk)
+    if _can_write(request):
+        services.remove_ring_series(series)
+        messages.success(request, _("Serie borrada."))
+    return redirect(f"{reverse('web:season', args=[season.year])}#anillas")
 
 
 @login_required

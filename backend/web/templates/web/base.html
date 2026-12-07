@@ -26,6 +26,7 @@
   <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'css/loftproof.css' %}">
   <script src="{% static 'js/nav.js' %}" defer></script>
+  <script src="{% static 'js/countdown.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body{% if user.is_authenticated %} class="has-tabs"{% endif %}>

@@ -41,10 +41,11 @@
       <h2 id="rank-h" style="margin:0">{% translate "Ranking de parejas reproductoras" %}</h2>
       <a href="{% url 'web:faq' %}#q3" class="small">{% translate "¿Cómo se calcula?" %}</a>
     </div>
-    <p class="mut small" style="margin-top:6px">{% translate "Las mejores parejas por los resultados de toda su familia. Cambia sola con cada resultado nuevo." %}</p>
+    <p class="mut small" style="margin-top:6px">{% if top_region %}{% blocktranslate with r=top_region.name %}{{ r }}: las mejores parejas por los resultados de los pichones y parientes declarados antes de la temporada de vuelos. Cambia sola con cada resultado nuevo.{% endblocktranslate %}{% else %}{% translate "Las mejores parejas por los resultados de los pichones y parientes declarados antes de la temporada de vuelos." %}{% endif %}</p>
     {% if top %}
+      {% if top_open %}<p class="small mut">{% translate "Todavía no hay parejas de palomares completos: te mostramos el ranking abierto." %}</p>{% endif %}
       {% include "web/_ranking_rows.html" with rows=top %}
-      <p style="margin-top:12px"><a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver 100 más" %}</a></p>
+      <p style="margin-top:12px"><a class="btn ghost" href="{% url 'web:ranking' %}{% if top_open %}?lista=abierto{% endif %}">{% translate "Ver 100 más" %}</a></p>
     {% else %}
       <p class="mut">{% translate "El ranking aparecerá cuando lleguen los primeros resultados de carreras." %}</p>
     {% endif %}

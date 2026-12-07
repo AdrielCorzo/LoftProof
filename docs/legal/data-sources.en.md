@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 9 · December 7, 2026
+Version 10 · December 7, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -26,6 +26,8 @@ A result being public does not release us from protecting the personal data it c
 - Rings are shown exactly as they appear in the source, in the pedigree or as the breeder writes them, without abbreviating them. Custom rings that do not follow the country-year-number format are also accepted. Provisional codes that some one loft races give to pigeons without a published ring (letters and digits without a year, such as KW020) are not rings and are not imported. When we import a race again, its results stay exactly as the source publishes them at that moment. To recognize the same pigeon even when each source writes its ring differently, LoftProof also uses an internal key that does not change what is shown.
 - When reading a photo, artificial intelligence copies only what is written and leaves blank anything it cannot read clearly; it never completes rings. If the photo is not clear, we ask for another one. The breeder completes, checks and confirms with a checkbox before saving.
 - A pair made of two pigeons of the same breeder counts as a youngster declaration and is evidence to verify their offspring. If either pigeon is not in their name, the pair stays only in their private loft and proves nothing.
+- Each pair is declared for a region: the area where its youngsters fly, which may differ from the country where the breeder lives (for example, if the youngsters go to a one loft race in another country). We store the date and time each youngster was declared in its pair; if it is moved to another pair, the date of the move counts.
+- Breeders may enter the ring series they bought for each year. They are only used to work out what share of those rings they declared as youngsters ("complete loft").
 - Before a pedigree is saved, the uploader reviews the data and declares that it is true. That declaration is recorded with the date, the Terms version and the fingerprint in the chained ledger.
 
 ## 5. How we verify
@@ -40,11 +42,15 @@ The 0–100 score is calculated with a method published on the platform (“FAQ�
 - Each pigeon has an overall score, with all its races, and one for each distance: sprint, middle distance and long distance. The cut-offs follow the AU (American Racing Pigeon Union): middle distance from 250 miles, long distance from 350 miles, and sprint below 250 miles. The distance is the one the source publishes; races without a published distance only count in the overall score.
 
 ### Breeding pair ranking
-- A pair is a cock and a hen with registered offspring. Its score comes from the results of its whole family: the pair's own offspring count most; then offspring of only one of them, siblings, parents and their own results; and with less weight, grandchildren, nephews and nieces, half-siblings, grandparents, uncles and aunts, and cousins.
+- The ranking is by region. Each region's breeding, young bird season and old bird season dates are published on the platform. For now only the United States is available; other regions will open later.
+- A pair enters the ranking of the region where a breeder declared it. Only pigeons declared as youngsters of their pair (with the same parents recorded in LoftProof) before the first day of that region's young bird season count, and only their races after the declaration. An adult pigeon counts if it was declared on time as a youngster; otherwise it never counts. Anything declared later stays in the breeder's loft but does not add to the ranking.
+- A youngster declared on time that its breeder marks as lost or dead, and that has no results, counts as a lost pigeon in its pair's "all offspring" score.
+- Its score comes from the results of that family: the pair's own offspring count most; then offspring of only one of them, siblings, parents and their own results; and with less weight, grandchildren, nephews and nieces, half-siblings, grandparents, uncles and aunts, and cousins.
 - Each result is valued by the placing and the number of pigeons that competed. A relative with many results weighs more than one with a single result.
 - Each pair has two overall scores: one with all offspring, in which lost pigeons count with a low performance, and one "without losses", which only uses the youngsters and relatives that were not lost in any race (up to the final). The ranking can be sorted by either.
-- To enter the ranking, a pair needs at least 2 youngsters with results (and, in the "without losses" order, at least 2 that were not lost).
-- The ranking can be viewed across all years, where older results weigh slightly less each year, or by year, with only the results of that year's races.
+- To enter the ranking, a pair needs at least 2 youngsters declared on time with results (and, in the "without losses" order, at least 2 that were not lost). Next to the score we show how many youngsters and seasons are behind it.
+- There is a main ranking and an open ranking. The main ranking only includes pairs whose youngsters come from years with a "complete loft": the breeder declared as youngsters at least 90% of the rings they said they bought that year. The open ranking includes every pair with enough data.
+- The ranking can be viewed across all years, where older results weigh slightly less each year, or by year, with only the results of that year's races; and with all races, only as youngsters (their first season in the region) or only as old birds.
 - The exact values are published under “FAQ” and may change; every change is recorded.
 
 ### Manual adjustments
@@ -66,6 +72,8 @@ The team may add or subtract a limited number of points to correct a confirmed d
 If an account accumulates three pedigrees that conflict with verified records, new pedigree uploads are stopped and a review opens. We explain the reason and how to complain, and an admin reviews the case before any final decision.
 
 Artificial intelligence checks that each uploaded photo is a pedigree or a pigeon record. Three photos in a row that are not pause uploads for one hour; if this happens repeatedly, the account goes to admin review. A blurry or dark photo does not count as an infringement.
+
+We automatically check the consistency of what breeders declare: youngsters declared after their first race, pairs with more youngsters than usual in a year, rings from a different year than the loft year, the same youngster declared in two pairs, and parents that do not match the recorded ones. These are signals for a person to review, not automatic decisions.
 
 We limit searches and lookups per account and per connection to prevent bulk data extraction.
 
