@@ -189,7 +189,11 @@ class LanguageTests(TestCase):
         for header in ("en-US,en;q=0.9", "nl-BE,nl;q=0.9"):
             response = self.client.get("/", HTTP_ACCEPT_LANGUAGE=header)
             self.assertRedirects(response, "/en/", fetch_redirect_response=False)
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="pl,es;q=0.5"), "Cómo funciona")
+        # Manda la lengua principal: un navegador en polaco va al inglés aunque acepte también español.
+        self.assertRedirects(self.client.get("/", HTTP_ACCEPT_LANGUAGE="pl,es;q=0.5"), "/en/",
+                             fetch_redirect_response=False)
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es,en;q=0.8"), "Cómo funciona")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="*"), "Cómo funciona")
         # Sin cabecera de idioma y los robots ven siempre el español.
         self.assertContains(self.client.get("/"), "Cómo funciona")
         self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en", HTTP_USER_AGENT="Googlebot/2.1"),
@@ -197,6 +201,34 @@ class LanguageTests(TestCase):
         # Quien elige español no vuelve a ser redirigido.
         self.client.post(reverse("set_language"), {"language": "es", "next": "/"})
         self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US"), "Cómo funciona")
+
+    def test_every_page_follows_the_browser_language(self):
+        self.addCleanup(translation.activate, "es")
+        call_command("cargar_politicas", verbosity=0)
+        for header in ("de-DE,de;q=0.9", "fr", "pt-BR,pt;q=0.9,en;q=0.5"):
+            response = self.client.get("/ranking/?anio=2026", HTTP_ACCEPT_LANGUAGE=header)
+            self.assertRedirects(response, "/en/ranking/?anio=2026", fetch_redirect_response=False)
+        self.assertContains(self.client.get("/ranking/", HTTP_ACCEPT_LANGUAGE="es-AR"), "Ranking")
+        # Lo que ya está en inglés, lo que no es una página y los formularios no se tocan.
+        self.assertEqual(self.client.get("/en/ranking/", HTTP_ACCEPT_LANGUAGE="de").status_code, 200)
+        self.assertEqual(self.client.get("/robots.txt", HTTP_ACCEPT_LANGUAGE="de").status_code, 200)
+        self.assertEqual(self.client.get("/no-existe/", HTTP_ACCEPT_LANGUAGE="de").status_code, 404)
+        self.assertNotEqual(self.client.post("/cuenta/entrar/", {}, HTTP_ACCEPT_LANGUAGE="de").status_code, 302)
+        # Los robots ven la dirección que piden.
+        self.assertEqual(self.client.get("/ranking/", HTTP_ACCEPT_LANGUAGE="de",
+                                         HTTP_USER_AGENT="Mozilla/5.0 (compatible; bingbot/2.0)").status_code, 200)
+        # Quien elige español con el selector se queda en español aunque su navegador esté en otro idioma.
+        self.client.post(reverse("set_language"), {"language": "es", "next": "/ranking/"})
+        self.assertEqual(self.client.get("/ranking/", HTTP_ACCEPT_LANGUAGE="de").status_code, 200)
+
+    def test_language_switch_is_at_the_top_for_visitors(self):
+        self.addCleanup(translation.activate, "es")
+        call_command("cargar_politicas", verbosity=0)
+        html = self.client.get("/").content.decode()
+        header, _, footer = html.partition("</header>")
+        self.assertIn('class="hlang"', header)
+        self.assertIn('name="language" value="en"', header)
+        self.assertNotIn('name="language"', footer.split('<footer', 1)[1])
 
     def test_language_switch_keeps_the_page(self):
         self.addCleanup(translation.activate, "es")
