@@ -2,19 +2,22 @@
 
 - Solo http/https y solo del mismo dominio que la fuente.
 - Nunca a direcciones privadas o internas (protege el servidor de que lo usen para entrar a su propia red).
-- Respeta robots.txt con el nombre de nuestro robot (LoftProofBot).
+- Respeta robots.txt con el nombre de nuestro robot (LoftProofBot), incluidos Crawl-delay y Request-rate.
+- Pausa entre dos visitas a la misma web, también entre el temporizador y un comando lanzado a mano.
 - Tiempo máximo y tamaño máximo de descarga (config/security.py, SCRAPER_*).
 """
 from __future__ import annotations
 
 import ipaddress
 import socket
+import time
 import urllib.request
 import urllib.robotparser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.core.cache import cache
 
 
 class FetchError(Exception):
@@ -26,10 +29,17 @@ class Blocked(FetchError):
 
 
 def _host(url):
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        raise Blocked("La dirección está mal escrita.")
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise Blocked("Solo se admiten direcciones http o https.")
     return parts.hostname.lower()
+
+
+def _agent():
+    return settings.SCRAPER_USER_AGENT.split("/")[0]
 
 
 def same_site(url: str, base_url: str) -> bool:
@@ -59,7 +69,7 @@ class _NoRedirectElsewhere(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _get(url, base_url, limit_bytes):
+def _download(url, base_url, limit_bytes):
     check_public(_host(url))
     opener = urllib.request.build_opener(_NoRedirectElsewhere(base_url))
     request = urllib.request.Request(url, headers={"User-Agent": settings.SCRAPER_USER_AGENT,
@@ -77,23 +87,65 @@ def _get(url, base_url, limit_bytes):
     return body.decode(charset, errors="replace")
 
 
-def robots_allows(url: str, base_url: str) -> bool:
+def _wait_turn(host):
+    """Espera lo que falte desde la última visita a esta web. La hora se guarda en la caché compartida."""
+    asked = cache.get(f"scraper:delay:{host}") or 0
+    delay = min(max(asked, settings.SCRAPER_DELAY_SECONDS), settings.SCRAPER_MAX_DELAY_SECONDS)
+    last = cache.get(f"scraper:last:{host}")
+    if last is not None:
+        wait = last + delay - time.time()
+        if wait > 0:
+            time.sleep(wait)
+    cache.set(f"scraper:last:{host}", time.time(), settings.SCRAPER_MAX_DELAY_SECONDS + 60)
+
+
+def _get(url, base_url, limit_bytes):
+    _wait_turn(_host(url))
+    return _download(url, base_url, limit_bytes)
+
+
+def _robots(url, base_url, fresh=False):
+    """El robots.txt de la web, ya interpretado. Se guarda un rato para no pedirlo antes de cada página."""
     parts = urlsplit(url)
-    robots_url = f"{parts.scheme}://{parts.netloc}/robots.txt"
+    host = _host(url)
+    ttl = settings.SCRAPER_ROBOTS_CACHE_MINUTES * 60
+    text = None if fresh else cache.get(f"scraper:robots:{host}")
+    if text is None:
+        try:
+            text = _get(f"{parts.scheme}://{parts.netloc}/robots.txt", base_url, 512 * 1024)
+        except FetchError as exc:
+            if "404" not in str(exc) and "410" not in str(exc):
+                raise
+            text = ""  # sin robots.txt: no hay restricciones publicadas
+        cache.set(f"scraper:robots:{host}", text, ttl)
     parser = urllib.robotparser.RobotFileParser()
-    try:
-        text = _get(robots_url, base_url, 512 * 1024)
-    except FetchError as exc:
-        if "404" in str(exc) or "410" in str(exc):
-            return True  # sin robots.txt: no hay restricciones publicadas
-        raise
     parser.parse(text.splitlines())
-    return parser.can_fetch(settings.SCRAPER_USER_AGENT.split("/")[0], url)
+    cache.set(f"scraper:delay:{host}", asked_delay(parser), ttl)
+    return parser
+
+
+def asked_delay(parser) -> float:
+    """Segundos entre visitas que pide el robots.txt (Crawl-delay o Request-rate); 0 si no pide nada."""
+    delay = float(parser.crawl_delay(_agent()) or 0)
+    rate = parser.request_rate(_agent())
+    if rate and rate.requests:
+        delay = max(delay, rate.seconds / rate.requests)
+    return delay
+
+
+def robots_allows(url: str, base_url: str) -> bool:
+    """Consulta el robots.txt ahora mismo (sin usar la copia guardada)."""
+    return _robots(url, base_url, fresh=True).can_fetch(_agent(), url)
 
 
 def fetch(url: str, base_url: str) -> str:
     if not same_site(url, base_url):
         raise Blocked("La página no es del dominio de la fuente.")
-    if not robots_allows(url, base_url):
+    parser = _robots(url, base_url)
+    if not parser.can_fetch(_agent(), url):
         raise Blocked("El robots.txt de la web no permite leer esta página.")
+    asked = asked_delay(parser)
+    if asked > settings.SCRAPER_MAX_DELAY_SECONDS:
+        raise Blocked(f"El robots.txt pide esperar {asked:g} s entre visitas; nuestro máximo es "
+                      f"{settings.SCRAPER_MAX_DELAY_SECONDS} s (SCRAPER_MAX_DELAY_SECONDS).")
     return _get(url, base_url, settings.SCRAPER_MAX_MB * 1024 * 1024)
