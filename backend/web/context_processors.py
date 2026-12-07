@@ -5,6 +5,24 @@ from legal.models import PolicyVersion
 from legal.services import pending_for
 
 
+# Qué parte del menú se marca como actual según la página (nombre de la ruta en web/urls.py).
+NAV_SECTIONS = {
+    "loft": {"dashboard", "seasons", "season", "season_add_bird", "season_add_pair", "pair_add_young", "pair_remove",
+             "season_remove_bird", "record_upload", "record_review", "record_wait", "record_photo", "record_discard"},
+    "search": {"search", "pigeon", "pedigree"},
+    "upload": {"upload_start", "upload_wait", "upload_review", "upload_result", "upload_photo"},
+    "ranking": {"ranking", "pair"},
+    "notifications": {"notifications"},
+    "credits": {"credits", "credits_buy", "credits_return"},
+}
+
+
+def nav_active(request):
+    match = getattr(request, "resolver_match", None)
+    name = match.url_name if match is not None else None
+    return next((section for section, names in NAV_SECTIONS.items() if name in names), "")
+
+
 def site(request):
     pending, unread = [], 0
     user = getattr(request, "user", None)
@@ -13,6 +31,7 @@ def site(request):
         if not user.is_staff:
             pending = pending_for(user)
     return {
+        "nav_active": nav_active(request),
         "CONTACT_EMAIL": settings.CONTACT_EMAIL,
         "POLICY_KINDS": PolicyVersion.Kind.choices,
         "unread_notifications": unread,

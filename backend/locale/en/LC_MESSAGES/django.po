@@ -3370,3 +3370,15 @@ msgid ""
 msgstr ""
 "It appears on page 1 of the pedigree. It is saved privately in your account, "
 "without location data. Uploading another one replaces the previous one."
+
+msgid "Mi palomar"
+msgstr "My loft"
+
+msgid "Subir"
+msgstr "Upload"
+
+msgid "Cuenta"
+msgstr "Account"
+
+msgid "Idioma"
+msgstr "Language"

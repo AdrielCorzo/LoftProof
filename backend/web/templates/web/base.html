@@ -3,36 +3,61 @@
 <html lang="{{ LANG }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>{% block title %}LoftProof{% endblock %} · LoftProof</title>
   <link rel="stylesheet" href="{% static 'css/loftproof.css' %}">
+  <script src="{% static 'js/nav.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% if user.is_authenticated %} class="has-tabs"{% endif %}>
 <a class="skip" href="#main">{% translate "Saltar al contenido" %}</a>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-loft" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5h4v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.7-4.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M7 20v-7M12 20V4M17 20v-10"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9ZM13.7 20.5a2 2 0 0 1-3.4 0"/></symbol>
+</svg>
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="{% url 'web:home' %}">LoftProof <small>Prove your pedigree</small></a>
-    <nav class="nav" aria-label="{% translate 'Principal' %}">
-      {% if user.is_authenticated %}
-        <a href="{% url 'web:search' %}">{% translate "Buscar" %}</a>
-        <a href="{% url 'web:upload_start' %}">{% translate "Subir pedigrí" %}</a>
-        <a href="{% url 'web:notifications' %}">{% translate "Avisos" %}{% if unread_notifications %} <b class="badge">{{ unread_notifications }}</b>{% endif %}</a>
-        <a href="{% url 'web:credits' %}" title="{% translate 'Mis créditos' %}">{% translate "Créditos" %} <b class="credits-n">{{ user.credits }}</b></a>
-        <a href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
-        <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>
-      {% else %}
-        <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a>
-        <a href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
-        <a href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
-      {% endif %}
-      <form class="lang" method="post" action="{% url 'set_language' %}" aria-label="Idioma / Language">
-        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button name="language" value="es" aria-pressed="{% if LANG == 'es' %}true{% else %}false{% endif %}">ES</button>
-        <button name="language" value="en" aria-pressed="{% if LANG == 'en' %}true{% else %}false{% endif %}">EN</button>
-      </form>
-    </nav>
+    {% if user.is_authenticated %}
+      {# Orden por prioridad: lo que el criador hace cada día, luego avisos y créditos, y al final la cuenta. #}
+      <nav class="nav" aria-label="{% translate 'Principal' %}">
+        <a href="{% url 'web:dashboard' %}"{% if nav_active == 'loft' %} aria-current="page"{% endif %}>{% translate "Mi palomar" %}</a>
+        <a href="{% url 'web:search' %}"{% if nav_active == 'search' %} aria-current="page"{% endif %}>{% translate "Buscar" %}</a>
+        <a href="{% url 'web:ranking' %}"{% if nav_active == 'ranking' %} aria-current="page"{% endif %}>{% translate "Ranking" %}</a>
+      </nav>
+      <div class="tools">
+        <a class="btn cta" href="{% url 'web:upload_start' %}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>{% translate "Subir pedigrí" %}</a>
+        <a class="bell" href="{% url 'web:notifications' %}"{% if nav_active == 'notifications' %} aria-current="page"{% endif %}>
+          <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="sr-only">{% translate "Avisos" %}</span>
+          {% if unread_notifications %}<b class="badge">{{ unread_notifications }}</b>{% endif %}
+        </a>
+        <a class="credits" href="{% url 'web:credits' %}" title="{% translate 'Mis créditos' %}"{% if nav_active == 'credits' %} aria-current="page"{% endif %}>{% translate "Créditos" %} <b class="credits-n">{{ user.credits }}</b></a>
+        <details class="acct">
+          <summary aria-label="{% translate 'Cuenta' %}: {{ user.display_name }}"><span aria-hidden="true">{{ user.display_name|slice:":1"|upper }}</span></summary>
+          <div class="menu">
+            <p class="who"><b>{{ user.display_name }}</b>{% if user.loft_name or user.name %}<span class="mut small">{{ user.email }}</span>{% endif %}</p>
+            <a href="{% url 'web:credits' %}">{% translate "Mis créditos" %} <b class="credits-n">{{ user.credits }}</b></a>
+            <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
+            <div class="langrow"><span>{% translate "Idioma" %}</span>{% include "web/_lang.html" %}</div>
+            <form class="out" method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>
+          </div>
+        </details>
+      </div>
+    {% else %}
+      <nav class="nav" aria-label="{% translate 'Principal' %}">
+        <a href="{% url 'web:ranking' %}"{% if nav_active == 'ranking' %} aria-current="page"{% endif %}>{% translate "Ranking" %}</a>
+        <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
+      </nav>
+      <div class="tools">
+        <div class="hlang">{% include "web/_lang.html" %}</div>
+        <a class="entrar" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
+        <a class="btn cta show" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
+      </div>
+    {% endif %}
   </div>
 </header>
 {% if pending_policies %}
@@ -67,8 +92,19 @@
       <a href="{% url 'web:verify_form' %}">{% translate "Comprobar un pedigrí" %}</a>
       <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>
     </nav>
+    {% if not user.is_authenticated %}<div class="flang">{% include "web/_lang.html" %}</div>{% endif %}
     <p>© 2026 LoftProof</p>
   </div>
 </footer>
+{% if user.is_authenticated %}
+{# Móvil: lo más usado queda al alcance del pulgar. En pantallas grandes esta barra no se muestra. #}
+<nav class="tabbar" aria-label="{% translate 'Principal' %}">
+  <a href="{% url 'web:dashboard' %}"{% if nav_active == 'loft' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-loft"/></svg><span>{% translate "Mi palomar" %}</span></a>
+  <a href="{% url 'web:search' %}"{% if nav_active == 'search' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>{% translate "Buscar" %}</span></a>
+  <a class="go" href="{% url 'web:upload_start' %}"{% if nav_active == 'upload' %} aria-current="page"{% endif %}><span class="fab"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span><span>{% translate "Subir" %}</span></a>
+  <a href="{% url 'web:ranking' %}"{% if nav_active == 'ranking' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span>{% translate "Ranking" %}</span></a>
+  <a href="{% url 'web:notifications' %}"{% if nav_active == 'notifications' %} aria-current="page"{% endif %}><span class="tabico"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>{% if unread_notifications %}<b class="badge">{{ unread_notifications }}</b>{% endif %}</span><span>{% translate "Avisos" %}</span></a>
+</nav>
+{% endif %}
 </body>
 </html>
