@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 4 · December 7, 2026
+Version 5 · December 7, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
@@ -9,6 +9,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Account data: name, loft name, email, country, main use and encrypted password.
 - Your content: pigeons, rings, pedigrees, photos, declarations and dispute messages.
 - Your loft by year: the years you create, your numbered pairs and their youngsters, which section each pigeon is in, its status (in the loft, sold, given away, lost or dead) and photos of your records.
+- Your pigeon's photo (optional): when you download the pedigree of a pigeon in your loft you can upload a photo so it appears on page 1 of the PDF. Before saving it we reduce it and strip its metadata (such as location). We keep it privately in your account: only you and the LoftProof team can see it; it is not published and does not appear on the pigeon's page or when the pedigree code is checked, only in the PDF you download. If you upload another photo of that pigeon, it replaces the previous one. Of the PDF we only keep the photo's fingerprint, not the photo. Upload only photos you are free to share.
 - Your private notes about your pigeons (for example, who you sold a pigeon to). Avoid writing unnecessary personal data about other people in them.
 - Invitations: your invitation code and, if you created your account with another fancier's code, which account invited you. We tell the person who invited you the name of your loft.
 - Credits and payments: your balance and each movement (purchases, adjustments, invitations, lookups and downloads), the pigeons you unlock and until when, and the pedigrees you download with their code and a copy of the printed data. If you pay by card we keep the quantity, amount, date, status and the Stripe payment identifier. Card details are processed by Stripe: we do not see or store them.

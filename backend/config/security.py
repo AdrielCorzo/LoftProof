@@ -26,6 +26,7 @@ SIGNUP_INVITE_CODE = env("SIGNUP_INVITE_CODE", "")
 AI_READS_PER_USER_PER_DAY = env_int("AI_READS_PER_USER_PER_DAY", 10)  # frena el gasto de IA
 PEDIGREE_MAX_UPLOAD_MB = env_int("PEDIGREE_MAX_UPLOAD_MB", 12)
 PEDIGREE_IMAGE_MAX_SIDE = 1568                                        # la foto se reduce y pierde sus metadatos (GPS)
+PIGEON_PHOTO_MAX_SIDE = env_int("PIGEON_PHOTO_MAX_SIDE", 900)         # foto de la paloma para el PDF: más pequeña, sin GPS
 BAD_IMAGES_LIMIT = env_int("BAD_IMAGES_LIMIT", 3)                     # fotos que no son pedigríes, en 24 h
 BAD_IMAGES_BLOCK_MINUTES = env_int("BAD_IMAGES_BLOCK_MINUTES", 60)    # …bloquean las subidas este tiempo
 UPLOAD_BLOCKS_BEFORE_REVIEW = env_int("UPLOAD_BLOCKS_BEFORE_REVIEW", 3)  # con tantos bloqueos, la cuenta pasa a revisión

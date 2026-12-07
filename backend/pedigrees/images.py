@@ -2,9 +2,12 @@
 
 - Acepta JPEG, PNG y WebP.
 - Gira la imagen según la orientación de la cámara.
-- La reduce a 1.568 px de lado mayor: más grande no lee mejor y gasta más tokens.
+- La reduce a 1.568 px de lado mayor: más grande no lee mejor y gasta más tokens
+  (la foto de una paloma para el PDF usa un lado menor: PIGEON_PHOTO_MAX_SIDE).
 - Quita todos los metadatos (EXIF, ubicación GPS del palomar, modelo del teléfono).
 """
+from __future__ import annotations
+
 from io import BytesIO
 
 from django.conf import settings
@@ -19,7 +22,8 @@ class ImageError(ValueError):
     pass
 
 
-def prepare(file_obj) -> bytes:
+def prepare(file_obj, max_side: int | None = None) -> bytes:
+    max_side = max_side or settings.PEDIGREE_IMAGE_MAX_SIDE
     max_bytes = settings.PEDIGREE_MAX_UPLOAD_MB * 1024 * 1024
     if getattr(file_obj, "size", 0) > max_bytes:
         raise ImageError(_("La foto pesa más de %(mb)s MB.") % {"mb": settings.PEDIGREE_MAX_UPLOAD_MB})
@@ -35,7 +39,7 @@ def prepare(file_obj) -> bytes:
     with Image.open(file_obj) as img:
         img = ImageOps.exif_transpose(img)
         img = img.convert("RGB")
-        img.thumbnail((settings.PEDIGREE_IMAGE_MAX_SIDE, settings.PEDIGREE_IMAGE_MAX_SIDE))
+        img.thumbnail((max_side, max_side))
         out = BytesIO()
         img.save(out, format="JPEG", quality=85, optimize=True)  # sin exif=…: se guarda sin metadatos
     return out.getvalue()

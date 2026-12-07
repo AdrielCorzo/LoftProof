@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -20,6 +20,10 @@ from credits import payments, services
 from credits import pedigree as pedigree_pdf
 from credits.models import CreditTransaction, PedigreeDownload, PigeonAccess, Purchase
 from legal.services import pending_for
+from loft import services as loft_services
+from loft.models import LoftBird
+from pedigrees.images import ImageError
+from pedigrees.images import prepare as prepare_image
 from pigeons.models import Pigeon
 
 from .views import _safe_next, _throttled
@@ -86,6 +90,8 @@ def pedigree_view(request, ring):
         "columns": columns,
         "notes": pedigree_pdf.status_notes(),
         "panel": {"pigeon": pigeon, "has_info": True,
+                  "record": (LoftBird.objects.filter(user=request.user, pigeon=pigeon).first()
+                             if request.user.is_authenticated else None),
                   "pedigree_price": services.pedigree_price(request.user, pigeon),
                   "redownload_until": services.free_redownload_until(request.user, pigeon)},
     })
@@ -110,20 +116,57 @@ def pedigree_download(request, ring):
             "n": price, "b": services.balance(request.user)} + " " + _("Compra créditos para seguir."))
         return redirect(f"{reverse('web:credits')}?next={back}")
 
-    data = pedigree_pdf.snapshot(pigeon)
+    # Foto opcional de la paloma: solo si está en el palomar de quien descarga.
+    record = LoftBird.objects.filter(user=request.user, pigeon=pigeon).first()
+    photo, new_photo = None, False
+    if record:
+        upload = request.FILES.get("photo")
+        if upload:
+            try:
+                photo, new_photo = prepare_image(upload, settings.PIGEON_PHOTO_MAX_SIDE), True
+            except ImageError as exc:
+                messages.error(request, str(exc))
+                return redirect(back)  # nada se cobra ni se guarda
+        elif request.POST.get("use_saved_photo") and record.photo:
+            try:
+                with record.photo.open("rb") as handle:
+                    photo = handle.read()
+            except OSError:
+                photo = None
+
+    data = pedigree_pdf.snapshot(pigeon, photo)
     language = (get_language() or "es")[:2]
     download = PedigreeDownload(user=request.user, pigeon=pigeon, language=language, snapshot=data,
                                 fingerprint=pedigree_pdf.fingerprint(data))
     verify_url = request.build_absolute_uri(reverse("web:verify_pedigree", args=[download.code]))
-    pdf = pedigree_pdf.render(data, download.code, verify_url, language)  # si falla, no se cobra nada
+    pdf = pedigree_pdf.render(data, download.code, verify_url, language, photo)  # si falla, no se cobra nada
     try:
         services.charge_pedigree(request.user, pigeon, download)
     except services.NotEnoughCredits as exc:
         messages.warning(request, str(exc) + " " + _("Compra créditos para seguir."))
         return redirect(f"{reverse('web:credits')}?next={back}")
+    if new_photo:  # se guarda para la próxima descarga, solo tras cobrar y generar bien el PDF
+        loft_services.save_bird_photo(record, photo)
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="pedigri-{pigeon.ring}-{download.code}.pdf"'
     response["Cache-Control"] = "no-store"
+    return response
+
+
+@login_required
+def pigeon_photo(request, ring):
+    """La foto guardada de una paloma: solo la ve la cuenta que la subió."""
+    pigeon = _pigeon(ring)
+    record = LoftBird.objects.filter(user=request.user, pigeon=pigeon).first()
+    if not record or not record.photo:
+        raise Http404
+    try:
+        handle = record.photo.open("rb")
+    except OSError:
+        raise Http404
+    response = FileResponse(handle, content_type="image/jpeg")
+    response["Cache-Control"] = "private, no-cache"
+    response["X-Robots-Tag"] = "noindex"
     return response
 
 

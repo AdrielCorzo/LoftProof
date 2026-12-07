@@ -1,7 +1,18 @@
 {% load i18n %}{# Botón para descargar el pedigrí en PDF. Necesita: panel #}
 {% if user.is_authenticated and panel.has_info %}
-<form method="post" action="{% url 'web:pedigree_pdf' panel.pigeon.ring %}" class="pdf-form">
+<form method="post" action="{% url 'web:pedigree_pdf' panel.pigeon.ring %}" class="pdf-form" enctype="multipart/form-data">
   {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if panel.record %}
+  <div class="photo-opt">
+    <label class="field"><span>{% translate "Foto de la paloma (opcional)" %}</span>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+    {% if panel.record.photo %}
+    <label class="check"><input type="checkbox" name="use_saved_photo" value="1" checked>
+      <span>{% translate "Incluir mi foto guardada" %}<br><img class="photo-thumb" src="{% url 'web:pigeon_photo' panel.pigeon.ring %}" alt="{% translate 'Tu foto guardada de esta paloma' %}" width="96" loading="lazy"></span></label>
+    {% endif %}
+    <p class="small mut">{% translate "Sale en la 1.ª página del pedigrí. Se guarda privada en tu cuenta, sin ubicación. Si subes otra, reemplaza a la anterior." %}</p>
+  </div>
+  {% endif %}
   <button class="btn ghost" type="submit">
     {% if panel.pedigree_price %}{% blocktranslate count n=panel.pedigree_price %}Descargar pedigrí (PDF) · {{ n }} crédito{% plural %}Descargar pedigrí (PDF) · {{ n }} créditos{% endblocktranslate %}
     {% else %}{% translate "Descargar pedigrí (PDF) · gratis" %}{% endif %}

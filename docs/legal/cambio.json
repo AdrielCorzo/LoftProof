@@ -1,10 +1,10 @@
 {
   "versiones": {
     "terms": 4,
-    "privacy": 4,
+    "privacy": 5,
     "sources": 6
   },
   "importante": false,
-  "nota_es": "El registro está abierto y el código de invitación es opcional. Cada cuenta tiene su código: si alguien se registra con el tuyo, te regalamos 3 créditos. Guardamos qué cuenta invitó a cada una.",
-  "nota_en": "Sign-up is open and the invitation code is optional. Every account has its own code: if someone signs up with yours, we give you 3 credits. We keep which account invited each one."
+  "nota_es": "Al descargar el pedigrí de una paloma de tu palomar puedes subir una foto de la paloma para que salga en el PDF. Se guarda privada en tu cuenta, sin ubicación, y solo la ves tú.",
+  "nota_en": "When you download the pedigree of a pigeon in your loft you can upload a photo of the pigeon so it appears in the PDF. It is kept privately in your account, without location data, and only you can see it."
 }

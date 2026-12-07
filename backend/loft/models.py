@@ -6,6 +6,7 @@
 - SeasonBird: la paloma en ese año y en qué apartado está (del palomar, pichón u otra).
 - Pair: pareja numerada del año. Si el criador es dueño de los dos, se convierte en una
   declaración de pichones (pigeons.BreedingDeclaration), que es prueba para verificar filiaciones.
+  Puede tener una foto de la paloma (privada) que sale en el pedigrí en PDF que descargue esa cuenta.
 - PigeonNote: notas privadas del criador sobre una de sus palomas, con categoría.
 - RecordUpload: foto de registros del palomar leída con IA, pendiente de revisar.
 - OwnershipClaim: pedido para figurar como dueño de una paloma importada de resultados
@@ -35,6 +36,10 @@ class Season(models.Model):
         return f"{self.year} · {self.user.display_name}"
 
 
+def bird_photo_path(instance, filename):
+    return f"loft-birds/{timezone.now():%Y/%m}/{uuid.uuid4()}.jpg"
+
+
 class LoftBird(models.Model):
     class Status(models.TextChoices):
         ACTIVE = "active", _("En el palomar")
@@ -49,6 +54,8 @@ class LoftBird(models.Model):
                                verbose_name="paloma")
     status = models.CharField("situación", max_length=8, choices=Status.choices, default=Status.ACTIVE)
     status_at = models.DateField("desde", null=True, blank=True)
+    photo = models.FileField("foto de la paloma (reducida y sin metadatos)", upload_to=bird_photo_path, blank=True,
+                             help_text="Privada: solo sale en el PDF que descargue esa cuenta.")
     created_at = models.DateTimeField("añadida", auto_now_add=True)
 
     class Meta:
