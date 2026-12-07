@@ -252,3 +252,10 @@ details.del summary{color:var(--mut);font-weight:600;font-size:14px}
 .pdf-form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}
 .pdf-form .small{flex:1 1 220px}
 .nav .credits-n{font-variant-numeric:tabular-nums;color:var(--teal)}
+/* Pedigrí en pantalla: 4 generaciones; en el móvil se desliza en horizontal */
+.ped{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:10px;min-width:840px}
+.ped .col{display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.ped .pn{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);display:grid;gap:2px}
+.ped .pn.empty{background:var(--card)}
+.ped .pn-top{display:flex;justify-content:space-between;gap:6px}
+.ped .chip{font-size:11px;justify-self:start}

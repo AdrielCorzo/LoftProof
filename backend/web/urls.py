@@ -40,6 +40,7 @@ urlpatterns = [
     path("caso/<int:pk>/", views.case_detail, name="case"),
     path("paloma/<str:ring>/", views.pigeon_detail, name="pigeon"),
     path("paloma/<str:ring>/desbloquear/", views_credits.pigeon_unlock, name="pigeon_unlock"),
+    path("paloma/<str:ring>/pedigri/", views_credits.pedigree_view, name="pedigree"),
     path("paloma/<str:ring>/pedigri.pdf", views_credits.pedigree_download, name="pedigree_pdf"),
     path("paloma/<str:ring>/nota/", views_loft.pigeon_note, name="pigeon_note"),
     path("paloma/<str:ring>/editar/", views_loft.pigeon_edit, name="pigeon_edit"),

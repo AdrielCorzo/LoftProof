@@ -54,6 +54,7 @@
     {% plural %}
       {{ n }} palomas han sido tuyas. Búscalas para ver todo sobre ellas y añadirles notas.
     {% endblocktranslate %}</p>
+    <p class="small mut">{% blocktranslate trimmed count n=user.credits %}Tus palomas y las de tu palomar se ven completas y con su pedigrí de 4 generaciones, gratis. Para las de otros criadores tienes {{ n }} crédito.{% plural %}Tus palomas y las de tu palomar se ven completas y con su pedigrí de 4 generaciones, gratis. Para las de otros criadores tienes {{ n }} créditos.{% endblocktranslate %} <a href="{% url 'web:credits' %}">{% translate "Mis créditos" %}</a></p>
     {% include "web/_search_form.html" with compact=True %}
     {% if recent %}
       <p class="gen">{% translate "Añadidas hace poco" %}</p>

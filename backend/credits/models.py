@@ -19,6 +19,7 @@ class CreditTransaction(models.Model):
         LOOKUP = "lookup", "Ver toda la información de una paloma"
         PEDIGREE = "pedigree", "Descargar pedigrí"
         REFUND = "refund", "Devolución"
+        BONUS = "bonus", "Créditos de bienvenida"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="credit_transactions",
                              verbose_name="cuenta")

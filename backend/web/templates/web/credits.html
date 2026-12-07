@@ -8,7 +8,8 @@
     <p class="small mut" style="margin:6px 0 0">{% blocktranslate trimmed with l=lookup_price d=lookup_days p=pedigree_price r=redownload_days %}
       1 crédito = 1 dólar. Ver toda la información de una paloma: {{ l }} crédito (queda desbloqueada {{ d }} días).
       Descargar su pedigrí en PDF: {{ p }} créditos (volver a bajarlo es gratis durante {{ r }} días).
-      Subir tus palomas, buscar y el ranking son gratis. Tus palomas y las de tu palomar se ven completas sin pagar.{% endblocktranslate %}</p>
+      Subir tus palomas, buscar y el ranking son gratis. Tus palomas y las de tu palomar se ven completas sin pagar.{% endblocktranslate %}
+      {% blocktranslate with n=welcome %}Al crear tu cuenta te regalamos {{ n }} créditos para probar. Si una paloma no tiene más información que la ficha básica, te lo decimos y no se cobra.{% endblocktranslate %}</p>
     {% if next %}<p style="margin:10px 0 0"><a href="{{ next }}">{% translate "Volver a la paloma" %}</a></p>{% endif %}
   </div>
 
@@ -48,8 +49,8 @@
   <div class="tscroll"><table><thead><tr><th>{% translate "Fecha" %}</th><th>{% translate "Concepto" %}</th><th style="text-align:right">{% translate "Créditos" %}</th><th style="text-align:right">{% translate "Saldo" %}</th></tr></thead>
     <tbody>{% for m in page.object_list %}<tr>
       <td class="mono">{{ m.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
-      <td>{% if m.kind == "purchase" %}{% translate "Compra" %}{% elif m.kind == "admin" %}{% translate "Ajuste de LoftProof" %}{% elif m.kind == "lookup" %}{% translate "Ver toda la información" %}{% elif m.kind == "pedigree" %}{% translate "Pedigrí en PDF" %}{% else %}{% translate "Devolución" %}{% endif %}
-        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring }}</a>{% elif m.note and m.kind != "lookup" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
+      <td>{% if m.kind == "purchase" %}{% translate "Compra" %}{% elif m.kind == "admin" %}{% translate "Ajuste de LoftProof" %}{% elif m.kind == "lookup" %}{% translate "Ver toda la información" %}{% elif m.kind == "pedigree" %}{% translate "Pedigrí en PDF" %}{% elif m.kind == "bonus" %}{% translate "Créditos de bienvenida" %}{% else %}{% translate "Devolución" %}{% endif %}
+        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring }}</a>{% elif m.note and m.kind == "admin" or m.note and m.kind == "purchase" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
       <td class="mono" style="text-align:right">{% if m.amount > 0 %}+{% endif %}{{ m.amount }}</td>
       <td class="mono" style="text-align:right">{{ m.balance_after }}</td></tr>{% endfor %}</tbody></table></div>
   {% if page.has_other_pages %}<p class="pager">{% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">{% translate "Anteriores" %}</a>{% endif %}

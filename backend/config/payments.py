@@ -4,6 +4,7 @@ from .env import env, env_int, env_list  # noqa: F401
 CREDIT_PRICE_CENTS = env_int("CREDIT_PRICE_CENTS", 100)               # 1 crédito = 1 dólar
 CREDITS_LOOKUP = env_int("CREDITS_LOOKUP", 1)                         # ver toda la información de una paloma
 CREDITS_PEDIGREE = env_int("CREDITS_PEDIGREE", 3)                     # descargar su pedigrí en PDF
+CREDITS_WELCOME = env_int("CREDITS_WELCOME", 5)                       # regalo al crear (activar) la cuenta
 LOOKUP_ACCESS_DAYS = env_int("LOOKUP_ACCESS_DAYS", 30)                # la paloma queda desbloqueada este tiempo
 PEDIGREE_REDOWNLOAD_DAYS = env_int("PEDIGREE_REDOWNLOAD_DAYS", 7)     # volver a bajar el mismo pedigrí, gratis
 CREDIT_PACKS = [int(n) for n in env_list("CREDIT_PACKS", "5,10,25,50")]

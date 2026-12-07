@@ -28,6 +28,7 @@
   {% if is_owner %}<div style="margin-top:8px">{% include "web/_edit_pigeon.html" %}</div>{% endif %}
   {% else %}
   <h2>{% translate "Árbol" %}</h2>
+  <p class="small"><a href="{% url 'web:pedigree' pigeon.ring %}">{% translate "Ver el pedigrí de 4 generaciones" %}</a></p>
   <div class="tree">
     <div class="lvl">{% for p in parents %}{% include "web/_node.html" with node=p role=forloop.counter0 gen=1 %}{% endfor %}</div>
     <div class="lvl">{% for p in grand %}{% include "web/_node.html" with node=p role=forloop.counter0 gen=2 %}{% endfor %}</div>

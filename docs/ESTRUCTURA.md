@@ -42,7 +42,8 @@
 | Las cabeceras de seguridad del navegador | `backend/web/middleware.py` (valores en `backend/config/security.py`) |
 | Exportar el palomar a CSV | `backend/web/views_loft.py` (season_export, loft_export) |
 | Los créditos (saldo, cobrar, desbloquear, precios del pedigrí) | `backend/credits/services.py`; precios en `backend/config/payments.py` |
-| El pedigrí en PDF (datos y diseño) | `backend/credits/pedigree.py` |
+| El pedigrí en PDF (datos y diseño) y la explicación de cada estado | `backend/credits/pedigree.py` |
+| El pedigrí de 4 generaciones en pantalla (/paloma/ANILLA/pedigri/) | `backend/web/views_credits.py` (pedigree_view) y `backend/web/templates/web/pedigree.html` |
 | La compra con Stripe y su aviso (webhook) | `backend/credits/payments.py` |
 | Sus páginas (desbloquear, descargar, Mis créditos, /verificar/) | `backend/web/views_credits.py` y `backend/web/templates/web/credits.html`, `_unlock.html`, `_pedigree_button.html`, `verify_pedigree.html` |
 | Agregar o quitar créditos a una cuenta | Panel → Cuentas → busca la cuenta → «Agregar o quitar» (`backend/accounts/admin.py`) |
