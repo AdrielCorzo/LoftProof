@@ -29,7 +29,7 @@ You keep ownership of your content. You grant us a worldwide, non-exclusive, roy
 ## 6. Public race information
 - Race results are added only by LoftProof: breeders cannot upload or modify them.
 - If a pigeon in the results is not registered, we create it as “unclaimed”, with the loft named in the source. You can claim it by adding it to your loft or uploading its pedigree: it moves to your name if the loft in the results matches your account's; if it does not match, an administrator reviews the request and may ask you for evidence. Claiming a pigeon that is not yours is a prohibited use.
-- Race and derby results come from public sources whose site allows importing them, from agreements with organizers, or from data the organizers upload themselves. The details are in the Data Sources and Verification Policy.
+- Race and one loft race results come from public sources whose site allows importing them, from agreements with organizers, or from data the organizers upload themselves. The details are in the Data Sources and Verification Policy.
 - We show that information as its source publishes it and do not guarantee that it is accurate or complete. If you spot an error, or you own a source and want us to remove data, write to us.
 
 ## 7. Verification, disputes and decisions

@@ -6,5 +6,5 @@
   },
   "importante": false,
   "nota_es": "Fuentes de datos: los códigos provisionales de los derbies (como KW020, sin año) no se importan, y al volver a importar una carrera sus resultados quedan como los publica la fuente.",
-  "nota_en": "Data sources: provisional derby codes (such as KW020, without a year) are not imported, and when a race is imported again its results stay as the source publishes them."
+  "nota_en": "Data sources: provisional one loft race codes (such as KW020, without a year) are not imported, and when a race is imported again its results stay as the source publishes them."
 }
