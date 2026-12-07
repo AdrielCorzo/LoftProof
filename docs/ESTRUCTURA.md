@@ -24,6 +24,8 @@
 | El ranking de parejas (portada y /ranking/) | `backend/web/ranking.py` y `backend/web/templates/web/_ranking_rows.html` |
 | Cómo se puntúa una pareja (tabla de parentesco) | `backend/pigeons/pairs.py`; los pesos se cambian en el panel |
 | Qué palomas cuentan en el ranking de una región (declaradas antes de la temporada de pichones, perdidas marcadas, palomar completo) | `backend/pigeons/pairs.py` (`declared_in`, `compute_pair`) |
+| La página «Emparejar» (/emparejar/): consanguinidad de una pareja, antepasados comunes, perfil, historial y candidatas del palomar | `backend/web/views_pairing.py`, `backend/web/pairing.py` y `backend/web/templates/web/pairing.html` |
+| Cómo se calcula la consanguinidad (coeficiente de Wright), los tramos (baja, moderada, alta, muy alta) y el reparto por antepasado | `backend/pigeons/kinship.py`; generaciones y límites en `backend/config/security.py` (`PAIRING_…`) |
 | Regiones y sus fechas (cría, pichones, adultas; cierre = primer día de pichones) | Panel → Palomas y pedigríes → Regiones y temporadas; modelo `Region` en `backend/pigeons/models.py` |
 | Fechas y días que faltan en el panel del criador | `backend/loft/deadlines.py`, `backend/web/templates/web/_deadline.html` y `backend/static/js/countdown.js` |
 | Series de anillas y «palomar completo» | `backend/loft/services.py` (`add_ring_series`, `update_coverage`); el porcentaje se cambia en Parámetros de la puntuación |

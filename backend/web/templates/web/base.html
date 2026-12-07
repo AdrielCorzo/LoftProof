@@ -48,6 +48,7 @@
         <a href="{% url 'web:dashboard' %}"{% if nav_active == 'loft' %} aria-current="page"{% endif %}>{% translate "Mi palomar" %}</a>
         <a href="{% url 'web:search' %}"{% if nav_active == 'search' %} aria-current="page"{% endif %}>{% translate "Buscar" %}</a>
         <a href="{% url 'web:ranking' %}"{% if nav_active == 'ranking' %} aria-current="page"{% endif %}>{% translate "Ranking" %}</a>
+        <a href="{% url 'web:pairing' %}"{% if nav_active == 'pairing' %} aria-current="page"{% endif %}>{% translate "Emparejar" %}</a>
       </nav>
       <div class="tools">
         <a class="btn cta" href="{% url 'web:upload_start' %}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>{% translate "Subir pedigrí" %}</a>
@@ -61,6 +62,7 @@
           <div class="menu">
             <p class="who"><b>{{ user.display_name }}</b>{% if user.loft_name or user.name %}<span class="mut small">{{ user.email }}</span>{% endif %}</p>
             <a href="{% url 'web:credits' %}">{% translate "Mis créditos" %} <b class="credits-n">{{ user.credits }}</b></a>
+            <a href="{% url 'web:pairing' %}"{% if nav_active == 'pairing' %} aria-current="page"{% endif %}>{% translate "Emparejar" %}</a>
             <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
             <div class="langrow"><span>{% translate "Idioma" %}</span>{% include "web/_lang.html" %}</div>
             <form class="out" method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>

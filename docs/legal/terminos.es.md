@@ -1,13 +1,13 @@
 # Términos de uso
 
-Versión 6 · 7 de diciembre de 2026
+Versión 7 · 7 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
 
 ## 2. Qué es LoftProof y qué no es
 - LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras, puntuaciones familiares y un ranking de parejas reproductoras. También te permite llevar tu palomar por años, con tus parejas, pichones y notas privadas, y descargar pedigríes en PDF.
-- Las puntuaciones y los estados de verificación son estimaciones basadas en los datos disponibles. No garantizan el rendimiento, la salud, la ascendencia ni el valor de ninguna paloma.
+- Las puntuaciones, los estados de verificación y la consanguinidad que calcula «Emparejar» son estimaciones basadas en los datos disponibles. No garantizan el rendimiento, la salud, la ascendencia ni el valor de ninguna paloma ni de sus pichones.
 - No somos parte en ninguna compraventa, subasta, apuesta ni acuerdo entre usuarios. Nada en LoftProof es asesoramiento de compra o de inversión.
 
 ## 3. Tu cuenta
@@ -40,6 +40,7 @@ Conservas la propiedad de tu contenido. Nos concedes una licencia mundial, no ex
 - La inteligencia artificial nos ayuda a leer documentos y a resumir casos, pero las disputas y las suspensiones definitivas las revisa una persona.
 - Podemos pedir evidencia, incluida una prueba de ADN, y podemos corregir, ocultar o eliminar vínculos que no se puedan sostener.
 - La puntuación familiar y el ranking de parejas se calculan solos con un método publicado en «Preguntas frecuentes» y cambian cuando llegan resultados o vínculos nuevos, con el paso del tiempo o si ajustamos el método. Podemos cambiar sus parámetros para hacerlos más fiables.
+- «Emparejar» calcula la consanguinidad del pichón que saldría de una pareja con los pedigríes que hay en LoftProof y un método publicado en «Preguntas frecuentes». Si faltan antepasados o hay vínculos sin verificar, la consanguinidad real puede ser mayor que la calculada. Es una ayuda para decidir: con qué palomas crías y lo que resulte es decisión y responsabilidad tuya.
 - Podemos aplicar un ajuste manual limitado a una puntuación para corregir un error de datos, y sacar una paloma o una pareja del ranking mientras revisamos un posible error o fraude. El ajuste y su motivo se muestran en la ficha. Nadie tiene derecho a un puesto concreto en el ranking.
 
 ## 8. Usos prohibidos

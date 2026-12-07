@@ -59,6 +59,12 @@ CASE_MESSAGES_PER_HOUR = env_int("CASE_MESSAGES_PER_HOUR", 30)
 SEARCHES_PER_USER_PER_HOUR = env_int("SEARCHES_PER_USER_PER_HOUR", 300)          # búsquedas y fichas abiertas
 PIGEON_PAGES_PER_IP_PER_HOUR = env_int("PIGEON_PAGES_PER_IP_PER_HOUR", 300)      # fichas públicas sin cuenta
 
+# --- Emparejar: consanguinidad de una pareja ---------------------------- pigeons/kinship.py, web/views_pairing.py
+PAIRINGS_PER_USER_PER_HOUR = env_int("PAIRINGS_PER_USER_PER_HOUR", 120)          # parejas probadas y listas de candidatas
+PAIRING_GENERATIONS = env_int("PAIRING_GENERATIONS", 9)                          # por encima de cada padre: 10 del pichón
+PAIRING_MAX_ANCESTORS = env_int("PAIRING_MAX_ANCESTORS", 4000)                   # antepasados que se cargan como mucho
+PAIRING_CANDIDATES = env_int("PAIRING_CANDIDATES", 60)                           # palomas del palomar que se comparan de una vez
+
 # --- Navegador, cookies y HTTPS ---------------------------------------- Django, web/middleware.py
 # Solo se cargan scripts, estilos e imágenes del propio sitio. Los estilos en línea (style="…") se permiten.
 # form-action incluye Stripe: el botón «Pagar» redirige a su página de pago (Chrome lo bloquearía sin esto).

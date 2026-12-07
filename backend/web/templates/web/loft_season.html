@@ -47,7 +47,7 @@
           <span class="x" aria-hidden="true">×</span>
           <a href="{% url 'web:search' %}?mias=1&q={{ pair.dam.ring_display|urlencode }}&sel={{ pair.dam.ring|urlencode }}#ficha"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ pair.dam.ring_display }}</b>{% if pair.dam.name %}<span>{{ pair.dam.name }}</span>{% endif %}</a>
         </div>
-        <p class="small mut" style="margin:10px 0 6px">{% blocktranslate count n=pair.youngsters.all|length %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</p>
+        <p class="small mut" style="margin:10px 0 6px">{% blocktranslate count n=pair.youngsters.all|length %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %} · <a href="{% url 'web:pairing' %}?macho={{ pair.sire.ring_display|urlencode }}&hembra={{ pair.dam.ring_display|urlencode }}">{% translate "Ver consanguinidad" %}</a></p>
         {% if pair.youngsters.all %}<div class="chips" style="margin-top:0">{% for y in pair.youngsters.all %}
           <a href="{% url 'web:search' %}?mias=1&q={{ y.pigeon.ring_display|urlencode }}&sel={{ y.pigeon.ring|urlencode }}#ficha" class="mono{% if y.late %} late{% endif %}"{% if y.late %} title="{% translate 'Declarado después del cierre: no suma al ranking' %}"{% endif %}>{{ y.pigeon.ring_display }}{% if y.late %} *{% endif %}</a>{% endfor %}</div>
         {% if pair.region %}<p class="small mut" style="margin:6px 0 0">{% blocktranslate trimmed with last=pair.deadline|date:"j M Y" %}Cuentan para el ranking los pichones declarados antes del {{ last }}. Los marcados con * llegaron tarde.{% endblocktranslate %}</p>{% endif %}{% endif %}

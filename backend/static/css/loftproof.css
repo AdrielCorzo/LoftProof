@@ -435,3 +435,21 @@ details.how .steps{padding:4px 0 20px}
 .deadline .dates dd{margin:0;font-variant-numeric:tabular-nums}
 .chips .late{border-style:dashed;color:var(--mut)}
 .series{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* Emparejar: consanguinidad de la pareja */
+.coi{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.coi .score[data-band=pend]{color:var(--amb)}.coi .score[data-band=bad]{color:var(--red)}
+.coiscale{margin-top:12px}
+.coiscale .track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;height:12px}
+.coiscale .track i{border-radius:3px;background:var(--teal)}
+.coiscale .track i:nth-child(2){background:var(--amb)}
+.coiscale .track i:nth-child(3){background:color-mix(in srgb,var(--red) 60%,var(--amb))}
+.coiscale .track i:nth-child(4){background:var(--red)}
+.coiscale .track b{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.coiscale .ticks{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.checks{margin-top:14px}.checks li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.checks .dot{flex:none;width:10px;height:10px;border-radius:50%;padding:0}
+.checks .dot.pend{background:var(--amb)}.checks .dot.bad{background:var(--red)}.checks .dot.ok{background:var(--teal)}
+.levels li{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.8em}.levels .bv{white-space:nowrap}
+.tool{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.tool p{margin:4px 0 0}

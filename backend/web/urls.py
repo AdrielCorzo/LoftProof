@@ -2,7 +2,7 @@ from django.contrib.auth.views import (LogoutView, PasswordResetCompleteView, Pa
                                        PasswordResetDoneView)
 from django.urls import path, reverse_lazy
 
-from . import views, views_credits, views_loft
+from . import views, views_credits, views_loft, views_pairing
 
 app_name = "web"
 
@@ -28,6 +28,7 @@ urlpatterns = [
     path("avisos/baja/<str:token>/", views.unsubscribe, name="unsubscribe"),
     path("cuenta/", views.dashboard, name="dashboard"),
     path("buscar/", views.search_view, name="search"),
+    path("emparejar/", views_pairing.pairing_view, name="pairing"),
     path("politicas/aceptar/", views.accept_policies, name="accept_policies"),
     path("politicas/<str:kind>/", views.policy_detail, name="policy"),
     path("politicas/<str:kind>/v<int:version>/", views.policy_detail, name="policy_version"),

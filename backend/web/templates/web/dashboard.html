@@ -80,6 +80,14 @@
     </div>
   </section>
 
+  <section class="card tool" aria-labelledby="emparejar-h">
+    <div>
+      <h2 id="emparejar-h" style="margin:0;font-size:20px">{% translate "Emparejar" %}</h2>
+      <p class="small mut">{% translate "Antes de juntar una pareja, mira la consanguinidad del pichón y los antepasados que comparten." %}</p>
+    </div>
+    <a class="btn ghost" href="{% url 'web:pairing' %}">{% translate "Probar una pareja" %}</a>
+  </section>
+
   <section class="card" style="margin-top:22px" aria-labelledby="buscar-h">
     <h2 id="buscar-h" style="margin-top:0">{% translate "Buscar palomas" %}</h2>
     <p class="small mut" style="margin-top:-4px">{% blocktranslate trimmed count n=n_mine %}

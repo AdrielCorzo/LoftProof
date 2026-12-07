@@ -88,6 +88,8 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Permisos del navegador | Cámara, micrófono, ubicación y pagos desactivados para la página | `PERMISSIONS_POLICY` | `web/middleware.py` |
 | Límite de búsquedas | Frena que una cuenta se lleve la base de datos a base de búsquedas | `SEARCHES_PER_USER_PER_HOUR` = 300 | `web/views.py` (search_view) |
 | Fichas públicas | Sin cuenta, máximo de fichas de paloma por conexión y hora | `PIGEON_PAGES_PER_IP_PER_HOUR` = 300 | `web/views.py` (pigeon_detail) |
+| Emparejar solo con palomas visibles | La página «Emparejar» solo calcula con palomas que la cuenta ve completas (suyas, de su palomar o desbloqueadas): no sirve para leer gratis el árbol de una paloma ajena. Las candidatas salen solo del palomar de la cuenta. No guarda nada | — | `web/pairing.py` (find, candidates), `web/tests/test_pairing.py` |
+| Límite de parejas probadas | Parejas y listas de candidatas por cuenta y hora; el cálculo carga como mucho 10 generaciones y 4.000 antepasados, y se corta si el pedigrí es demasiado enrevesado | `PAIRINGS_PER_USER_PER_HOUR` = 120, `PAIRING_GENERATIONS` = 9, `PAIRING_MAX_ANCESTORS` = 4000, `PAIRING_CANDIDATES` = 60 | `web/views_pairing.py`, `pigeons/kinship.py` |
 | Páginas de error propias | 404, 403, 400, 500 y formulario caducado, sin mostrar detalles técnicos | — | `web/views.py`, `templates/500.html` |
 | Exportar a CSV | Solo los datos propios; los textos que empiezan por «=», «+», «-» o «@» no se ejecutan como fórmulas | — | `web/views_loft.py`, `loft/services.py` (csv_cell) |
 | Corregir una paloma | Solo el dueño; el sexo no cambia si ya figura como padre o madre; queda en el registro | — | `loft/services.py` (edit_pigeon) |
