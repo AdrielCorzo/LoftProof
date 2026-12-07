@@ -91,6 +91,16 @@ def dashboard(request):
         todo.append({"n": n, "label": "Importaciones con problemas (7 días)",
                      "hint": "Página sin tabla, web caída, sin permiso o robots.txt",
                      "url": _url("races_importjob_changelist", "?status__in=failed,blocked"), "alert": n > 0})
+    if user.is_superuser:
+        from loft.models import RecordUpload
+        from pedigrees.models import PedigreeUpload as _Upload
+
+        late = now - timedelta(minutes=5)
+        n = (_Upload.objects.filter(status=_Upload.Status.QUEUED, created_at__lt=late).count()
+             + RecordUpload.objects.filter(status=RecordUpload.Status.QUEUED, created_at__lt=late).count())
+        if n:
+            todo.insert(0, {"n": n, "label": "Fotos esperando a la IA (+5 min)",
+                            "hint": "Revisa el servicio: systemctl status loftproof-reader", "url": "", "alert": True})
     if user.has_perm("pedigrees.view_pedigreeupload"):
         day = PedigreeUpload.objects.filter(created_at__gte=now - timedelta(days=1))
         todo.append({"n": day.count(), "label": "Pedigríes subidos (24 h)", "hint": "Incluye los que no se guardaron",

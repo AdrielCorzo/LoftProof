@@ -3,7 +3,7 @@
 1. Cada resultado se convierte en un rendimiento: ganar = 100, mitad de tabla ≈ 51,
    paloma perdida = 15 (curva 35 + 65·p², con p = 1 − (puesto − 1)/(palomas − 1)).
 2. Se pondera por parentesco (padres, hijos y hermanos 0,5; medios hermanos, abuelos,
-   nietos y tíos 0,25; primos 0,125; la propia paloma 1), por tipo de carrera, por
+   nietos, tíos y sobrinos 0,25; primos 0,125; la propia paloma 1), por tipo de carrera, por
    tamaño del lote (log10 del número de palomas, hasta 1.000), por antigüedad (−15 % al año)
    y por verificación del vínculo (verificado 1; sin prueba 0,5; en disputa o rechazado 0).
 3. Puntuación = 50 + Σ(peso·(rendimiento − 50)) / (Σpeso + K). K = 3 evita que un solo
@@ -31,6 +31,21 @@ WEIGHTS = {
     "grandparent": 0.25,
     "grandchild": 0.25,
     "uncle": 0.25,
+    "nephew": 0.25,
+    "cousin": 0.125,
+}
+# Ranking de parejas: peso de cada pariente según su relación con la pareja.
+PAIR_WEIGHTS = {
+    "child": 1.0,         # hijos de los dos
+    "half_child": 0.5,    # hijos de uno solo, con otra pareja
+    "sibling": 0.5,
+    "parent": 0.5,
+    "self": 0.5,          # los propios resultados del macho y de la hembra
+    "grandchild": 0.25,
+    "nephew": 0.25,
+    "half_sibling": 0.25,
+    "grandparent": 0.25,
+    "uncle": 0.25,
     "cousin": 0.125,
 }
 VERIFY_FACTOR = {
@@ -57,7 +72,10 @@ class Params:
     field_full: int = 1000
     lost: float = 15.0
     manual_limit: float = 10.0
-    ranking_min_confidence: float = 0.1
+    pair_weights: dict = field(default_factory=lambda: dict(PAIR_WEIGHTS))
+    pair_result_k: float = 1.0
+    pair_min_competitors: int = 2
+    pair_k: float = 2.0
     ranking_home_size: int = 10
 
     @classmethod
@@ -69,13 +87,17 @@ class Params:
         return cls(
             weights={"self": c.w_self, "parent": c.w_parent, "child": c.w_child, "sibling": c.w_sibling,
                      "half_sibling": c.w_half_sibling, "grandparent": c.w_grandparent,
-                     "grandchild": c.w_grandchild, "uncle": c.w_uncle, "cousin": c.w_cousin},
+                     "grandchild": c.w_grandchild, "uncle": c.w_uncle, "nephew": c.w_nephew,
+                     "cousin": c.w_cousin},
             verify={Pigeon.LinkStatus.VERIFIED: 1.0, Pigeon.LinkStatus.PENDING: c.verify_pending,
                     Pigeon.LinkStatus.DISPUTED: 0.0, Pigeon.LinkStatus.REJECTED: 0.0},
             tiers={"final": c.tier_final, "national": c.tier_national, "hotspot": c.tier_hotspot, "club": c.tier_club},
             k=c.smoothing_k, decay=c.yearly_decay, field_adjust=c.field_size_adjust, field_full=c.field_size_full,
             lost=c.lost_performance, manual_limit=c.manual_adjust_limit,
-            ranking_min_confidence=c.ranking_min_confidence, ranking_home_size=c.ranking_home_size,
+            pair_weights={key: getattr(c, f"pair_w_{key}") for key in PAIR_WEIGHTS},
+            pair_result_k=c.pair_result_k,
+            pair_min_competitors=c.pair_min_competitors, pair_k=c.pair_smoothing_k,
+            ranking_home_size=c.ranking_home_size,
         )
 
 
@@ -141,6 +163,9 @@ def family(pigeon: Pigeon) -> dict[int, str]:
     for row in parent_rows:
         uncles += full_siblings(row["sire_id"], row["dam_id"], row["id"])
     add(uncles, "uncle")
+    siblings = [pid for pid, relation in rel.items() if relation == "sibling"]
+    if siblings:  # sobrinos: hijos de los hermanos completos
+        add(_ids(Pigeon.objects.filter(Q(sire_id__in=siblings) | Q(dam_id__in=siblings))), "nephew")
     if uncles:
         add(_ids(Pigeon.objects.filter(Q(sire_id__in=uncles) | Q(dam_id__in=uncles))), "cousin")
     return rel
@@ -229,7 +254,8 @@ def update_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
     if row is None:
         return result
     new = round(final_score(result.score, row["manual_adjust"], params), STORE_DECIMALS)
-    fields = {"score": new, "score_confidence": round(result.confidence, 4), "score_updated_at": timezone.now()}
+    fields = {"score": new, "score_confidence": round(result.confidence, 4), "score_updated_at": timezone.now(),
+              "score_results": result.results_used, "score_relatives": result.relatives_with_results}
     delta = round(new - row["score"], STORE_DECIMALS)
     if row["score_updated_at"] is not None and abs(delta) >= 0.0001:
         fields["score_delta"] = delta  # la flecha ▲/▼ muestra el último cambio real
@@ -238,8 +264,11 @@ def update_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
 
 
 def refresh_family(pigeon: Pigeon, today: date | None = None) -> int:
-    """Recalcula la paloma y a todos sus parientes (sus puntuaciones dependen de ella)."""
+    """Recalcula la paloma, a todos sus parientes y las parejas reproductoras a las que afecta."""
+    from .pairs import refresh_pairs_of
+
     ids = [pigeon.pk, *family(pigeon)]
     for member in Pigeon.objects.filter(pk__in=ids).only("id", "link_status", "sire_id", "dam_id"):
         update_score(member, today)
+    refresh_pairs_of([pigeon.pk], today)
     return len(ids)

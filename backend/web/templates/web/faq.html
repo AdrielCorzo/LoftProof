@@ -4,7 +4,7 @@
 <div class="wrap mid faq">
   <h1>{% translate "Preguntas frecuentes" %}</h1>
   {% for q, a in items %}
-    <details id="q{{ forloop.counter }}"{% if forloop.counter == 2 %} open{% endif %}>
+    <details id="q{{ forloop.counter }}"{% if forloop.counter == 2 or forloop.counter == 3 %} open{% endif %}>
       <summary><h2>{{ q }}</h2></summary>
       <div class="ans">{{ a }}</div>
     </details>

@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 1 · 6 de diciembre de 2026
+Versión 2 · 6 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -10,7 +10,9 @@ LoftProof combina dos tipos de información:
 ## 2. Cómo obtenemos la información pública
 - Antes de importar datos de un sitio revisamos su archivo robots.txt y sus términos de uso. Si los términos prohíben la extracción automatizada, no importamos ese sitio salvo que firmemos un acuerdo con su titular.
 - Solo accedemos a páginas públicas: nunca a áreas protegidas con contraseña, y no eludimos bloqueos ni límites técnicos.
-- Nuestro importador se identifica, limita la frecuencia de sus visitas y deja de acceder si el titular lo pide.
+- Nuestro importador se identifica como «LoftProofBot», limita la frecuencia de sus visitas, solo lee páginas del sitio dado de alta y deja de acceder si el titular lo pide o si el robots.txt lo prohíbe.
+- Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados.
+- Si una paloma de los resultados no estaba en LoftProof, se crea «sin reclamar», con el palomar que figura en la fuente, hasta que su criador la reclame. Si el palomar de la fuente no coincide con el de la cuenta que la reclama, lo revisa un administrador.
 - También recibimos resultados mediante acuerdos de datos o porque los propios organizadores los suben.
 - Cada carrera muestra su estado de permiso: permite importar, acuerdo de datos, sube el organizador o no lo permite. Las carreras que no lo permiten no se importan ni cuentan para ninguna puntuación.
 
@@ -18,7 +20,9 @@ LoftProof combina dos tipos de información:
 Que un resultado sea público no nos libera de proteger los datos personales que contiene, como el nombre de un criador. A esa información le aplicamos la Política de privacidad, y cualquier persona puede oponerse a su uso o pedir que se corrija.
 
 ## 4. Información que suben los usuarios
-- Los pedigríes, las anillas, las declaraciones de pichones, las ventas y las fotos los sube cada criador u organizador bajo su responsabilidad.
+- Los pedigríes, las anillas, los registros del palomar por años (parejas numeradas, pichones y palomas), las declaraciones de pichones, las ventas y las fotos los sube cada criador u organizador bajo su responsabilidad.
+- Al leer una foto, la inteligencia artificial copia solo lo que está escrito y deja en blanco lo que no se lee claro; nunca completa anillas. Si la foto no se ve bien, pedimos otra. El criador completa, comprueba y confirma con una casilla antes de guardar.
+- Una pareja formada por dos palomas del mismo criador cuenta como declaración de pichones y sirve de evidencia para verificar a sus hijos. Si alguna de las dos palomas no figura a su nombre, la pareja queda solo en su palomar privado y no prueba nada.
 - Antes de guardar un pedigrí, quien lo sube revisa los datos y declara que son verdaderos. Esa declaración queda registrada con la fecha, la versión de los Términos y la huella en el registro encadenado.
 
 ## 5. Cómo verificamos
@@ -28,7 +32,16 @@ Que un resultado sea público no nos libera de proteger los datos personales que
 - La inteligencia artificial lee documentos y sugiere resoluciones; las decisiones sobre disputas y cuentas las toma una persona.
 
 ## 6. Puntuación familiar
-La puntuación de 0 a 100 se calcula con un método publicado en la plataforma, a partir de los resultados propios y de los parientes, ponderados por parentesco, tipo de carrera, tamaño del lote, antigüedad y verificación. Es una estimación estadística, no una garantía de rendimiento.
+La puntuación de 0 a 100 se calcula con un método publicado en la plataforma («Preguntas frecuentes»), a partir de los resultados propios y de los parientes (padres, hijos, hermanos, medios hermanos, abuelos, nietos, tíos, sobrinos y primos), ponderados por parentesco, tipo de carrera, tamaño del lote, antigüedad y verificación. Se guarda con 4 decimales y se muestra con 2. Es una estimación estadística, no una garantía de rendimiento.
+
+### Ranking de parejas reproductoras
+- Una pareja es un macho y una hembra con hijos registrados. Su puntuación sale de los resultados de toda su familia: los hijos de la pareja son los que más cuentan; después, los hijos de uno solo, los hermanos, los padres y los resultados propios; y con menos peso, nietos, sobrinos, medios hermanos, abuelos, tíos y primos.
+- Cada resultado vale según el puesto y las palomas que compitieron. Un pariente con muchos resultados pesa más que uno con un solo resultado, y hace falta un mínimo de parientes que hayan competido para entrar en el ranking.
+- El ranking se puede ver por años (resultados de las carreras de ese año) o con todos los años.
+- Los valores exactos están publicados en «Preguntas frecuentes» y pueden cambiar; cada cambio queda registrado.
+
+### Ajustes manuales
+El equipo puede sumar o restar un número limitado de puntos para corregir un error de datos comprobado (por ejemplo, un resultado duplicado en la fuente) y puede sacar una paloma o una pareja del ranking mientras revisa un posible error o fraude. El ajuste y su motivo se muestran en la ficha y quedan en el registro encadenado.
 
 ## 7. Disputas
 - Cuando dos declaraciones chocan, avisamos a las partes y pedimos evidencia: confirmación del criador, factura, traspaso de la anilla o prueba de ADN.
@@ -39,7 +52,9 @@ La puntuación de 0 a 100 se calcula con un método publicado en la plataforma, 
 ## 8. Prevención de fraude
 Si una cuenta suma tres pedigríes en conflicto con registros verificados, se detiene la subida de nuevos pedigríes y se abre una revisión. Informamos del motivo y de cómo reclamar, y un administrador revisa el caso antes de cualquier decisión definitiva.
 
-La inteligencia artificial comprueba que cada foto subida sea un pedigrí. Tres fotos seguidas que no lo sean pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión de un administrador.
+La inteligencia artificial comprueba que cada foto subida sea un pedigrí o un registro de palomas. Tres fotos seguidas que no lo sean pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión de un administrador. Una foto borrosa u oscura no cuenta como infracción.
+
+Limitamos las búsquedas y las consultas por cuenta y por conexión para impedir la extracción masiva de datos.
 
 ## 9. Correcciones y retiradas
 Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.cloud indicando la carrera, la anilla o el dato concreto.

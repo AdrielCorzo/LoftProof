@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Leyendo la foto" %}{% endblock %}
+{% block head %}{% if not slow %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block main %}
+<div class="wrap narrow" style="text-align:center;padding-top:30px">
+  <div class="spinner" aria-hidden="true"></div>
+  <h1 style="margin-top:18px">{% translate "Leyendo la foto…" %}</h1>
+  <p class="mut" role="status">{% translate "La IA está leyendo las anillas. Suele tardar menos de un minuto; esta página se actualiza sola." %}</p>
+  {% if slow %}
+    <div class="card" style="margin-top:18px;text-align:left;border-color:var(--amb)">
+      <p style="margin:0 0 12px">{% translate "Está tardando más de lo normal." %}</p>
+      <div class="row">
+        <a class="btn ghost" href="">{% translate "Volver a comprobar" %}</a>
+        <form method="post">{% csrf_token %}<button class="btn" type="submit">{% if kind == "pedigree" %}{% translate "Seguir a mano" %}{% else %}{% translate "Dejarlo y añadir a mano" %}{% endif %}</button></form>
+      </div>
+    </div>
+  {% endif %}
+  <p class="small mut" style="margin-top:22px">{% translate "Puedes cerrar esta página: la lectura seguirá y la encontrarás en tu cuenta." %}</p>
+</div>
+{% endblock %}

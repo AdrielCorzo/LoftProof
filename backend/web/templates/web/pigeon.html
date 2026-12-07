@@ -12,7 +12,7 @@
     </div>
     <div style="min-width:220px">
       <div class="score">{{ pigeon.score|floatformat:2 }}<small> / 100</small></div>
-      {% include "web/_delta.html" with d=pigeon.score_delta %}{% if rank_position %} <a class="rankpos" href="{% url 'web:ranking' %}">#{{ rank_position }} {% translate "en el ranking" %}</a>{% endif %}
+      {% include "web/_delta.html" with d=pigeon.score_delta %}
       {% if pigeon.manual_adjust %}<p class="small" style="margin:4px 0 0"><span class="chip pend">{% blocktranslate with n=pigeon.manual_adjust|floatformat:2 %}Ajuste manual: {{ n }}{% endblocktranslate %}</span> <span class="mut">{{ pigeon.manual_reason }}</span></p>{% endif %}
       <div class="meter"><i style="width:{{ pigeon.score|floatformat:0 }}%"></i></div>
       <p class="small mut" style="margin:0">{% translate "Puntuación familiar" %}</p>
@@ -27,6 +27,8 @@
 
   {% if is_owner %}<div style="margin-top:8px">{% include "web/_edit_pigeon.html" %}</div>{% endif %}
   {% if panel.record %}<p class="small" style="margin-top:12px"><a href="{% url 'web:search' %}?mias=1&q={{ pigeon.ring|urlencode }}&sel={{ pigeon.ring|urlencode }}#ficha">{% translate "Mis notas sobre esta paloma" %} →</a></p>{% endif %}
+
+  {% if pairs %}<div style="margin-top:18px">{% include "web/_pigeon_pairs.html" %}</div>{% endif %}
 
   <h2>{% translate "Resultados" %}</h2>
   {% if results %}

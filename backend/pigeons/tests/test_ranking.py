@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from accounts.models import User
 from pigeons.management.commands.recalcular_puntuaciones import pending_queryset
-from pigeons.models import Pigeon, ScoringConfig
+from pigeons.models import PairScore, Pigeon, ScoringConfig
 from pigeons.scoring import compute_score, get_params, update_score
 from races.models import Race, Result
 from web import ranking
@@ -68,59 +68,190 @@ class ScoringConfigTests(TestCase):
         self.assertTrue(pending_queryset().exists())  # cambiar parámetros obliga a recalcular
 
 
-class RankingTests(TestCase):
+class PairRankingTests(TestCase):
+    """Ranking de parejas reproductoras: todos los parientes, por años, mínimos y ajustes."""
+
     def setUp(self):
         cache.clear()
         mk = Pigeon.objects.create
-        self.a = mk(ring="BE-25-0001", name="Alfa", score=97.5021, score_confidence=0.6, score_delta=0.42,
-                    country="BE", year=2025, sex="M")
-        self.b = mk(ring="BE-25-0002", name="Beta", score=97.5021, score_confidence=0.7, country="BE", year=2025)
-        self.c = mk(ring="NL-24-0003", name="Gama", score=80.0, score_confidence=0.3, country="NL", year=2024,
-                    score_delta=-1.25)
-        self.low = mk(ring="NL-24-0004", score=99.0, score_confidence=0.02)  # pocos datos: fuera
-        self.hidden = mk(ring="NL-24-0005", score=99.5, score_confidence=0.9, ranking_hidden=True)
+        self.final = Race.objects.create(name="Final", date=date(2026, 9, 1), country="ZA", tier="final",
+                                         field_size=2000, permission="allowed", source_status="imported")
+        self.club = Race.objects.create(name="Club", date=date(2026, 5, 1), country="BE", tier="club",
+                                        field_size=200, permission="allowed", source_status="imported")
+        self.old = Race.objects.create(name="Final 2024", date=date(2024, 9, 1), country="ZA", tier="final",
+                                       field_size=2000, permission="allowed", source_status="imported")
+        hidden_race = Race.objects.create(name="Sin permiso", date=date(2026, 5, 1), country="BE", field_size=100,
+                                          permission="not_allowed")
+        # Pareja A: 3 hijos que ganan en 2026 y un nieto.
+        self.a_sire, self.a_dam = mk(ring="BE-20-0001", sex="M", name="Storm"), mk(ring="BE-20-0002", sex="H")
+        self.kids = [mk(ring=f"BE-25-00{i}", year=2025, sire=self.a_sire, dam=self.a_dam, link_status="verified")
+                     for i in range(10, 13)]
+        for rank, kid in zip((1, 2, 3), self.kids):
+            Result.objects.create(race=self.final, pigeon=kid, rank=rank)
+        Result.objects.create(race=hidden_race, pigeon=self.kids[0], rank=100)  # fuente no permitida: no cuenta
+        grand = mk(ring="BE-26-0099", year=2026, sire=self.kids[0], link_status="verified")
+        Result.objects.create(race=self.club, pigeon=grand, rank=150)
+        # Pareja B: un solo pariente con resultado (no llega al mínimo de 2).
+        self.b_sire, self.b_dam = mk(ring="NL-20-0001", sex="M", country="NL"), mk(ring="NL-20-0002", sex="H")
+        lucky = mk(ring="NL-24-0005", year=2024, sire=self.b_sire, dam=self.b_dam, link_status="verified")
+        Result.objects.create(race=self.final, pigeon=lucky, rank=1)
+        # Pareja C: 2 hijos con resultados medios en 2024.
+        self.c_sire, self.c_dam = mk(ring="NL-20-0003", sex="M", country="NL"), mk(ring="NL-20-0004", sex="H")
+        for i, rank in enumerate((900, 1100)):
+            kid = mk(ring=f"NL-23-010{i}", year=2023, sire=self.c_sire, dam=self.c_dam, link_status="pending")
+            Result.objects.create(race=self.old, pigeon=kid, rank=rank)
+        call_command("recalcular_parejas", "--todas", stdout=open("/dev/null", "w"))
 
     def tearDown(self):
         cache.clear()
 
-    def test_order_ties_and_exclusions(self):
-        rings = list(ranking.ranked().values_list("ring", flat=True))
-        self.assertEqual(rings, ["BE-25-0002", "BE-25-0001", "NL-24-0003"])
-        self.assertEqual(ranking.position(self.a), 2)
-        self.assertIsNone(ranking.position(self.hidden))
+    def row(self, sire, dam, year=0):
+        return PairScore.objects.get(sire=sire, dam=dam, year=year)
 
-    def test_home_shows_ranking_with_two_decimals(self):
+    def test_pair_score_from_children_and_grandchildren(self):
+        a = self.row(self.a_sire, self.a_dam)
+        self.assertEqual((a.competitors, a.results, a.children), (4, 4, 3))
+        self.assertGreater(a.score, 65)
+        self.assertEqual(round(a.score, 4), a.score)
+        self.assertEqual(a.breakdown["child"]["n"], 3)
+        self.assertEqual(a.breakdown["grandchild"]["n"], 1)
+        self.assertGreater(a.breakdown["child"]["w"], a.breakdown["grandchild"]["w"] * 3)  # los hijos pesan más
+        self.assertEqual(self.row(self.a_sire, self.a_dam, 2026).competitors, 4)  # por año de las carreras
+        self.assertFalse(PairScore.objects.filter(sire=self.a_sire, year=2025).exists())
+
+    def test_kinship_table_covers_the_whole_family(self):
+        from pigeons.pairs import pair_members
+
+        mk = Pigeon.objects.create
+        gp_s, gp_d = mk(ring="DE-15-0001", sex="M"), mk(ring="DE-15-0002", sex="H")
+        sire = mk(ring="DE-20-0001", sex="M", sire=gp_s, dam=gp_d, link_status="verified")
+        brother = mk(ring="DE-20-0002", sex="M", sire=gp_s, dam=gp_d, link_status="verified")
+        half = mk(ring="DE-20-0003", sex="M", sire=gp_s, link_status="verified")
+        nephew = mk(ring="DE-23-0004", sire=brother, link_status="verified")
+        dam = mk(ring="DE-20-0010", sex="H", link_status="verified")
+        other_hen = mk(ring="DE-20-0011", sex="H")
+        child = mk(ring="DE-24-0020", sire=sire, dam=dam, link_status="verified")
+        half_child = mk(ring="DE-24-0021", sire=sire, dam=other_hen, link_status="verified")
+        unproven = mk(ring="DE-24-0022", sire=sire, dam=dam, link_status="pending")
+        members = pair_members(sire, dam, get_params())
+        expected = {child.pk: ("child", 1.0), half_child.pk: ("half_child", 0.5), brother.pk: ("sibling", 0.5),
+                    gp_s.pk: ("parent", 0.5), sire.pk: ("self", 0.5), dam.pk: ("self", 0.5),
+                    half.pk: ("half_sibling", 0.25), nephew.pk: ("nephew", 0.25), unproven.pk: ("child", 0.5)}
+        for pk, value in expected.items():
+            self.assertEqual(members[pk], value, pk)
+        # Los resultados de un hermano y de un sobrino también mueven la puntuación de la pareja.
+        Result.objects.create(race=self.final, pigeon=brother, rank=1)
+        Result.objects.create(race=self.final, pigeon=nephew, rank=5)
+        from pigeons.pairs import refresh_pairs_of
+
+        refresh_pairs_of([brother.pk, nephew.pk])
+        row = self.row(sire, dam)
+        self.assertEqual((row.competitors, set(row.breakdown)), (2, {"sibling", "nephew"}))
+        self.assertGreater(row.score, 55)
+
+    def test_relative_with_many_results_weighs_more_than_a_single_lucky_one(self):
+        from pigeons.pairs import compute_pair
+
+        one = compute_pair(self.a_sire.pk, self.a_dam.pk)[0]["breakdown"]["child"]["w"]
+        for _ in range(4):
+            race = Race.objects.create(name="Otra", date=date(2026, 8, 1), country="ZA", tier="final",
+                                       field_size=2000, permission="allowed", source_status="imported")
+            for kid in self.kids:
+                Result.objects.create(race=race, pigeon=kid, rank=10)
+        many = compute_pair(self.a_sire.pk, self.a_dam.pk)[0]["breakdown"]["child"]["w"]
+        self.assertGreater(many, one)
+        set_config(pair_result_k=0)
+        self.assertAlmostEqual(compute_pair(self.a_sire.pk, self.a_dam.pk)[0]["breakdown"]["child"]["w"], 3.0)
+
+    def test_ranking_order_minimum_and_years(self):
+        rows = list(ranking.ranked())
+        self.assertEqual([(r.sire_id, r.dam_id) for r in rows], [(self.a_sire.pk, self.a_dam.pk),
+                                                                 (self.c_sire.pk, self.c_dam.pk)])
+        self.assertEqual([r.sire_id for r in ranking.ranked(2024)], [self.c_sire.pk])
+        self.assertEqual([r.sire_id for r in ranking.ranked(2026)], [self.a_sire.pk])
+        set_config(pair_min_competitors=1)
+        self.assertEqual(len(list(ranking.ranked())), 3)
+
+    def test_new_result_updates_pair_right_away(self):
+        before = self.row(self.c_sire, self.c_dam).score
+        kid = Pigeon.objects.filter(sire=self.c_sire).first()
+        Result.objects.create(race=self.club, pigeon=kid, rank=1)
+        from pigeons.scoring import refresh_family
+
+        refresh_family(kid)
+        after = self.row(self.c_sire, self.c_dam)
+        self.assertGreater(after.score, before)
+        self.assertAlmostEqual(after.score_delta, after.score - before, places=3)
+        self.assertFalse(after.stale)
+
+    def test_parameter_change_marks_pairs_pending(self):
+        from pigeons.management.commands.recalcular_parejas import pending_pairs
+
+        self.assertFalse(pending_pairs().exists())
+        PairScore.objects.update(stale=True)
+        self.assertEqual(pending_pairs().count(), 3)
+        call_command("recalcular_parejas", stdout=open("/dev/null", "w"))
+        self.assertFalse(pending_pairs().exists())
+
+    def test_manual_adjust_and_hidden_survive_recalculation(self):
+        a = self.row(self.a_sire, self.a_dam)
+        base = a.score
+        a.manual_adjust, a.manual_reason, a.ranking_hidden = -3, "Resultado duplicado", True
+        a.save()
+        from pigeons.pairs import save_pair
+
+        save_pair(self.a_sire.pk, self.a_dam.pk)
+        a.refresh_from_db()
+        self.assertAlmostEqual(a.score, base - 3, places=3)
+        self.assertTrue(a.ranking_hidden)
+        self.assertNotIn(a.pk, [r.pk for r in ranking.ranked()])
+
+    def test_home_ranking_and_pages(self):
         response = self.client.get("/")
-        self.assertContains(response, "Ranking de palomas")
-        self.assertContains(response, "97,50")
-        self.assertContains(response, "▲ 0,42")
-        self.assertContains(response, "▼ 1,25")
-        self.assertNotContains(response, "NL-24-0005")
-
-    def test_ranking_page_and_filters(self):
-        response = self.client.get(reverse("web:ranking"), {"pais": "NL"})
-        self.assertEqual([p.ring for p in response.context["result"]["rows"]], ["NL-24-0003"])
-        response = self.client.get(reverse("web:ranking"), {"p": "abc"})
+        self.assertContains(response, "Ranking de parejas reproductoras")
+        self.assertContains(response, "Storm")
+        self.assertNotContains(response, "NL-20-0001")
+        self.assertContains(response, "Ver 100 más")
+        response = self.client.get(reverse("web:ranking"), {"anio": "2024"})
+        self.assertEqual(len(response.context["result"]["rows"]), 1)
+        response = self.client.get(reverse("web:ranking"), {"pais": "NL", "p": "x"})
         self.assertEqual(response.status_code, 200)
+        page = self.client.get(reverse("web:pair", args=[self.a_sire.ring, self.a_dam.ring]))
+        self.assertContains(page, "#1")
+        self.assertContains(page, "BE-25-0010")
+        self.assertContains(page, "Hijos de la pareja")
+        self.assertEqual(self.client.get(reverse("web:pair", args=["XX-00-1", "XX-00-2"])).status_code, 404)
+        self.assertContains(self.client.get(reverse("web:pigeon", args=[self.a_sire.ring])), "Como reproductora")
 
-    def test_pigeon_page_shows_position_and_manual_adjust(self):
-        Pigeon.objects.filter(pk=self.a.pk).update(manual_adjust=-2, manual_reason="Resultado duplicado en la fuente")
-        response = self.client.get(reverse("web:pigeon", args=[self.a.ring]))
-        self.assertContains(response, "#2")
-        self.assertContains(response, "Resultado duplicado en la fuente")
+    def test_hundred_per_page(self):
+        self.assertEqual(ranking.PAGE_SIZE, 100)
+        sire = Pigeon.objects.create(ring="DE-20-5000", sex="M")
+        for i in range(110):
+            dam = Pigeon.objects.create(ring=f"DE-20-6{i:03d}", sex="H")
+            PairScore.objects.create(sire=sire, dam=dam, year=0, score=60 + i / 1000, competitors=5, stale=False)
+        first = ranking.page(ranking.ranked(), 1)
+        self.assertEqual((len(first["rows"]), first["has_next"]), (100, True))
+        second = ranking.page(ranking.ranked(), 2)
+        self.assertEqual(second["rows"][0].position, 101)
 
-    def test_faq_explains_with_live_parameters(self):
+    def test_faq_explains_pairs_with_live_parameters(self):
         response = self.client.get(reverse("web:faq"))
-        self.assertContains(response, "¿Cómo se calcula la puntuación?")
+        self.assertContains(response, "¿Cómo se calcula el ranking de parejas reproductoras?")
+        self.assertContains(response, "Hermanos del macho o de la hembra")
         self.assertContains(response, "FAQPage")
-        self.assertContains(response, "15 %")  # pérdida anual por defecto
-        set_config(yearly_decay=0.8)
-        self.assertContains(self.client.get(reverse("web:faq")), "20 %")
+        self.assertContains(response, "15 %")
+        set_config(yearly_decay=0.8, pair_min_competitors=4, pair_w_cousin=0.111)
+        response = self.client.get(reverse("web:faq"))
+        self.assertContains(response, "20 %")
+        self.assertContains(response, "al menos 4 parientes")
+        self.assertContains(response, "0,111")
 
-    def test_admin_parameters_page(self):
+    def test_admin_pages(self):
         admin = User.objects.create_superuser("admin@example.com", "clave-admin-12345", name="Admin")
         self.client.force_login(admin)
-        response = self.client.get(reverse("admin:pigeons_scoringconfig_changelist"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(ScoringConfig.objects.filter(pk=1).exists())
-        self.assertEqual(self.client.get(reverse("admin:pigeons_scoringconfig_change", args=[1])).status_code, 200)
+        page = self.client.get(reverse("admin:pigeons_scoringconfig_change", args=[1]))
+        self.assertContains(page, "tabla de parentesco")
+        self.assertContains(page, "pair_w_nephew")
+        self.assertEqual(self.client.get(reverse("admin:pigeons_pairscore_changelist"), {"q": "be200001"}).status_code, 200)
+        a = self.row(self.a_sire, self.a_dam)
+        self.assertEqual(self.client.get(reverse("admin:pigeons_pairscore_change", args=[a.pk])).status_code, 200)

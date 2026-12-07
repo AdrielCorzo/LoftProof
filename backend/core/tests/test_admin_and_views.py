@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import connection
-from django.test import TestCase
+from django.test import override_settings, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
@@ -136,6 +136,7 @@ class AdminHomeTests(TestCase):
         self.assertContains(page, "admin_loftproof/admin.css")
         self.assertEqual(self.client.get(reverse("admin:app_list", args=["pigeons"])).status_code, 200)
 
+    @override_settings(ADMIN_SUPERUSER_ONLY=False)
     def test_limited_staff_sees_only_their_part(self):
         from django.contrib.auth.models import Permission
 

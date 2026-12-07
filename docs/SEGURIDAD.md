@@ -6,6 +6,8 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 
 | Protección | Qué hace | Regla | Código |
 |---|---|---|---|
+| Panel solo para el administrador | Al panel solo entra el superusuario; un criador nunca. Mismo límite de intentos que la web (5 fallos, 15 min) | `ADMIN_SUPERUSER_ONLY` = 1 | `core/admin_site.py` |
+| Datos de cada cuenta | Nadie ve ni cambia el palomar, las fotos, las notas ni las subidas de otra cuenta (comprobado con pruebas en cada página) | — | `web/tests/test_access.py` |
 | Registro por invitación | Solo crea cuenta quien tenga el código | `SIGNUP_INVITE_CODE`, `SIGNUP_OPEN` | `web/views.py` (signup) |
 | Límite de registros | Frena altas masivas desde una conexión | `SIGNUPS_PER_IP_PER_HOUR` = 5 | `web/throttle.py` |
 | Intentos de contraseña | Tras 5 fallos, 15 minutos de espera | `LOGIN_ATTEMPTS_LIMIT` = 5 | `web/views.py` (ThrottledLoginView) |
@@ -82,14 +84,24 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Exportar a CSV | Solo los datos propios; los textos que empiezan por «=», «+», «-» o «@» no se ejecutan como fórmulas | — | `web/views_loft.py`, `loft/services.py` (csv_cell) |
 | Corregir una paloma | Solo el dueño; el sexo no cambia si ya figura como padre o madre; queda en el registro | — | `loft/services.py` (edit_pigeon) |
 
+## 2 septies. Disponibilidad
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Aviso «Temporalmente fuera de servicio» | Si la aplicación no responde, Nginx muestra el aviso en vez de un error | — | `deploy/fuera-de-servicio.html`, `deploy/deploy.sh` |
+| Modo mantenimiento | `mantenimiento.sh on/off` muestra el aviso a todos; deploy.sh y restore.sh lo activan solos mientras trabajan | — | `deploy/mantenimiento.sh` |
+| IA en segundo plano | Las fotos se leen en una cola: una lectura lenta no bloquea la web. El panel avisa si hay fotos esperando más de 5 minutos | `AI_BACKGROUND` | `core/management/commands/procesar_lecturas.py` |
+| Versiones fijadas | El servidor instala exactamente las librerías probadas, comprobando su huella | — | `backend/requirements.lock` |
+
 ## 2 sexies. Puntuación y ranking
 
 | Protección | Qué hace | Regla | Código |
 |---|---|---|---|
 | Parámetros con límites | Cada parámetro tiene un rango permitido; cada cambio queda en el registro con su motivo | — | `pigeons/models.py` (ScoringConfig) |
 | Ajuste manual acotado | Máximo ±10 puntos (editable), motivo obligatorio, se muestra en la ficha pública | `manual_adjust_limit` | `pigeons/scoring.py`, `pigeons/admin.py` |
-| Fuera del ranking | El equipo puede sacar una paloma mientras investiga | `ranking_hidden` | `web/ranking.py` |
-| Datos mínimos | Solo entran palomas con confianza suficiente | `ranking_min_confidence` = 0,1 | `web/ranking.py` |
+| Fuera del ranking | El equipo puede sacar una pareja (o una paloma) mientras investiga | `ranking_hidden` | `web/ranking.py`, `pigeons/admin.py` |
+| Datos mínimos | Solo entran parejas con un mínimo de parientes que compitieron; un pariente con un solo resultado pesa menos | `pair_min_competitors` = 2, `pair_result_k` = 1 | `pigeons/pairs.py` |
+| Parejas afectadas | Tras un resultado se recalculan al momento las más cercanas; el resto, cada 10 minutos (una paloma famosa toca a miles) | `loftproof-pairs.timer` | `pigeons/pairs.py` |
 | Ranking sin cuenta | Mismo límite por conexión que las fichas públicas | `PIGEON_PAGES_PER_IP_PER_HOUR` | `web/views.py` (ranking_view) |
 | Recálculo continuo | Cada hora, por lotes de 20.000, las palomas con datos que no se recalcularon desde el último cambio de parámetros o desde hace 7 días | `loftproof-scores.timer` | `pigeons/management/commands/recalcular_puntuaciones.py` |
 | Avisos de errores | Con `ERROR_ALERT_EMAILS` y el correo configurado, cada error 500 llega por email, sin los datos de formularios | `ERROR_ALERT_EMAILS` | `config/settings.py`, `core/errors.py` |

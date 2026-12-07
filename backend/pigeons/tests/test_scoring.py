@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from pigeons.models import Pigeon
-from pigeons.scoring import compute_score, family, performance, update_score
+from pigeons.scoring import WEIGHTS, Params, compute_score, family, performance, update_score
 from races.models import Race, Result
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "prototype_parity.json").read_text(encoding="utf-8"))
@@ -50,13 +50,27 @@ class ScoreParityTests(TestCase):
         cls.birds = load_prototype_seed()
 
     def test_every_pigeon_matches_prototype(self):
+        from dataclasses import replace
+
+        # El prototipo no contaba a los sobrinos: con su peso a 0 el cálculo es idéntico.
+        prototype = replace(Params.defaults(), weights={**WEIGHTS, "nephew": 0.0})
         for ring, expected in FIXTURE["scores"].items():
             with self.subTest(ring=ring):
-                result = compute_score(self.birds[ring], today=TODAY)
+                result = compute_score(self.birds[ring], today=TODAY, params=prototype)
                 self.assertAlmostEqual(result.score, expected["s"], delta=0.05)
                 self.assertAlmostEqual(result.confidence, expected["c"], delta=0.002)
                 self.assertEqual(result.results_used, expected["n"])
                 self.assertEqual(result.relatives_with_results, expected["k"])
+
+    def test_nephews_count_by_default(self):
+        from dataclasses import replace
+
+        without = replace(Params.defaults(), weights={**WEIGHTS, "nephew": 0.0})
+        differs = [ring for ring in FIXTURE["scores"]
+                   if abs(compute_score(self.birds[ring], today=TODAY, params=without).score
+                          - compute_score(self.birds[ring], today=TODAY, params=Params.defaults()).score) > 0.01]
+        self.assertTrue(differs)  # quien tiene sobrinos con resultados cambia de puntuación
+        self.assertIn("nephew", family(self.birds[differs[0]]).values())
 
     def test_update_score_saves_value(self):
         pigeon = self.birds["BE-25-6100101"]

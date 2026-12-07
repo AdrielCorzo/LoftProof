@@ -98,7 +98,7 @@ class WebFlowTests(TestCase):
         self.client.post(reverse("web:accept_policies"), {"accept": "on", "next": reverse("web:upload_start")})
         self.assertEqual(self.client.get(reverse("web:upload_start")).status_code, 200)
 
-    @mock.patch("web.views.read_image", side_effect=fake_reader)
+    @mock.patch("pedigrees.processing.read_image", side_effect=fake_reader)
     def test_full_upload_flow(self, _reader):
         self.signup()
         vanroy = User.objects.create_user("vr@example.com", "clave-segura-123", name="Jan", loft_name="Van Roy")

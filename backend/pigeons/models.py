@@ -51,6 +51,8 @@ class Pigeon(models.Model):
     score_confidence = models.FloatField("confianza de la puntuación", default=0.0)
     score_updated_at = models.DateTimeField("puntuación calculada", null=True, blank=True, db_index=True)
     score_delta = models.FloatField("variación en el último cálculo", default=0.0)
+    score_results = models.PositiveIntegerField("resultados usados en la puntuación", default=0)
+    score_relatives = models.PositiveIntegerField("parientes con resultados", default=0)
     manual_adjust = models.FloatField(
         "ajuste manual (puntos)", default=0.0,
         help_text="Se suma a la puntuación calculada. Solo para corregir errores de datos; se muestra en la ficha.")
@@ -188,6 +190,7 @@ class ScoringConfig(models.Model):
     w_grandparent = models.FloatField("abuelos", default=0.25)
     w_grandchild = models.FloatField("nietos", default=0.25)
     w_uncle = models.FloatField("tíos", default=0.25)
+    w_nephew = models.FloatField("sobrinos", default=0.25)
     w_cousin = models.FloatField("primos", default=0.125)
     # Tipo de carrera.
     tier_final = models.FloatField("final de derby", default=1.5)
@@ -206,10 +209,26 @@ class ScoringConfig(models.Model):
     smoothing_k = models.FloatField("prudencia con pocos datos (K)", default=3.0,
                                     help_text="Más alto = hacen falta más resultados para alejarse de 50.")
     manual_adjust_limit = models.FloatField("ajuste manual máximo (± puntos)", default=10.0)
-    ranking_min_confidence = models.FloatField(
-        "confianza mínima para salir en el ranking", default=0.1,
-        help_text="De 0 a 1. Evita que palomas con un solo resultado lejano encabecen el ranking.")
-    ranking_home_size = models.PositiveSmallIntegerField("palomas del ranking en la portada", default=10)
+    # Ranking de parejas reproductoras: cuánto cuenta el resultado de cada pariente de la pareja.
+    pair_w_child = models.FloatField("hijos de la pareja (de los dos)", default=1.0)
+    pair_w_half_child = models.FloatField("hijos de uno solo, con otra pareja", default=0.5)
+    pair_w_sibling = models.FloatField("hermanos del macho o de la hembra", default=0.5)
+    pair_w_parent = models.FloatField("padres del macho o de la hembra", default=0.5)
+    pair_w_self = models.FloatField("el macho y la hembra (sus propios resultados)", default=0.5)
+    pair_w_grandchild = models.FloatField("nietos", default=0.25)
+    pair_w_nephew = models.FloatField("sobrinos", default=0.25)
+    pair_w_half_sibling = models.FloatField("medios hermanos", default=0.25)
+    pair_w_grandparent = models.FloatField("abuelos", default=0.25)
+    pair_w_uncle = models.FloatField("tíos", default=0.25)
+    pair_w_cousin = models.FloatField("primos", default=0.125)
+    pair_result_k = models.FloatField(
+        "fiabilidad de cada pariente (K)", default=1.0,
+        help_text="Un pariente con muchos resultados pesa más que uno con un solo resultado. 0 = todos pesan igual.")
+    pair_min_competitors = models.PositiveSmallIntegerField(
+        "parientes que compitieron, como mínimo", default=2,
+        help_text="Evita que una pareja con un solo pariente afortunado encabece el ranking.")
+    pair_smoothing_k = models.FloatField("prudencia con pocos datos en parejas (K)", default=2.0)
+    ranking_home_size = models.PositiveSmallIntegerField("parejas del ranking en la portada", default=10)
     change_note = models.CharField("motivo del último cambio", max_length=300, blank=True)
     updated_at = models.DateTimeField("modificado", auto_now=True)
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
@@ -238,12 +257,21 @@ class ScoringConfig(models.Model):
             errors["smoothing_k"] = "Entre 0 (sin incluir) y 50."
         if not 0 <= self.manual_adjust_limit <= 50:
             errors["manual_adjust_limit"] = "Entre 0 y 50."
-        if not 0 <= self.ranking_min_confidence <= 1:
-            errors["ranking_min_confidence"] = "Entre 0 y 1."
+        for name in ("w_nephew", "pair_w_child", "pair_w_half_child", "pair_w_sibling", "pair_w_parent", "pair_w_self",
+                     "pair_w_grandchild", "pair_w_nephew", "pair_w_half_sibling", "pair_w_grandparent",
+                     "pair_w_uncle", "pair_w_cousin"):
+            if not 0 <= getattr(self, name) <= 5:
+                errors[name] = "Entre 0 y 5."
+        if not 0 <= self.pair_result_k <= 50:
+            errors["pair_result_k"] = "Entre 0 y 50."
+        if not 0 < self.pair_smoothing_k <= 50:
+            errors["pair_smoothing_k"] = "Entre 0 (sin incluir) y 50."
+        if not 1 <= self.pair_min_competitors <= 100:
+            errors["pair_min_competitors"] = "Entre 1 y 100."
         if self.field_size_full < 10:
             errors["field_size_full"] = "Al menos 10."
-        if not 1 <= self.ranking_home_size <= 50:
-            errors["ranking_home_size"] = "Entre 1 y 50."
+        if not 1 <= self.ranking_home_size <= 100:
+            errors["ranking_home_size"] = "Entre 1 y 100."
         if errors:
             raise ValidationError(errors)
 
@@ -256,3 +284,42 @@ class ScoringConfig(models.Model):
 
 
 SCORING_CACHE_KEY = "loftproof:scoring-config"
+
+
+class PairScore(models.Model):
+    """Puntuación de una pareja reproductora (macho × hembra) según los resultados de todos sus parientes.
+
+    Se calcula sola (pigeons/pairs.py). year = 0 es «todos los años»; si no, el año de las carreras.
+    El ajuste manual y «fuera del ranking» los pone el equipo y no se pierden al recalcular."""
+
+    sire = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_sire", verbose_name="macho")
+    dam = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_dam", verbose_name="hembra")
+    year = models.PositiveSmallIntegerField("año de las carreras", default=0, help_text="0 = todos los años.")
+    score = models.FloatField("puntuación", default=50.0)
+    score_delta = models.FloatField("variación en el último cálculo", default=0.0)
+    confidence = models.FloatField("confianza", default=0.0)
+    competitors = models.PositiveIntegerField("parientes que compitieron", default=0)
+    children = models.PositiveIntegerField("hijos registrados", default=0)
+    results = models.PositiveIntegerField("resultados", default=0)
+    breakdown = models.JSONField("de dónde sale", default=dict, blank=True,
+                                 help_text="Por parentesco: cuántos compitieron y su rendimiento medio.")
+    manual_adjust = models.FloatField("ajuste manual (puntos)", default=0.0)
+    manual_reason = models.CharField("motivo del ajuste manual", max_length=300, blank=True)
+    ranking_hidden = models.BooleanField("fuera del ranking", default=False)
+    stale = models.BooleanField("pendiente de recalcular", default=True, db_index=True)
+    updated_at = models.DateTimeField("calculada", null=True, blank=True, db_index=True)
+
+    class Meta:
+        verbose_name = "pareja reproductora (ranking)"
+        verbose_name_plural = "parejas reproductoras (ranking)"
+        ordering = ["year", "-score"]
+        constraints = [models.UniqueConstraint(fields=["sire", "dam", "year"], name="unique_pair_score")]
+        indexes = [models.Index(fields=["year", "-score", "-confidence", "id"], name="pairscore_ranking")]
+
+    def __str__(self):
+        label = f" ({self.year})" if self.year else ""
+        return f"{self.sire.ring} × {self.dam.ring}{label}"
+
+    def clean(self):
+        if self.manual_adjust and not (self.manual_reason or "").strip():
+            raise ValidationError({"manual_reason": "Escribe el motivo del ajuste manual."})
