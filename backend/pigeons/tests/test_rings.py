@@ -48,6 +48,14 @@ class RingNormalizationTests(SimpleTestCase):
             with self.subTest(raw=raw):
                 self.assertFalse(normalize_ring(raw).ok)
 
+    def test_provisional_derby_codes(self):
+        from pigeons.rings import is_placeholder
+
+        for raw in ("KW020", "ZA017", "KSA 023", "PHIL006", "HUNG016", "QT027"):
+            self.assertTrue(is_placeholder(raw), raw)
+        for raw in ("KT 25-09978", "RUZELL BALDAGO BINANGONAN RIZAL 25-679", "BE-25-6100101", "BBCM 2K SDR 25-2520180"):
+            self.assertFalse(is_placeholder(raw), raw)
+
     def test_every_country_code_maps_to_itself(self):
         from pigeons.rings import COUNTRY_ALIASES
 

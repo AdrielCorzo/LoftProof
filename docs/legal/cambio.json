@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 4,
     "privacy": 6,
-    "sources": 7
+    "sources": 8
   },
   "importante": false,
-  "nota_es": "Las anillas se muestran tal como aparecen, sin abreviar, y se aceptan anillas personalizadas. La IA copia las anillas tal como están escritas.",
-  "nota_en": "Rings are shown exactly as they appear, without abbreviation, and custom rings are accepted. AI copies rings exactly as written."
+  "nota_es": "Fuentes de datos: los códigos provisionales de los derbies (como KW020, sin año) no se importan, y al volver a importar una carrera sus resultados quedan como los publica la fuente.",
+  "nota_en": "Data sources: provisional derby codes (such as KW020, without a year) are not imported, and when a race is imported again its results stay as the source publishes them."
 }

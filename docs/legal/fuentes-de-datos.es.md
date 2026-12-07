@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 7 · 7 de diciembre de 2026
+Versión 8 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -23,7 +23,7 @@ Que un resultado sea público no nos libera de proteger los datos personales que
 
 ## 4. Información que suben los usuarios
 - Los pedigríes, las anillas, los registros del palomar por años (parejas numeradas, pichones y palomas), las declaraciones de pichones, las ventas y las fotos los sube cada criador u organizador bajo su responsabilidad.
-- Las anillas se muestran tal como aparecen en la fuente, en el pedigrí o como las escribe el criador, sin abreviarlas. También se aceptan anillas personalizadas que no siguen el formato país-año-número. Para reconocer la misma paloma aunque cada fuente escriba su anilla distinto, LoftProof usa además una clave interna que no cambia lo que se muestra.
+- Las anillas se muestran tal como aparecen en la fuente, en el pedigrí o como las escribe el criador, sin abreviarlas. También se aceptan anillas personalizadas que no siguen el formato país-año-número. Los códigos provisionales que algunos derbies ponen a las palomas sin anilla publicada (letras y cifras sin año, como KW020) no son anillas y no se importan. Cuando volvemos a importar una carrera, sus resultados quedan exactamente como los publica la fuente en ese momento. Para reconocer la misma paloma aunque cada fuente escriba su anilla distinto, LoftProof usa además una clave interna que no cambia lo que se muestra.
 - Al leer una foto, la inteligencia artificial copia solo lo que está escrito y deja en blanco lo que no se lee claro; nunca completa anillas. Si la foto no se ve bien, pedimos otra. El criador completa, comprueba y confirma con una casilla antes de guardar.
 - Una pareja formada por dos palomas del mismo criador cuenta como declaración de pichones y sirve de evidencia para verificar a sus hijos. Si alguna de las dos palomas no figura a su nombre, la pareja queda solo en su palomar privado y no prueba nada.
 - Antes de guardar un pedigrí, quien lo sube revisa los datos y declara que son verdaderos. Esa declaración queda registrada con la fecha, la versión de los Términos y la huella en el registro encadenado.

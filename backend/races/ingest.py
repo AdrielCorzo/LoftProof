@@ -10,11 +10,13 @@ from __future__ import annotations
 import logging
 
 from django.db import transaction
+from django.db.models import ProtectedError
+from django.db.models.deletion import Collector
 from django.utils import timezone
 
 from ledger.services import append
 from pigeons.models import Pigeon
-from pigeons.rings import is_ring, normalize_ring, ring_key, tidy_ring
+from pigeons.rings import is_placeholder, is_ring, normalize_ring, ring_key, tidy_ring
 from pigeons.scoring import family, update_score
 
 from . import fetch as fetch_module
@@ -26,7 +28,8 @@ logger = logging.getLogger("loftproof.ingest")
 
 def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
     """Guarda los resultados de una carrera. Devuelve (resumen, ids de palomas con resultado)."""
-    # hidden: filas sin anilla publicada («UNPAID», «-»). custom: anillas personalizadas (no siguen el formato
+    # hidden: filas sin anilla publicada («UNPAID», «-») o con un código provisional del derby (KW020, sin
+    # año: no es una anilla). custom: anillas personalizadas (no siguen el formato
     # país-año-número): se importan tal cual. bad_rings: textos demasiado largos para ser una anilla.
     stats = {"rows": len(rows), "results": 0, "new_pigeons": 0, "hidden": 0, "custom": 0, "bad_rings": 0,
              "duplicates": 0, "custom_examples": [], "bad_ring_examples": []}
@@ -38,7 +41,7 @@ def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
         race.save(update_fields=["field_size"])
     for row in rows:
         text = tidy_ring(row.ring)
-        if not any(c.isdigit() for c in row.ring):
+        if not any(c.isdigit() for c in row.ring) or is_placeholder(text):
             stats["hidden"] += 1
             continue
         if not is_ring(row.ring):
@@ -78,6 +81,26 @@ def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
         stats["results"] += 1
         touched.append(pigeon.pk)
     return stats, touched
+
+
+def _delete_if_unused(pigeon_id) -> bool:
+    """Borra una paloma que solo existía por un resultado ya quitado: sin dueño, sin padres ni hijos y sin
+    nada más que dependa de ella (palomar de alguien, notas, pedigríes, pagos…). Si algo la usa, se queda."""
+    pigeon = Pigeon.objects.filter(pk=pigeon_id, owner__isnull=True, sire__isnull=True, dam__isnull=True).first()
+    if pigeon is None or pigeon.results.exists() or pigeon.children_as_sire.exists() or pigeon.children_as_dam.exists():
+        return False
+    collector = Collector(using="default")
+    try:
+        collector.collect([pigeon])
+    except ProtectedError:
+        return False
+    others = [m for m, objs in collector.data.items() if m is not Pigeon and objs]
+    updates = [objs for batch in collector.field_updates.values() for objs in batch]
+    if others or any(qs.exists() for qs in collector.fast_deletes) or any(
+            (objs.exists() if hasattr(objs, "exists") else bool(objs)) for objs in updates):
+        return False
+    pigeon.delete()
+    return True
 
 
 def recalc_scores(pigeon_ids, limit: int | None = None) -> int:
@@ -151,15 +174,23 @@ def run_job(job: ImportJob, fetcher=None) -> ImportJob:
         race.source = source
         race.save()
         stats, touched = import_rows(race, rows)
+        # Al reimportar, la carrera queda exactamente como la publica ahora la fuente: fuera los resultados
+        # que ya no salen (por ejemplo, códigos provisionales importados antes de filtrarlos).
+        stale = Result.objects.filter(race=race).exclude(pigeon_id__in=touched)
+        dropped = list(stale.values_list("pigeon_id", flat=True))
+        stale.delete()
+        stats["removed_results"] = len(dropped)
+        stats["removed_pigeons"] = sum(1 for pid in dropped if _delete_if_unused(pid))
         job.race = race
         append(action="race.import", actor_label="Sistema", object_type=race._meta.label, object_id=str(race.pk),
                summary=f"Resultados importados de {source.name}: {race.name} ({race.date:%Y-%m-%d}), "
                f"{stats['results']} resultados, {stats['new_pigeons']} palomas nuevas sin reclamar",
                data={"url": job.url, **stats})
-    stats["scores_updated"] = recalc_scores(touched)
+    still_there = list(Pigeon.objects.filter(pk__in=dropped).values_list("pk", flat=True))
+    stats["scores_updated"] = recalc_scores([*touched, *still_there])
     from pigeons.pairs import refresh_pairs_of
 
-    stats["pairs_updated"] = refresh_pairs_of(touched)
+    stats["pairs_updated"] = refresh_pairs_of([*touched, *still_there])
     return finish(ImportJob.Status.DONE, stats=stats)
 
 
