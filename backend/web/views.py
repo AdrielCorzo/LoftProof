@@ -120,11 +120,10 @@ def _pairs_of(pigeon):
 
 # ---------------------------------------------------------------- páginas públicas
 def home(request):
+    from . import home as home_data
     from . import ranking
 
-    stats = {
-        "pigeons": Pigeon.objects.count() if request.user.is_authenticated else None,
-    }
+    young_season, young = home_data.youngsters()
     from django.utils.safestring import mark_safe
 
     from . import seo
@@ -139,7 +138,11 @@ def home(request):
     ]}
     # "<" escapado para que ningún texto pueda cerrar la etiqueta <script>
     json_ld = mark_safe(json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
-    return render(request, "web/home.html", {"stats": stats, "top": ranking.top(), "json_ld": json_ld})
+    return render(request, "web/home.html", {
+        "stats": home_data.stats(), "top": ranking.top(), "zones": home_data.zones(),
+        "young": young, "young_season": young_season, "weights": home_data.kinship_weights(),
+        "welcome_credits": settings.CREDITS_WELCOME, "json_ld": json_ld,
+    })
 
 
 def ranking_view(request):

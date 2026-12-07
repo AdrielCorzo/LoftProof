@@ -2,52 +2,210 @@
 {% block title %}{% translate "Inicio" %}{% endblock %}
 {% block head %}<script type="application/ld+json">{{ json_ld }}</script>{% endblock %}
 {% block main %}
-<section class="hero" style="margin-top:-24px">
+{# Iconos de esta página (trazo, heredan el color del texto) #}
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="h-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6"/></symbol>
+  <symbol id="h-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="h-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="h-gauge" viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="m12 17 4-6"/></symbol>
+  <symbol id="h-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="h-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="h-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="h-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4"/></symbol>
+  <symbol id="h-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="h-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+</svg>
+
+{# 1. Portada: la promesa principal y el registro #}
+<section class="hero hx">
   <div class="wrap hgrid">
     <div class="htext">
-      <h1>{% translate "El pedigrí de cada paloma, comprobado con lo que hace su familia en la carrera" %}</h1>
-      <p>{% translate "Sube la foto del pedigrí, la IA lee las anillas, tú confirmas y LoftProof lo verifica con lo que ya declararon otros criadores." %}</p>
-      <div class="row" style="margin-top:20px">
+      <p class="eyebrow">{% translate "Para colombófilos" %} · {% translate "Gratis para empezar" %}</p>
+      <h1>{% translate "Tu palomar digital: pichones, reproductoras y pedigríes, siempre en orden" %}</h1>
+      <p>{% translate "Guarda cada temporada organizada por años y no pierdas nunca más un apunte. ¿Tienes libretas de años anteriores? Hazles una foto y la IA las pasa a limpio." %}</p>
+      <div class="row" style="margin-top:22px">
         {% if user.is_authenticated %}
-          <a class="btn" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
-          <a class="btn ghost" href="{% url 'web:search' %}">{% translate "Buscar palomas" %}</a>
+          <a class="btn big" href="{% url 'web:seasons' %}">{% translate "Ir a mi palomar" %}</a>
+          <a class="btn ghost" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
         {% else %}
-          <a class="btn" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
-          <a class="btn ghost" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
+          <a class="btn big" href="{% url 'web:signup' %}">{% translate "Crear mi palomar gratis" %}</a>
+          <a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver el ranking" %}</a>
         {% endif %}
       </div>
+      <ul class="ticks">
+        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Subir tus palomas es gratis" %}</li>
+        {% if welcome_credits %}<li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% blocktranslate count n=welcome_credits %}{{ n }} crédito de regalo al activar la cuenta{% plural %}{{ n }} créditos de regalo al activar la cuenta{% endblocktranslate %}</li>{% endif %}
+        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "En el móvil y en el ordenador" %}</li>
+      </ul>
     </div>
     <figure class="hphoto">
       <img src="{% static 'img/palomas-1200.jpg' %}"
            srcset="{% static 'img/palomas-720.jpg' %} 720w, {% static 'img/palomas-1200.jpg' %} 1200w"
            sizes="(max-width: 860px) 92vw, 540px" width="1200" height="900" fetchpriority="high"
            alt="{% translate 'Pareja de palomas mensajeras con su pichón en el palomar' %}">
+      <div class="float f1" aria-hidden="true">
+        <svg class="ico" ><use href="#h-shield"/></svg>
+        <span><b>{% translate "Pedigrí verificado" %}</b><small>{% translate "Padre y madre comprobados" %}</small></span>
+      </div>
+      <div class="float f2" aria-hidden="true">
+        <svg class="gauge" viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" pathLength="100" class="g-bg"/><path d="M10 62a50 50 0 0 1 100 0" pathLength="100" class="g-val" style="stroke-dasharray:87.5 100"/></svg>
+        <span class="gnum">{{ 87.5|floatformat:2 }}</span>
+        <small>{% translate "Puntuación familiar · ejemplo" %}</small>
+      </div>
       <figcaption>{% translate "Padre, madre y pichón: el vínculo que verificamos" %}</figcaption>
     </figure>
   </div>
 </section>
-<div class="wrap">
-  <h2>{% translate "Cómo funciona" %}</h2>
-  <ol class="steps mid">
-    <li><b>{% translate "Sube la foto del pedigrí." %}</b> {% translate "La IA copia las anillas tal como están impresas, sin abreviarlas." %}</li>
-    <li><b>{% translate "Revisa y confirma." %}</b> {% translate "Compara cada anilla con la foto, corrige lo que haga falta y declara que la información es verdadera." %}</li>
-    <li><b>{% translate "LoftProof verifica." %}</b> {% translate "Los vínculos que ya están probados se marcan solos; los que chocan con el registro abren una disputa y se avisa a los criadores." %}</li>
-    <li><b>{% translate "La familia suma puntos." %}</b> {% translate "La puntuación de 0 a 100 sale de los resultados de la paloma y de sus parientes en carreras y derbies." %}</li>
-  </ol>
-  <p class="mut small" style="margin-top:24px">{% translate "La verificación y la puntuación son estimaciones basadas en los datos disponibles: no garantizan la ascendencia, la salud ni el rendimiento de ninguna paloma." %}</p>
 
-  <section class="hrank" aria-labelledby="rank-h">
-    <div class="row" style="justify-content:space-between;align-items:baseline">
-      <h2 id="rank-h" style="margin:0">{% translate "Ranking de parejas reproductoras" %}</h2>
-      <a href="{% url 'web:faq' %}#q3" class="small">{% translate "¿Cómo se calcula?" %}</a>
+{# 2. Cifras reales (solo cuando ya hay bastantes datos) #}
+{% if stats %}
+<div class="wrap">
+  <dl class="stats">
+    <div><dt>{% translate "Palomas registradas" %}</dt><dd>{{ stats.pigeons|floatformat:"0g" }}</dd></div>
+    <div><dt>{% translate "Carreras y derbies" %}</dt><dd>{{ stats.races|floatformat:"0g" }}</dd></div>
+    <div><dt>{% translate "Países" %}</dt><dd>{{ stats.countries|floatformat:"0g" }}</dd></div>
+    <div><dt>{% translate "Parejas en el ranking" %}</dt><dd>{{ stats.pairs|floatformat:"0g" }}</dd></div>
+  </dl>
+</div>
+{% endif %}
+
+<div class="wrap">
+  {# 3. El beneficio principal: la libreta pasa a ser digital #}
+  <section class="split" aria-labelledby="digi-h">
+    <figure class="digi" aria-hidden="true">
+      <div class="note">
+        <span class="hand">{% translate "Temporada 2023" %}</span>
+        <span class="hand">{% translate "Pareja 1 — Azul × Pinta" %}</span>
+        <span class="hand">{% translate "pichones: 4" %}</span>
+        <span class="hand">{% translate "Pareja 2 — Rojo × Gris" %}</span>
+      </div>
+      <div class="via"><svg class="ico"><use href="#h-cam"/></svg><svg class="ico"><use href="#h-arrow"/></svg></div>
+      <div class="season">
+        <b>{% translate "Temporada 2023" %}</b>
+        <div class="sp"><span class="pn">1</span><span>♂ {% translate "Azul" %} × ♀ {% translate "Pinta" %}</span><span class="tag">{% blocktranslate count n=4 %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</span></div>
+        <div class="sp"><span class="pn">2</span><span>♂ {% translate "Rojo" %} × ♀ {% translate "Gris" %}</span><span class="tag">{% blocktranslate count n=3 %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</span></div>
+        <div class="sp dim"><span class="pn">3</span><span>{% translate "Palomas sueltas y vendidas" %}</span></div>
+      </div>
+      <figcaption>{% translate "Ejemplo ilustrativo" %}</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow dark">{% translate "Tu libreta, ahora digital" %}</p>
+      <h2 id="digi-h">{% translate "Todo tu palomar organizado, en un solo lugar y sin perder nada" %}</h2>
+      <ul class="benefits">
+        <li><svg class="ico" aria-hidden="true"><use href="#h-book"/></svg><span><b>{% translate "Organizado por años." %}</b> {% translate "Cada temporada con sus parejas numeradas, sus pichones y el resto de tus palomas." %}</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#h-cam"/></svg><span><b>{% translate "Tus años anteriores con una foto." %}</b> {% translate "Fotografía tus apuntes y la IA los pasa a limpio. Lo que no se lee bien queda en blanco: nada se inventa y tú lo confirmas." %}</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#h-shield"/></svg><span><b>{% translate "Seguro y siempre contigo." %}</b> {% translate "Tu información es privada: nadie más puede cambiarla. Ábrela desde el móvil en el palomar o en el ordenador, y descárgala cuando quieras." %}</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#h-file"/></svg><span><b>{% translate "La historia de cada paloma." %}</b> {% translate "Encuentra cualquier paloma que fue tuya, aunque la vendieras, la regalaras o se perdiera, con su ficha completa." %}</span></li>
+      </ul>
+      <a class="btn" href="{% if user.is_authenticated %}{% url 'web:seasons' %}{% else %}{% url 'web:signup' %}{% endif %}">{% translate "Pasar mis libretas a LoftProof" %}</a>
     </div>
-    <p class="mut small" style="margin-top:6px">{% translate "Las mejores parejas por los resultados de toda su familia. Cambia sola con cada resultado nuevo." %}</p>
-    {% if top %}
-      {% include "web/_ranking_rows.html" with rows=top %}
-      <p style="margin-top:12px"><a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver 100 más" %}</a></p>
-    {% else %}
-      <p class="mut">{% translate "El ranking aparecerá cuando lleguen los primeros resultados de carreras." %}</p>
-    {% endif %}
   </section>
+
+  {# 4. Las demás funciones #}
+  <section aria-labelledby="feat-h">
+    <h2 id="feat-h" class="center">{% translate "Todo lo que tu palomar necesita" %}</h2>
+    <p class="mut center lead">{% translate "Desde el primer pichón hasta el pedigrí que entregas al vender." %}</p>
+    <ul class="feats">
+      <li><span class="fi"><svg class="ico"><use href="#h-shield"/></svg></span><h3>{% translate "Pedigrí verificado" %}</h3><p>{% translate "Cada padre y madre se cruza con lo que declararon otros criadores. Si algo no cuadra, se abre una disputa y se avisa a los dueños." %}</p></li>
+      <li><span class="fi"><svg class="ico"><use href="#h-gauge"/></svg></span><h3>{% translate "Puntuación familiar de 0 a 100" %}</h3><p>{% translate "Sale de los resultados de la paloma y de su familia, con nota de velocidad, medio fondo y fondo." %}</p></li>
+      <li><span class="fi"><svg class="ico"><use href="#h-pin"/></svg></span><h3>{% translate "Ranking de parejas por zonas" %}</h3><p>{% translate "Las mejores parejas reproductoras de tu país o del mundo, de este año o de años anteriores." %}</p></li>
+      <li><span class="fi"><svg class="ico"><use href="#h-star"/></svg></span><h3>{% translate "Ranking de pichones" %}</h3><p>{% translate "Los pichones que más destacan en la temporada, con su familia a un clic." %}</p></li>
+      <li><span class="fi"><svg class="ico"><use href="#h-flag"/></svg></span><h3>{% translate "Resultados automáticos" %}</h3><p>{% translate "LoftProof importa los resultados de derbies one loft y carreras. No tienes que cargarlos a mano." %}</p></li>
+      <li><span class="fi"><svg class="ico"><use href="#h-file"/></svg></span><h3>{% translate "Pedigrí en PDF con foto" %}</h3><p>{% translate "Descárgalo con los resultados de su familia y, si quieres, la foto de la paloma. Listo para vender o regalar." %}</p></li>
+    </ul>
+  </section>
+
+  {# 5. Rankings: parejas por zona y pichones de la temporada #}
+  <section class="hrank" aria-labelledby="rank-h">
+    <h2 id="rank-h" class="center">{% translate "Los mejores, a la vista" %}</h2>
+    <p class="mut center lead">{% translate "Se actualizan solos con cada resultado nuevo." %}</p>
+    <div class="rgrid">
+      <div class="rbox">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <h3>{% translate "Ranking de parejas reproductoras" %}</h3>
+          <a href="{% url 'web:faq' %}#q3" class="small">{% translate "¿Cómo se calcula?" %}</a>
+        </div>
+        {% if top %}
+          <div class="ztabs">
+            <input class="sr-only" type="radio" name="zona" id="z0" checked>
+            {% for z in zones %}<input class="sr-only" type="radio" name="zona" id="z{{ forloop.counter }}">{% endfor %}
+            {% if zones %}<div class="zlabels" aria-label="{% translate 'Zona' %}">
+              <label for="z0">{% translate "Mundial" %}</label>
+              {% for z in zones %}<label for="z{{ forloop.counter }}">{{ z.name }}</label>{% endfor %}
+            </div>{% endif %}
+            <div class="zpanes">
+              <div class="zp">{% include "web/_ranking_rows.html" with rows=top %}
+                <p class="more"><a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver 100 más" %}</a></p></div>
+              {% for z in zones %}<div class="zp">{% include "web/_ranking_rows.html" with rows=z.rows %}
+                <p class="more"><a class="btn ghost" href="{% url 'web:ranking' %}?pais={{ z.code }}">{% blocktranslate with c=z.name %}Ranking completo de {{ c }}{% endblocktranslate %}</a></p></div>{% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <p class="mut">{% translate "El ranking aparecerá cuando lleguen los primeros resultados de carreras." %}</p>
+        {% endif %}
+      </div>
+      <div class="rbox">
+        <h3>{% if young_season %}{% blocktranslate with y=young_season %}Mejores pichones de {{ y }}{% endblocktranslate %}{% else %}{% translate "Mejores pichones de la temporada" %}{% endif %}</h3>
+        {% if young %}
+          <ol class="rank">{% for p in young %}
+            <li><a href="{% url 'web:pigeon' p.ring %}">
+              <span class="pos">{{ p.position }}</span>
+              <span class="t"><b>{{ p.name|default:p.ring_display }}</b>{% if p.name %} <span class="mono mut">{{ p.ring_display }}</span>{% endif %}
+                <span class="m">{{ p.owner_label|default:_("Sin dueño") }}{% if p.country %} · {{ p.country }}{% endif %}</span></span>
+              <span class="sc"><span class="pill">{{ p.score|floatformat:2 }}</span>{% include "web/_delta.html" with d=p.score_delta %}</span>
+            </a></li>{% endfor %}
+          </ol>
+          <p class="more"><a class="btn ghost" href="{% url 'web:search' %}">{% translate "Buscar palomas" %}</a></p>
+        {% else %}
+          <p class="mut">{% translate "Los pichones aparecerán cuando tengan sus primeros resultados en carreras." %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# 6. De dónde sale la puntuación: los pesos reales del panel #}
+  {% if weights %}
+  <section class="split why" aria-labelledby="why-h">
+    <div>
+      <p class="eyebrow dark">{% translate "Transparente" %}</p>
+      <h2 id="why-h">{% translate "La familia entera suma puntos" %}</h2>
+      <p class="mut">{% translate "La puntuación de una pareja sale de los resultados de toda su familia en carreras de al menos 100 palomas. Los hijos de la pareja pesan más que los parientes lejanos, y cuenta el puesto y cuántas palomas compitieron." %}</p>
+      <a href="{% url 'web:faq' %}#q3">{% translate "Ver la fórmula completa" %}</a>
+    </div>
+    <figure class="bars">
+      <figcaption class="small mut">{% translate "Peso de cada pariente en la puntuación de la pareja" %}</figcaption>
+      <ul>{% for w in weights %}
+        <li><span class="bl">{{ w.label }}</span><span class="bt"><span class="bf" style="width:{{ w.pct }}%"></span></span><span class="bv">×{{ w.weight }}</span></li>{% endfor %}
+      </ul>
+    </figure>
+  </section>
+  {% endif %}
+
+  {# 7. Cómo funciona: plegado; quien quiera leerlo lo abre #}
+  <details class="how">
+    <summary><h2>{% translate "Cómo funciona" %}</h2><span class="hint">{% translate "4 pasos" %}</span></summary>
+    <ol class="steps">
+      <li><b>{% translate "Sube la foto del pedigrí." %}</b> {% translate "La IA copia las anillas tal como están impresas, sin abreviarlas." %}</li>
+      <li><b>{% translate "Revisa y confirma." %}</b> {% translate "Compara cada anilla con la foto, corrige lo que haga falta y declara que la información es verdadera." %}</li>
+      <li><b>{% translate "LoftProof verifica." %}</b> {% translate "Los vínculos que ya están probados se marcan solos; los que chocan con el registro abren una disputa y se avisa a los criadores." %}</li>
+      <li><b>{% translate "La familia suma puntos." %}</b> {% translate "La puntuación de 0 a 100 sale de los resultados de la paloma y de sus parientes en carreras y derbies." %}</li>
+    </ol>
+  </details>
+</div>
+
+{# 8. Cierre #}
+<section class="hero cta-end">
+  <div class="wrap center">
+    <h2>{% translate "Empieza hoy con la temporada que tienes en la libreta" %}</h2>
+    <p>{% translate "Crea tu cuenta, sube la foto de tus apuntes y ten tu palomar en orden desde el primer día." %}</p>
+    {% if user.is_authenticated %}
+      <a class="btn big" href="{% url 'web:seasons' %}">{% translate "Ir a mi palomar" %}</a>
+    {% else %}
+      <a class="btn big" href="{% url 'web:signup' %}">{% translate "Crear mi palomar gratis" %}</a>
+    {% endif %}
+  </div>
+</section>
+<div class="wrap">
+  <p class="mut small center" style="margin-top:20px">{% translate "La verificación y la puntuación son estimaciones basadas en los datos disponibles: no garantizan la ascendencia, la salud ni el rendimiento de ninguna paloma." %}</p>
 </div>
 {% endblock %}
