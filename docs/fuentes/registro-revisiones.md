@@ -14,4 +14,6 @@ Revisión del 2026-12-06 (lecturas con un servicio de copias guardadas; se vuelv
 | Pyramids International OLR (pyramidsinternationalolr.com) | Solo `Crawl-Delay: 20` | Sin términos; privacidad no menciona scraping | Solo fotos y titulares, sin tablas | No cargable |
 | BENZING OneLoftRace (oneloftrace.live) | No se pudo leer (error del servidor) | No encontrados | Filas cargadas con JavaScript | No cargable |
 
-Pendiente técnico: `fetch.py` no respeta `Crawl-delay` (Pyramids pide 20 s).
+Resuelto: `fetch.py` respeta `Crawl-delay` y `Request-rate` (PR #7).
+
+Revisión del 2026-12-06 en el servidor (Victoria Falls): la temporada se elige en el desplegable `seasonId` y la web la guarda en la cookie de sesión. Cada evento tiene enlaces Basketing (`opt=5`), Results (`opt=1&id=…`) y Prizes (`opt=3`). La página de resultados es la lista completa (país, puesto, criador, anilla, paloma, estado, competiciones, velocidad, llegada) e indica las palomas enjauladas. Se importan solo carreras (hot spots y final), no los Training Flights: `rastrear_fuente --fuente ID --todas`.

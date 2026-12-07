@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 3,
     "privacy": 3,
-    "sources": 3
+    "sources": 4
   },
-  "importante": true,
-  "nota_es": "Añadimos los créditos (1 crédito = 1 dólar), con 5 de regalo al crear la cuenta: ver toda la información de una paloma cuesta 1 y su pedigrí en PDF con código de verificación, 3. También: palomar por años, notas privadas, lectura de registros con IA y ranking de parejas.",
-  "nota_en": "We added credits (1 credit = 1 dollar), with 5 free when you create your account: viewing all the information on a pigeon costs 1 and its PDF pedigree with a verification code, 3. Also: loft by year, private notes, AI reading of records and the breeding pair ranking."
+  "importante": false,
+  "nota_es": "Fuentes de datos: de los derbies importamos solo carreras (hot spots y final), no los vuelos de entrenamiento. Explicamos la pausa entre visitas y el uso de la cookie de sesión del sitio.",
+  "nota_en": "Data sources: from derbies we only import races (hot spots and the final), not training flights. We explain the pause between visits and the use of the site's session cookie."
 }

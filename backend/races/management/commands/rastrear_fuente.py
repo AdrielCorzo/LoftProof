@@ -1,0 +1,79 @@
+"""Busca las carreras de una fuente por temporadas y las pone en la cola de importación.
+
+  python manage.py rastrear_fuente --fuente 1                     # lista las temporadas
+  python manage.py rastrear_fuente --fuente 1 --temporada 15      # qué se importaría (no guarda nada)
+  python manage.py rastrear_fuente --fuente 1 --todas --encolar   # todas las temporadas, a la cola
+
+Solo carreras (final y hot spots). Los vuelos de entrenamiento no se importan. Lo que no se sabe
+clasificar se enseña con «?» y no se importa. Sin --encolar es una simulación. Las páginas en cola las
+importa el temporizador (5 cada 5 minutos) o, en el momento, «procesar_importaciones --max N».
+"""
+from django.core.management.base import BaseCommand, CommandError
+
+from races import crawl, fetch
+from races.models import Race, ResultSource
+
+SYMBOLS = {"new": "+", "queued": "=", "imported": "=", "unknown": "?", "no_date": "!"}
+STATES = {"queued": "ya en cola", "imported": "ya importada"}
+
+
+class Command(BaseCommand):
+    help = "Encuentra las carreras (final y hot spots) de una fuente por temporadas y las pone en cola."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--fuente", type=int, required=True, help="Número (id) de la fuente en el panel.")
+        parser.add_argument("--temporada", action="append", default=[], metavar="VALOR",
+                            help="Valor de la temporada en el desplegable (se puede repetir).")
+        parser.add_argument("--todas", action="store_true", help="Todas las temporadas.")
+        parser.add_argument("--encolar", action="store_true", help="Poner en cola las carreras nuevas.")
+
+    def handle(self, *args, **o):
+        source = ResultSource.objects.filter(pk=o["fuente"]).first()
+        if source is None:
+            raise CommandError("No existe esa fuente.")
+        if not source.enabled or source.permission == Race.Permission.NOT_ALLOWED:
+            raise CommandError("La fuente está desactivada o no permite importar.")
+        out = self.stdout.write
+        try:
+            crawl.settings_for(source)
+            if not o["temporada"] and not o["todas"]:
+                found = crawl.seasons(source, jar=fetch.new_session())
+                if not found:
+                    raise CommandError("No se encontró el desplegable de temporadas en la página.")
+                out(f"{source.name}: temporadas disponibles (usa --temporada VALOR o --todas)")
+                for value, label in found:
+                    out(f"  {value:>4} = {label}")
+                return
+            events = crawl.discover(source, None if o["todas"] else o["temporada"])
+        except (ValueError, fetch.FetchError) as exc:
+            raise CommandError(str(exc))
+
+        by_season: dict[str, list] = {}
+        for event in events:
+            by_season.setdefault(event.season, []).append(event)
+        for season, items in by_season.items():
+            counts = {state: sum(1 for e in items if e.state == state) for state in SYMBOLS | {"training": ""}}
+            out(f"\nTemporada {season}: {len(items)} eventos con resultados · {counts['new']} nuevas · "
+                f"{counts['training']} entrenamientos (no se importan)")
+            for event in items:
+                if event.state == "training":
+                    continue
+                day = event.day.isoformat() if event.day else "sin fecha  "
+                tier = dict(Race.Tier.choices).get(event.tier, "") if event.tier else ""
+                note = event.detail or STATES.get(event.state, "")
+                out(f"  {SYMBOLS[event.state]} {day}  {event.name}  [{tier or '—'}]{'  · ' + note if note else ''}")
+                out(f"      {event.url}")
+
+        new = [e for e in events if e.state == "new"]
+        doubtful = [e for e in events if e.state in ("unknown", "no_date")]
+        out("")
+        if doubtful:
+            out(self.style.WARNING(f"{len(doubtful)} eventos marcados con ? o ! no se importan: revísalos."))
+        if not new:
+            out("No hay carreras nuevas para importar.")
+        elif o["encolar"]:
+            jobs = crawl.queue(source, new)
+            out(self.style.SUCCESS(f"{len(jobs)} carreras puestas en cola. Se importan solas (5 cada 5 minutos) o "
+                                   f"ahora con: procesar_importaciones --max {len(jobs)}"))
+        else:
+            out(f"Simulación: {len(new)} carreras se pondrían en cola. Nada se ha guardado. Añade --encolar.")

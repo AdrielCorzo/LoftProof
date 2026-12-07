@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 3 · 7 de diciembre de 2026
+Versión 4 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -10,7 +10,9 @@ LoftProof combina dos tipos de información:
 ## 2. Cómo obtenemos la información pública
 - Antes de importar datos de un sitio revisamos su archivo robots.txt y sus términos de uso. Si los términos prohíben la extracción automatizada, no importamos ese sitio salvo que firmemos un acuerdo con su titular.
 - Solo accedemos a páginas públicas: nunca a áreas protegidas con contraseña, y no eludimos bloqueos ni límites técnicos.
-- Nuestro importador se identifica como «LoftProofBot», limita la frecuencia de sus visitas, solo lee páginas del sitio dado de alta y deja de acceder si el titular lo pide o si el robots.txt lo prohíbe.
+- Nuestro importador se identifica como «LoftProofBot», limita la frecuencia de sus visitas (al menos 3 segundos entre páginas de un mismo sitio, o más si su robots.txt lo pide), solo lee páginas del sitio dado de alta y deja de acceder si el titular lo pide o si el robots.txt lo prohíbe.
+- Cuando un sitio guarda la temporada elegida en una cookie de sesión, la usamos solo mientras leemos esas páginas y no la conservamos. Nunca iniciamos sesión en el sitio.
+- De los derbies importamos solo las carreras: hot spots y final. Los vuelos de entrenamiento no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente.
 - Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados.
 - Si una paloma de los resultados no estaba en LoftProof, se crea «sin reclamar», con el palomar que figura en la fuente, hasta que su criador la reclame. Si el palomar de la fuente no coincide con el de la cuenta que la reclama, lo revisa un administrador.
 - También recibimos resultados mediante acuerdos de datos o porque los propios organizadores los suben.

@@ -91,7 +91,7 @@ class LegalTests(TestCase):
 class PlannedChangeTests(TestCase):
     """docs/legal/cambio.json: nota y «importante» para la versión que se publica al desplegar."""
 
-    def test_repo_policies_publish_the_header_version_as_important_change(self):
+    def test_repo_policies_publish_the_header_version_with_the_planned_note(self):
         import json
         import shutil
         import tempfile
@@ -115,7 +115,7 @@ class PlannedChangeTests(TestCase):
         for kind in PolicyVersion.Kind.values:
             current = PolicyVersion.current(kind)
             self.assertEqual(current.version, plan["versiones"][kind], kind)
-            self.assertTrue(current.requires_acceptance)
+            self.assertEqual(current.requires_acceptance, plan["importante"])
             self.assertEqual(current.change_note_es, plan["nota_es"])
             self.assertLessEqual(len(plan["nota_es"]), 300)
             html, _toc = render_policy(current.body_es, "s")
@@ -129,6 +129,8 @@ class PlannedChangeTests(TestCase):
         self.assertIn("Credits and payments", PolicyVersion.current("terms").body_en)
         self.assertIn("Stripe", PolicyVersion.current("privacy").body_es)
         self.assertIn("código de verificación", sources.body_es)
+        self.assertIn("vuelos de entrenamiento no se importan", sources.body_es)
+        self.assertIn("Training flights are not imported", sources.body_en)
         shutil.rmtree(old, ignore_errors=True)
 
     def test_a_server_on_version_2_also_gets_the_planned_note(self):
@@ -159,4 +161,4 @@ class PlannedChangeTests(TestCase):
         for kind in PolicyVersion.Kind.values:
             current = PolicyVersion.current(kind)
             self.assertEqual(current.version, plan["versiones"][kind])
-            self.assertTrue(current.requires_acceptance)
+            self.assertEqual(current.requires_acceptance, plan["importante"])

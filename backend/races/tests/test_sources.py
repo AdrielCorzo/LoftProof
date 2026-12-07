@@ -22,6 +22,7 @@ class CargarFuentesTests(TestCase):
         self.assertTrue(vf.enabled)
         self.assertEqual(vf.permission, Race.Permission.ALLOWED)
         self.assertIn("2026-12-06", vf.permission_note)
+        self.assertEqual(vf.config["crawl"]["season_field"], "seasonId")
         avi = ResultSource.objects.get(base_url="https://derby.avirings.com")
         self.assertFalse(avi.enabled)  # sin revisar a fondo: nunca se activa sola
 
@@ -36,6 +37,15 @@ class CargarFuentesTests(TestCase):
             run()
         self.assertEqual(ResultSource.objects.count(), 3)
         self.assertFalse(ResultSource.objects.filter(enabled=True).exists())
+
+    def test_conserva_lo_cambiado_en_el_panel(self):
+        run(sin_red=True)
+        vf = ResultSource.objects.get(base_url="https://www.victoriafallswcpr.com")
+        vf.config = {**vf.config, "table": 1}
+        vf.save()
+        run(sin_red=True)
+        vf.refresh_from_db()
+        self.assertEqual((vf.config["table"], vf.config["crawl"]["country"]), (1, "ZW"))
 
     def test_sin_red_usa_la_revision_guardada(self):
         run(sin_red=True)
