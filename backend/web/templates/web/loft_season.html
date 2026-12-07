@@ -94,7 +94,7 @@
           <a class="t" href="{% url 'web:search' %}?mias=1&q={{ b.pigeon.ring|urlencode }}&sel={{ b.pigeon.ring|urlencode }}#ficha"><b class="mono">{{ b.pigeon.ring }}</b>{% if b.pigeon.name %} {{ b.pigeon.name }}{% endif %}</a>
           <span class="m">{{ b.get_category_display }}{% if b.pair %} · {% blocktranslate with n=b.pair.number %}pareja {{ n }}{% endblocktranslate %}{% endif %}{% if b.pigeon.sex %} · {{ b.pigeon.get_sex_display }}{% endif %}</span>
           <span class="r">
-            <span class="pill">{{ b.pigeon.score|floatformat:1 }}</span>
+            <span class="pill">{{ b.pigeon.score|floatformat:2 }}</span>
             {% if b.loft_status != "active" %}<span class="chip bad">{{ b.loft_status_label }}</span>{% endif %}
             <form method="post" action="{% url 'web:season_remove_bird' season.year b.pk %}">{% csrf_token %}
               <input type="hidden" name="next" value="{{ request.get_full_path }}">

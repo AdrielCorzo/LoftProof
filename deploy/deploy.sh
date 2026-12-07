@@ -248,6 +248,33 @@ AccuracySec=30s
 [Install]
 WantedBy=timers.target
 EOF
+# Puntuaciones: cada hora se recalculan por lotes las que tocan (parámetros nuevos, paso del tiempo).
+cat > /etc/systemd/system/loftproof-scores.service <<EOF
+[Unit]
+Description=LoftProof: recalcular puntuaciones pendientes
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py recalcular_puntuaciones --pendientes --max 20000
+TimeoutStartSec=55min
+Nice=10
+EOF
+cat > /etc/systemd/system/loftproof-scores.timer <<EOF
+[Unit]
+Description=LoftProof: recalcular puntuaciones cada hora
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
 # Copia de seguridad: cada noche, base de datos + fotos (deploy/backup.sh).
 cat > /etc/systemd/system/loftproof-backup.service <<EOF
 [Unit]
@@ -277,6 +304,7 @@ systemctl enable loftproof >/dev/null
 systemctl enable --now loftproof-mail.timer >/dev/null
 systemctl enable --now loftproof-import.timer >/dev/null
 systemctl enable --now loftproof-backup.timer >/dev/null
+systemctl enable --now loftproof-scores.timer >/dev/null
 # La primera copia se hace ahora mismo si todavía no hay ninguna.
 if [ ! -f /var/lib/loftproof/backup-status.json ]; then
   bash "$APP_DIR/deploy/backup.sh" || echo "Aviso: la primera copia de seguridad falló; revisa journalctl -u loftproof-backup."

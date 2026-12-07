@@ -105,10 +105,45 @@ def _throttled(request, scope, limit, ident=None):
 
 # ---------------------------------------------------------------- páginas públicas
 def home(request):
+    from . import ranking
+
     stats = {
         "pigeons": Pigeon.objects.count() if request.user.is_authenticated else None,
     }
-    return render(request, "web/home.html", {"stats": stats})
+    return render(request, "web/home.html", {"stats": stats, "top": ranking.top()})
+
+
+def ranking_view(request):
+    from . import ranking
+    from .search import country_name
+
+    if not request.user.is_authenticated and _throttled(request, "ranking", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+        return render(request, "web/error.html", {"code": 429}, status=429)
+    qs, active = ranking.filtered(request.GET)
+    try:
+        number = int(request.GET.get("p") or 1)
+    except ValueError:
+        number = 1
+    result = ranking.page(qs, number)
+    params = request.GET.copy()
+    params.pop("p", None)
+    options = filter_options()
+    return render(request, "web/ranking.html", {
+        "result": result, "active": active, "qs_no_page": params.urlencode(), "options": options,
+        "country_label": country_name(active["pais"]) if "pais" in active else "",
+        "min_confidence": ranking.get_params().ranking_min_confidence,
+    })
+
+
+def faq(request):
+    from django.utils.safestring import mark_safe
+
+    from pigeons.scoring import get_params
+
+    from .faq import items, json_ld
+
+    faq_items = items(get_params())
+    return render(request, "web/faq.html", {"items": faq_items, "json_ld": mark_safe(json_ld(faq_items))})
 
 
 def policy_detail(request, kind, version=None):
@@ -149,6 +184,8 @@ def pigeon_detail(request, ring):
         grand += [parent.sire if parent else None, parent.dam if parent else None]
     from loft import profile
 
+    from . import ranking
+
     panel = profile.build(pigeon, request.user)
     return render(request, "web/pigeon.html", {
         "pigeon": pigeon,
@@ -160,6 +197,7 @@ def pigeon_detail(request, ring):
         "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
         "is_owner": panel["is_owner"],
         "on_pigeon_page": True,
+        "rank_position": ranking.position(pigeon),
     })
 
 
@@ -245,6 +283,8 @@ def search_view(request):
     """Lista de resultados y, debajo, todo lo que sabemos de la paloma elegida (la primera, o ?sel=ANILLA)."""
     from loft import profile
 
+    from . import ranking
+
     context, qs = _search_context(request)
     searched = bool(context["q"] or context["active"] or request.GET.get("orden"))
     if (searched or request.GET.get("sel")) and _throttled(request, "search", settings.SEARCHES_PER_USER_PER_HOUR):
@@ -266,6 +306,7 @@ def search_view(request):
         "page": page, "searched": searched, "qs_no_page": params.urlencode(),
         "sel_base": sel_params.urlencode(), "sel_missing": bool(sel and not selected),
         "panel": profile.build(selected, request.user) if selected else None,
+        "rank_position": ranking.position(selected) if selected else None,
         "note_form": NoteForm(),
     })
     return render(request, "web/search.html", context)

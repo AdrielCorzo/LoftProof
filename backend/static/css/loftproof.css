@@ -219,3 +219,27 @@ details.del summary{color:var(--mut);font-weight:600;font-size:14px}
 
 /* Páginas de error */
 .errpage{padding-top:24px}.errpage .mono{font-size:15px;margin:0 0 6px}.errpage h1{margin-bottom:12px}
+
+/* Ranking */
+.hrank{margin-top:34px;border-top:1px solid var(--line);padding-top:24px}
+.rank{list-style:none;padding:0;margin:12px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rank li{border-bottom:1px solid var(--line)}.rank li:last-child{border-bottom:0}
+.rank a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 14px;min-height:60px;color:var(--ink);text-decoration:none}
+.rank a:hover,.rank a:focus-visible{background:var(--card)}
+.rank .pos{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mut);min-width:2ch;text-align:right}
+.rank li:nth-child(-n+3) .pos{color:var(--teal)}
+.rank .t{overflow-wrap:anywhere}.rank .t .mono{font-size:14px}.rank .m{display:block;font-size:13px;color:var(--mut)}
+.rank .sc{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.delta{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.delta.up{color:var(--teal)}.delta.down{color:var(--red)}
+.rankpos{font-size:14px;font-weight:700;margin-left:6px}
+.rfil{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:16px 0 4px}
+
+/* Preguntas frecuentes */
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;padding:12px 0}.faq summary::-webkit-details-marker{display:none}
+.faq summary h2{font-size:19px;margin:0;display:inline}.faq summary::after{content:" +";color:var(--teal);font-weight:800}
+.faq details[open] summary::after{content:" −"}
+.faq .ans{padding-bottom:14px}.faq .ans h3{font-size:16px}
+.faq .formula{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600}
+.ftable{max-width:520px}.ftable td:last-child{text-align:right}

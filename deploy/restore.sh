@@ -44,7 +44,7 @@ echo "==> Copia de seguridad de lo que hay ahora"
 bash "$(dirname "$(readlink -f "$0")")/backup.sh"
 
 echo "==> Parando la web y los temporizadores"
-systemctl stop loftproof loftproof-mail.timer loftproof-import.timer 2>/dev/null || true
+systemctl stop loftproof loftproof-mail.timer loftproof-import.timer loftproof-scores.timer 2>/dev/null || true
 
 echo "==> Restaurando la base de datos"
 sudo -u postgres psql -v ON_ERROR_STOP=1 -q -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$DB_NAME' AND pid <> pg_backend_pid();" > /dev/null
@@ -69,5 +69,5 @@ if [ -f "$MEDIA_FILE" ]; then
 fi
 
 echo "==> Arrancando de nuevo"
-systemctl start loftproof loftproof-mail.timer loftproof-import.timer 2>/dev/null || systemctl start loftproof
+systemctl start loftproof loftproof-mail.timer loftproof-import.timer loftproof-scores.timer 2>/dev/null || systemctl start loftproof
 echo "Listo. Comprueba la web y el registro encadenado (botón «Verificar la cadena» en el panel)."

@@ -11,7 +11,9 @@
       {% if panel.is_owner %}{% include "web/_edit_pigeon.html" %}{% endif %}
     </div>
     <div style="min-width:220px">
-      <div class="score">{{ p.score|floatformat:1 }}<small> / 100</small></div>
+      <div class="score">{{ p.score|floatformat:2 }}<small> / 100</small></div>
+      {% include "web/_delta.html" with d=p.score_delta %}{% if rank_position %} <a class="rankpos" href="{% url 'web:ranking' %}">#{{ rank_position }} {% translate "en el ranking" %}</a>{% endif %}
+      {% if p.manual_adjust %}<p class="small" style="margin:4px 0 0"><span class="chip pend">{% blocktranslate with n=p.manual_adjust|floatformat:2 %}Ajuste manual: {{ n }}{% endblocktranslate %}</span> <span class="mut">{{ p.manual_reason }}</span></p>{% endif %}
       <div class="meter"><i style="width:{{ p.score|floatformat:0 }}%"></i></div>
       <p class="small mut" style="margin:0">{% translate "Puntuación familiar" %}<br>{% blocktranslate trimmed with r=s.results_used k=s.relatives_with_results %}Resultados usados: {{ r }} · parientes con resultados: {{ k }}{% endblocktranslate %}</p>
     </div>

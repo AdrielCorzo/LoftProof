@@ -34,7 +34,7 @@ El panel de administración se organiza por categorías en `backend/core/admin_c
 
 Comandos útiles (dentro de `backend/`):
 
-- `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar.
+- `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar. Con `--pendientes` solo las que tocan (lo hace solo un temporizador cada hora).
 - `python manage.py verificar_registro`: comprueba que nadie alteró el registro encadenado. También hay un botón «Verificar la cadena» en el panel.
 - `python manage.py procesar_importaciones`: importa las páginas de resultados en cola (lo hace solo un temporizador cada 5 minutos).
 - `python manage.py importar_resultados --fuente ID --url … --carrera … --fecha AAAA-MM-DD --pais XX`: importa una página ahora mismo.
@@ -78,7 +78,7 @@ Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de
 - El registro es por invitación (`SIGNUP_INVITE_CODE` en `/etc/loftproof/loftproof.env`) hasta que un abogado revise las políticas. Para abrirlo: `SIGNUP_OPEN=1`.
 - La lectura con IA se hace dentro de la petición (unos segundos). Con mucho tráfico pasará a segundo plano.
 - Importación de resultados: hay un lector genérico de tablas HTML y CSV. Cada web nueva se da de alta en el panel (Carreras → Fuentes de resultados) con su permiso; si su tabla es rara, se ajustan las columnas en «columnas». Aún no se descubren solas las páginas de cada carrera: se añaden en Importaciones.
-- La puntuación se recalcula a mano o desde el panel. Con millones de palomas habrá que recalcular en segundo plano (Celery + Redis) solo la familia afectada por cada resultado nuevo.
+- La puntuación se recalcula sola: al momento para la familia afectada (resultados, pedigríes, pichones, disputas) y cada hora por lotes para el resto. Sus parámetros se editan en el panel y la explicación pública está en /preguntas/.
 - Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.
 - Traducciones: `backend/locale/en`. Tras cambiar textos: `python manage.py makemessages -l en`, traducir y `compilemessages` (se suben los `.mo`).
 - Sin dominio, el certificado HTTPS es autofirmado y el navegador muestra una advertencia.

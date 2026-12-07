@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 18:54-0500\n"
+"POT-Creation-Date: 2026-12-06 19:01-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -543,6 +543,213 @@ msgstr "Add"
 msgid "You don’t have permission to view or edit anything."
 msgstr "You don’t have permission to view or edit anything."
 
+msgid "La propia paloma"
+msgstr "The pigeon itself"
+
+msgid "Padre, madre, hijos y hermanos"
+msgstr "Sire, dam, offspring and siblings"
+
+msgid "Medios hermanos, abuelos, nietos y tíos"
+msgstr "Half-siblings, grandparents, grandchildren, uncles and aunts"
+
+msgid "Final de derby"
+msgstr "Derby final"
+
+msgid "Nacional"
+msgstr "National"
+
+msgid "Hot spot"
+msgstr "Hot spot"
+
+msgid "Club"
+msgstr "Club"
+
+msgid ""
+"La puntuación va de 0 a 100 y parte de 50, que significa «sin datos» o «en "
+"la media». Sale de los resultados de la propia paloma y de los de su familia"
+" en carreras y derbies."
+msgstr ""
+"The score runs from 0 to 100 and starts at 50, which means “no data” or "
+"“average”. It comes from the results of the pigeon itself and of its family "
+"in races and derbies."
+
+msgid "Cada resultado se convierte en un rendimiento."
+msgstr "Each result becomes a performance value."
+
+#, python-format
+msgid ""
+"Ganar vale 100; quedar a mitad de tabla, unos 51; perderse, %(lost)s. La "
+"curva premia más los primeros puestos: 35 + 65 × p², donde p es la posición "
+"relativa en la carrera."
+msgstr ""
+"Winning is worth 100; finishing mid-table, about 51; being lost, %(lost)s. "
+"The curve rewards top places more: 35 + 65 × p², where p is the relative "
+"position in the race."
+
+msgid "Cada resultado tiene un peso."
+msgstr "Each result has a weight."
+
+#, python-format
+msgid ""
+"El peso multiplica el parentesco, el tipo de carrera, el tamaño del lote (un"
+" lote cuenta entero desde %(full)s palomas), la antigüedad (cada año pierde "
+"un %(decay)s %%) y la verificación del vínculo (verificado cuenta entero, "
+"sin prueba un %(pending)s %%, en disputa o rechazado nada)."
+msgstr ""
+"The weight multiplies the relationship, the race type, the field size (a "
+"field counts in full from %(full)s pigeons), age (each year it loses "
+"%(decay)s %%) and link verification (verified counts in full, unproven "
+"%(pending)s %%, disputed or rejected nothing)."
+
+msgid "Se hace la media ponderada con prudencia."
+msgstr "A cautious weighted average is taken."
+
+#, python-format
+msgid ""
+"Con pocos datos la puntuación se queda cerca de 50: hace falta una familia "
+"con muchos buenos resultados para acercarse a 100 (constante de prudencia K "
+"= %(k)s)."
+msgstr ""
+"With little data the score stays close to 50: it takes a family with many "
+"good results to approach 100 (caution constant K = %(k)s)."
+
+msgid "Ajuste manual, solo por errores de datos."
+msgstr "Manual adjustment, only for data errors."
+
+#, python-format
+msgid ""
+"El equipo puede sumar o restar como máximo %(limit)s puntos para corregir un"
+" error comprobado. Siempre se indica en la ficha de la paloma, con el "
+"motivo."
+msgstr ""
+"The team can add or subtract at most %(limit)s points to correct a confirmed"
+" error. It is always shown on the pigeon’s page, with the reason."
+
+msgid ""
+"Puntuación = 50 + Σ(peso × (rendimiento − 50)) ÷ (Σ peso + K) + ajuste "
+"manual"
+msgstr ""
+"Score = 50 + Σ(weight × (performance − 50)) ÷ (Σ weight + K) + manual "
+"adjustment"
+
+msgid "Cuánto cuenta cada pariente"
+msgstr "How much each relative counts"
+
+msgid "Cuánto cuenta cada tipo de carrera"
+msgstr "How much each race type counts"
+
+msgid ""
+"La puntuación se guarda con 4 decimales y se muestra con 2 (por ejemplo, "
+"97,50). Con millones de palomas, en caso de empate decide la confianza "
+"(cuántos datos hay detrás) y después la anilla."
+msgstr ""
+"The score is stored with 4 decimals and shown with 2 (for example, 97.50). "
+"With millions of pigeons, ties are broken by confidence (how much data is "
+"behind it) and then by ring."
+
+msgid "¿Qué es LoftProof?"
+msgstr "What is LoftProof?"
+
+msgid ""
+"Una plataforma para comprobar el pedigrí de las palomas mensajeras con lo "
+"que hace su familia en carreras y derbies. Los criadores suben sus pedigríes"
+" y registros; LoftProof verifica los vínculos y calcula una puntuación "
+"familiar."
+msgstr ""
+"A platform to check racing pigeon pedigrees against what the family does in "
+"races and derbies. Breeders upload their pedigrees and records; LoftProof "
+"verifies the links and calculates a family score."
+
+msgid "¿Cómo se calcula la puntuación?"
+msgstr "How is the score calculated?"
+
+msgid "¿Por qué sube o baja la puntuación de una paloma?"
+msgstr "Why does a pigeon’s score go up or down?"
+
+msgid ""
+"Cambia sola cuando hay resultados nuevos de la paloma o de un pariente, "
+"cuando un vínculo se verifica o entra en disputa, cuando se añaden hijos o "
+"hermanos y, poco a poco, con el paso del tiempo, porque los resultados "
+"antiguos pesan menos. La flecha ▲/▼ indica el último cambio."
+msgstr ""
+"It changes by itself when there are new results for the pigeon or a "
+"relative, when a link is verified or disputed, when offspring or siblings "
+"are added and, little by little, over time, because older results weigh "
+"less. The ▲/▼ arrow shows the latest change."
+
+msgid "¿Por qué una paloma no sale en el ranking?"
+msgstr "Why is a pigeon not in the ranking?"
+
+#, python-format
+msgid ""
+"Para entrar hace falta un mínimo de datos (confianza de al menos un %(pct)s "
+"%%): una paloma sin resultados en su familia se queda en 50 y fuera del "
+"ranking. También puede estar fuera mientras el equipo revisa un posible "
+"error o fraude."
+msgstr ""
+"It needs a minimum of data (confidence of at least %(pct)s %%): a pigeon "
+"with no results in its family stays at 50 and out of the ranking. It may "
+"also be left out while the team reviews a possible error or fraud."
+
+msgid "¿Qué significa que un vínculo esté verificado?"
+msgstr "What does a verified link mean?"
+
+msgid ""
+"Que la relación entre padres e hijo está respaldada: la declaró el dueño de "
+"la pareja, coincide con un pedigrí ya verificado o lo confirmaron los "
+"criadores en una disputa. Los vínculos sin prueba cuentan menos y los que "
+"están en disputa no cuentan."
+msgstr ""
+"That the parent–offspring relationship is backed: the pair’s owner declared "
+"it, it matches an already verified pedigree, or the breeders confirmed it in"
+" a dispute. Unproven links count less and disputed ones do not count."
+
+msgid "¿De dónde salen los resultados?"
+msgstr "Where do the results come from?"
+
+msgid ""
+"Los importa LoftProof de carreras y derbies cuyas webs lo permiten. Los "
+"criadores no suben resultados. Si una paloma de los resultados no estaba en "
+"LoftProof, se crea sin dueño hasta que su criador la reclame."
+msgstr ""
+"LoftProof imports them from races and derbies whose websites allow it. "
+"Breeders do not upload results. If a pigeon in the results was not on "
+"LoftProof, it is created without an owner until its breeder claims it."
+
+msgid "¿Cómo reclamo una paloma que aparece sin dueño?"
+msgstr "How do I claim a pigeon listed without an owner?"
+
+msgid ""
+"Añádela a tu palomar o sube su pedigrí. Si el palomar que figura en los "
+"resultados coincide con el de tu cuenta, pasa a tu nombre al momento; si no,"
+" un administrador lo revisa."
+msgstr ""
+"Add it to your loft or upload its pedigree. If the loft shown in the results"
+" matches your account’s, it moves to your name at once; otherwise an "
+"administrator reviews it."
+
+msgid "¿Quién ve mi palomar y mis notas?"
+msgstr "Who can see my loft and my notes?"
+
+msgid ""
+"Solo tú. Tus años, parejas privadas, la situación de cada paloma y tus notas"
+" no son públicos. Son públicos la ficha de cada paloma, su árbol verificado,"
+" sus resultados y su puntuación."
+msgstr ""
+"Only you. Your years, private pairs, each pigeon’s status and your notes are"
+" not public. Each pigeon’s page, its verified tree, its results and its "
+"score are public."
+
+msgid "¿La puntuación garantiza algo?"
+msgstr "Does the score guarantee anything?"
+
+msgid ""
+"No. Es una estimación basada en los datos disponibles: no garantiza la "
+"ascendencia, la salud ni el rendimiento futuro de ninguna paloma."
+msgstr ""
+"No. It is an estimate based on the available data: it does not guarantee the"
+" ancestry, health or future performance of any pigeon."
+
 msgid "Estados Unidos"
 msgstr "United States"
 
@@ -788,6 +995,12 @@ msgstr "With results"
 msgid "Buscar en: %(v)s"
 msgstr "Search in: %(v)s"
 
+msgid "Subió en el último cálculo"
+msgstr "Went up in the last calculation"
+
+msgid "Bajó en el último cálculo"
+msgstr "Went down in the last calculation"
+
 msgid "Corregir nombre o sexo"
 msgstr "Correct name or sex"
 
@@ -810,6 +1023,13 @@ msgstr "No owner on LoftProof"
 
 msgid "Abrir la ficha y el árbol"
 msgstr "Open the page and family tree"
+
+msgid "en el ranking"
+msgstr "in the ranking"
+
+#, python-format
+msgid "Ajuste manual: %(n)s"
+msgstr "Manual adjustment: %(n)s"
 
 msgid "Puntuación familiar"
 msgstr "Family score"
@@ -877,6 +1097,9 @@ msgstr ""
 
 msgid "Volvió a mi palomar"
 msgstr "It is back in my loft"
+
+msgid "Sin dueño"
+msgstr "No owner"
 
 #, python-format
 msgid "%(n)s resultado"
@@ -996,6 +1219,9 @@ msgstr "My account"
 msgid "Salir"
 msgstr "Log out"
 
+msgid "Ranking"
+msgstr "Ranking"
+
 msgid "Entrar"
 msgstr "Log in"
 
@@ -1027,6 +1253,9 @@ msgstr "Send again"
 
 msgid "Legal"
 msgstr "Legal"
+
+msgid "Preguntas frecuentes"
+msgstr "FAQ"
 
 msgid "Términos de uso"
 msgstr "Terms of Use"
@@ -1282,6 +1511,9 @@ msgstr "Go back and try again."
 msgid "¿Necesitas ayuda?"
 msgstr "Need help?"
 
+msgid "¿Otra pregunta?"
+msgstr "Another question?"
+
 msgid "Inicio"
 msgstr "Home"
 
@@ -1352,6 +1584,25 @@ msgid ""
 msgstr ""
 "Verification and scores are estimates based on the data available: they do "
 "not guarantee the ancestry, health or performance of any pigeon."
+
+msgid "Ranking de palomas"
+msgstr "Pigeon ranking"
+
+msgid "¿Cómo se calcula?"
+msgstr "How is it calculated?"
+
+msgid ""
+"Las mejores por puntuación familiar. Cambia sola con cada resultado o "
+"vínculo nuevo."
+msgstr ""
+"The best by family score. It updates by itself with each new result or link."
+
+msgid "Ver el ranking completo"
+msgstr "See the full ranking"
+
+msgid ""
+"El ranking aparecerá cuando lleguen los primeros resultados de carreras."
+msgstr "The ranking will appear when the first race results arrive."
 
 msgid "Revisar registros"
 msgstr "Review records"
@@ -1717,6 +1968,46 @@ msgstr "All versions"
 #, python-format
 msgid "Versión %(n)s · %(d)s"
 msgstr "Version %(n)s · %(d)s"
+
+msgid ""
+"Ordenado por la puntuación familiar. Se actualiza solo cuando hay resultados"
+" o vínculos nuevos."
+msgstr ""
+"Ordered by family score. It updates by itself when there are new results or "
+"links."
+
+msgid "Cómo se calcula"
+msgstr "How it is calculated"
+
+msgid "Filtrar el ranking"
+msgstr "Filter the ranking"
+
+msgid "Todos"
+msgstr "All"
+
+msgid "Machos"
+msgstr "Cocks"
+
+msgid "Hembras"
+msgstr "Hens"
+
+msgid "Ver"
+msgstr "Show"
+
+msgid "Todavía no hay palomas con datos suficientes para este ranking."
+msgstr "No pigeons have enough data for this ranking yet."
+
+#, python-format
+msgid "Página %(n)s"
+msgstr "Page %(n)s"
+
+msgid ""
+"Solo entran las palomas con datos suficientes. La puntuación es una "
+"estimación basada en los datos disponibles y no garantiza el rendimiento de "
+"ninguna paloma."
+msgstr ""
+"Only pigeons with enough data are included. The score is an estimate based "
+"on the available data and does not guarantee any pigeon’s performance."
 
 msgid "Hiciste muchas búsquedas seguidas. Espera un rato y vuelve a probar."
 msgstr "You made many searches in a row. Wait a while and try again."

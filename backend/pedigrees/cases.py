@@ -16,7 +16,7 @@ from core.ai import run_text
 from ledger.services import append
 from notify.services import notify
 from pigeons.models import Pigeon
-from pigeons.scoring import update_score
+from pigeons.scoring import refresh_family
 
 from .messages import describe, position_label
 from .models import Dispute, DisputeMessage
@@ -140,7 +140,7 @@ def apply_declared(dispute):
     else:
         child.dam = parent
     child.save(update_fields=["sire" if is_sire else "dam"])
-    update_score(child)
+    refresh_family(child)
     return parent
 
 

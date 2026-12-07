@@ -12,7 +12,7 @@ from django.db.models import Count, Q
 from django.utils.translation import gettext_lazy as _
 
 from pigeons.models import Pigeon
-from pigeons.scoring import VERIFY_FACTOR, compute_score, family
+from pigeons.scoring import compute_score, family, get_params
 from races.models import Race
 
 from .models import LoftBird, PigeonNote
@@ -42,8 +42,9 @@ def relation_label(relation, sex):
 
 def link_factor(relation, own_status, other_status):
     """Mismo criterio que pigeons.scoring.compute_score."""
-    own = VERIFY_FACTOR.get(own_status, 0.0)
-    other = VERIFY_FACTOR.get(other_status, 0.0)
+    verify = get_params().verify
+    own = verify.get(own_status, 0.0)
+    other = verify.get(other_status, 0.0)
     if relation in ("child", "grandchild"):
         return other
     if relation in ("parent", "grandparent"):

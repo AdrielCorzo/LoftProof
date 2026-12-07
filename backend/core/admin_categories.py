@@ -38,6 +38,7 @@ CATEGORIES = (
         models=(
             ("pigeons.Pigeon", "Anilla, dueño, padres, estado del vínculo y puntuación."),
             ("pigeons.BreedingDeclaration", "«Esta temporada, esta pareja tuvo estos pichones.»"),
+            ("pigeons.ScoringConfig", "Cómo se calcula la puntuación y el ranking: pesos, carreras, tiempo, ajustes."),
         ),
     ),
     Category(

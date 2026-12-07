@@ -21,6 +21,7 @@
         <a href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
         <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>
       {% else %}
+        <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a>
         <a href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
         <a href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
       {% endif %}
@@ -56,6 +57,8 @@
 <footer class="foot">
   <div class="wrap">
     <nav aria-label="{% translate 'Legal' %}">
+      <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a>
+      <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
       <a href="{% url 'web:policy' 'terms' %}">{% translate "Términos de uso" %}</a>
       <a href="{% url 'web:policy' 'privacy' %}">{% translate "Política de privacidad" %}</a>
       <a href="{% url 'web:policy' 'sources' %}">{% translate "Fuentes de datos y verificación" %}</a>

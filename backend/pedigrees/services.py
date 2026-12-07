@@ -11,7 +11,7 @@ from loft.models import LoftBird
 from loft.services import request_claim, same_loft
 from legal.models import PolicyVersion
 from pigeons.models import Pigeon
-from pigeons.scoring import update_score
+from pigeons.scoring import refresh_family
 
 from .models import Dispute, PedigreeUpload
 from .verify import AUTO, DISP, NEW, PEND, RING, canonical, verify_tree
@@ -156,8 +156,5 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
 
     for dispute in new_disputes:
         announce_new(dispute)
-    update_score(main)
-    for parent in (main.sire, main.dam):
-        if parent:
-            update_score(parent)
+    refresh_family(main)
     return main

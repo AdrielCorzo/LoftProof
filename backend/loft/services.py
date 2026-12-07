@@ -31,7 +31,7 @@ from ledger.services import append
 from legal.models import PolicyVersion
 from pigeons.models import BreedingDeclaration, DeclaredYoungster, Pigeon
 from pigeons.rings import normalize_ring
-from pigeons.scoring import update_score
+from pigeons.scoring import refresh_family
 
 from .models import LoftBird, OwnershipClaim, Pair, PigeonNote, Season, SeasonBird
 
@@ -286,7 +286,7 @@ def add_youngster(pair: Pair, ring: str, *, name="", sex="") -> tuple[SeasonBird
         DeclaredYoungster.objects.get_or_create(declaration=pair.declaration, ring=pigeon.ring)
     track(user, pigeon)
     entry = _put_in_season(season, pigeon, SeasonBird.Category.YOUNG, pair=pair)
-    transaction.on_commit(lambda: [update_score(p) for p in (pigeon, pair.sire, pair.dam)])
+    transaction.on_commit(lambda: refresh_family(pigeon))
     return entry, outcome
 
 

@@ -82,6 +82,18 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Exportar a CSV | Solo los datos propios; los textos que empiezan por «=», «+», «-» o «@» no se ejecutan como fórmulas | — | `web/views_loft.py`, `loft/services.py` (csv_cell) |
 | Corregir una paloma | Solo el dueño; el sexo no cambia si ya figura como padre o madre; queda en el registro | — | `loft/services.py` (edit_pigeon) |
 
+## 2 sexies. Puntuación y ranking
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Parámetros con límites | Cada parámetro tiene un rango permitido; cada cambio queda en el registro con su motivo | — | `pigeons/models.py` (ScoringConfig) |
+| Ajuste manual acotado | Máximo ±10 puntos (editable), motivo obligatorio, se muestra en la ficha pública | `manual_adjust_limit` | `pigeons/scoring.py`, `pigeons/admin.py` |
+| Fuera del ranking | El equipo puede sacar una paloma mientras investiga | `ranking_hidden` | `web/ranking.py` |
+| Datos mínimos | Solo entran palomas con confianza suficiente | `ranking_min_confidence` = 0,1 | `web/ranking.py` |
+| Ranking sin cuenta | Mismo límite por conexión que las fichas públicas | `PIGEON_PAGES_PER_IP_PER_HOUR` | `web/views.py` (ranking_view) |
+| Recálculo continuo | Cada hora, por lotes de 20.000, las palomas con datos que no se recalcularon desde el último cambio de parámetros o desde hace 7 días | `loftproof-scores.timer` | `pigeons/management/commands/recalcular_puntuaciones.py` |
+| Avisos de errores | Con `ERROR_ALERT_EMAILS` y el correo configurado, cada error 500 llega por email, sin los datos de formularios | `ERROR_ALERT_EMAILS` | `config/settings.py`, `core/errors.py` |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |
