@@ -27,7 +27,7 @@ Guías rápidas: [`docs/ESTRUCTURA.md`](docs/ESTRUCTURA.md) (dónde está cada c
 | `pedigrees` | Subida de pedigrí: foto reducida y sin metadatos → lectura con IA → revisión y declaración de veracidad → verificación contra el registro → guardar. Disputas y regla de los 3 conflictos. |
 | `loft` | Palomar por años: parejas numeradas con sus pichones, palomas del palomar y otras; subida por foto con control de nitidez y lectura con IA; todas las palomas que fueron del criador con notas privadas (vendida, regalada, perdida, muerta, otro); pedidos de dueño de palomas importadas. |
 | `notify` | Avisos en la web (campana), cola de correos y campañas de marketing con baja en un clic. |
-| `web` | Web pública en español e inglés: inicio, registro (por invitación), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
+| `web` | Web pública en español e inglés: inicio, registro (abierto, con código de invitación opcional), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
 | `core` | `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
 
 El panel de administración se organiza por categorías en `backend/core/admin_categories.py`: para añadir un modelo nuevo al panel basta una línea ahí (si se olvida, aparece en «Otros»). La portada (pendientes y cifras) sale de `core/admin_dashboard.py` y el tema de `static/admin_loftproof/`.
@@ -96,7 +96,7 @@ Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de
 
 ## Límites actuales
 
-- El registro es por invitación (`SIGNUP_INVITE_CODE` en `/etc/loftproof/loftproof.env`) hasta que un abogado revise las políticas. Para abrirlo: `SIGNUP_OPEN=1`.
+- El registro está abierto y el código de invitación es opcional. Cada cuenta tiene su código: quien invita recibe `CREDITS_REFERRAL` créditos (3) cuando el invitado activa su cuenta, como mucho `REFERRALS_PER_MONTH` (20) cada 30 días. Para cerrarlo otra vez: `SIGNUP_OPEN=0` en `/etc/loftproof/loftproof.env` (entonces hace falta el código general `SIGNUP_INVITE_CODE` o el de un palomero). Las políticas siguen pendientes de revisión por un abogado.
 - Importación de resultados: hay un lector genérico de tablas HTML y CSV. Cada web nueva se da de alta en el panel (Carreras → Fuentes de resultados) con su permiso; si su tabla es rara, se ajustan las columnas en «columnas». Aún no se descubren solas las páginas de cada carrera: se añaden en Importaciones.
 - La puntuación se recalcula sola: al momento para la familia afectada (resultados, pedigríes, pichones, disputas) y cada hora por lotes para el resto. Sus parámetros se editan en el panel y la explicación pública está en /preguntas/.
 - Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.

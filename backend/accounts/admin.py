@@ -38,13 +38,15 @@ class UserAdmin(LedgerAdminMixin, BaseUserAdmin):
     ordering = ("-date_joined",)
     list_display = ("email", "name", "loft_name", "country", "credits", "status", "strikes", "is_staff", "date_joined")
     list_filter = ("status", "role", "email_verified", "marketing_opt_in", "is_staff", "is_active")
-    search_fields = ("email", "name", "loft_name")
-    readonly_fields = ("date_joined", "last_login", "credits_box")
+    search_fields = ("email", "name", "loft_name", "=referral_code")
+    readonly_fields = ("date_joined", "last_login", "credits_box", "referral_code", "referrals_count")
+    raw_id_fields = ("referred_by",)
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("Perfil", {"fields": ("name", "loft_name", "country", "role")}),
         ("Estado de la cuenta", {"fields": ("status", "strikes", "is_active", "email_verified")}),
         ("Créditos", {"fields": ("credits_box",)}),
+        ("Invitaciones", {"fields": ("referral_code", "referred_by", "referrals_count")}),
         ("Subidas y avisos", {"fields": ("upload_blocked_until", "upload_blocks", "marketing_opt_in", "language")}),
         ("Permisos", {"classes": ("collapse",), "fields": ("is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Fechas", {"fields": ("date_joined", "last_login")}),
@@ -53,6 +55,10 @@ class UserAdmin(LedgerAdminMixin, BaseUserAdmin):
         (None, {"classes": ("wide",), "fields": ("email", "name", "loft_name", "country", "role", "password1", "password2")}),
     )
     actions = ("reactivate", "send_to_review", "suspend")
+
+    @admin.display(description="cuentas que invitó")
+    def referrals_count(self, obj):
+        return obj.referrals.count() if obj.pk else 0
 
     # ------------------------------------------------------------ créditos
     @admin.display(description="saldo")

@@ -177,6 +177,12 @@ def credits_page(request):
         "lookup_days": settings.LOOKUP_ACCESS_DAYS,
         "redownload_days": settings.PEDIGREE_REDOWNLOAD_DAYS,
         "welcome": settings.CREDITS_WELCOME,
+        "referral_code": request.user.referral_code,
+        "referral_link": request.build_absolute_uri(reverse("web:signup")) + f"?ref={request.user.referral_code}",
+        "referral_credits": settings.CREDITS_REFERRAL,
+        "referral_count": request.user.referrals.count(),
+        "referral_earned": sum(CreditTransaction.objects.filter(
+            user=request.user, kind=CreditTransaction.Kind.REFERRAL).values_list("amount", flat=True)),
     })
 
 

@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 3 · 7 de diciembre de 2026
+Versión 4 · 7 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
@@ -10,7 +10,8 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Tu contenido: palomas, anillas, pedigríes, fotos, declaraciones y mensajes en disputas.
 - Tu palomar por años: los años que creas, tus parejas numeradas y sus pichones, en qué apartado está cada paloma, su situación (en el palomar, vendida, regalada, perdida o muerta) y las fotos de tus registros.
 - Tus notas privadas sobre tus palomas (por ejemplo, a quién vendiste una paloma). Evita escribir en ellas datos personales de otras personas que no hagan falta.
-- Créditos y pagos: tu saldo y cada movimiento (compras, ajustes, consultas y descargas), las palomas que desbloqueas y hasta cuándo, y los pedigríes que descargas con su código y una copia de los datos impresos. Si pagas con tarjeta guardamos la cantidad, el importe, la fecha, el estado y el identificador del pago en Stripe. Los datos de la tarjeta los trata Stripe: nosotros no los vemos ni los guardamos.
+- Invitaciones: tu código de invitación y, si creaste la cuenta con el código de otro palomero, qué cuenta te invitó. A quien te invitó le avisamos con el nombre de tu palomar.
+- Créditos y pagos: tu saldo y cada movimiento (compras, ajustes, invitaciones, consultas y descargas), las palomas que desbloqueas y hasta cuándo, y los pedigríes que descargas con su código y una copia de los datos impresos. Si pagas con tarjeta guardamos la cantidad, el importe, la fecha, el estado y el identificador del pago en Stripe. Los datos de la tarjeta los trata Stripe: nosotros no los vemos ni los guardamos.
 - Datos técnicos: dirección IP, dispositivo, navegador y registros de acceso y de seguridad.
 - Datos de fuentes públicas: nombres de criadores y palomares, y resultados publicados por carreras, derbies y federaciones.
 - Datos que otros usuarios aportan sobre ti: por ejemplo, cuando te indican como criador o como dueño anterior de una paloma.

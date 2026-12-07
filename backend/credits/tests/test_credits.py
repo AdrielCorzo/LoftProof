@@ -414,6 +414,91 @@ class WelcomeCreditsTests(CreditsBase):
         self.assertEqual(User.objects.get(email="nuevo@example.com").credits, 0)
 
 
+@override_settings(SIGNUP_OPEN=True, SIGNUP_INVITE_CODE="lp-general")
+class ReferralTests(CreditsBase):
+    def signup(self, code="", **extra):
+        data = {**SIGNUP, "invite_code": code, **extra}
+        return self.client.post(reverse("web:signup"), data, follow=True)
+
+    def test_every_account_has_its_own_code(self):
+        self.assertRegex(self.ana.referral_code, r"^[A-HJ-NP-Z2-9]{8}$")
+        self.assertNotEqual(self.ana.referral_code, self.bob.referral_code)
+
+    def test_code_is_optional(self):
+        response = self.signup()
+        self.assertContains(response, "Te regalamos 5 créditos")
+        self.assertIsNone(User.objects.get(email="nuevo@example.com").referred_by)
+
+    def test_inviter_gets_three_credits_and_a_notice(self):
+        from notify.models import Notification
+
+        before = self.ana.credits
+        self.signup(self.ana.referral_code.lower())  # en minúsculas también vale
+        new = User.objects.get(email="nuevo@example.com")
+        self.assertEqual(new.referred_by, self.ana)
+        self.assertEqual(new.credits, 5)  # el invitado recibe solo los de bienvenida
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.credits, before + 3)
+        tx = CreditTransaction.objects.get(user=self.ana, kind="referral")
+        self.assertEqual((tx.amount, tx.note), (3, "Invitaste a Loft Nuevo"))
+        self.assertTrue(Notification.objects.filter(user=self.ana, title__contains="3 créditos").exists())
+        self.assertTrue(LedgerEntry.objects.filter(action="credits.referral").exists())
+        services.grant_referral(new)  # repetido: no suma otra vez
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.credits, before + 3)
+
+    def test_link_fills_in_the_code(self):
+        response = self.client.get(reverse("web:signup") + f"?ref={self.ana.referral_code}")
+        self.assertContains(response, f'value="{self.ana.referral_code}"')
+
+    def test_wrong_code_is_explained_and_general_code_gives_nothing(self):
+        self.assertContains(self.signup("NOEXISTE"), "No existe ese código de invitación")
+        self.assertFalse(User.objects.filter(email="nuevo@example.com").exists())
+        self.signup("lp-general")
+        self.assertIsNone(User.objects.get(email="nuevo@example.com").referred_by)
+        self.assertFalse(CreditTransaction.objects.filter(kind="referral").exists())
+
+    def test_suspended_inviter_code_does_not_work(self):
+        User.objects.filter(pk=self.ana.pk).update(status=User.Status.SUSPENDED)
+        self.assertContains(self.signup(self.ana.referral_code), "No existe ese código de invitación")
+
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=True)
+    def test_with_email_verification_credits_arrive_on_activation(self):
+        from django.core import signing
+
+        from web.views import ACTIVATE_SALT
+
+        before = self.ana.credits
+        self.signup(self.ana.referral_code)
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.credits, before)  # todavía no: falta activar
+        new = User.objects.get(email="nuevo@example.com")
+        token = signing.dumps({"u": new.pk, "e": new.email}, salt=ACTIVATE_SALT)
+        self.client.get(reverse("web:activate", args=[token]))
+        self.client.get(reverse("web:activate", args=[token]))
+        self.ana.refresh_from_db()
+        self.assertEqual(self.ana.credits, before + 3)
+
+    @override_settings(REFERRALS_PER_MONTH=2)
+    def test_monthly_limit(self):
+        for n in range(3):
+            invited = User.objects.create_user(f"inv{n}@example.com", PASSWORD, name=f"Inv {n}", referred_by=self.ana)
+            services.grant_referral(invited)
+        self.assertEqual(CreditTransaction.objects.filter(user=self.ana, kind="referral").count(), 2)
+
+    @override_settings(SIGNUP_OPEN=False)
+    def test_closed_signup_accepts_a_fancier_code(self):
+        self.assertContains(self.signup(""), "El código de invitación no es válido")
+        self.signup(self.bob.referral_code)
+        self.assertEqual(User.objects.get(email="nuevo@example.com").referred_by, self.bob)
+
+    def test_credits_page_shows_code_and_link(self):
+        self.client.force_login(self.ana)
+        response = self.client.get(reverse("web:credits"))
+        self.assertContains(response, self.ana.referral_code)
+        self.assertContains(response, f"/cuenta/registro/?ref={self.ana.referral_code}")
+
+
 class NoInfoAndPedigreePageTests(CreditsBase):
     def setUp(self):
         super().setUp()

@@ -16,8 +16,10 @@ ACTIVATION_EMAILS_PER_HOUR = env_int("ACTIVATION_EMAILS_PER_HOUR", 3)
 PASSWORD_MIN_LENGTH = 10
 ADMIN_SUPERUSER_ONLY = env_bool("ADMIN_SUPERUSER_ONLY", True)        # al panel solo entra el administrador
 
-# Registro: cerrado por defecto. Con código, solo invitados; SIGNUP_OPEN=1 lo abre a todos.
-SIGNUP_OPEN = env_bool("SIGNUP_OPEN", False)
+# Registro: abierto a todos, con código de invitación opcional. SIGNUP_OPEN=0 lo cierra: entonces solo
+# entran quienes traen el código general (SIGNUP_INVITE_CODE) o el de un palomero con cuenta.
+SIGNUP_OPEN = env_bool("SIGNUP_OPEN", True)
+REFERRALS_PER_MONTH = env_int("REFERRALS_PER_MONTH", 20)             # invitaciones premiadas por palomero en 30 días
 SIGNUP_INVITE_CODE = env("SIGNUP_INVITE_CODE", "")
 
 # --- Subida de pedigríes e IA ------------------------------------------ core/security.py, pedigrees/

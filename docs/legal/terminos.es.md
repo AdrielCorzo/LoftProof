@@ -1,6 +1,6 @@
 # Términos de uso
 
-Versión 3 · 7 de diciembre de 2026
+Versión 4 · 7 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
@@ -68,6 +68,7 @@ El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a 
 - Descargar el pedigrí de una paloma en PDF cuesta 3 créditos; volver a descargarlo en los 7 días siguientes es gratis. El PDF incluye un árbol de 4 generaciones y, en las páginas siguientes, los resultados de la paloma y de sus parientes. Incluye los vínculos verificados y los que todavía no tienen prueba, cada uno con su estado y una explicación de lo que significa. Recoge los datos que teníamos ese día y no es un certificado de ascendencia, salud ni rendimiento.
 - Cada pedigrí descargado lleva un código de verificación. Cualquier persona puede comprobarlo en loftproof.cloud y ver la fecha, la paloma y sus ascendientes, pero no quién lo descargó.
 - Al crear tu cuenta (o al activarla con el enlace del email, si te lo pedimos) te regalamos 5 créditos de bienvenida, una sola vez por persona. Abrir varias cuentas para conseguirlos es un uso prohibido y podemos anular esos créditos.
+- Cada cuenta tiene un código de invitación. El código es opcional al registrarse. Si otra persona crea su cuenta con tu código (y la activa, si se lo pedimos), te regalamos 3 créditos, como mucho por 20 cuentas invitadas cada 30 días. Invitarte a ti mismo o crear cuentas falsas para conseguirlos es un uso prohibido y podemos anular esos créditos.
 - Compras créditos con tarjeta a través de Stripe, nuestro proveedor de pagos. LoftProof no ve ni guarda los datos de tu tarjeta. También podemos añadirte créditos manualmente, por ejemplo tras un pago acordado por otro medio o como compensación.
 - Los créditos no caducan, no son dinero ni un depósito, no generan intereses y no se pueden transferir a otra cuenta ni canjear por dinero. Son para tu uso personal.
 - Al usar un crédito recibes el contenido en el momento, por eso los créditos usados no se devuelven, salvo que no recibieras el contenido por un fallo técnico nuestro: en ese caso te devolvemos los créditos. Los créditos comprados no se reembolsan, salvo que la ley aplicable te reconozca un derecho de desistimiento o devolución.

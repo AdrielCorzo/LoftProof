@@ -549,8 +549,8 @@ fi
 
 ADMIN_PATH="$(grep '^DJANGO_ADMIN_URL=' "$ENV_FILE" | cut -d= -f2-)"
 INVITE="$(grep '^SIGNUP_INVITE_CODE=' "$ENV_FILE" | cut -d= -f2-)"
-SIGNUP_STATE="por invitación (código: $INVITE)"
-grep -q '^SIGNUP_OPEN=1' "$ENV_FILE" && SIGNUP_STATE="abierto al público"
+SIGNUP_STATE="abierto al público (código de invitación opcional)"
+grep -q '^SIGNUP_OPEN=0' "$ENV_FILE" && SIGNUP_STATE="solo con invitación (código general: $INVITE)"
 step "Listo"
 echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"

@@ -2,6 +2,17 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.crypto import get_random_string
+
+# Sin letras ni números que se confundan al dictarlos o copiarlos (O/0, I/1, L).
+REFERRAL_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def new_referral_code() -> str:
+    while True:
+        code = get_random_string(8, REFERRAL_ALPHABET)
+        if not User.objects.filter(referral_code=code).exists():
+            return code
 
 
 class UserManager(BaseUserManager):
@@ -59,6 +70,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     marketing_opt_in = models.BooleanField("acepta novedades por email", default=False)
     upload_blocked_until = models.DateTimeField("subidas bloqueadas hasta", null=True, blank=True)
     upload_blocks = models.PositiveSmallIntegerField("bloqueos por fotos no válidas", default=0)
+    referral_code = models.CharField("código de invitación", max_length=12, unique=True, null=True, blank=True,
+                                     editable=False, help_text="Su código para invitar a otros palomeros.")
+    referred_by = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="referrals",
+                                    verbose_name="invitado por")
     credits = models.PositiveIntegerField("créditos", default=0,
                                           help_text="Solo cambia con un movimiento de créditos (acción del panel o compra).")
     is_staff = models.BooleanField("acceso al panel", default=False)
@@ -83,6 +98,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     def save(self, *args, **kwargs):
         self.email = (self.email or "").strip().lower()
         self.country = (self.country or "").strip().upper()
+        if not self.referral_code:
+            self.referral_code = new_referral_code()
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "referral_code"}
         super().save(*args, **kwargs)
 
     @property

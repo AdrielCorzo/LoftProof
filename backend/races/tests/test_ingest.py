@@ -108,6 +108,16 @@ class IngestTests(TestCase):
         self.assertEqual(stats["bad_ring_examples"], ["XX 12345"])
         self.assertEqual(Pigeon.objects.get(pk=touched[0]).ring, "QA-25-HPHC-96")
 
+    def test_three_letter_ring_prefixes_save_a_two_letter_country(self):
+        from races.ingest import import_rows
+        from races.parse import Row
+
+        race = Race.objects.create(name="Carrera", date=date(2026, 5, 2), country="ZW", field_size=10)
+        stats, _touched = import_rows(race, [Row(1, "KSA 25 99"), Row(2, "AUS 25 1234")])
+        self.assertEqual(stats["results"], 2)
+        self.assertEqual(sorted(Pigeon.objects.filter(ring__in=["KSA-25-99", "AUS-25-1234"])
+                                .values_list("country", flat=True)), ["AU", "SA"])
+
     def test_unclaimed_pigeon_can_be_claimed_later(self):
         run_job(self.job(), fetcher=lambda url, base: DERBY_HTML)
         vanroy = get_user_model().objects.create_user("vr@example.com", "x" * 12, name="Jan", loft_name="Van Roy Duiven")

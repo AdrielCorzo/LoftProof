@@ -13,6 +13,19 @@
     {% if next %}<p style="margin:10px 0 0"><a href="{{ next }}">{% translate "Volver a la paloma" %}</a></p>{% endif %}
   </div>
 
+  {% if referral_credits %}
+  <h2>{% translate "Invita a otros palomeros" %}</h2>
+  <div class="card">
+    <p style="margin:0">{% blocktranslate trimmed with n=referral_credits %}
+      Por cada palomero que cree su cuenta con tu código te regalamos {{ n }} créditos.{% endblocktranslate %}</p>
+    <p style="margin:10px 0 4px">{% translate "Tu código" %}: <b class="mono" style="font-size:1.25em">{{ referral_code }}</b></p>
+    <label class="small mut" for="referral-link">{% translate "O comparte este enlace" %}</label>
+    <input id="referral-link" class="mono" type="text" readonly value="{{ referral_link }}" style="width:100%">
+    {% if referral_count %}<p class="small mut" style="margin:8px 0 0">{% blocktranslate trimmed count n=referral_count with c=referral_earned %}
+      {{ n }} palomero se registró con tu código · {{ c }} créditos ganados{% plural %}{{ n }} palomeros se registraron con tu código · {{ c }} créditos ganados{% endblocktranslate %}</p>{% endif %}
+  </div>
+  {% endif %}
+
   <h2>{% translate "Comprar créditos" %}</h2>
   {% if stripe %}
     <div class="grid four">{% for pack in packs %}
@@ -49,8 +62,8 @@
   <div class="tscroll"><table><thead><tr><th>{% translate "Fecha" %}</th><th>{% translate "Concepto" %}</th><th style="text-align:right">{% translate "Créditos" %}</th><th style="text-align:right">{% translate "Saldo" %}</th></tr></thead>
     <tbody>{% for m in page.object_list %}<tr>
       <td class="mono">{{ m.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
-      <td>{% if m.kind == "purchase" %}{% translate "Compra" %}{% elif m.kind == "admin" %}{% translate "Ajuste de LoftProof" %}{% elif m.kind == "lookup" %}{% translate "Ver toda la información" %}{% elif m.kind == "pedigree" %}{% translate "Pedigrí en PDF" %}{% elif m.kind == "bonus" %}{% translate "Créditos de bienvenida" %}{% else %}{% translate "Devolución" %}{% endif %}
-        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring }}</a>{% elif m.note and m.kind == "admin" or m.note and m.kind == "purchase" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
+      <td>{% if m.kind == "purchase" %}{% translate "Compra" %}{% elif m.kind == "admin" %}{% translate "Ajuste de LoftProof" %}{% elif m.kind == "lookup" %}{% translate "Ver toda la información" %}{% elif m.kind == "pedigree" %}{% translate "Pedigrí en PDF" %}{% elif m.kind == "bonus" %}{% translate "Créditos de bienvenida" %}{% elif m.kind == "referral" %}{% translate "Invitación" %}{% else %}{% translate "Devolución" %}{% endif %}
+        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring }}</a>{% elif m.note and m.kind == "admin" or m.note and m.kind == "purchase" or m.note and m.kind == "referral" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
       <td class="mono" style="text-align:right">{% if m.amount > 0 %}+{% endif %}{{ m.amount }}</td>
       <td class="mono" style="text-align:right">{{ m.balance_after }}</td></tr>{% endfor %}</tbody></table></div>
   {% if page.has_other_pages %}<p class="pager">{% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">{% translate "Anteriores" %}</a>{% endif %}

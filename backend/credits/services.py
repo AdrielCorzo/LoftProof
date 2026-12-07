@@ -7,6 +7,8 @@
   Gratis para el dueño, para quien la tiene o la tuvo en su palomar y para el administrador.
   Si no hay nada más que la ficha básica, no se cobra: se avisa de que no tenemos esa información.
 - Al crear la cuenta (al activarla, si se exige el email) se regalan CREDITS_WELCOME créditos.
+- Si la cuenta nueva llegó con el código de otro palomero, este recibe CREDITS_REFERRAL créditos en ese
+  mismo momento: una vez por cuenta invitada y como mucho REFERRALS_PER_MONTH en 30 días.
 - Descargar pedigrí: 3 créditos; durante PEDIGREE_REDOWNLOAD_DAYS se puede volver a bajar gratis.
 """
 from __future__ import annotations
@@ -15,6 +17,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -110,6 +113,32 @@ def grant_welcome(user) -> CreditTransaction | None:
     if amount <= 0:
         return None
     return add(user, amount, CreditTransaction.Kind.BONUS, note="Créditos de bienvenida", reference=f"welcome:{user.pk}")
+
+
+def grant_referral(user) -> CreditTransaction | None:
+    """Los créditos para quien invitó a esta cuenta. Se llama junto con grant_welcome()."""
+    inviter = user.referred_by
+    amount = settings.CREDITS_REFERRAL
+    if amount <= 0 or inviter is None or inviter.pk == user.pk:
+        return None
+    if not inviter.is_active or inviter.status != User.Status.ACTIVE:
+        return None
+    since = timezone.now() - timedelta(days=30)
+    recent = CreditTransaction.objects.filter(user=inviter, kind=CreditTransaction.Kind.REFERRAL,
+                                              created_at__gte=since).count()
+    if recent >= settings.REFERRALS_PER_MONTH:
+        return None
+    tx = add(inviter, amount, CreditTransaction.Kind.REFERRAL, note=f"Invitaste a {user.display_name}"[:300],
+             reference=f"referral:{user.pk}")
+    append(action="credits.referral", actor_label="Sistema", object_type=User._meta.label, object_id=str(inviter.pk),
+           summary=f"{amount} créditos para {inviter.display_name} por invitar a {user.display_name}",
+           data={"amount": amount, "invited": user.pk})
+    from notify.services import notify
+
+    notify(inviter, lambda: (_("Ganaste %(n)s créditos") % {"n": amount},
+                             _("%(name)s creó su cuenta con tu código de invitación.") % {"name": user.display_name}),
+           url=reverse("web:credits"))
+    return tx
 
 
 # ---------------------------------------------------------------- ver toda la información
