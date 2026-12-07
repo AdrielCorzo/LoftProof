@@ -41,6 +41,11 @@
 | Las páginas de error | `backend/web/templates/web/error.html` y `backend/templates/500.html` |
 | Las cabeceras de seguridad del navegador | `backend/web/middleware.py` (valores en `backend/config/security.py`) |
 | Exportar el palomar a CSV | `backend/web/views_loft.py` (season_export, loft_export) |
+| Los créditos (saldo, cobrar, desbloquear, precios del pedigrí) | `backend/credits/services.py`; precios en `backend/config/payments.py` |
+| El pedigrí en PDF (datos y diseño) | `backend/credits/pedigree.py` |
+| La compra con Stripe y su aviso (webhook) | `backend/credits/payments.py` |
+| Sus páginas (desbloquear, descargar, Mis créditos, /verificar/) | `backend/web/views_credits.py` y `backend/web/templates/web/credits.html`, `_unlock.html`, `_pedigree_button.html`, `verify_pedigree.html` |
+| Agregar o quitar créditos a una cuenta | Panel → Cuentas → busca la cuenta → «Agregar o quitar» (`backend/accounts/admin.py`) |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
 | Colores del panel | `backend/static/admin_loftproof/admin.css` |

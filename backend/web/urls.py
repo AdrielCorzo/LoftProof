@@ -2,7 +2,7 @@ from django.contrib.auth.views import (LogoutView, PasswordResetCompleteView, Pa
                                        PasswordResetDoneView)
 from django.urls import path
 
-from . import views, views_loft
+from . import views, views_credits, views_loft
 
 app_name = "web"
 
@@ -39,9 +39,18 @@ urlpatterns = [
     path("pedigri/<uuid:public_id>/descartar/", views.upload_discard, name="upload_discard"),
     path("caso/<int:pk>/", views.case_detail, name="case"),
     path("paloma/<str:ring>/", views.pigeon_detail, name="pigeon"),
+    path("paloma/<str:ring>/desbloquear/", views_credits.pigeon_unlock, name="pigeon_unlock"),
+    path("paloma/<str:ring>/pedigri.pdf", views_credits.pedigree_download, name="pedigree_pdf"),
     path("paloma/<str:ring>/nota/", views_loft.pigeon_note, name="pigeon_note"),
     path("paloma/<str:ring>/editar/", views_loft.pigeon_edit, name="pigeon_edit"),
     path("paloma/<str:ring>/en-mi-palomar/", views_loft.pigeon_back_in_loft, name="pigeon_back"),
+    # Créditos y pagos
+    path("cuenta/creditos/", views_credits.credits_page, name="credits"),
+    path("cuenta/creditos/comprar/", views_credits.credits_buy, name="credits_buy"),
+    path("cuenta/creditos/pago/", views_credits.credits_return, name="credits_return"),
+    path("pagos/stripe/webhook/", views_credits.stripe_webhook, name="stripe_webhook"),
+    path("verificar/", views_credits.verify_form, name="verify_form"),
+    path("verificar/<str:code>/", views_credits.verify_pedigree, name="verify_pedigree"),
     # Palomar por años
     path("cuenta/palomar/", views_loft.seasons, name="seasons"),
     path("cuenta/palomar/exportar.csv", views_loft.loft_export, name="loft_export"),

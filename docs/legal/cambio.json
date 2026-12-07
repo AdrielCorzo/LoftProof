@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 2,
-    "privacy": 2,
-    "sources": 2
+    "terms": 3,
+    "privacy": 3,
+    "sources": 3
   },
   "importante": true,
-  "nota_es": "Añadimos el palomar por años, las notas privadas, la lectura de fotos de registros con IA, el ranking de parejas reproductoras, los ajustes manuales de puntuación, las palomas sin reclamar, las copias de seguridad y los límites de consulta.",
-  "nota_en": "We added the loft by year, private notes, AI reading of record photos, the breeding pair ranking, manual score adjustments, unclaimed pigeons, backups and lookup limits."
+  "nota_es": "Añadimos los créditos (1 crédito = 1 dólar): ver toda la información de una paloma cuesta 1 y su pedigrí en PDF con código de verificación, 3. Pagos con tarjeta por Stripe. También: palomar por años, notas privadas, lectura de registros con IA y ranking de parejas.",
+  "nota_en": "We added credits (1 credit = 1 dollar): viewing all the information on a pigeon costs 1 and its PDF pedigree with a verification code, 3. Card payments through Stripe. Also: loft by year, private notes, AI reading of records and the breeding pair ranking."
 }

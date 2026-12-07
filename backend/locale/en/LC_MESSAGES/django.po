@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:35-0500\n"
+"POT-Creation-Date: 2026-12-06 20:19-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,6 +38,147 @@ msgstr ""
 "Several photos in a row were not pigeon pedigrees. You can upload again in "
 "one hour."
 
+msgid "Macho"
+msgstr "Cock"
+
+msgid "Hembra"
+msgstr "Hen"
+
+msgid "Verificada"
+msgstr "Verified"
+
+msgid "Sin prueba todavía"
+msgstr "No evidence yet"
+
+msgid "En disputa"
+msgstr "Disputed"
+
+msgid "Vínculo rechazado"
+msgstr "Link rejected"
+
+msgid "Final de derby"
+msgstr "Derby final"
+
+msgid "Nacional"
+msgstr "National"
+
+msgid "Hot spot"
+msgstr "Hot spot"
+
+msgid "Club"
+msgstr "Club"
+
+msgid "Perdida"
+msgstr "Lost"
+
+#, python-format
+msgid ""
+"Código de verificación %(code)s · Compruébalo en %(url)s · Generado el "
+"%(date)s · Página %(n)s"
+msgstr ""
+"Verification code %(code)s · Check it at %(url)s · Generated on %(date)s · "
+"Page %(n)s"
+
+#, python-format
+msgid "Pedigrí de %(name)s"
+msgstr "Pedigree of %(name)s"
+
+#, python-format
+msgid ""
+"Datos de LoftProof al %(date)s. Puntuación familiar de 0 a 100; los vínculos"
+" sin verificar se indican en cada paloma."
+msgstr ""
+"LoftProof data as of %(date)s. Family score from 0 to 100; unverified links "
+"are marked on each pigeon."
+
+msgid "Paloma"
+msgstr "Pigeon"
+
+msgid "Padre"
+msgstr "Sire"
+
+msgid "Madre"
+msgstr "Dam"
+
+msgid "Sin datos"
+msgstr "No data"
+
+#, python-format
+msgid "Pedigrí %(ring)s"
+msgstr "Pedigree %(ring)s"
+
+#, python-format
+msgid "Resultados de %(name)s y su familia"
+msgstr "Results of %(name)s and its family"
+
+#, python-format
+msgid ""
+"Puntuación familiar %(score)s / 100 · resultados usados: %(r)s · parientes "
+"con resultados: %(k)s. Solo se incluyen resultados de fuentes que permiten "
+"importarlos."
+msgstr ""
+"Family score %(score)s / 100 · results used: %(r)s · relatives with results:"
+" %(k)s. Only results from sources that allow importing them are included."
+
+#, python-format
+msgid "Resultados de la paloma (%(n)s)"
+msgstr "Pigeon's results (%(n)s)"
+
+msgid "Carrera"
+msgstr "Race"
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "País"
+msgstr "Country"
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "Puesto"
+msgstr "Place"
+
+msgid "Sin resultados registrados todavía."
+msgstr "No results recorded yet."
+
+#, python-format
+msgid "Parientes con resultados (%(n)s)"
+msgstr "Relatives with results (%(n)s)"
+
+#, python-format
+msgid "puntuación %(s)s"
+msgstr "score %(s)s"
+
+#, python-format
+msgid "y %(n)s resultados más"
+msgstr "and %(n)s more results"
+
+#, python-format
+msgid "y %(n)s parientes más con resultados."
+msgstr "and %(n)s more relatives with results."
+
+msgid "Todavía no hay parientes con resultados."
+msgstr "No relatives with results yet."
+
+msgid ""
+"Este documento recoge lo que LoftProof tenía registrado en la fecha "
+"indicada. LoftProof no garantiza la genealogía declarada por los criadores: "
+"los vínculos verificados tienen prueba; los demás, no. Para comprobar que "
+"este PDF no se alteró, abre el enlace del pie o escanea el código QR."
+msgstr ""
+"This document shows what LoftProof had on record on the date shown. "
+"LoftProof does not guarantee the genealogy declared by breeders: verified "
+"links have proof; the others do not. To check that this PDF was not altered,"
+" open the link in the footer or scan the QR code."
+
+#, python-format
+msgid "Necesitas %(n)s créditos y tienes %(b)s."
+msgstr "You need %(n)s credits and you have %(b)s."
+
+msgid "La cantidad tiene que ser mayor que cero."
+msgstr "The amount must be greater than zero."
+
 #, python-format
 msgid "Ya figuras como dueño de %(r)s"
 msgstr "You are now listed as the owner of %(r)s"
@@ -62,9 +203,6 @@ msgstr "Sold"
 
 msgid "Regalada"
 msgstr "Given away"
-
-msgid "Perdida"
-msgstr "Lost"
 
 msgid "Muerta"
 msgstr "Dead"
@@ -137,12 +275,6 @@ msgstr "Nephews and nieces"
 
 msgid "Primos"
 msgstr "Cousins"
-
-msgid "Padre"
-msgstr "Sire"
-
-msgid "Madre"
-msgstr "Dam"
 
 msgid "Progenitor"
 msgstr "Parent"
@@ -467,9 +599,6 @@ msgstr "Open"
 msgid "Resuelta"
 msgstr "Resolved"
 
-msgid "Vínculo rechazado"
-msgstr "Link rejected"
-
 msgid "Declaración retirada"
 msgstr "Declaration withdrawn"
 
@@ -511,21 +640,6 @@ msgid ""
 msgstr ""
 "Your account is under review: you cannot save pedigrees until an admin "
 "reviews it."
-
-msgid "Macho"
-msgstr "Cock"
-
-msgid "Hembra"
-msgstr "Hen"
-
-msgid "Verificada"
-msgstr "Verified"
-
-msgid "Sin prueba todavía"
-msgstr "No evidence yet"
-
-msgid "En disputa"
-msgstr "Disputed"
 
 msgid "Error del servidor"
 msgstr "Server error"
@@ -579,18 +693,6 @@ msgstr "Sire, dam, offspring and siblings"
 msgid "Medios hermanos, abuelos, nietos, tíos y sobrinos"
 msgstr ""
 "Half-siblings, grandparents, grandchildren, uncles/aunts and nephews/nieces"
-
-msgid "Final de derby"
-msgstr "Derby final"
-
-msgid "Nacional"
-msgstr "National"
-
-msgid "Hot spot"
-msgstr "Hot spot"
-
-msgid "Club"
-msgstr "Club"
 
 msgid ""
 "La puntuación va de 0 a 100 y parte de 50, que significa «sin datos» o «en "
@@ -829,12 +931,87 @@ msgstr "Who can see my loft and my notes?"
 
 msgid ""
 "Solo tú. Tus años, parejas privadas, la situación de cada paloma y tus notas"
-" no son públicos. Son públicos la ficha de cada paloma, su árbol verificado,"
-" sus resultados y su puntuación."
+" no son públicos. La ficha básica de cada paloma (anilla, nombre, palomar y "
+"puntuación) es pública; su árbol, sus parientes y sus resultados los ven "
+"quienes la desbloquean con un crédito, además de ti si es tuya."
 msgstr ""
-"Only you. Your years, private pairs, each pigeon’s status and your notes are"
-" not public. Each pigeon’s page, its verified tree, its results and its "
-"score are public."
+"Only you. Your years, private pairs, each pigeon's status and your notes are"
+" not public. Each pigeon's basic page (ring, name, loft and score) is "
+"public; its tree, relatives and results are seen by those who unlock it with"
+" a credit, and by you if it is yours."
+
+msgid "¿Qué cuesta usar LoftProof?"
+msgstr "What does LoftProof cost?"
+
+msgid ""
+"Subir tus palomas, buscar, ver la ficha básica y el ranking son gratis. "
+"Algunas funciones se pagan con créditos: 1 crédito = 1 dólar."
+msgstr ""
+"Uploading your pigeons, searching, the basic page and the ranking are free. "
+"Some features are paid with credits: 1 credit = 1 dollar."
+
+#, python-format
+msgid ""
+"Ver toda la información de una paloma (árbol, parientes con su puntuación y "
+"resultados de la familia): %(n)s crédito. Queda desbloqueada %(d)s días."
+msgstr ""
+"Viewing all the information on a pigeon (tree, relatives with their scores "
+"and family results): %(n)s credit. It stays unlocked for %(d)s days."
+
+#, python-format
+msgid ""
+"Descargar su pedigrí en PDF: %(n)s créditos. Volver a descargarlo en %(d)s "
+"días es gratis."
+msgstr ""
+"Downloading its PDF pedigree: %(n)s credits. Downloading it again within "
+"%(d)s days is free."
+
+msgid "Tus palomas y las de tu palomar se ven completas sin pagar."
+msgstr "Your pigeons and those in your loft are shown in full for free."
+
+msgid "¿Cómo compro créditos?"
+msgstr "How do I buy credits?"
+
+msgid ""
+"En «Créditos» (arriba, junto a «Mi cuenta») eliges un paquete y pagas con "
+"tarjeta en la página segura de Stripe. LoftProof no ve ni guarda tu tarjeta."
+" Los créditos no caducan. Si el pago con tarjeta no está disponible, "
+"escríbenos y te los añadimos."
+msgstr ""
+"In \"Credits\" (at the top, next to \"My account\") pick a pack and pay by "
+"card on the secure Stripe page. LoftProof does not see or store your card. "
+"Credits do not expire. If card payment is not available, write to us and we "
+"will add them."
+
+msgid "¿Qué trae el pedigrí en PDF?"
+msgstr "What's in the PDF pedigree?"
+
+msgid ""
+"La primera página es el árbol de 4 generaciones: cada paloma con su anilla, "
+"su puntuación, si el vínculo está verificado y sus mejores resultados. En "
+"las siguientes, los resultados de la paloma y de todos sus parientes con "
+"resultados (hijos, hermanos, sobrinos, primos…). Recoge los datos del día en"
+" que lo descargas."
+msgstr ""
+"The first page is the 4-generation tree: each pigeon with its ring, its "
+"score, whether the link is verified and its best results. The following "
+"pages show the results of the pigeon and of all its relatives with results "
+"(children, siblings, nephews, cousins…). It reflects the data on the day you"
+" download it."
+
+msgid "¿Cómo sé que un pedigrí de LoftProof es auténtico?"
+msgstr "How do I know a LoftProof pedigree is genuine?"
+
+msgid ""
+"Cada PDF lleva al pie un código de verificación y un código QR. Ábrelo o "
+"escribe el código en loftproof.cloud/verificar: verás la fecha, la paloma y "
+"sus ascendientes tal como se imprimieron. Si no coinciden con el papel, el "
+"PDF se modificó."
+msgstr ""
+"Each PDF carries a verification code and a QR code in the footer. Open it or"
+" enter the code at loftproof.cloud/verificar: you will see the date, the "
+"pigeon and its ancestors as they were printed. If they do not match the "
+"paper, the PDF was modified."
 
 msgid "¿La puntuación garantiza algo?"
 msgstr "Does the score guarantee anything?"
@@ -917,9 +1094,6 @@ msgstr "Loft name"
 
 msgid "Email"
 msgstr "Email"
-
-msgid "País"
-msgstr "Country"
 
 msgid "Uso principal"
 msgstr "Main use"
@@ -1037,9 +1211,6 @@ msgstr "At most 40 youngsters at a time."
 msgid "Categoría"
 msgstr "Category"
 
-msgid "Fecha"
-msgstr "Date"
-
 msgid "Nota"
 msgstr "Note"
 
@@ -1111,6 +1282,26 @@ msgstr ""
 msgid "Sin declarar"
 msgstr "Not declared"
 
+#, python-format
+msgid "Descargar pedigrí (PDF) · %(n)s crédito"
+msgid_plural "Descargar pedigrí (PDF) · %(n)s créditos"
+msgstr[0] "Download pedigree (PDF) · %(n)s credit"
+msgstr[1] "Download pedigree (PDF) · %(n)s credits"
+
+msgid "Descargar pedigrí (PDF) · gratis"
+msgstr "Download pedigree (PDF) · free"
+
+#, python-format
+msgid "Ya lo pagaste: gratis hasta el %(d)s."
+msgstr "Already paid: free until %(d)s."
+
+msgid ""
+"Árbol de 4 generaciones y, en la 2.ª página, los resultados de la familia. "
+"Con código de verificación."
+msgstr ""
+"4-generation tree and, on page 2, the family results. With a verification "
+"code."
+
 msgid "Como reproductora"
 msgstr "As a breeder"
 
@@ -1140,14 +1331,12 @@ msgstr "Family score"
 msgid "Resultados usados: %(r)s · parientes con resultados: %(k)s"
 msgstr "Results used: %(r)s · relatives with results: %(k)s"
 
+#, python-format
+msgid "Información desbloqueada hasta el %(d)s."
+msgstr "Information unlocked until %(d)s."
+
 msgid "Resultados de esta paloma"
 msgstr "This pigeon’s results"
-
-msgid "Carrera"
-msgstr "Race"
-
-msgid "Puesto"
-msgstr "Place"
 
 msgid "Sin resultados en las fuentes que LoftProof importa."
 msgstr "No results in the sources LoftProof imports."
@@ -1281,6 +1470,52 @@ msgstr "Active filters"
 msgid "Quitar"
 msgstr "Remove"
 
+msgid "Toda la información de esta paloma"
+msgstr "All the information on this pigeon"
+
+#, python-format
+msgid ""
+"Árbol completo, todos sus parientes con su puntuación y los resultados de la"
+" paloma y de su familia. Ahora mismo: %(r)s resultados usados en la "
+"puntuación y %(k)s parientes con resultados."
+msgstr ""
+"Full tree, all its relatives with their scores and the results of the pigeon"
+" and its family. Right now: %(r)s results used in the score and %(k)s "
+"relatives with results."
+
+#, python-format
+msgid "Ver toda la información · %(n)s crédito"
+msgid_plural "Ver toda la información · %(n)s créditos"
+msgstr[0] "View all the information · %(n)s credit"
+msgstr[1] "View all the information · %(n)s credits"
+
+#, python-format
+msgid "Tienes %(n)s crédito."
+msgid_plural "Tienes %(n)s créditos."
+msgstr[0] "You have %(n)s credit."
+msgstr[1] "You have %(n)s credits."
+
+#, python-format
+msgid "Queda desbloqueada %(d)s días."
+msgstr "It stays unlocked for %(d)s days."
+
+msgid "Comprar créditos"
+msgstr "Buy credits"
+
+msgid "Crear cuenta"
+msgstr "Create account"
+
+msgid "Entrar"
+msgstr "Log in"
+
+#, python-format
+msgid ""
+"Con una cuenta, ver toda la información de una paloma cuesta %(n)s crédito "
+"(1 crédito = 1 dólar). Subir tus palomas es gratis."
+msgstr ""
+"With an account, viewing all the information on a pigeon costs %(n)s credit "
+"(1 credit = 1 dollar). Uploading your pigeons is free."
+
 msgid "Políticas actualizadas"
 msgstr "Policies updated"
 
@@ -1315,6 +1550,12 @@ msgstr "Upload pedigree"
 msgid "Avisos"
 msgstr "Notices"
 
+msgid "Mis créditos"
+msgstr "My credits"
+
+msgid "Créditos"
+msgstr "Credits"
+
 msgid "Mi cuenta"
 msgstr "My account"
 
@@ -1323,12 +1564,6 @@ msgstr "Log out"
 
 msgid "Ranking"
 msgstr "Ranking"
-
-msgid "Entrar"
-msgstr "Log in"
-
-msgid "Crear cuenta"
-msgstr "Create account"
 
 msgid "Actualizamos nuestras políticas."
 msgstr "We updated our policies."
@@ -1367,6 +1602,9 @@ msgstr "Privacy Policy"
 
 msgid "Fuentes de datos y verificación"
 msgstr "Data Sources and Verification"
+
+msgid "Comprobar un pedigrí"
+msgstr "Check a pedigree"
 
 msgid "Caso"
 msgstr "Case"
@@ -1454,6 +1692,95 @@ msgid ""
 msgstr ""
 "Being disputed does not mean anyone is lying. While it stays open, the link "
 "does not count toward the score."
+
+msgid "créditos"
+msgstr "credits"
+
+#, python-format
+msgid ""
+"1 crédito = 1 dólar. Ver toda la información de una paloma: %(l)s crédito "
+"(queda desbloqueada %(d)s días). Descargar su pedigrí en PDF: %(p)s créditos"
+" (volver a bajarlo es gratis durante %(r)s días). Subir tus palomas, buscar "
+"y el ranking son gratis. Tus palomas y las de tu palomar se ven completas "
+"sin pagar."
+msgstr ""
+"1 credit = 1 dollar. Viewing all the information on a pigeon: %(l)s credit "
+"(stays unlocked for %(d)s days). Downloading its PDF pedigree: %(p)s credits"
+" (downloading it again is free for %(r)s days). Uploading your pigeons, "
+"searching and the ranking are free. Your pigeons and those in your loft are "
+"shown in full for free."
+
+msgid "Volver a la paloma"
+msgstr "Back to the pigeon"
+
+#, python-format
+msgid "Pagar %(p)s USD"
+msgstr "Pay %(p)s USD"
+
+msgid ""
+"El pago se hace con tarjeta en la página segura de Stripe. LoftProof no ve "
+"ni guarda los datos de tu tarjeta. Los créditos no caducan ni se pueden "
+"cambiar por dinero."
+msgstr ""
+"Payment is made by card on the secure Stripe page. LoftProof does not see or"
+" store your card details. Credits do not expire and cannot be exchanged for "
+"money."
+
+#, python-format
+msgid ""
+"El pago con tarjeta todavía no está activo. Escríbenos a <a "
+"href=\"mailto:%(email)s\">%(email)s</a> con los créditos que quieres y te "
+"los añadimos a tu cuenta."
+msgstr ""
+"Card payment is not active yet. Write to us at <a "
+"href=\"mailto:%(email)s\">%(email)s</a> with the credits you want and we "
+"will add them to your account."
+
+msgid "Palomas desbloqueadas"
+msgstr "Unlocked pigeons"
+
+#, python-format
+msgid "hasta el %(d)s"
+msgstr "until %(d)s"
+
+msgid "Pedigríes descargados"
+msgstr "Downloaded pedigrees"
+
+msgid "Código de verificación"
+msgstr "Verification code"
+
+msgid "Movimientos"
+msgstr "Movements"
+
+msgid "Concepto"
+msgstr "Item"
+
+msgid "Saldo"
+msgstr "Balance"
+
+msgid "Compra"
+msgstr "Purchase"
+
+msgid "Ajuste de LoftProof"
+msgstr "LoftProof adjustment"
+
+msgid "Ver toda la información"
+msgstr "View all the information"
+
+msgid "Pedigrí en PDF"
+msgstr "PDF pedigree"
+
+msgid "Devolución"
+msgstr "Refund"
+
+msgid "Anteriores"
+msgstr "Previous"
+
+msgid "Siguientes"
+msgstr "Next"
+
+msgid "Todavía no hay movimientos."
+msgstr "No movements yet."
 
 msgid "Subir un pedigrí"
 msgstr "Upload a pedigree"
@@ -2114,9 +2441,6 @@ msgstr "My notes on this pigeon"
 msgid "Resultados"
 msgstr "Results"
 
-msgid "Sin resultados registrados todavía."
-msgstr "No results recorded yet."
-
 #, python-format
 msgid "Pedigrí declarado como verdadero por %(who)s el %(d)s."
 msgstr "Pedigree declared true by %(who)s on %(d)s."
@@ -2417,6 +2741,61 @@ msgstr ""
 msgid "Rellenar a mano, sin foto"
 msgstr "Fill in by hand, no photo"
 
+msgid "Código de verificación (aparece al pie del PDF)"
+msgstr "Verification code (shown in the PDF footer)"
+
+msgid "Comprobar"
+msgstr "Check"
+
+msgid "Auténtico"
+msgstr "Genuine"
+
+#, python-format
+msgid ""
+"LoftProof generó este pedigrí el %(d)s. Si los datos de tu PDF coinciden con"
+" los de abajo, no se alteró."
+msgstr ""
+"LoftProof generated this pedigree on %(d)s. If the data in your PDF matches "
+"the data below, it was not altered."
+
+msgid "No coincide"
+msgstr "Does not match"
+
+msgid ""
+"El registro de este código no pasa la comprobación. Escríbenos antes de "
+"fiarte de este pedigrí."
+msgstr ""
+"The record for this code fails the check. Write to us before relying on this"
+" pedigree."
+
+#, python-format
+msgid "puntuación %(s)s / 100 en esa fecha"
+msgstr "score %(s)s / 100 on that date"
+
+#, python-format
+msgid "%(r)s resultados propios y %(k)s parientes con resultados en el PDF."
+msgstr "%(r)s own results and %(k)s relatives with results in the PDF."
+
+msgid "Posición"
+msgstr "Position"
+
+#, python-format
+msgid "Huella SHA-256 de los datos: %(f)s"
+msgstr "SHA-256 fingerprint of the data: %(f)s"
+
+msgid "Ver la ficha actual de esta paloma"
+msgstr "View this pigeon's current page"
+
+msgid "Código no encontrado"
+msgstr "Code not found"
+
+msgid ""
+"Ningún pedigrí de LoftProof tiene este código. Revisa que esté bien escrito:"
+" son 12 letras y números."
+msgstr ""
+"No LoftProof pedigree has this code. Check that it is written correctly: it "
+"is 12 letters and numbers."
+
 msgid ""
 "Activa tu cuenta con el enlace que te enviamos por email antes de subir "
 "pedigríes."
@@ -2544,6 +2923,52 @@ msgstr "System"
 
 msgid "Resumen con IA (solo equipo)"
 msgstr "AI summary (team only)"
+
+msgid ""
+"Activa tu cuenta con el enlace que te enviamos por email antes de usar "
+"créditos."
+msgstr ""
+"Activate your account with the link we emailed you before using credits."
+
+msgid "Compra créditos para seguir."
+msgstr "Buy credits to continue."
+
+#, python-format
+msgid "Listo: puedes ver toda la información de %(ring)s hasta el %(d)s."
+msgstr "Done: you can view all the information on %(ring)s until %(d)s."
+
+msgid ""
+"Has descargado muchos pedigríes en poco tiempo. Prueba dentro de una hora."
+msgstr ""
+"You have downloaded many pedigrees in a short time. Try again in an hour."
+
+#, python-format
+msgid ""
+"El pago con tarjeta aún no está activo. Escríbenos a %(email)s y te añadimos"
+" los créditos."
+msgstr ""
+"Card payment is not active yet. Write to us at %(email)s and we will add the"
+" credits."
+
+msgid "Demasiados intentos de pago seguidos. Prueba dentro de una hora."
+msgstr "Too many payment attempts in a row. Try again in an hour."
+
+msgid "No pudimos abrir el pago. Prueba de nuevo en unos minutos."
+msgstr "We could not open the payment. Try again in a few minutes."
+
+msgid "Pago cancelado. No se cobró nada."
+msgstr "Payment cancelled. Nothing was charged."
+
+#, python-format
+msgid "Pago recibido: %(n)s créditos añadidos a tu cuenta."
+msgstr "Payment received: %(n)s credits added to your account."
+
+msgid ""
+"Estamos confirmando el pago con el banco. Los créditos aparecerán en unos "
+"minutos."
+msgstr ""
+"We are confirming the payment with the bank. The credits will appear in a "
+"few minutes."
 
 msgid ""
 "La foto es muy pequeña. Hazla con la cámara del teléfono, no una captura "
@@ -2705,14 +3130,6 @@ msgstr "Years in my loft"
 #~ msgstr ""
 #~ "Conflicts are decided by the LoftProof team on the evidence available. Being"
 #~ " disputed does not mean anyone is lying."
-
-#, python-format
-#~ msgid ""
-#~ "¿Olvidaste la contraseña? Escríbenos a <a "
-#~ "href=\"mailto:%(email)s\">%(email)s</a> desde el email de tu cuenta."
-#~ msgstr ""
-#~ "Forgot your password? Write to us at <a "
-#~ "href=\"mailto:%(email)s\">%(email)s</a> from your account email."
 
 #~ msgid "No parece un pedigrí de paloma. Revisa la foto o rellénalo a mano."
 #~ msgstr ""

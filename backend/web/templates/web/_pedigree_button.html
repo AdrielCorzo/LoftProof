@@ -1,0 +1,11 @@
+{% load i18n %}{# Botón para descargar el pedigrí en PDF. Necesita: panel #}
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'web:pedigree_pdf' panel.pigeon.ring %}" class="pdf-form">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="btn ghost" type="submit">
+    {% if panel.pedigree_price %}{% blocktranslate count n=panel.pedigree_price %}Descargar pedigrí (PDF) · {{ n }} crédito{% plural %}Descargar pedigrí (PDF) · {{ n }} créditos{% endblocktranslate %}
+    {% else %}{% translate "Descargar pedigrí (PDF) · gratis" %}{% endif %}
+  </button>
+  <span class="small mut">{% if panel.redownload_until %}{% blocktranslate with d=panel.redownload_until|date:"SHORT_DATE_FORMAT" %}Ya lo pagaste: gratis hasta el {{ d }}.{% endblocktranslate %}{% else %}{% translate "Árbol de 4 generaciones y, en la 2.ª página, los resultados de la familia. Con código de verificación." %}{% endif %}</span>
+</form>
+{% endif %}

@@ -59,6 +59,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     marketing_opt_in = models.BooleanField("acepta novedades por email", default=False)
     upload_blocked_until = models.DateTimeField("subidas bloqueadas hasta", null=True, blank=True)
     upload_blocks = models.PositiveSmallIntegerField("bloqueos por fotos no válidas", default=0)
+    credits = models.PositiveIntegerField("créditos", default=0,
+                                          help_text="Solo cambia con un movimiento de créditos (acción del panel o compra).")
     is_staff = models.BooleanField("acceso al panel", default=False)
     is_active = models.BooleanField("activo", default=True)
     date_joined = models.DateTimeField("fecha de alta", default=timezone.now)
@@ -73,6 +75,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name = "cuenta"
         verbose_name_plural = "cuentas"
         ordering = ["-date_joined"]
+        constraints = [models.CheckConstraint(condition=models.Q(credits__gte=0), name="user_credits_not_negative")]
 
     def __str__(self):
         return f"{self.loft_name or self.name} <{self.email}>"

@@ -19,6 +19,7 @@
         <a href="{% url 'web:search' %}">{% translate "Buscar" %}</a>
         <a href="{% url 'web:upload_start' %}">{% translate "Subir pedigrí" %}</a>
         <a href="{% url 'web:notifications' %}">{% translate "Avisos" %}{% if unread_notifications %} <b class="badge">{{ unread_notifications }}</b>{% endif %}</a>
+        <a href="{% url 'web:credits' %}" title="{% translate 'Mis créditos' %}">{% translate "Créditos" %} <b class="credits-n">{{ user.credits }}</b></a>
         <a href="{% url 'web:dashboard' %}">{% translate "Mi cuenta" %}</a>
         <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>
       {% else %}
@@ -63,6 +64,7 @@
       <a href="{% url 'web:policy' 'terms' %}">{% translate "Términos de uso" %}</a>
       <a href="{% url 'web:policy' 'privacy' %}">{% translate "Política de privacidad" %}</a>
       <a href="{% url 'web:policy' 'sources' %}">{% translate "Fuentes de datos y verificación" %}</a>
+      <a href="{% url 'web:verify_form' %}">{% translate "Comprobar un pedigrí" %}</a>
       <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>
     </nav>
     <p>© 2026 LoftProof</p>

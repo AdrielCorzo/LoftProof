@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 2 · 6 de diciembre de 2026
+Versión 3 · 7 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
@@ -10,6 +10,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Tu contenido: palomas, anillas, pedigríes, fotos, declaraciones y mensajes en disputas.
 - Tu palomar por años: los años que creas, tus parejas numeradas y sus pichones, en qué apartado está cada paloma, su situación (en el palomar, vendida, regalada, perdida o muerta) y las fotos de tus registros.
 - Tus notas privadas sobre tus palomas (por ejemplo, a quién vendiste una paloma). Evita escribir en ellas datos personales de otras personas que no hagan falta.
+- Créditos y pagos: tu saldo y cada movimiento (compras, ajustes, consultas y descargas), las palomas que desbloqueas y hasta cuándo, y los pedigríes que descargas con su código y una copia de los datos impresos. Si pagas con tarjeta guardamos la cantidad, el importe, la fecha, el estado y el identificador del pago en Stripe. Los datos de la tarjeta los trata Stripe: nosotros no los vemos ni los guardamos.
 - Datos técnicos: dirección IP, dispositivo, navegador y registros de acceso y de seguridad.
 - Datos de fuentes públicas: nombres de criadores y palomares, y resultados publicados por carreras, derbies y federaciones.
 - Datos que otros usuarios aportan sobre ti: por ejemplo, cuando te indican como criador o como dueño anterior de una paloma.
@@ -19,6 +20,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Verificar pedigríes, calcular puntuaciones, prevenir el fraude y proteger la plataforma: nuestro interés legítimo en ofrecer datos fiables.
 - Mostrar resultados públicos de carreras y vincularlos a palomas y palomares: interés legítimo, equilibrado con tus derechos y con la posibilidad de oponerte.
 - Enviarte avisos del servicio: ejecución del contrato. Comunicaciones comerciales: solo con tu consentimiento.
+- Cobrar los créditos, evitar cobros dobles, prevenir el fraude en los pagos y llevar la contabilidad: ejecución del contrato y obligación legal.
 - Cumplir obligaciones legales y atender a las autoridades: obligación legal.
 
 ## 4. Datos que no obtenemos de ti
@@ -31,9 +33,10 @@ Parte de la información procede de fuentes públicas (resultados de carreras, c
 - La verificación compara tu información con los registros existentes. La detención preventiva de una cuenta por conflictos es automática, pero un administrador revisa cada caso antes de tomar una decisión definitiva. Tienes derecho a obtener intervención humana, a expresar tu punto de vista y a impugnar la decisión.
 
 ## 6. Con quién compartimos datos
-- Con otros usuarios y con el público: la ficha de cada paloma, su árbol, sus resultados, su puntuación, el ranking de parejas reproductoras y el nombre del palomar son visibles en la plataforma, también sin cuenta. Tu email y tus datos de contacto no se muestran.
+- Con otros usuarios y con el público: la ficha básica de cada paloma (anilla, nombre, palomar, estado del vínculo y puntuación) y el ranking de parejas reproductoras son visibles en la plataforma, también sin cuenta. Su árbol, sus parientes y sus resultados los ven las cuentas que desbloquean la paloma con un crédito o descargan su pedigrí, además de su dueño y quien la tiene en su palomar. Tu email y tus datos de contacto no se muestran.
+- La página pública de verificación de un pedigrí muestra la paloma, sus ascendientes y la fecha de la descarga, pero no quién lo descargó.
 - Solo tú ves tu palomar por años, tus parejas que no cuentan como declaración, la situación de cada paloma y tus notas privadas. El equipo de LoftProof puede acceder a ellos únicamente para darte soporte, resolver una disputa o cumplir la ley.
-- Con proveedores que nos prestan servicios (alojamiento, email, inteligencia artificial y los laboratorios de ADN que tú elijas), bajo contrato y solo para ese fin.
+- Con proveedores que nos prestan servicios (alojamiento, email, inteligencia artificial, pagos con tarjeta mediante Stripe y los laboratorios de ADN que tú elijas), bajo contrato y solo para ese fin. Stripe recibe tu email y el importe de la compra y trata los datos de la tarjeta conforme a su propia política de privacidad.
 - Con autoridades, cuando la ley lo exija o para defender nuestros derechos.
 - No vendemos tus datos personales.
 
@@ -43,6 +46,8 @@ Nuestros servidores y algunos proveedores están en Estados Unidos. Cuando trans
 ## 8. Cuánto tiempo los conservamos
 - Cuenta y contenido: mientras la cuenta esté activa y hasta 24 meses después de cerrarla, salvo que la ley exija otro plazo.
 - Registro encadenado: se conserva para proteger la integridad del historial; si procede borrar tus datos, los ocultamos o anonimizamos.
+- Pagos y movimientos de créditos: el tiempo que exijan las leyes fiscales y contables, hasta 7 años después de la compra.
+- Pedigríes descargados: conservamos la copia de los datos impresos para que su código de verificación siga funcionando, también si después se borra la paloma o la cuenta.
 - Registros técnicos y de seguridad: hasta 12 meses.
 - Copias de seguridad: hacemos una copia diaria de la base de datos y de las fotos y la conservamos hasta 8 semanas. Si borramos un dato, desaparece de las copias cuando estas caducan.
 - Fotos de registros que no se pudieron leer: no se guardan.

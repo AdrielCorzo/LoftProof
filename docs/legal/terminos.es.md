@@ -1,12 +1,12 @@
 # Términos de uso
 
-Versión 2 · 6 de diciembre de 2026
+Versión 3 · 7 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
 
 ## 2. Qué es LoftProof y qué no es
-- LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras, puntuaciones familiares y un ranking de parejas reproductoras. También te permite llevar tu palomar por años, con tus parejas, pichones y notas privadas.
+- LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras, puntuaciones familiares y un ranking de parejas reproductoras. También te permite llevar tu palomar por años, con tus parejas, pichones y notas privadas, y descargar pedigríes en PDF.
 - Las puntuaciones y los estados de verificación son estimaciones basadas en los datos disponibles. No garantizan el rendimiento, la salud, la ascendencia ni el valor de ninguna paloma.
 - No somos parte en ninguna compraventa, subasta, apuesta ni acuerdo entre usuarios. Nada en LoftProof es asesoramiento de compra o de inversión.
 
@@ -47,6 +47,7 @@ No puedes:
 - extraer datos de LoftProof con robots, scrapers u otros medios automatizados sin nuestro permiso escrito, o superar a propósito los límites de búsquedas y consultas;
 - reclamar como tuyas palomas que no lo son, o registrar parejas o pichones falsos para alterar puntuaciones o el ranking;
 - eludir medidas de seguridad o límites del servicio;
+- revender o redistribuir de forma masiva la información desbloqueada o los pedigríes descargados, o alterar un pedigrí descargado y presentarlo como emitido por LoftProof;
 - usar LoftProof para engañar a compradores o para cualquier actividad ilegal.
 
 ## 9. Suspensión y cierre de cuentas
@@ -59,25 +60,38 @@ No puedes:
 ## 10. Propiedad intelectual y avisos de infracción
 El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a contact@loftproof.cloud con la obra protegida, el enlace al contenido que la infringe y tus datos de contacto. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
 
-## 11. Sin garantías
+## 11. Créditos y pagos
+- Subir tu información, buscar palomas, ver su ficha básica (anilla, nombre, palomar, estado del vínculo y puntuación) y el ranking son gratis.
+- Algunas funciones se pagan con créditos. 1 crédito equivale a 1 dólar estadounidense (USD). El precio de cada función se muestra antes de cobrarla.
+- Ver toda la información de una paloma (árbol, parientes con su puntuación, resultados de la paloma y de su familia) cuesta 1 crédito y queda desbloqueada durante 30 días. Es gratis para las palomas a tu nombre o de tu palomar.
+- Descargar el pedigrí de una paloma en PDF cuesta 3 créditos; volver a descargarlo en los 7 días siguientes es gratis. El PDF incluye un árbol de 4 generaciones y, en las páginas siguientes, los resultados de la paloma y de sus parientes. Recoge los datos que teníamos ese día y no es un certificado de ascendencia, salud ni rendimiento.
+- Cada pedigrí descargado lleva un código de verificación. Cualquier persona puede comprobarlo en loftproof.cloud y ver la fecha, la paloma y sus ascendientes, pero no quién lo descargó.
+- Compras créditos con tarjeta a través de Stripe, nuestro proveedor de pagos. LoftProof no ve ni guarda los datos de tu tarjeta. También podemos añadirte créditos manualmente, por ejemplo tras un pago acordado por otro medio o como compensación.
+- Los créditos no caducan, no son dinero ni un depósito, no generan intereses y no se pueden transferir a otra cuenta ni canjear por dinero. Son para tu uso personal.
+- Al usar un crédito recibes el contenido en el momento, por eso los créditos usados no se devuelven, salvo que no recibieras el contenido por un fallo técnico nuestro: en ese caso te devolvemos los créditos. Los créditos comprados no se reembolsan, salvo que la ley aplicable te reconozca un derecho de desistimiento o devolución.
+- Si un pago se anula o se reclama ante el banco (contracargo), podemos descontar los créditos correspondientes y limitar la cuenta mientras se resuelve.
+- Si cerramos tu cuenta por incumplir estos Términos, pierdes los créditos sin usar. Si cerramos el servicio o tu cuenta sin culpa tuya, te devolvemos el importe de los créditos comprados que no hayas usado.
+- Podemos cambiar los precios para el futuro; el cambio no afecta a lo que ya pagaste.
+
+## 12. Sin garantías
 El servicio se ofrece «tal cual» y «según disponibilidad». En la medida en que la ley lo permita, no garantizamos que los datos, las verificaciones o las puntuaciones sean exactos, completos o adecuados para un fin concreto, ni que el servicio funcione sin interrupciones. El servicio puede estar temporalmente fuera de servicio por mantenimiento, actualizaciones o averías; lo indicaremos con un aviso. Hacemos copias de seguridad diarias, pero te recomendamos conservar tus propios documentos y descargar tu palomar de vez en cuando.
 
-## 12. Limitación de responsabilidad
+## 13. Limitación de responsabilidad
 En la medida en que la ley lo permita, LoftProof no responde de daños indirectos, lucro cesante o pérdida de datos, ni de decisiones de compra, venta o cría tomadas con base en la plataforma. Nuestra responsabilidad total frente a ti se limita a la cantidad mayor entre lo que nos hayas pagado en los 12 meses anteriores al hecho y 100 dólares estadounidenses. Nada de esto limita la responsabilidad que la ley no permite excluir, como la derivada de dolo o negligencia grave, ni tus derechos irrenunciables como consumidor.
 
-## 13. Indemnización
+## 14. Indemnización
 Nos indemnizarás y mantendrás indemnes, a nosotros y a nuestro personal, frente a reclamaciones de terceros derivadas de tu contenido, de una declaración falsa o del incumplimiento de estos Términos.
 
-## 14. Sanciones y controles de exportación
+## 15. Sanciones y controles de exportación
 Cumplimos las normas de sanciones y de control de exportaciones de Estados Unidos. No puedes usar LoftProof si figuras en una lista de personas sancionadas o si la ley te prohíbe usarlo. En países sujetos a sanciones prestamos el servicio solo en la medida en que lo permita una licencia general o específica.
 
-## 15. Ley aplicable y resolución de conflictos
+## 16. Ley aplicable y resolución de conflictos
 - Estos Términos se rigen por las leyes del Estado de Florida y por las leyes federales de Estados Unidos.
 - Si resides en Estados Unidos, cualquier disputa se resolverá mediante arbitraje individual y vinculante en el condado de Miami-Dade, Florida, y renuncias a participar en demandas colectivas, salvo en reclamaciones de menor cuantía.
 - Si resides en la Unión Europea, el Reino Unido u otro país cuya ley te reconozca derechos irrenunciables como consumidor, conservas esos derechos y puedes acudir a los tribunales de tu país.
 
-## 16. Cambios en estos Términos
-Podemos modificar estos Términos. Publicaremos cada versión con su fecha. Si un cambio es importante, te pediremos que lo aceptes antes de seguir subiendo información.
+## 17. Cambios en estos Términos
+Podemos modificar estos Términos. Publicaremos cada versión con su fecha. Si un cambio es importante, te pediremos que lo aceptes antes de seguir subiendo información o usando créditos.
 
-## 17. Contacto
+## 18. Contacto
 Para cualquier consulta sobre estos Términos, escríbenos a contact@loftproof.cloud.

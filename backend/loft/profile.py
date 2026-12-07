@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Count, Q
 from django.utils.translation import gettext_lazy as _
@@ -107,14 +108,34 @@ def _relatives(pigeon: Pigeon) -> dict:
     }
 
 
+EMPTY_RELATIVES = {"verified": [], "unverified": [], "n_verified": 0, "n_unverified": 0}
+
+
 def build(pigeon: Pigeon, user=None) -> dict:
-    results = list(allowed_results(pigeon.results.select_related("race")).order_by("-race__date")[:50])
+    """Con `full` en falso (no la ha desbloqueado), solo lo básico: anilla, nombre, dueño, vínculo y puntuación.
+    Árbol, parientes y resultados se ven al pagar 1 crédito (o gratis: dueño, su palomar o el administrador)."""
+    from credits import services as credits
+
+    authenticated = bool(user and user.is_authenticated)
+    free = credits.is_free_for(user, pigeon)
+    until = credits.access_until(user, pigeon) if authenticated and not free else None
+    full = free or until is not None
+    results = (list(allowed_results(pigeon.results.select_related("race")).order_by("-race__date")[:50])
+               if full else [])
     data = {
         "pigeon": pigeon,
         # El desglose se guarda al calcular la puntuación: abrir una ficha no recalcula nada.
         "score": SimpleNamespace(results_used=pigeon.score_results, relatives_with_results=pigeon.score_relatives),
         "results": results,
-        **relatives(pigeon),
+        **(relatives(pigeon) if full else EMPTY_RELATIVES),
+        "full": full,
+        "free": free,
+        "access_until": until,
+        "lookup_price": settings.CREDITS_LOOKUP,
+        "lookup_days": settings.LOOKUP_ACCESS_DAYS,
+        "pedigree_price": credits.pedigree_price(user, pigeon) if authenticated else settings.CREDITS_PEDIGREE,
+        "redownload_until": credits.free_redownload_until(user, pigeon) if authenticated else None,
+        "balance": credits.balance(user) if authenticated else 0,
         "record": None,
         "notes": [],
         "is_owner": bool(user and user.is_authenticated and pigeon.owner_id == user.pk),

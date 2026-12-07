@@ -1,7 +1,8 @@
 """Sincroniza las políticas publicadas con los textos de docs/legal.
 
 - Si una política no existe, crea y publica la versión 1 (exige aceptación).
-- Si el texto de docs/legal cambió respecto a la versión vigente, publica una versión nueva.
+- Si el texto de docs/legal cambió respecto a la versión vigente, publica una versión nueva: la siguiente,
+  o la del encabezado («Versión 3 · …») si es mayor.
   Si docs/legal/cambio.json describe esa versión, usa su nota y, si dice «importante», pide a todos
   que la acepten de nuevo. Si no, es un cambio menor (o --importante para forzarlo).
 - Si no cambió nada, no hace nada. Se ejecuta en cada despliegue.
@@ -32,6 +33,15 @@ def read_markdown(path):
     while body_lines and (not body_lines[0].strip() or body_lines[0].lower().startswith(("versión", "version"))):
         body_lines.pop(0)
     return title, "\n".join(body_lines).strip()
+
+
+def header_version(path):
+    """El número de «Versión 3 · fecha» del encabezado, o 0 si no lo tiene."""
+    for line in path.read_text(encoding="utf-8").splitlines()[1:6]:
+        match = re.match(r"^\s*versi[oó]n\s+(\d+)", line, flags=re.I)
+        if match:
+            return int(match.group(1))
+    return 0
 
 
 class Command(BaseCommand):
@@ -72,7 +82,9 @@ class Command(BaseCommand):
                 continue
             else:
                 latest = PolicyVersion.objects.filter(kind=kind).order_by("-version").first()
-                version = latest.version + 1
+                # El número del encabezado manda si es mayor: un servidor que se saltó una versión publica
+                # directamente la del texto (y su nota de cambio.json), en vez de «versión 2» como cambio menor.
+                version = max(latest.version + 1, header_version(folder / es_file))
                 requires, note_es, note_en = options["importante"], options["nota_es"], options["nota_en"]
                 planned = self.planned_change(folder, str(kind), version)
                 if planned and not options["importante"]:

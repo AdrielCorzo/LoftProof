@@ -19,6 +19,14 @@
     </div>
   </div>
 
+  {% include "web/_pedigree_button.html" %}
+  {% if panel.access_until %}<p class="small mut" style="margin:6px 0 0">{% blocktranslate with d=panel.access_until|date:"SHORT_DATE_FORMAT" %}Información desbloqueada hasta el {{ d }}.{% endblocktranslate %}</p>{% endif %}
+
+  {% if not panel.full %}
+  {% include "web/_unlock.html" %}
+  {% if pairs %}<div style="margin-top:18px">{% include "web/_pigeon_pairs.html" %}</div>{% endif %}
+  {% if is_owner %}<div style="margin-top:8px">{% include "web/_edit_pigeon.html" %}</div>{% endif %}
+  {% else %}
   <h2>{% translate "Árbol" %}</h2>
   <div class="tree">
     <div class="lvl">{% for p in parents %}{% include "web/_node.html" with node=p role=forloop.counter0 gen=1 %}{% endfor %}</div>
@@ -52,6 +60,7 @@
       <p class="small mut">{% translate "Vínculos declarados sin prueba todavía o en disputa: cuentan a la mitad o nada en la puntuación." %}</p>
       {% for g in panel.unverified %}{% include "web/_relatives.html" %}{% endfor %}
     </details>
+  {% endif %}
   {% endif %}
   {% if pigeon.attested_at %}
     <p class="small mut" style="margin-top:24px">{% blocktranslate with who=pigeon.owner_display d=pigeon.attested_at|date:"DATE_FORMAT" %}Pedigrí declarado como verdadero por {{ who }} el {{ d }}.{% endblocktranslate %}</p>

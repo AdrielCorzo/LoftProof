@@ -9,6 +9,7 @@ import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 from .email import *  # noqa: F401,F403 — correo saliente
+from .payments import *  # noqa: F401,F403 — créditos y pagos
 from .env import env, env_bool, env_list
 from .security import *  # noqa: F401,F403 — todas las reglas de seguridad
 
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
     "legal",
     "pedigrees",
     "loft",
+    "credits",
     "notify",
     "web",
 ]

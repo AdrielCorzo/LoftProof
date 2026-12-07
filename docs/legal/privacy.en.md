@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 2 · December 6, 2026
+Version 3 · December 7, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
@@ -10,6 +10,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Your content: pigeons, rings, pedigrees, photos, declarations and dispute messages.
 - Your loft by year: the years you create, your numbered pairs and their youngsters, which section each pigeon is in, its status (in the loft, sold, given away, lost or dead) and photos of your records.
 - Your private notes about your pigeons (for example, who you sold a pigeon to). Avoid writing unnecessary personal data about other people in them.
+- Credits and payments: your balance and each movement (purchases, adjustments, lookups and downloads), the pigeons you unlock and until when, and the pedigrees you download with their code and a copy of the printed data. If you pay by card we keep the quantity, amount, date, status and the Stripe payment identifier. Card details are processed by Stripe: we do not see or store them.
 - Technical data: IP address, device, browser, and access and security logs.
 - Data from public sources: names of breeders and lofts, and results published by races, derbies and federations.
 - Data other users provide about you: for example, when they name you as the breeder or a previous owner of a pigeon.
@@ -19,6 +20,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Verifying pedigrees, calculating scores, preventing fraud and protecting the platform: our legitimate interest in offering reliable data.
 - Showing public race results and linking them to pigeons and lofts: legitimate interest, balanced against your rights and your ability to object.
 - Sending you service notices: performance of the contract. Marketing communications: only with your consent.
+- Charging credits, preventing double charges and payment fraud, and keeping accounts: performance of the contract and legal obligation.
 - Meeting legal obligations and responding to authorities: legal obligation.
 
 ## 4. Data we do not get from you
@@ -31,9 +33,10 @@ Some information comes from public sources (race results, rankings, auction cata
 - Verification compares your information with existing records. The preventive hold on an account because of conflicts is automatic, but an admin reviews every case before any final decision. You have the right to obtain human intervention, to express your point of view and to contest the decision.
 
 ## 6. Who we share data with
-- Other users and the public: each pigeon's page, its tree, its results, its score, the breeding pair ranking and the loft name are visible on the platform, also without an account. Your email and contact details are not shown.
+- Other users and the public: each pigeon's basic page (ring, name, loft, link status and score) and the breeding pair ranking are visible on the platform, also without an account. Its tree, relatives and results are seen by accounts that unlock the pigeon with a credit or download its pedigree, as well as its owner and whoever has it in their loft. Your email and contact details are not shown.
+- The public verification page of a pedigree shows the pigeon, its ancestors and the download date, but not who downloaded it.
 - Only you can see your loft by year, your pairs that do not count as a declaration, each pigeon's status and your private notes. The LoftProof team may access them only to give you support, resolve a dispute or comply with the law.
-- Providers who serve us (hosting, email, artificial intelligence and the DNA labs you choose), under contract and only for that purpose.
+- Providers who serve us (hosting, email, artificial intelligence, card payments through Stripe and the DNA labs you choose), under contract and only for that purpose. Stripe receives your email and the purchase amount and processes card data under its own privacy policy.
 - Authorities, where the law requires it or to defend our rights.
 - We do not sell your personal data.
 
@@ -43,6 +46,8 @@ Our servers and some providers are in the United States. When we transfer data f
 ## 8. How long we keep it
 - Account and content: while the account is active and up to 24 months after closing it, unless the law requires another period.
 - Chained ledger: kept to protect the integrity of the history; if your data must be erased, we hide or anonymize it.
+- Payments and credit movements: as long as tax and accounting laws require, up to 7 years after the purchase.
+- Downloaded pedigrees: we keep the copy of the printed data so its verification code keeps working, even if the pigeon or the account is later deleted.
 - Technical and security logs: up to 12 months.
 - Backups: we make a daily backup of the database and photos and keep it for up to 8 weeks. If we delete data, it disappears from backups when they expire.
 - Record photos that could not be read: not kept.

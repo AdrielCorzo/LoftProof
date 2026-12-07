@@ -106,6 +106,20 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Recálculo continuo | Cada hora, por lotes de 20.000, las palomas con datos que no se recalcularon desde el último cambio de parámetros o desde hace 7 días | `loftproof-scores.timer` | `pigeons/management/commands/recalcular_puntuaciones.py` |
 | Avisos de errores | Con `ERROR_ALERT_EMAILS` y el correo configurado, cada error 500 llega por email, sin los datos de formularios | `ERROR_ALERT_EMAILS` | `config/settings.py`, `core/errors.py` |
 
+## 2 octies. Créditos y pagos
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Saldo que no se toca a mano | El saldo solo cambia con un movimiento (compra, ajuste del administrador con motivo, consulta o pedigrí); en el panel es de solo lectura | — | `credits/services.py` |
+| Nunca en negativo | Se bloquea la cuenta en la base de datos mientras se cobra, y una restricción impide un saldo menor que cero | `user_credits_not_negative` | `credits/services.py`, `accounts/models.py` |
+| Sin cobros dobles | Dos clics seguidos no cobran dos veces; si la paloma ya está desbloqueada o el pedigrí se pagó hace menos de 7 días, no se cobra | `LOOKUP_ACCESS_DAYS` = 30, `PEDIGREE_REDOWNLOAD_DAYS` = 7 | `credits/services.py` |
+| Primero el PDF, después el cobro | Si el PDF falla al generarse, no se cobra nada | — | `web/views_credits.py` |
+| Tarjeta fuera de LoftProof | El pago se hace en la página de Stripe; nunca vemos ni guardamos la tarjeta | — | `credits/payments.py` |
+| Aviso de Stripe firmado | Sin firma válida no se suma nada; se comprueba el importe y la moneda; el mismo pago nunca suma dos veces | `STRIPE_WEBHOOK_SECRET` | `credits/payments.py` |
+| Límites | Descargas de pedigrí por cuenta y hora, intentos de pago por hora y comprobaciones de códigos por conexión | `PEDIGREES_PER_USER_PER_HOUR` = 30, `CREDIT_CHECKOUTS_PER_USER_PER_HOUR` = 20, `PEDIGREE_VERIFICATIONS_PER_IP_PER_HOUR` = 60 | `config/payments.py` |
+| Pedigrí comprobable | Cada PDF guarda una copia de lo impreso y su huella SHA-256; la página pública /verificar/CÓDIGO dice si coincide y no muestra quién lo descargó | — | `credits/pedigree.py` |
+| Ajustes del administrador | Solo un superusuario; motivo obligatorio; cada ajuste queda en el registro encadenado | — | `accounts/admin.py` (credits_view) |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |

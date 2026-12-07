@@ -2,6 +2,7 @@
 así que la explicación siempre coincide con el cálculo real."""
 import json
 
+from django.conf import settings
 from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.translation import gettext as _
 
@@ -131,8 +132,32 @@ def items(params):
             "Añádela a tu palomar o sube su pedigrí. Si el palomar que figura en los resultados coincide con el "
             "de tu cuenta, pasa a tu nombre al momento; si no, un administrador lo revisa."))),
         (_("¿Quién ve mi palomar y mis notas?"), format_html("<p>{}</p>", _(
-            "Solo tú. Tus años, parejas privadas, la situación de cada paloma y tus notas no son públicos. Son "
-            "públicos la ficha de cada paloma, su árbol verificado, sus resultados y su puntuación."))),
+            "Solo tú. Tus años, parejas privadas, la situación de cada paloma y tus notas no son públicos. La "
+            "ficha básica de cada paloma (anilla, nombre, palomar y puntuación) es pública; su árbol, sus parientes "
+            "y sus resultados los ven quienes la desbloquean con un crédito, además de ti si es tuya."))),
+        (_("¿Qué cuesta usar LoftProof?"), format_html(
+            "<p>{}</p><ul><li>{}</li><li>{}</li><li>{}</li></ul>",
+            _("Subir tus palomas, buscar, ver la ficha básica y el ranking son gratis. Algunas funciones se pagan "
+              "con créditos: 1 crédito = 1 dólar."),
+            _("Ver toda la información de una paloma (árbol, parientes con su puntuación y resultados de la "
+              "familia): %(n)s crédito. Queda desbloqueada %(d)s días.") % {
+                "n": settings.CREDITS_LOOKUP, "d": settings.LOOKUP_ACCESS_DAYS},
+            _("Descargar su pedigrí en PDF: %(n)s créditos. Volver a descargarlo en %(d)s días es gratis.") % {
+                "n": settings.CREDITS_PEDIGREE, "d": settings.PEDIGREE_REDOWNLOAD_DAYS},
+            _("Tus palomas y las de tu palomar se ven completas sin pagar."))),
+        (_("¿Cómo compro créditos?"), format_html("<p>{}</p>", _(
+            "En «Créditos» (arriba, junto a «Mi cuenta») eliges un paquete y pagas con tarjeta en la página segura "
+            "de Stripe. LoftProof no ve ni guarda tu tarjeta. Los créditos no caducan. Si el pago con tarjeta no "
+            "está disponible, escríbenos y te los añadimos."))),
+        (_("¿Qué trae el pedigrí en PDF?"), format_html("<p>{}</p>", _(
+            "La primera página es el árbol de 4 generaciones: cada paloma con su anilla, su puntuación, si el "
+            "vínculo está verificado y sus mejores resultados. En las siguientes, los resultados de la paloma y de "
+            "todos sus parientes con resultados (hijos, hermanos, sobrinos, primos…). Recoge los datos del día en "
+            "que lo descargas."))),
+        (_("¿Cómo sé que un pedigrí de LoftProof es auténtico?"), format_html("<p>{}</p>", _(
+            "Cada PDF lleva al pie un código de verificación y un código QR. Ábrelo o escribe el código en "
+            "loftproof.cloud/verificar: verás la fecha, la paloma y sus ascendientes tal como se imprimieron. Si no "
+            "coinciden con el papel, el PDF se modificó."))),
         (_("¿La puntuación garantiza algo?"), format_html("<p>{}</p>", _(
             "No. Es una estimación basada en los datos disponibles: no garantiza la ascendencia, la salud ni el "
             "rendimiento futuro de ninguna paloma."))),
