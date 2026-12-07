@@ -216,6 +216,9 @@ class ScoringConfig(models.Model):
     field_size_full = models.PositiveIntegerField(
         "lote de referencia (vale 1)", default=1000,
         help_text="El lote vale log10(palomas) ÷ log10(este número): con 1.000, 100 palomas = 0,67 y 10.000 = 1,33.")
+    min_field_size = models.PositiveIntegerField(
+        "palomas mínimas para que una carrera cuente", default=100,
+        help_text="Las carreras con menos palomas no cuentan para ninguna puntuación.")
     field_size_cap = models.FloatField(
         "tope del factor de lote", default=0.0,
         help_text="0 = sin tope: un derby de 10.000 o más palomas cuenta más que uno de 1.000.")
@@ -253,8 +256,11 @@ class ScoringConfig(models.Model):
         help_text="Evita que una pareja con un solo pichón afortunado encabece el ranking.")
     pair_smoothing_k = models.FloatField("prudencia con pocos datos en parejas (K)", default=2.0)
     pair_yearly_decay = models.FloatField(
-        "lo que conserva un resultado cada año (ranking de parejas, todos los años)", default=0.90,
-        help_text="0,90 = cada año pesa un 10 % menos. El ranking de un año no usa antigüedad.")
+        "lo que conserva un resultado cada temporada (ranking actual de parejas)", default=0.90,
+        help_text="0,90 = cada temporada pesa un 10 % menos. El ranking de un año no usa antigüedad.")
+    pair_max_years = models.PositiveSmallIntegerField(
+        "temporadas atrás que cuentan (ranking actual de parejas)", default=2,
+        help_text="2 = cuentan esta temporada y las 2 anteriores; los pichones de hace 3 o más ya no aportan.")
     ranking_home_size = models.PositiveSmallIntegerField("parejas del ranking en la portada", default=10)
     change_note = models.CharField("motivo del último cambio", max_length=300, blank=True)
     updated_at = models.DateTimeField("modificado", auto_now=True)
@@ -277,6 +283,10 @@ class ScoringConfig(models.Model):
         for name in ("yearly_decay", "pair_yearly_decay"):
             if not 0 < getattr(self, name) <= 1:
                 errors[name] = "Entre 0 (sin incluir) y 1."
+        if not 2 <= self.min_field_size <= 100000:
+            errors["min_field_size"] = "Entre 2 y 100.000."
+        if self.pair_max_years > 50:
+            errors["pair_max_years"] = "Como máximo 50."
         if self.field_size_cap < 0:
             errors["field_size_cap"] = "0 (sin tope) o más."
         if not 0 < self.middle_from_miles < self.long_from_miles <= 2000:
@@ -321,24 +331,26 @@ SCORING_CACHE_KEY = "loftproof:scoring-config"
 class PairScore(models.Model):
     """Puntuación de una pareja reproductora (macho × hembra) según los resultados de todos sus parientes.
 
-    Se calcula sola (pigeons/pairs.py). year = 0 es «todos los años»; si no, el año de las carreras.
+    Se calcula sola (pigeons/pairs.py). year = 0 es el ranking actual (últimas temporadas); si no, el año de las carreras.
     El ajuste manual y «fuera del ranking» los pone el equipo y no se pierden al recalcular."""
 
     sire = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_sire", verbose_name="macho")
     dam = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_dam", verbose_name="hembra")
-    year = models.PositiveSmallIntegerField("año de las carreras", default=0, help_text="0 = todos los años.")
+    year = models.PositiveSmallIntegerField("año de las carreras", default=0, help_text="0 = ranking actual (últimas temporadas).")
     score = models.FloatField("puntuación (todos los hijos)", default=50.0,
                               help_text="Cuenta todos los resultados, también las palomas perdidas.")
     score_delta = models.FloatField("variación en el último cálculo", default=0.0)
     confidence = models.FloatField("confianza", default=0.0)
     score_returned = models.FloatField(
         "puntuación sin perdidas", null=True, blank=True,
-        help_text="Solo los parientes que no se perdieron en ninguna carrera (hasta la final).")
+        help_text="Sin las carreras en que se perdió cada pariente; sus demás carreras sí cuentan.")
     confidence_returned = models.FloatField("confianza sin perdidas", default=0.0)
     competitors = models.PositiveIntegerField("parientes que compitieron", default=0)
     children = models.PositiveIntegerField("hijos registrados", default=0)
     children_competed = models.PositiveIntegerField("pichones de la pareja con resultados", default=0)
-    children_returned = models.PositiveIntegerField("pichones de la pareja sin perderse", default=0)
+    children_returned = models.PositiveIntegerField(
+        "pichones de la pareja con resultados sin perderse", default=0,
+        help_text="Pichones con al menos una carrera en la que no se perdieron.")
     results = models.PositiveIntegerField("resultados", default=0)
     breakdown = models.JSONField("de dónde sale", default=dict, blank=True,
                                  help_text="Por parentesco: cuántos compitieron y su rendimiento medio.")

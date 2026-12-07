@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 9 · 7 de diciembre de 2026
+Versión 10 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -36,15 +36,16 @@ Que un resultado sea público no nos libera de proteger los datos personales que
 
 ## 6. Puntuación familiar
 La puntuación de 0 a 100 se calcula con un método publicado en la plataforma («Preguntas frecuentes»), a partir de los resultados propios y de los parientes (padres, hijos, hermanos, medios hermanos, abuelos, nietos, tíos, sobrinos y primos), ponderados por parentesco, tipo de carrera, tamaño del lote, antigüedad y verificación. Se guarda con 4 decimales y se muestra con 2. Es una estimación estadística, no una garantía de rendimiento.
+- Solo cuentan para las puntuaciones las carreras con al menos 100 palomas. Las carreras más pequeñas se muestran en los resultados, pero no puntúan.
 - El tamaño del lote no tiene tope: un derby con más palomas cuenta más (por ejemplo, 10.000 palomas cuentan más que 1.000). El valor crece cada vez más despacio según el número de palomas.
 - Cada paloma tiene una puntuación general, con todas sus carreras, y otra para cada distancia: velocidad, medio fondo y fondo. Los cortes siguen a la AU (American Racing Pigeon Union): medio fondo desde 250 millas, fondo desde 350 millas y velocidad por debajo de 250 millas. La distancia es la que publica la fuente; las carreras sin distancia publicada solo cuentan en la general.
 
 ### Ranking de parejas reproductoras
 - Una pareja es un macho y una hembra con hijos registrados. Su puntuación sale de los resultados de toda su familia: los hijos de la pareja son los que más cuentan; después, los hijos de uno solo, los hermanos, los padres y los resultados propios; y con menos peso, nietos, sobrinos, medios hermanos, abuelos, tíos y primos.
 - Cada resultado vale según el puesto y las palomas que compitieron. Un pariente con muchos resultados pesa más que uno con un solo resultado.
-- Cada pareja tiene dos puntuaciones generales: una con todos los hijos, en la que las palomas perdidas cuentan con un rendimiento bajo, y otra «sin perdidas», que solo usa los pichones y parientes que no se perdieron en ninguna carrera (hasta la final). El ranking se puede ordenar por cualquiera de las dos.
+- Cada pareja tiene dos puntuaciones generales: una con todos los hijos, en la que la carrera en que una paloma se perdió cuenta con un rendimiento bajo, y otra «sin perdidas», que quita las carreras en que cada paloma se perdió. Un pichón perdido en la final sigue aportando sus carreras anteriores en las dos: su rendimiento es la media de sus carreras, ponderada por el tipo y el lote de cada una. El ranking se puede ordenar por cualquiera de las dos.
 - Para entrar en el ranking hacen falta al menos 2 pichones de la pareja con resultados (y, en el orden «sin perdidas», al menos 2 que no se hayan perdido).
-- El ranking se puede ver con todos los años, donde los resultados antiguos pesan algo menos cada año, o por años, con solo los resultados de las carreras de ese año.
+- El ranking actual cuenta las carreras de la temporada en curso y de las 2 anteriores; cada temporada atrás un resultado pesa un 10 % menos, y los pichones de hace 3 temporadas o más ya no aportan a los reproductores. El ranking de cada año usa solo los resultados de las carreras de ese año y queda como historial.
 - Los valores exactos están publicados en «Preguntas frecuentes» y pueden cambiar; cada cambio queda registrado.
 
 ### Ajustes manuales

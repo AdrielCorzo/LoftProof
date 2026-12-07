@@ -161,6 +161,7 @@ def ranking_view(request):
         "options": {"countries": filter_options()["countries"], "years": ranking.available_years()},
         "country_label": country_name(active["pais"]) if "pais" in active else "",
         "min_children": ranking.get_params().pair_min_children, "returned_order": ranking.RETURNED,
+        "seasons": ranking.get_params().pair_max_years + 1,
     })
 
 
@@ -198,6 +199,7 @@ def pair_detail(request, sire, dam):
         "sire": sire_p, "dam": dam_p, "overall": overall, "years": [r for r in rows if r.year],
         "breakdown": breakdown,
         "children": children, "min_children": ranking.get_params().pair_min_children,
+        "seasons": ranking.get_params().pair_max_years + 1,
     })
 
 

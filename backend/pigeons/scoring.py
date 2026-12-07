@@ -9,6 +9,7 @@
    verificación del vínculo (verificado 1; sin prueba 0,5; en disputa o rechazado 0).
 3. Puntuación = 50 + Σ(peso·(rendimiento − 50)) / (Σpeso + K). K = 3 evita que un solo
    resultado dispare la puntuación cuando hay pocos datos.
+   Solo cuentan carreras de al menos 100 palomas (panel): en lotes más pequeños el puesto dice poco.
 4. Además de la general, cada paloma tiene una puntuación por distancia (velocidad, medio fondo
    y fondo, con los cortes de la AU) que usa solo las carreras de esa distancia.
 """
@@ -60,7 +61,9 @@ VERIFY_FACTOR = {
 TIER_WEIGHT = {"final": 1.5, "national": 1.3, "hotspot": 1.0, "club": 0.7}
 K = 3.0
 YEARLY_DECAY = 0.85
-PAIR_YEARLY_DECAY = 0.90  # ranking de parejas de todos los años: los hijos antiguos siguen diciendo algo de la genética
+PAIR_YEARLY_DECAY = 0.90  # ranking actual de parejas: −10 % por temporada…
+PAIR_MAX_YEARS = 2  # …hasta 2 temporadas atrás; con 3 o más, esos pichones ya no cuentan para los reproductores
+MIN_FIELD_SIZE = 100  # carreras con menos palomas no cuentan para ninguna puntuación
 FIELD_SIZE_ADJUST = True
 MILES_PER_KM = 1 / 1.609344
 # Distancias (millas), con los cortes de la AU: medio fondo por debajo de 350 y fondo desde 350
@@ -81,6 +84,7 @@ class Params:
     field_adjust: bool = FIELD_SIZE_ADJUST
     field_full: int = 1000
     field_cap: float = 0.0  # tope del factor de lote; 0 = sin tope
+    min_field: int = MIN_FIELD_SIZE
     lost: float = 15.0
     manual_limit: float = 10.0
     pair_weights: dict = field(default_factory=lambda: dict(PAIR_WEIGHTS))
@@ -88,6 +92,7 @@ class Params:
     pair_min_children: int = 2
     pair_k: float = 2.0
     pair_decay: float = PAIR_YEARLY_DECAY
+    pair_max_years: int = PAIR_MAX_YEARS
     middle_from_miles: float = MIDDLE_FROM_MILES
     long_from_miles: float = LONG_FROM_MILES
     ranking_home_size: int = 10
@@ -107,10 +112,11 @@ class Params:
                     Pigeon.LinkStatus.DISPUTED: 0.0, Pigeon.LinkStatus.REJECTED: 0.0},
             tiers={"final": c.tier_final, "national": c.tier_national, "hotspot": c.tier_hotspot, "club": c.tier_club},
             k=c.smoothing_k, decay=c.yearly_decay, field_adjust=c.field_size_adjust, field_full=c.field_size_full,
-            field_cap=c.field_size_cap, lost=c.lost_performance, manual_limit=c.manual_adjust_limit,
+            field_cap=c.field_size_cap, min_field=c.min_field_size, lost=c.lost_performance, manual_limit=c.manual_adjust_limit,
             pair_weights={key: getattr(c, f"pair_w_{key}") for key in PAIR_WEIGHTS},
             pair_result_k=c.pair_result_k,
             pair_min_children=c.pair_min_children, pair_k=c.pair_smoothing_k, pair_decay=c.pair_yearly_decay,
+            pair_max_years=c.pair_max_years,
             middle_from_miles=c.middle_from_miles, long_from_miles=c.long_from_miles,
             ranking_home_size=c.ranking_home_size,
         )
@@ -219,9 +225,21 @@ def distance_band(distance_km, params: Params | None = None) -> str | None:
 def result_weight(tier: str, field_size: int, race_date: date, today: date, params: Params | None = None,
                   decay: float | None = None) -> float:
     params = params or Params.defaults()
+    if field_size < params.min_field:
+        return 0.0  # lote demasiado pequeño: no cuenta
     years = max(0.0, (today - race_date).days / 365.25)
     decay = params.decay if decay is None else decay
     return params.tiers.get(tier, 1.0) * lot_factor(field_size, params) * (decay ** years)
+
+
+def pair_result_weight(tier: str, field_size: int, race_date: date, today: date, params: Params) -> float:
+    """Ranking actual de parejas: −10 % por temporada (año de la carrera) hasta 2 temporadas atrás.
+    Los resultados de hace 3 temporadas o más ya no cuentan para los reproductores de este año."""
+    seasons = today.year - race_date.year
+    if seasons > params.pair_max_years:
+        return 0.0
+    base = result_weight(tier, field_size, race_date, race_date, params)  # sin antigüedad por días
+    return base * (params.pair_decay ** max(0, seasons))
 
 
 def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | None = None) -> ScoreResult:

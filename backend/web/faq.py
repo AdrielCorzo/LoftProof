@@ -79,6 +79,13 @@ def items(params):
     distance_rows = format_html_join("", "<tr><td>{}</td><td>{}</td></tr>", distance_labels(params))
     cap_text = (_("Sin tope: hay derbies de más de 10.000 palomas y cuentan más.") if params.field_cap <= 0
                 else _("Como máximo vale %(cap)s.") % {"cap": _num(params.field_cap)})
+    cap_text = format_html("{} {}", cap_text, _(
+        "Las carreras de menos de %(n)s palomas no cuentan para ninguna puntuación: en lotes tan pequeños el "
+        "puesto dice poco.") % {"n": _int(params.min_field)})
+    # Ejemplo de un pichón: dos hot spots (80 y 72) y perdido en la final (15), con lotes del mismo tamaño.
+    hs, fin = params.tiers["hotspot"], params.tiers["final"]
+    example_all = (80 * hs + 72 * hs + params.lost * fin) / (2 * hs + fin)
+    seasons = params.pair_max_years + 1
     lot_rows = format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
         (_("%(n)s palomas") % {"n": _int(n)}, lot(n)) for n in (100, 500, full, 5000, 10000, 50000)])
     score_answer = format_html(
@@ -139,7 +146,8 @@ def items(params):
             "<p>{a}</p><ol><li>{b}</li><li>{c}</li><li>{d}</li><li>{e}</li></ol>"
             "<h3>{tt}</h3><table class='ftable'><tbody>{table}</tbody></table>"
             "<p class='formula'>{f}</p><p class='formula'>{f2}</p>"
-            "<h3>{st}</h3><ul><li><b>{s1}</b> {s1b}</li><li><b>{s2}</b> {s2b}</li></ul><p>{g}</p>",
+            "<h3>{st}</h3><ul><li><b>{s1}</b> {s1b}</li><li><b>{s2}</b> {s2b}</li></ul>"
+            "<h3>{xt}</h3><p>{x}</p><p>{g}</p>",
             a=_("Una pareja es un macho y una hembra con hijos registrados en LoftProof. Su puntuación sale de los "
                 "resultados de toda su familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, "
                 "tíos, abuelos y primos, además de los resultados propios del macho y de la hembra."),
@@ -164,16 +172,25 @@ def items(params):
                 "rk": _num(params.pair_result_k)},
             st=_("Dos puntuaciones para cada pareja"),
             s1=_("Todos los hijos (con perdidas)."),
-            s1b=_("Cuenta todos los resultados de la familia, también los de las palomas que se perdieron "
-                  "(rendimiento %(lost)s). Mide qué parte de lo que cría la pareja vuelve y rinde.") % {
-                "lost": _num(params.lost)},
+            s1b=_("Cuenta todos los resultados de la familia, también las carreras en que una paloma se perdió "
+                  "(rendimiento %(lost)s). Un pichón que se pierde en la final sigue aportando sus carreras "
+                  "anteriores: su rendimiento es la media de todas. Mide qué parte de lo que cría la pareja vuelve "
+                  "y rinde.") % {"lost": _num(params.lost)},
             s2=_("Sin perdidas."),
-            s2b=_("La misma fórmula, pero solo con los pichones y parientes que no se perdieron en ninguna carrera "
-                  "(hasta la final). Mide cómo rinden los que regresan. Si ninguno llegó sin perderse, sale «—»."),
-            g=_("Hay dos rankings: el de todos los años, donde cada año un resultado pierde un %(decay)s %% (los "
-                "hijos antiguos siguen contando para valorar a los reproductores), y el de cada año, que solo usa "
-                "los resultados de las carreras de ese año, sin antigüedad. La portada muestra las mejores y el "
-                "ranking completo, 100 por página.") % {"decay": _num(pair_decay_pct)},
+            s2b=_("La misma fórmula, pero sin las carreras en que cada pichón o pariente se perdió: un pichón "
+                  "perdido en la final cuenta con sus carreras anteriores. Si un pichón solo tiene la carrera en que "
+                  "se perdió, no cuenta. Mide cómo rinden los que regresan."),
+            xt=_("Ejemplo: un pichón perdido en la final"),
+            x=_("Dos hot spots con rendimiento 80 y 72 y la final, donde se perdió (%(lost)s). Su media no es "
+                "simple, porque cada carrera pesa según su tipo (hot spot %(hs)s, final %(fin)s) y su lote: con "
+                "lotes del mismo tamaño, (80 × %(hs)s + 72 × %(hs)s + %(lost)s × %(fin)s) ÷ (%(hs)s + %(hs)s + "
+                "%(fin)s) = %(all)s en «todos los hijos». En «sin perdidas» se quita la final: (80 + 72) ÷ 2 = 76.") % {
+                "lost": _num(params.lost), "hs": _num(hs), "fin": _num(fin), "all": _num(round(example_all, 2))},
+            g=_("Hay dos rankings. El actual cuenta las carreras de las últimas %(n)s temporadas: cada temporada "
+                "atrás un resultado pierde un %(decay)s %% y, pasadas %(n)s temporadas, esos pichones ya no aportan "
+                "a los reproductores. El de cada año solo usa los resultados de las carreras de ese año, sin "
+                "antigüedad, y queda como historial. La portada muestra las mejores del ranking actual y el "
+                "ranking completo, 100 por página.") % {"decay": _num(pair_decay_pct), "n": seasons},
         )),
         (_("¿Por qué sube o baja la puntuación de una paloma?"), format_html("<p>{}</p>", _(
             "Cambia sola cuando hay resultados nuevos de la paloma o de un pariente, cuando un vínculo se verifica "

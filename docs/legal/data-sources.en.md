@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 9 · December 7, 2026
+Version 10 · December 7, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -36,15 +36,16 @@ A result being public does not release us from protecting the personal data it c
 
 ## 6. Family score
 The 0–100 score is calculated with a method published on the platform (“FAQ”), from the pigeon's own results and its relatives' results (parents, offspring, siblings, half-siblings, grandparents, grandchildren, uncles and aunts, nephews and nieces, and cousins), weighted by kinship, race type, field size, age and verification. It is stored with 4 decimals and shown with 2. It is a statistical estimate, not a guarantee of performance.
+- Only races with at least 100 pigeons count toward scores. Smaller races are shown in the results but do not score.
 - Field size has no cap: a race with more pigeons counts more (for example, 10,000 pigeons count more than 1,000). The value grows more and more slowly with the number of pigeons.
 - Each pigeon has an overall score, with all its races, and one for each distance: sprint, middle distance and long distance. The cut-offs follow the AU (American Racing Pigeon Union): middle distance from 250 miles, long distance from 350 miles, and sprint below 250 miles. The distance is the one the source publishes; races without a published distance only count in the overall score.
 
 ### Breeding pair ranking
 - A pair is a cock and a hen with registered offspring. Its score comes from the results of its whole family: the pair's own offspring count most; then offspring of only one of them, siblings, parents and their own results; and with less weight, grandchildren, nephews and nieces, half-siblings, grandparents, uncles and aunts, and cousins.
 - Each result is valued by the placing and the number of pigeons that competed. A relative with many results weighs more than one with a single result.
-- Each pair has two overall scores: one with all offspring, in which lost pigeons count with a low performance, and one "without losses", which only uses the youngsters and relatives that were not lost in any race (up to the final). The ranking can be sorted by either.
+- Each pair has two overall scores: one with all offspring, in which the race where a pigeon was lost counts with a low performance, and one "without losses", which removes the races where each pigeon was lost. A youngster lost in the final still contributes its earlier races to both: its performance is the average of its races, weighted by the type and field size of each. The ranking can be sorted by either.
 - To enter the ranking, a pair needs at least 2 youngsters with results (and, in the "without losses" order, at least 2 that were not lost).
-- The ranking can be viewed across all years, where older results weigh slightly less each year, or by year, with only the results of that year's races.
+- The current ranking counts the races of the current season and the 2 previous ones; each season back, a result weighs 10 % less, and youngsters from 3 or more seasons ago no longer count for the breeders. Each year's ranking only uses the results of that year's races and remains as a record.
 - The exact values are published under “FAQ” and may change; every change is recorded.
 
 ### Manual adjustments

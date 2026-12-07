@@ -3551,6 +3551,46 @@ msgstr[0] "Only pairs with at least %(n)s youngster with results are included."
 msgstr[1] ""
 "Only pairs with at least %(n)s youngsters with results are included."
 
+#, python-format
+msgid "Las carreras de menos de %(n)s palomas no cuentan para ninguna puntuación: en lotes tan pequeños el puesto dice poco."
+msgstr "Races with fewer than %(n)s pigeons count toward no score: in such small fields the placing says little."
+
+msgid "La misma fórmula, pero sin las carreras en que cada pichón o pariente se perdió: un pichón perdido en la final cuenta con sus carreras anteriores. Si un pichón solo tiene la carrera en que se perdió, no cuenta. Mide cómo rinden los que regresan."
+msgstr "The same formula, but without the races in which each youngster or relative was lost: a youngster lost in the final counts with its earlier races. If a youngster only has the race in which it was lost, it does not count. It measures how the birds that come home perform."
+
+msgid "Ejemplo: un pichón perdido en la final"
+msgstr "Example: a youngster lost in the final"
+
+#, python-format
+msgid "Dos hot spots con rendimiento 80 y 72 y la final, donde se perdió (%(lost)s). Su media no es simple, porque cada carrera pesa según su tipo (hot spot %(hs)s, final %(fin)s) y su lote: con lotes del mismo tamaño, (80 × %(hs)s + 72 × %(hs)s + %(lost)s × %(fin)s) ÷ (%(hs)s + %(hs)s + %(fin)s) = %(all)s en «todos los hijos». En «sin perdidas» se quita la final: (80 + 72) ÷ 2 = 76."
+msgstr "Two hot spots with performance 80 and 72, and the final, where it was lost (%(lost)s). Its average is not a simple one, because each race weighs by its type (hot spot %(hs)s, final %(fin)s) and its field size: with fields of the same size, (80 × %(hs)s + 72 × %(hs)s + %(lost)s × %(fin)s) ÷ (%(hs)s + %(hs)s + %(fin)s) = %(all)s in “all offspring”. In “without losses” the final is removed: (80 + 72) ÷ 2 = 76."
+
+#, python-format
+msgid "Cuenta todos los resultados de la familia, también las carreras en que una paloma se perdió (rendimiento %(lost)s). Un pichón que se pierde en la final sigue aportando sus carreras anteriores: su rendimiento es la media de todas. Mide qué parte de lo que cría la pareja vuelve y rinde."
+msgstr "It counts all the family's results, including the races in which a pigeon was lost (performance %(lost)s). A youngster lost in the final still contributes its earlier races: its performance is the average of all of them. It measures how much of what the pair breeds comes home and performs."
+
+#, python-format
+msgid "Hay dos rankings. El actual cuenta las carreras de las últimas %(n)s temporadas: cada temporada atrás un resultado pierde un %(decay)s %% y, pasadas %(n)s temporadas, esos pichones ya no aportan a los reproductores. El de cada año solo usa los resultados de las carreras de ese año, sin antigüedad, y queda como historial. La portada muestra las mejores del ranking actual y el ranking completo, 100 por página."
+msgstr "There are two rankings. The current one counts the races of the last %(n)s seasons: each season back, a result loses %(decay)s %%, and after %(n)s seasons those youngsters no longer count for the breeders. Each year's ranking only uses the results of that year's races, without ageing, and remains as a record. The home page shows the best pairs of the current ranking and the full ranking shows 100 per page."
+
+#, python-format
+msgid "Actual (la última temporada)"
+msgid_plural "Actual (últimas %(n)s temporadas)"
+msgstr[0] "Current (last season)"
+msgstr[1] "Current (last %(n)s seasons)"
+
+#, python-format
+msgid "Ranking actual: solo cuentan las carreras de la última temporada."
+msgid_plural "Ranking actual: cuentan las carreras de las últimas %(n)s temporadas y cada temporada atrás pesa un poco menos."
+msgstr[0] "Current ranking: only the races of the last season count."
+msgstr[1] "Current ranking: the races of the last %(n)s seasons count, and each season back weighs a little less."
+
+#, python-format
+msgid "Todos los hijos (con perdidas), ranking actual (la última temporada)"
+msgid_plural "Todos los hijos (con perdidas), ranking actual (últimas %(n)s temporadas)"
+msgstr[0] "All offspring (including losses), current ranking (last season)"
+msgstr[1] "All offspring (including losses), current ranking (last %(n)s seasons)"
+
 #~ msgid "Tus palomas y las de tu palomar se ven completas sin pagar."
 #~ msgstr "Your pigeons and those in your loft are shown in full for free."
 

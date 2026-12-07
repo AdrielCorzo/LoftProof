@@ -112,19 +112,68 @@ class TwoPairScoresTests(TestCase):
         self.assertIn(row.pk, [r.pk for r in ranking.ranked()])
         self.assertNotIn(row.pk, [r.pk for r in ranking.ranked(order=ranking.RETURNED)])
 
-    def test_all_time_pair_ranking_loses_ten_percent_a_year(self):
-        old = race("Final 2021", "final", 5000, 400, day=date(2021, 9, 1))
-        kid = Pigeon.objects.create(ring="US-21-4000", year=2021, sire=self.sire, dam=self.dam,
-                                    link_status="verified")
-        Result.objects.create(race=old, pigeon=kid, rank=1)
+    def test_current_ranking_counts_last_three_seasons_only(self):
         from dataclasses import replace
 
         base = Params.defaults()
-        slow = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)[0]["score"]
-        fast = compute_pair(self.sire.pk, self.dam.pk, TODAY, replace(base, pair_decay=0.85))[0]["score"]
-        self.assertGreater(slow, fast)  # con −10 % al año el ganador de 2021 sigue pesando más que con −15 %
-        by_year = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)[2021]
-        self.assertEqual(by_year["children_competed"], 1)
+        before = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)[0]["score"]
+        # Hace 3 temporadas (2023): ya no aporta al ranking actual, pero sí al ranking de 2023.
+        old_kid = Pigeon.objects.create(ring="US-23-4000", year=2023, sire=self.sire, dam=self.dam,
+                                        link_status="verified")
+        Result.objects.create(race=race("Final 2023", "final", 5000, 400, day=date(2023, 9, 1)), pigeon=old_kid,
+                              rank=1)
+        data = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)
+        self.assertAlmostEqual(data[0]["score"], before, places=6)
+        self.assertEqual(data[2023]["children_competed"], 1)
+        # Hace 2 temporadas (2024): cuenta, con −10 % por temporada (0,9² = 0,81).
+        kid = Pigeon.objects.create(ring="US-24-4001", year=2024, sire=self.sire, dam=self.dam,
+                                    link_status="verified")
+        Result.objects.create(race=race("Final 2024", "final", 5000, 400, day=date(2024, 9, 1)), pigeon=kid, rank=1)
+        slow = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)[0]
+        fast = compute_pair(self.sire.pk, self.dam.pk, TODAY, replace(base, pair_decay=0.5))[0]
+        self.assertGreater(slow["score"], before)
+        self.assertGreater(slow["score"], fast["score"])  # con menos descuento, el ganador de 2024 pesa más
+        self.assertEqual(slow["children_competed"], 5)
+        from pigeons.scoring import pair_result_weight, result_weight
+
+        full = result_weight("final", 5000, date(2024, 9, 1), date(2024, 9, 1), base)
+        self.assertAlmostEqual(pair_result_weight("final", 5000, date(2024, 9, 1), TODAY, base), full * 0.81)
+        self.assertEqual(pair_result_weight("final", 5000, date(2023, 9, 1), TODAY, base), 0)
+
+    def test_youngster_lost_in_final_still_counts_its_earlier_races(self):
+        from pigeons.scoring import performance
+
+        hotspot = race("Hot spot", "hotspot", 5000, 300, day=date(2026, 8, 1))
+        kid = Pigeon.objects.get(ring="US-26-201")  # el que se perdió en la final
+        Result.objects.create(race=hotspot, pigeon=kid, rank=300)
+        data = compute_pair(self.sire.pk, self.dam.pk, TODAY)[2026]  # por año: sin antigüedad
+        self.assertEqual((data["children_competed"], data["children_returned"]), (4, 4))
+        # Solo ese pichón: media ponderada de hot spot (peso 1) y final perdida (peso 1,5), mismo lote.
+        expected = (performance(300, 5000) * 1.0 + 15 * 1.5) / 2.5
+        self.assertAlmostEqual(data["breakdown"]["child"]["n"], 4)
+        # Una pareja con un solo pichón: dos carreras, perdido en la final.
+        sire = Pigeon.objects.create(ring="US-22-5000", sex="M")
+        dam = Pigeon.objects.create(ring="US-22-5001", sex="H")
+        solo = Pigeon.objects.create(ring="US-26-5002", sire=sire, dam=dam, link_status="verified")
+        Result.objects.create(race=hotspot, pigeon=solo, rank=300)
+        Result.objects.create(race=Race.objects.get(name="Final"), pigeon=solo, rank=None)
+        solo_data = compute_pair(sire.pk, dam.pk, TODAY)[2026]
+        self.assertAlmostEqual(solo_data["breakdown"]["child"]["avg"], round(expected, 2), places=2)
+        self.assertEqual(solo_data["children_returned"], 1)  # cuenta en «sin perdidas» con su hot spot
+        self.assertGreater(solo_data["score_returned"], solo_data["score"])
+
+    def test_races_under_100_pigeons_do_not_count(self):
+        bird = Pigeon.objects.create(ring="US-25-6000", link_status="verified")
+        small = race("Club pequeño", "club", 99, 200)
+        Result.objects.create(race=small, pigeon=bird, rank=1)
+        update_score(bird, today=TODAY)
+        bird.refresh_from_db()
+        self.assertEqual((bird.score, bird.score_results), (50.0, 0))
+        small.field_size = 100
+        small.save()
+        update_score(bird, today=TODAY)
+        bird.refresh_from_db()
+        self.assertGreater(bird.score, 50)
 
     def test_pair_page_and_faq(self):
         page = self.client.get(reverse("web:pair", args=[self.sire.ring, self.dam.ring]))
@@ -133,7 +182,8 @@ class TwoPairScoresTests(TestCase):
         faq = self.client.get(reverse("web:faq"))
         for text in ("Velocidad", "Medio fondo", "Fondo", "350 millas o más", "log10(palomas)",
                      "Sin perdidas.", "al menos 2 pichones", "Falta un resultado de mi paloma",
-                     "contact@", "10 %"):
+                     "contact@", "10 %", "menos de 100 palomas", "últimas 3 temporadas", "49,86",
+                     "(80 + 72) ÷ 2 = 76"):
             self.assertContains(faq, text)
 
 

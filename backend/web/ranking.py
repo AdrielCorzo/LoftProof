@@ -1,6 +1,7 @@
 """Ranking de parejas reproductoras (macho × hembra), pensado para millones de palomas.
 
-- Por años: year = 0 es «todos los años»; cualquier otro, el año de las carreras.
+- Por años: year = 0 es el ranking actual (esta temporada y las 2 anteriores, −10 % por temporada);
+  cualquier otro, el año de las carreras.
 - Dos órdenes: «todos los hijos» (score, cuenta las perdidas) y «sin perdidas» (score_returned).
 - Orden: puntuación (4 decimales), después confianza y por último id: el puesto nunca empata.
 - Solo entran parejas con un mínimo de pichones con resultados (panel, 2 por defecto) y no ocultas.
@@ -74,7 +75,7 @@ def page(qs, number, order=ALL):
 
 
 def top(n=None):
-    """Las mejores parejas (todos los años) para la portada. Se guarda 5 minutos."""
+    """Las mejores parejas (ranking actual) para la portada. Se guarda 5 minutos."""
     params = get_params()
     n = n or params.ranking_home_size
     key = f"loftproof:pairs-top:{n}"
