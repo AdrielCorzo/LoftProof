@@ -35,6 +35,7 @@
 | Cómo se leen con IA las fotos de registros | `backend/loft/reader.py` |
 | Lo que se ve debajo del buscador (puntuación, parientes, resultados, notas) | `backend/loft/profile.py` y `backend/web/templates/web/_pigeon_panel.html` |
 | Descargar páginas de resultados (robots.txt, dominios, pausa entre visitas) | `backend/races/fetch.py` |
+| Revisar una web nueva antes de darla de alta (robots.txt, términos, tablas) | `python manage.py revisar_web URL` (`backend/races/management/commands/revisar_web.py`) |
 | Ver cómo está hecha una página antes de importarla (tablas, enlaces, desplegables) | `python manage.py inspeccionar_fuente` y `backend/races/outline.py` |
 | Leer tablas o CSV de resultados (y las palomas enjauladas) | `backend/races/parse.py` |
 | Encontrar solas las carreras de una fuente por temporadas y qué cuenta como carrera (final, hot spot, carrera normal, entrenamiento; mínimo 100 millas en `RACE_MIN_DISTANCE_KM`, `config/settings.py`) | `backend/races/crawl.py` y `python manage.py rastrear_fuente`; cómo es cada web, en la configuración de la fuente (`races/sources.py`, clave `crawl`) |
