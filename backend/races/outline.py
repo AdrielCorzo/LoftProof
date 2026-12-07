@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
-from urllib.parse import urldefrag, urljoin, urlsplit
+from urllib.parse import parse_qsl, urldefrag, urlencode, urljoin, urlsplit, urlunsplit
 
 from pigeons.rings import normalize_ring
 
@@ -43,7 +43,8 @@ class Outline:
     links: list[tuple[str, str]] = field(default_factory=list)      # (dirección, texto), solo de la misma web
     other_sites: int = 0
     selects: list[dict] = field(default_factory=list)               # {"name", "form", "options": [(valor, texto)]}
-    forms: list[dict] = field(default_factory=list)                 # {"action", "method", "fields": [nombres]}
+    # {"action", "method", "fields": [nombres para mostrar], "hidden": {nombre: valor}, "selects": [nombres]}
+    forms: list[dict] = field(default_factory=list)
     frames: list[str] = field(default_factory=list)
     scripts: list[str] = field(default_factory=list)                # scripts externos
     data_urls: list[str] = field(default_factory=list)              # direcciones citadas dentro del JavaScript
@@ -105,11 +106,14 @@ class _Page(HTMLParser):
                 self._text, self._in = [], "script"
         elif tag == "form":
             self._form = {"action": self._absolute(a.get("action")) or self.url,
-                          "method": (a.get("method") or "get").upper(), "fields": []}
+                          "method": (a.get("method") or "get").upper(), "fields": [], "hidden": {}, "selects": []}
             self.forms.append(self._form)
         elif tag in ("input", "textarea", "button") and a.get("name"):
             if self._form is not None and a.get("type") != "password":
-                value = f"={_clean(a['value'], 40)}" if a.get("type") == "hidden" and a.get("value") else ""
+                value = ""
+                if a.get("type") == "hidden":
+                    self._form["hidden"][a["name"]] = a.get("value") or ""
+                    value = f"={_clean(a['value'], 40)}" if a.get("value") else ""
                 self._form["fields"].append(a["name"] + value)
         elif tag == "select":
             self._select = {"name": a.get("name") or a.get("id") or "", "options": [],
@@ -117,6 +121,7 @@ class _Page(HTMLParser):
             self.selects.append(self._select)
             if self._form is not None and a.get("name"):
                 self._form["fields"].append(a["name"])
+                self._form["selects"].append(a["name"])
         elif tag == "option" and self._select is not None:
             self._close_option()
             self._option, self._text, self._in = a.get("value"), [], "option"
@@ -213,6 +218,24 @@ def outline(text: str, url: str, base_url: str, sample_rows: int = 3) -> Outline
         data_urls=_unique(data_urls),
         actions=_unique(page.actions),
     )
+
+
+def choice_url(found: Outline, name: str, value: str) -> str:
+    """Dirección que abre el navegador al elegir `value` en el desplegable `name` (con sus campos ocultos)."""
+    form = next((f for f in found.forms if name in f["selects"]), None)
+    if form is None:
+        names = ", ".join(n for f in found.forms for n in f["selects"]) or "ninguno"
+        raise ValueError(f"No hay un desplegable «{name}» dentro de un formulario. Desplegables: {names}.")
+    if form["method"] != "GET":
+        raise ValueError(f"El formulario de «{name}» se envía por {form['method']}; solo se admiten los de tipo GET.")
+    options = next((s["options"] for s in found.selects if s["name"] == name and s["form"] == form["action"]), [])
+    if value not in [v for v, _ in options]:
+        valid = ", ".join(f"{v} ({label})" for v, label in options[:30])
+        raise ValueError(f"«{value}» no es una opción de «{name}». Opciones: {valid}.")
+    parts = urlsplit(form["action"])
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k not in form["hidden"] and k != name]
+    query += [*form["hidden"].items(), (name, value)]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), ""))
 
 
 def verdict(found: Outline) -> str:

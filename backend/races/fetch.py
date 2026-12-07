@@ -4,10 +4,13 @@
 - Nunca a direcciones privadas o internas (protege el servidor de que lo usen para entrar a su propia red).
 - Respeta robots.txt con el nombre de nuestro robot (LoftProofBot), incluidos Crawl-delay y Request-rate.
 - Pausa entre dos visitas a la misma web, también entre el temporizador y un comando lanzado a mano.
+- Varias páginas seguidas pueden compartir cookies (como una pestaña del navegador) cuando la web guarda
+  ahí la temporada elegida. Las cookies viven solo en memoria, nunca se usan para iniciar sesión.
 - Tiempo máximo y tamaño máximo de descarga (config/security.py, SCRAPER_*).
 """
 from __future__ import annotations
 
+import http.cookiejar
 import ipaddress
 import socket
 import time
@@ -69,9 +72,17 @@ class _NoRedirectElsewhere(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _download(url, base_url, limit_bytes):
+def new_session():
+    """Cookies para leer varias páginas seguidas de una misma web. Se pasa como `jar` a fetch()."""
+    return http.cookiejar.CookieJar()
+
+
+def _download(url, base_url, limit_bytes, jar=None):
     check_public(_host(url))
-    opener = urllib.request.build_opener(_NoRedirectElsewhere(base_url))
+    handlers = [_NoRedirectElsewhere(base_url)]
+    if jar is not None:
+        handlers.append(urllib.request.HTTPCookieProcessor(jar))
+    opener = urllib.request.build_opener(*handlers)
     request = urllib.request.Request(url, headers={"User-Agent": settings.SCRAPER_USER_AGENT,
                                                    "Accept": "text/html,text/csv,text/plain;q=0.9,*/*;q=0.5"})
     try:
@@ -99,9 +110,9 @@ def _wait_turn(host):
     cache.set(f"scraper:last:{host}", time.time(), settings.SCRAPER_MAX_DELAY_SECONDS + 60)
 
 
-def _get(url, base_url, limit_bytes):
+def _get(url, base_url, limit_bytes, jar=None):
     _wait_turn(_host(url))
-    return _download(url, base_url, limit_bytes)
+    return _download(url, base_url, limit_bytes, jar)
 
 
 def _robots(url, base_url, fresh=False):
@@ -138,7 +149,7 @@ def robots_allows(url: str, base_url: str) -> bool:
     return _robots(url, base_url, fresh=True).can_fetch(_agent(), url)
 
 
-def fetch(url: str, base_url: str) -> str:
+def fetch(url: str, base_url: str, jar=None) -> str:
     if not same_site(url, base_url):
         raise Blocked("La página no es del dominio de la fuente.")
     parser = _robots(url, base_url)
@@ -148,4 +159,4 @@ def fetch(url: str, base_url: str) -> str:
     if asked > settings.SCRAPER_MAX_DELAY_SECONDS:
         raise Blocked(f"El robots.txt pide esperar {asked:g} s entre visitas; nuestro máximo es "
                       f"{settings.SCRAPER_MAX_DELAY_SECONDS} s (SCRAPER_MAX_DELAY_SECONDS).")
-    return _get(url, base_url, settings.SCRAPER_MAX_MB * 1024 * 1024)
+    return _get(url, base_url, settings.SCRAPER_MAX_MB * 1024 * 1024, jar)
