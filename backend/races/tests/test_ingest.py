@@ -102,18 +102,48 @@ class IngestTests(TestCase):
         from races.parse import Row
 
         race = Race.objects.create(name="Carrera", date=date(2026, 5, 2), country="ZW", field_size=10)
-        rows = [Row(1, "UNPAID"), Row(2, "-"), Row(3, "KW020"), Row(4, "kw 020"), Row(5, "QATAR HPHC 25-96"),
+        rows = [Row(1, "UNPAID"), Row(2, "-"), Row(3, "Loft Ana 7/25"), Row(4, "loft ana 7-25"), Row(5, "QATAR HPHC 25-96"),
                 Row(6, "RUZELL BALDAGO BINANGONAN RIZAL 25-679"), Row(7, "X" * 61 + "1")]
         stats, touched = import_rows(race, rows)
         self.assertEqual((stats["hidden"], stats["custom"], stats["duplicates"], stats["bad_rings"], stats["results"]),
                          (2, 3, 1, 1, 3))
-        self.assertEqual(stats["custom_examples"], ["KW020", "kw 020", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"])
+        self.assertEqual(stats["custom_examples"], ["Loft Ana 7/25", "loft ana 7-25", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"])
         shown = [Pigeon.objects.get(pk=pk).ring_display for pk in touched]
-        self.assertEqual(shown, ["KW020", "QATAR HPHC 25-96", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"])
+        self.assertEqual(shown, ["Loft Ana 7/25", "QATAR HPHC 25-96", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"])
         qatar = Pigeon.objects.get(ring="QA-25-HPHC-96")  # clave interna para no duplicar
         self.assertEqual((qatar.country, qatar.year), ("QA", 2025))
-        custom = Pigeon.objects.get(ring="KW-020")
+        custom = Pigeon.objects.get(ring="LOFT-ANA-7-25")
         self.assertEqual((custom.country, custom.year), ("", None))  # una anilla personalizada no dice año
+
+    def test_provisional_codes_are_not_rings(self):
+        from races.ingest import import_rows
+        from races.parse import Row
+
+        race = Race.objects.create(name="Carrera", date=date(2026, 5, 2), country="ZW", field_size=10)
+        rows = [Row(1, "KW020"), Row(2, "KSA 023"), Row(3, "PHIL006"), Row(4, "RUZELL BALDAGO PHILLIPINES 26-499"),
+                Row(5, "KT 25-09978")]
+        stats, touched = import_rows(race, rows)
+        self.assertEqual((stats["hidden"], stats["custom"], stats["results"]), (3, 2, 2))
+        self.assertFalse(Pigeon.objects.filter(ring__in=["KW-020", "KSA-023", "PHIL-006"]).exists())
+
+    def test_reimport_drops_results_that_are_no_longer_published(self):
+        page = """<table><tr><th>Pos</th><th>Fancier</th><th>Ring</th></tr>
+        <tr><td>1</td><td>A</td><td>BE-25-6100101</td></tr><tr><td>2</td><td>B</td><td>KW020</td></tr>
+        <tr><td>3</td><td>C</td><td>QA 25 777</td></tr></table>"""
+        job = run_job(self.job(), fetcher=lambda u, b: page)
+        race = job.race
+        # Lo que se importó con la versión anterior (códigos provisionales como palomas).
+        old = Pigeon.objects.create(ring="KW020")
+        kept = Pigeon.objects.create(ring="KW021")
+        services.add_bird(services.season_for(self.user, 2026), "KW021")  # está en el palomar de alguien
+        Result.objects.create(race=race, pigeon=old, rank=2)
+        Result.objects.create(race=race, pigeon=kept, rank=4)
+        job = run_job(self.job(), fetcher=lambda u, b: page)
+        self.assertEqual((job.stats["removed_results"], job.stats["removed_pigeons"]), (2, 1))
+        self.assertEqual(set(Result.objects.filter(race=race).values_list("pigeon__ring", flat=True)),
+                         {"BE-25-6100101", "QA-25-777"})
+        self.assertFalse(Pigeon.objects.filter(pk=old.pk).exists())
+        self.assertTrue(Pigeon.objects.filter(pk=kept.pk).exists())  # la usa un palomar: no se borra
 
     def test_reimport_fills_in_the_ring_as_it_appears(self):
         from races.ingest import import_rows

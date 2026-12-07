@@ -158,6 +158,16 @@ def is_ring(raw: str) -> bool:
     return bool(text) and len(str(raw or "").strip()) <= MAX_RING_LENGTH and any(c.isdigit() for c in text)
 
 
+# Códigos provisionales que algunos derbies ponen a las palomas sin anilla publicada: letras del país y
+# unas cifras, sin año (KW020, ZA017, KSA023, PHIL006). No son anillas y el mismo código puede ser otra
+# paloma en otra temporada o en otro derby, así que no se importan.
+_PLACEHOLDER = re.compile(r"^[^\W\d_]{1,6}\s?\d{1,4}$")
+
+
+def is_placeholder(raw: str) -> bool:
+    return bool(_PLACEHOLDER.match(tidy_ring(raw)))
+
+
 def ring_key(raw: str) -> str:
     """Clave interna para reconocer la misma paloma aunque cada fuente escriba la anilla distinto.
 

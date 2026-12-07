@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 7 · December 7, 2026
+Version 8 · December 8, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -23,7 +23,7 @@ A result being public does not release us from protecting the personal data it c
 
 ## 4. Information uploaded by users
 - Pedigrees, rings, loft records by year (numbered pairs, youngsters and pigeons), youngster declarations, sales and photos are uploaded by each breeder or organizer under their own responsibility.
-- Rings are shown exactly as they appear in the source, in the pedigree or as the breeder writes them, without abbreviating them. Custom rings that do not follow the country-year-number format are also accepted. To recognize the same pigeon even when each source writes its ring differently, LoftProof also uses an internal key that does not change what is shown.
+- Rings are shown exactly as they appear in the source, in the pedigree or as the breeder writes them, without abbreviating them. Custom rings that do not follow the country-year-number format are also accepted. Provisional codes that some derbies give to pigeons without a published ring (letters and digits without a year, such as KW020) are not rings and are not imported. When we import a race again, its results stay exactly as the source publishes them at that moment. To recognize the same pigeon even when each source writes its ring differently, LoftProof also uses an internal key that does not change what is shown.
 - When reading a photo, artificial intelligence copies only what is written and leaves blank anything it cannot read clearly; it never completes rings. If the photo is not clear, we ask for another one. The breeder completes, checks and confirms with a checkbox before saving.
 - A pair made of two pigeons of the same breeder counts as a youngster declaration and is evidence to verify their offspring. If either pigeon is not in their name, the pair stays only in their private loft and proves nothing.
 - Before a pedigree is saved, the uploader reviews the data and declares that it is true. That declaration is recorded with the date, the Terms version and the fingerprint in the chained ledger.
