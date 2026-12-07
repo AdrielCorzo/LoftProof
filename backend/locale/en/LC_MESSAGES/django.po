@@ -4010,3 +4010,471 @@ msgid "%(n)s crédito de regalo al activar la cuenta"
 msgid_plural "%(n)s créditos de regalo al activar la cuenta"
 msgstr[0] "%(n)s free credit when you activate your account"
 msgstr[1] "%(n)s free credits when you activate your account"
+
+msgid "Región donde vuelan sus pichones"
+msgstr "Region where its youngsters fly"
+
+msgid "Principio de la anilla"
+msgstr "Start of the ring"
+
+msgid "Como va impreso, sin el número final. Por ejemplo: AU 2027 ARPU."
+msgstr "As printed, without the final number. For example: AU 2027 ARPU."
+
+msgid "Desde el número"
+msgstr "From number"
+
+msgid "Hasta el número"
+msgstr "To number"
+
+msgid "El último número tiene que ser igual o mayor que el primero."
+msgstr "The last number must be equal to or higher than the first."
+
+msgid ""
+"Una pareja es un macho y una hembra que un criador declaró en su palomar para"
+" una región (por ahora, Estados Unidos). Cada región tiene su ranking. La "
+"puntuación sale de los resultados de su familia en carreras y derbies: hijos,"
+" hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, además de los "
+"resultados propios del macho y de la hembra. Solo cuentan las palomas "
+"declaradas como pichón de su pareja antes de que empiece la temporada de "
+"pichones de la región, y solo sus carreras posteriores a esa declaración."
+msgstr ""
+"A pair is a cock and a hen that a breeder declared in their loft for a region"
+" (for now, the United States). Each region has its own ranking. The score "
+"comes from the results of its family in races and one loft races: offspring, "
+"siblings, parents, grandchildren, nephews and nieces, uncles and aunts, "
+"grandparents and cousins, plus the cock's and the hen's own results. Only "
+"pigeons declared as youngsters of their pair before the region's young bird "
+"season starts count, and only their races after that declaration."
+
+msgid ""
+"También puedes elegir las carreras: todas, solo como pichones (su primera "
+"temporada en la región) o solo como adultas."
+msgstr ""
+"You can also choose the races: all of them, only as youngsters (their first "
+"season in the region) or only as old birds."
+
+msgid "¿Qué tengo que declarar y hasta cuándo?"
+msgstr "What do I have to declare, and by when?"
+
+msgid ""
+"En «Mi palomar», en el año de las anillas de los pichones, añade cada pareja "
+"reproductora con la región donde van a volar sus pichones y, dentro de la "
+"pareja, sus pichones. Tiene que estar todo antes de que empiece la temporada "
+"de pichones de la región: tu panel muestra las fechas y los días que faltan."
+msgstr ""
+"In “My loft”, in the year of the youngsters' rings, add each breeding pair "
+"with the region where its youngsters will fly and, inside the pair, its "
+"youngsters. Everything must be in before the region's young bird season "
+"starts: your dashboard shows the dates and the days left."
+
+msgid "Región"
+msgstr "Region"
+
+msgid "Cría"
+msgstr "Breeding"
+
+msgid "Vuelos de pichones"
+msgstr "Young bird races"
+
+msgid "Último día para declarar"
+msgstr "Last day to declare"
+
+msgid ""
+"Lo que declares después queda en tu palomar, pero no suma al ranking de la "
+"región. Si cambias un pichón de pareja, cuenta la fecha del cambio."
+msgstr ""
+"Anything you declare later stays in your loft but does not add to the "
+"region's ranking. If you move a youngster to another pair, the date of the "
+"move counts."
+
+msgid ""
+"Las adultas cuentan si las declaraste a tiempo cuando eran pichones. Una "
+"paloma que no se declaró en su año no entra nunca en el ranking."
+msgstr ""
+"Old birds count if you declared them on time as youngsters. A pigeon that was"
+" not declared in its year never enters the ranking."
+
+msgid ""
+"Puedes declarar parejas en otra región aunque vivas en otro país: por "
+"ejemplo, si sus pichones van a un derby one loft de Estados Unidos, esa "
+"pareja compite en Estados Unidos. Tus demás parejas compiten en la región "
+"donde las declares."
+msgstr ""
+"You can declare pairs in another region even if you live in another country: "
+"for example, if their youngsters go to a one loft race in the United States, "
+"that pair competes in the United States. Your other pairs compete in the "
+"region where you declare them."
+
+#, python-format
+msgid ""
+"Los resultados los busca e importa LoftProof. Ningún criador sube resultados."
+" Si falta alguno, escríbenos a %(email)s."
+msgstr ""
+"LoftProof finds and imports the results. No breeder uploads results. If one "
+"is missing, write to us at %(email)s."
+
+msgid "¿Qué es el ranking principal y el palomar completo?"
+msgstr "What are the main ranking and the complete loft?"
+
+#, python-format
+msgid ""
+"En «Mi palomar», en cada año, escribe las series de anillas que compraste "
+"(por ejemplo, AU 2027 ARPU de la 1001 a la 1100). Si declaras como pichones "
+"de tus parejas al menos el %(p)s %% de esas anillas, ese año tiene «palomar "
+"completo» y tus parejas salen en el ranking principal con la insignia."
+msgstr ""
+"In “My loft”, for each year, enter the ring series you bought (for example, "
+"AU 2027 ARPU from 1001 to 1100). If you declare at least %(p)s %% of those "
+"rings as youngsters of your pairs, that year has a “complete loft” and your "
+"pairs appear in the main ranking with the badge."
+
+msgid ""
+"El ranking abierto incluye a todas las parejas con datos suficientes, hayan "
+"declarado o no sus anillas. El principal solo a las de palomares completos: "
+"así se ve qué parejas rinden contando todo lo que criaron, no solo lo que "
+"salió bien."
+msgstr ""
+"The open ranking includes every pair with enough data, whether or not their "
+"rings were declared. The main ranking only includes complete lofts: it shows "
+"which pairs perform when everything they bred is counted, not just what went "
+"well."
+
+msgid "¿Qué pasa con los pichones que se pierden?"
+msgstr "What happens to youngsters that get lost?"
+
+#, python-format
+msgid ""
+"Si un pichón se pierde en una carrera, ese resultado cuenta como perdido "
+"(rendimiento %(lost)s). Si se pierde o se muere antes de correr, márcalo así "
+"en tu palomar: cuenta como perdido en la puntuación «todos los hijos» de su "
+"pareja, y no cuenta en «sin perdidas». Esconder pérdidas no ayuda: la pareja "
+"solo entra en el ranking principal si declaraste casi todas las anillas que "
+"compraste."
+msgstr ""
+"If a youngster is lost in a race, that result counts as lost (performance "
+"%(lost)s). If it is lost or dies before racing, mark it as such in your loft:"
+" it counts as lost in its pair's “all offspring” score and does not count in "
+"“without losses”. Hiding losses does not help: a pair only enters the main "
+"ranking if you declared almost all the rings you bought."
+
+#, python-format
+msgid ""
+"Porque nadie la declaró en una región, porque sus pichones se declararon "
+"después de que empezara la temporada de pichones, porque todavía no tiene "
+"suficientes pichones declarados a tiempo con resultados (al menos %(n)s), "
+"porque sus vínculos están en disputa, o porque el equipo la sacó "
+"temporalmente mientras revisa un posible error o fraude. En el ranking "
+"principal, además, el criador tiene que tener «palomar completo». En «sin "
+"perdidas» hacen falta al menos %(n)s pichones que no se hayan perdido."
+msgstr ""
+"Because nobody declared it in a region, because its youngsters were declared "
+"after the young bird season started, because it does not yet have enough "
+"youngsters declared on time with results (at least %(n)s), because its links "
+"are disputed, or because the team temporarily removed it while reviewing a "
+"possible error or fraud. For the main ranking the breeder must also have a "
+"“complete loft”. In “without losses” it needs at least %(n)s youngsters that "
+"were not lost."
+
+#, python-format
+msgid "Serie %(s)s guardada."
+msgstr "Series %(s)s saved."
+
+msgid "Serie borrada."
+msgstr "Series deleted."
+
+msgid "Pichones y adultas"
+msgstr "Youngsters and old birds"
+
+msgid "Adultas"
+msgstr "Old birds"
+
+msgid "Elige una región disponible para esta pareja."
+msgstr "Choose an available region for this pair."
+
+msgid ""
+"Escribe el principio de la anilla tal como va impreso, por ejemplo «AU 2027 "
+"ARPU»."
+msgstr "Write the start of the ring as printed, for example “AU 2027 ARPU”."
+
+msgid "Los números de la serie tienen que ser números enteros."
+msgstr "The series numbers must be whole numbers."
+
+#, python-format
+msgid "Una serie puede tener como máximo %(n)s anillas. Divídela en varias."
+msgstr "A series can have at most %(n)s rings. Split it into several."
+
+#, python-format
+msgid "Como máximo %(n)s series por año."
+msgstr "At most %(n)s series per year."
+
+#, python-format
+msgid "Esa serie se cruza con otra que ya diste: %(s)s."
+msgstr "That series overlaps another one you already entered: %(s)s."
+
+#, python-format
+msgid "%(n)s temporada"
+msgid_plural "%(n)s temporadas"
+msgstr[0] "%(n)s season"
+msgstr[1] "%(n)s seasons"
+
+#, python-format
+msgid "%(r)s · pichones %(y)s"
+msgstr "%(r)s · youngsters %(y)s"
+
+msgid "Abierto"
+msgstr "Open"
+
+msgid "Cerrado"
+msgstr "Closed"
+
+msgid "día"
+msgstr "day"
+
+msgid "días"
+msgstr "days"
+
+#, python-format
+msgid "Falta %(n)s día"
+msgid_plural "Faltan %(n)s días"
+msgstr[0] "%(n)s day left"
+msgstr[1] "%(n)s days left"
+
+#, python-format
+msgid ""
+"Declara tus parejas y los pichones de %(y)s hasta el %(last)s. Después de esa"
+" fecha quedan en tu palomar, pero no suman al ranking de la región."
+msgstr ""
+"Declare your pairs and your %(y)s youngsters by %(last)s. After that date "
+"they stay in your loft but do not add to the region's ranking."
+
+#, python-format
+msgid ""
+"El plazo para los pichones de %(y)s cerró el %(first)s, cuando empezó la "
+"temporada de vuelos. Lo que añadas ahora queda en tu palomar, pero no suma al"
+" ranking de la región."
+msgstr ""
+"The deadline for %(y)s youngsters closed on %(first)s, when the racing season"
+" started. Anything you add now stays in your loft but does not add to the "
+"region's ranking."
+
+msgid "Vuelos de adultas"
+msgstr "Old bird races"
+
+msgid "Las adultas cuentan si las declaraste a tiempo cuando eran pichones."
+msgstr "Old birds count if you declared them on time as youngsters."
+
+msgid "Palomar completo"
+msgstr "Complete loft"
+
+msgid "Sin región"
+msgstr "No region"
+
+msgid "Declarado después del cierre: no suma al ranking"
+msgstr "Declared after the deadline: does not add to the ranking"
+
+#, python-format
+msgid ""
+"Cuentan para el ranking los pichones declarados antes del %(last)s. Los "
+"marcados con * llegaron tarde."
+msgstr ""
+"Youngsters declared before %(last)s count for the ranking. Those marked with "
+"* came in late."
+
+#, python-format
+msgid ""
+"Sus pichones compiten en el ranking de %(r)s. Pronto podrás elegir otras "
+"regiones."
+msgstr ""
+"Its youngsters compete in the %(r)s ranking. Soon you will be able to choose "
+"other regions."
+
+msgid "Anillas compradas y palomar completo"
+msgstr "Rings bought and complete loft"
+
+#, python-format
+msgid ""
+"Escribe las series de anillas que compraste para este año. Si declaras como "
+"pichones de tus parejas al menos el %(p)s %%, tus parejas salen en el ranking"
+" principal con la insignia «Palomar completo»."
+msgstr ""
+"Enter the ring series you bought for this year. If you declare at least %(p)s"
+" %% as youngsters of your pairs, your pairs appear in the main ranking with "
+"the “Complete loft” badge."
+
+#, python-format
+msgid "%(n)s anilla"
+msgid_plural "%(n)s anillas"
+msgstr[0] "%(n)s ring"
+msgstr[1] "%(n)s rings"
+
+msgid "Borrar"
+msgstr "Delete"
+
+msgid "Incompleto"
+msgstr "Incomplete"
+
+#, python-format
+msgid "%(d)s de %(t)s anillas declaradas (%(p)s %%)."
+msgstr "%(d)s of %(t)s rings declared (%(p)s %%)."
+
+msgid ""
+"Todavía no diste ninguna serie: tus parejas solo salen en el ranking abierto."
+msgstr ""
+"You have not entered any series yet: your pairs only appear in the open "
+"ranking."
+
+msgid "Declaro que compré estas anillas para este año."
+msgstr "I declare that I bought these rings for this year."
+
+msgid "Añadir serie"
+msgstr "Add series"
+
+#, python-format
+msgid "Compite en el ranking de %(r)s."
+msgstr "Competes in the %(r)s ranking."
+
+msgid "en el ranking principal"
+msgstr "in the main ranking"
+
+msgid "en el ranking abierto"
+msgstr "in the open ranking"
+
+#, python-format
+msgid ""
+"%(k)s pichones con resultados de %(d)s declarados a tiempo (%(v)s sin "
+"perderse)"
+msgstr ""
+"%(k)s youngsters with results out of %(d)s declared on time (%(v)s not lost)"
+
+#, python-format
+msgid "%(c)s parientes cuentan · %(r)s resultados"
+msgstr "%(c)s relatives count · %(r)s results"
+
+#, python-format
+msgid ""
+"Para entrar en el ranking hace falta al menos %(n)s pichón de la pareja "
+"declarado a tiempo y con resultados."
+msgid_plural ""
+"Para entrar en el ranking hacen falta al menos %(n)s pichones de la pareja "
+"declarados a tiempo y con resultados."
+msgstr[0] ""
+"To enter the ranking, the pair needs at least %(n)s youngster declared on "
+"time with results."
+msgstr[1] ""
+"To enter the ranking, the pair needs at least %(n)s youngsters declared on "
+"time with results."
+
+#, python-format
+msgid ""
+"Para el ranking principal, el criador tiene que declarar al menos el %(p)s %%"
+" de las anillas que compró en los años de estos pichones."
+msgstr ""
+"For the main ranking, the breeder must declare at least %(p)s %% of the rings"
+" they bought in these youngsters' years."
+
+msgid ""
+"Ningún pariente declarado a tiempo en esta región tiene resultados todavía."
+msgstr "No relative declared on time in this region has results yet."
+
+msgid "Ningún criador declaró esta pareja en una región disponible."
+msgstr "No breeder has declared this pair in an available region."
+
+msgid "Cuentan"
+msgstr "Count"
+
+msgid ""
+"Rendimiento: 100 = ganar, 50 = mitad de tabla. El peso suma el parentesco, la"
+" verificación del vínculo y cuántos resultados tiene cada pariente. Solo "
+"cuentan las palomas declaradas a tiempo en la región."
+msgstr ""
+"Performance: 100 = winning, 50 = mid-table. The weight combines kinship, link"
+" verification and how many results each relative has. Only pigeons declared "
+"on time in the region count."
+
+msgid ""
+"Parejas (macho × hembra) ordenadas por los resultados de los pichones y "
+"parientes que sus criadores declararon antes de la temporada de vuelos de la "
+"región. Se actualiza solo con cada resultado nuevo."
+msgstr ""
+"Pairs (cock × hen) ranked by the results of the youngsters and relatives "
+"their breeders declared before the region's racing season. It updates itself "
+"with every new result."
+
+msgid "Lista del ranking"
+msgstr "Ranking list"
+
+msgid "Carreras"
+msgstr "Races"
+
+msgid ""
+"Por ahora solo está disponible Estados Unidos. Pronto abriremos más regiones."
+msgstr ""
+"For now only the United States is available. More regions will open soon."
+
+msgid ""
+"Abierto: todas las parejas con datos suficientes, hayan declarado o no todas "
+"sus anillas."
+msgstr ""
+"Open: every pair with enough data, whether or not all their rings were "
+"declared."
+
+#, python-format
+msgid ""
+"Principal: parejas de criadores que declararon al menos el %(p)s %% de las "
+"anillas que compraron ese año («palomar completo»)."
+msgstr ""
+"Main: pairs from breeders who declared at least %(p)s %% of the rings they "
+"bought that year (“complete loft”)."
+
+msgid "Pichones: solo las carreras de su primera temporada en la región."
+msgstr "Youngsters: only the races of their first season in the region."
+
+msgid "Adultas: solo las carreras posteriores a su temporada de pichones."
+msgstr "Old birds: only the races after their young bird season."
+
+msgid "Sin perdidas: no cuentan las carreras en que una paloma se perdió."
+msgstr "Without losses: races in which a pigeon was lost do not count."
+
+msgid "Todavía no hay parejas de palomares completos con datos suficientes."
+msgstr "No pairs from complete lofts with enough data yet."
+
+msgid "Ver el ranking abierto"
+msgstr "See the open ranking"
+
+msgid "Todavía no hay ninguna región disponible."
+msgstr "No region is available yet."
+
+#, python-format
+msgid ""
+"Solo entran parejas con al menos %(n)s pichón declarado a tiempo y con "
+"resultados."
+msgid_plural ""
+"Solo entran parejas con al menos %(n)s pichones declarados a tiempo y con "
+"resultados."
+msgstr[0] ""
+"Only pairs with at least %(n)s youngster declared on time with results are "
+"included."
+msgstr[1] ""
+"Only pairs with at least %(n)s youngsters declared on time with results are "
+"included."
+
+#, python-format
+msgid ""
+"%(r)s: las mejores parejas por los resultados de los pichones y parientes "
+"declarados antes de la temporada de vuelos. Cambia sola con cada resultado "
+"nuevo."
+msgstr ""
+"%(r)s: the best pairs by the results of the youngsters and relatives declared"
+" before the racing season. It updates itself with every new result."
+
+msgid ""
+"Las mejores parejas por los resultados de los pichones y parientes declarados"
+" antes de la temporada de vuelos."
+msgstr ""
+"The best pairs by the results of the youngsters and relatives declared before"
+" the racing season."
+
+msgid ""
+"Todavía no hay parejas de palomares completos: te mostramos el ranking "
+"abierto."
+msgstr "No pairs from complete lofts yet: here is the open ranking."

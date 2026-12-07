@@ -109,13 +109,15 @@ def _throttled(request, scope, limit, ident=None):
 
 
 def _pairs_of(pigeon):
-    """Parejas reproductoras en las que figura la paloma, con su puntuación (todos los años)."""
+    """Parejas reproductoras en las que figura la paloma, con su puntuación en cada región disponible
+    (todos los años, todas las carreras)."""
     from django.db.models import Q as _Q
 
     from pigeons.models import PairScore
 
-    return list(PairScore.objects.filter(_Q(sire=pigeon) | _Q(dam=pigeon), year=0)
-                .select_related("sire", "dam").order_by("-score")[:12])
+    return list(PairScore.objects.filter(_Q(sire=pigeon) | _Q(dam=pigeon), year=0, age=PairScore.Age.ALL,
+                                         region__active=True)
+                .select_related("sire", "dam", "region").order_by("-score")[:12])
 
 
 # ---------------------------------------------------------------- páginas públicas
@@ -138,8 +140,10 @@ def home(request):
     ]}
     # "<" escapado para que ningún texto pueda cerrar la etiqueta <script>
     json_ld = mark_safe(json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+    top_region, top_rows, top_listing = ranking.top()
     return render(request, "web/home.html", {
-        "stats": home_data.stats(), "top": ranking.top(), "zones": home_data.zones(),
+        "stats": home_data.stats(), "top": top_rows, "top_region": top_region,
+        "top_open": top_listing == ranking.OPEN, "zones": home_data.zones(),
         "young": young, "young_season": young_season, "weights": home_data.kinship_weights(),
         "welcome_credits": settings.CREDITS_WELCOME, "json_ld": json_ld,
     })
@@ -151,7 +155,7 @@ def ranking_view(request):
 
     if not request.user.is_authenticated and _throttled(request, "ranking", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
         return render(request, "web/error.html", {"code": 429}, status=429)
-    qs, active = ranking.filtered(request.GET)
+    qs, active, region = ranking.filtered(request.GET)
     try:
         number = int(request.GET.get("p") or 1)
     except ValueError:
@@ -159,12 +163,18 @@ def ranking_view(request):
     result = ranking.page(qs, number, active.get("orden", ranking.ALL))
     params = request.GET.copy()
     params.pop("p", None)
+    open_params = params.copy()
+    open_params["lista"] = ranking.OPEN
+    params_ = ranking.get_params()
     return render(request, "web/ranking.html", {
-        "result": result, "active": active, "qs_no_page": params.urlencode(),
-        "options": {"countries": filter_options()["countries"], "years": ranking.available_years()},
+        "result": result, "active": active, "qs_no_page": params.urlencode(), "region": region,
+        "open_link": open_params.urlencode(),
+        "options": {"countries": filter_options()["countries"], "years": ranking.available_years(region),
+                    "regions": ranking.regions()},
         "country_label": country_name(active["pais"]) if "pais" in active else "",
-        "min_children": ranking.get_params().pair_min_children, "returned_order": ranking.RETURNED,
-        "seasons": ranking.get_params().pair_max_years + 1,
+        "min_children": params_.pair_min_children, "returned_order": ranking.RETURNED,
+        "open_listing": ranking.OPEN, "coverage_pct": round(params_.complete_coverage * 100),
+        "seasons": params_.pair_max_years + 1,
     })
 
 
@@ -180,13 +190,20 @@ def pair_detail(request, sire, dam):
     dam_p = Pigeon.objects.filter(ring=canonical(dam)).first()
     if not sire_p or not dam_p:
         raise Http404
-    rows = list(PairScore.objects.filter(sire=sire_p, dam=dam_p).order_by("year"))
-    if not rows and not Pigeon.objects.filter(sire=sire_p, dam=dam_p).exists():
+    all_rows = list(PairScore.objects.filter(sire=sire_p, dam=dam_p, region__active=True)
+                    .select_related("region").order_by("region__position", "year"))
+    if not all_rows and not Pigeon.objects.filter(sire=sire_p, dam=dam_p).exists():
         raise Http404
-    overall = next((r for r in rows if r.year == 0), None)
+    pair_regions = list(dict.fromkeys(r.region for r in all_rows))
+    region = next((r for r in pair_regions if r.code == request.GET.get("region")), None) or (
+        pair_regions[0] if pair_regions else None)
+    rows = [r for r in all_rows if region and r.region_id == region.pk]
+    overall = next((r for r in rows if r.year == 0 and r.age == PairScore.Age.ALL), None)
+    by_age = {r.age: r for r in rows if r.year == 0}
     for row in rows:
         row.position = ranking.position(row)
-        row.position_returned = ranking.position(row, ranking.RETURNED)
+        row.position_open = ranking.position(row, listing=ranking.OPEN)
+        row.position_returned = ranking.position(row, ranking.RETURNED, listing=ranking.OPEN)
     children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p)
                 .annotate(n_results=Count("results")).order_by("-score", "ring")[:200])
     from .faq import pair_relation_labels
@@ -198,11 +215,13 @@ def pair_detail(request, sire, dam):
             item = (overall.breakdown or {}).get(key)
             if item:
                 breakdown.append({"label": label, **item})
+    params = ranking.get_params()
     return render(request, "web/pair.html", {
-        "sire": sire_p, "dam": dam_p, "overall": overall, "years": [r for r in rows if r.year],
-        "breakdown": breakdown,
-        "children": children, "min_children": ranking.get_params().pair_min_children,
-        "seasons": ranking.get_params().pair_max_years + 1,
+        "sire": sire_p, "dam": dam_p, "overall": overall, "region": region, "pair_regions": pair_regions,
+        "young": by_age.get(PairScore.Age.YOUNG), "old": by_age.get(PairScore.Age.OLD),
+        "years": [r for r in rows if r.year and r.age == PairScore.Age.ALL],
+        "breakdown": breakdown, "children": children, "min_children": params.pair_min_children,
+        "coverage_pct": round(params.complete_coverage * 100), "seasons": params.pair_max_years + 1,
     })
 
 
@@ -504,8 +523,10 @@ def dashboard(request):
     context, _qs = _search_context(request, default_mine=True)
     seasons = list(seasons_summary(request.user)[:12])
     this_year = timezone.localdate().year
+    from loft.deadlines import for_dashboard
+
     context.update({
-        "seasons": seasons, "this_year": this_year,
+        "seasons": seasons, "this_year": this_year, "deadlines": for_dashboard(),
         "has_this_year": any(s.year == this_year for s in seasons),
         "n_mine": LoftBird.objects.filter(user=request.user).count(),
         "recent": [r.pigeon for r in LoftBird.objects.filter(user=request.user)

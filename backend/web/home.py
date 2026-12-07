@@ -3,7 +3,8 @@
 Todo sale de la base de datos (nada inventado) y se guarda en caché unos minutos: la portada es la página más visitada
 y no debe hacer consultas pesadas en cada visita.
 - Cifras: solo se enseñan cuando hay suficientes palomas (STATS_MIN_PIGEONS); con pocas no aportan.
-- Zonas: los países con más parejas en el ranking actual; cada uno con su top y un enlace al ranking filtrado.
+- Zonas: dentro de la región por defecto, los países con más parejas en el ranking actual; cada uno con su top
+  y un enlace al ranking filtrado. Usa la lista principal (palomar completo) o, si está vacía, la abierta.
 - Pichones: las palomas de la última temporada con resultados propios, ordenadas por su puntuación.
 """
 from django.core.cache import cache
@@ -48,7 +49,7 @@ def stats():
             "pigeons": Pigeon.objects.count(),
             "races": races.count(),
             "countries": races.order_by().values("country").distinct().count(),
-            "pairs": ranking.ranked(0).count(),
+            "pairs": ranking.ranked(ranking.region_for(), 0, listing=ranking.OPEN).count(),
         }
         cache.set(key, data, CACHE_SECONDS * 2)
     return data if data["pigeons"] >= STATS_MIN_PIGEONS else None
@@ -59,12 +60,15 @@ def zones():
     key = "loftproof:home-zones"
     data = cache.get(key)
     if data is None:
-        base = ranking.ranked(0)
+        region = ranking.region_for()
+        base = ranking.ranked(region, 0)
+        if not base.exists():
+            base = ranking.ranked(region, 0, listing=ranking.OPEN)
         codes = list(base.order_by().exclude(sire__country="").values_list("sire__country", flat=True)
                      .annotate(n=Count("id")).order_by("-n", "sire__country")[:ZONES])
         data = []
         for code in codes:
-            rows = list(base.filter(Q(sire__country=code) | Q(dam__country=code)).select_related("sire", "dam")[:ZONE_SIZE])
+            rows = list(base.filter(Q(sire__country=code) | Q(dam__country=code)).select_related("sire", "dam", "region")[:ZONE_SIZE])
             if rows:
                 data.append({"code": code, "name": country_name(code), "rows": ranking._decorate(rows, 1)})
         if len(data) < 2:
