@@ -6,37 +6,102 @@ from django.utils.translation import gettext as _
 from core.admin_mixins import LargeTableAdminMixin, LedgerAdminMixin
 from ledger.services import append
 
-from .models import LoftBird, OwnershipClaim, Pair, PigeonNote, RecordUpload, Season, SeasonBird
+from .models import (CoherenceReview, LoftBird, OwnershipClaim, Pair, PigeonNote, RecordUpload, RingSeries, Season,
+                     SeasonBird)
 
 
 class PairInline(admin.TabularInline):
     model = Pair
     extra = 0
-    fields = ("number", "sire", "dam", "declaration")
+    fields = ("number", "sire", "dam", "region", "declaration")
     raw_id_fields = ("sire", "dam", "declaration")
     show_change_link = True
 
 
+class RingSeriesInline(admin.TabularInline):
+    model = RingSeries
+    extra = 0
+    fields = ("prefix", "first", "last")
+
+
 @admin.register(Season)
 class SeasonAdmin(LargeTableAdminMixin, admin.ModelAdmin):
-    list_display = ("year", "user", "created_at")
+    list_display = ("year", "user", "coverage_column", "created_at")
     list_filter = ("year",)
     search_fields = ("user__email", "user__loft_name")
     raw_id_fields = ("user",)
-    inlines = (PairInline,)
+    readonly_fields = ("ring_total", "ring_declared", "ring_coverage")
+    inlines = (RingSeriesInline, PairInline)
+
+    @admin.display(description="anillas declaradas", ordering="ring_coverage")
+    def coverage_column(self, obj):
+        if obj.ring_coverage is None:
+            return "—"
+        return f"{obj.ring_declared} de {obj.ring_total} ({obj.ring_coverage:.0%})"
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        from .services import update_coverage
+
+        update_coverage(form.instance)
 
 
 @admin.register(Pair)
 class PairAdmin(LedgerAdminMixin, admin.ModelAdmin):
-    list_display = ("season", "number", "sire", "dam", "declaration")
+    list_display = ("season", "number", "sire", "dam", "region", "declaration")
+    list_filter = ("region",)
     search_fields = ("=sire__ring", "=dam__ring", "season__user__email")
     raw_id_fields = ("season", "sire", "dam", "declaration")
-    list_select_related = ("season__user", "sire", "dam")
+    list_select_related = ("season__user", "sire", "dam", "region")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if "region" in form.changed_data:
+            # Cambiar de región es declarar de nuevo: sus pichones cuentan desde hoy en la región nueva.
+            obj.youngsters.update(declared_at=timezone.now())
+        from pigeons.pairs import touch_pair
+
+        transaction.on_commit(lambda: touch_pair(obj.sire_id, obj.dam_id))
+
+
+@admin.register(CoherenceReview)
+class CoherenceReviewAdmin(admin.ModelAdmin):
+    """Señales para revisar: pichones declarados después de correr, demasiados pichones por pareja,
+    anillas de otro año, pichones en dos parejas, padres que no coinciden y parejas sin región."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_staff
+
+    def changelist_view(self, request, extra_context=None):
+        from django.template.response import TemplateResponse
+
+        from .coherence import all_checks
+
+        context = {**self.admin_site.each_context(request), "title": "Revisión de coherencia",
+                   "checks": all_checks(), "opts": self.model._meta}
+        return TemplateResponse(request, "admin/loft/coherence.html", context)
+
+
+@admin.register(RingSeries)
+class RingSeriesAdmin(LargeTableAdminMixin, admin.ModelAdmin):
+    list_display = ("season", "prefix", "first", "last", "created_at")
+    search_fields = ("prefix", "season__user__email", "season__user__loft_name")
+    raw_id_fields = ("season",)
+    list_select_related = ("season__user",)
 
 
 @admin.register(SeasonBird)
 class SeasonBirdAdmin(LargeTableAdminMixin, admin.ModelAdmin):
-    list_display = ("season", "pigeon", "category", "pair")
+    list_display = ("season", "pigeon", "category", "pair", "declared_at")
     list_filter = ("category",)
     search_fields = ("=pigeon__ring", "season__user__email")
     raw_id_fields = ("season", "pigeon", "pair")

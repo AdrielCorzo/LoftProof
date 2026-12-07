@@ -1,0 +1,18 @@
+{% load i18n %}<div class="card deadline{% if not d.is_open %} closed{% endif %}">
+  <div class="row" style="justify-content:space-between;align-items:baseline">
+    <b>{% blocktranslate with r=d.region.name y=d.year %}{{ r }} · pichones {{ y }}{% endblocktranslate %}</b>
+    {% if d.is_open %}<span class="chip verified">{% translate "Abierto" %}</span>{% else %}<span class="chip bad">{% translate "Cerrado" %}</span>{% endif %}
+  </div>
+  {% if d.is_open %}
+    <p class="left" style="margin:8px 0 2px"><b data-countdown="{{ d.deadline_iso }}" data-day="{% translate 'día' %}" data-days="{% translate 'días' %}" data-hours="h" data-minutes="min" data-done="{% translate 'Cerrado' %}">{% blocktranslate count n=d.days_left %}Falta {{ n }} día{% plural %}Faltan {{ n }} días{% endblocktranslate %}</b></p>
+    <p class="small" style="margin:0">{% blocktranslate trimmed with last=d.last_day|date:"DATE_FORMAT" y=d.year %}Declara tus parejas y los pichones de {{ y }} hasta el {{ last }}. Después de esa fecha quedan en tu palomar, pero no suman al ranking de la región.{% endblocktranslate %}</p>
+  {% else %}
+    <p class="small" style="margin:8px 0 0">{% blocktranslate trimmed with first=d.deadline|date:"DATE_FORMAT" y=d.year %}El plazo para los pichones de {{ y }} cerró el {{ first }}, cuando empezó la temporada de vuelos. Lo que añadas ahora queda en tu palomar, pero no suma al ranking de la región.{% endblocktranslate %}</p>
+  {% endif %}
+  <dl class="dates small">
+    <dt>{% translate "Cría" %}</dt><dd>{{ d.breeding.0|date:"j M Y" }} – {{ d.breeding.1|date:"j M Y" }}</dd>
+    <dt>{% translate "Vuelos de pichones" %}</dt><dd>{{ d.young.0|date:"j M Y" }} – {{ d.young.1|date:"j M Y" }}</dd>
+    <dt>{% translate "Vuelos de adultas" %}</dt><dd>{{ d.old.0|date:"j M Y" }} – {{ d.old.1|date:"j M Y" }}</dd>
+  </dl>
+  <p class="small mut" style="margin:6px 0 0">{% translate "Las adultas cuentan si las declaraste a tiempo cuando eran pichones." %}</p>
+</div>

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 6 · December 7, 2026
+Version 7 · December 7, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
@@ -8,7 +8,8 @@ LoftProof is the controller of your data. For any privacy question, write to con
 ## 2. What data we process
 - Account data: name, loft name, email, country, main use and encrypted password.
 - Your content: pigeons, rings, pedigrees, photos, declarations and dispute messages.
-- Your loft by year: the years you create, your numbered pairs and their youngsters, which section each pigeon is in, its status (in the loft, sold, given away, lost or dead) and photos of your records.
+- Your loft by year: the years you create, your numbered pairs and their youngsters, each pair's region, the date and time you declared each youngster, which section each pigeon is in, its status (in the loft, sold, given away, lost or dead), the ring series you bought and photos of your records.
+- What part of that is public: the region and the counts shown in the pair ranking (youngsters declared on time with results, seasons and the "Complete loft" badge). Each pigeon's status is not shown: it is only used so that a declared youngster marked as lost or dead counts as lost in its pair's score. Your ring series are not shown either.
 - Your pigeon's photo (optional): when you download the pedigree of a pigeon in your loft you can upload a photo so it appears on page 1 of the PDF. Before saving it we reduce it and strip its metadata (such as location). We keep it privately in your account: only you and the LoftProof team can see it; it is not published and does not appear on the pigeon's page or when the pedigree code is checked, only in the PDF you download. If you upload another photo of that pigeon, it replaces the previous one. Of the PDF we only keep the photo's fingerprint, not the photo. Upload only photos you are free to share.
 - Your private notes about your pigeons (for example, who you sold a pigeon to). Avoid writing unnecessary personal data about other people in them.
 - Invitations: your invitation code and, if you created your account with another fancier's code, which account invited you. We tell the person who invited you the name of your loft.

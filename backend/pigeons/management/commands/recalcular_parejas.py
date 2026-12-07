@@ -3,7 +3,7 @@
 - Sin opciones: las parejas pendientes (un pariente tuvo un resultado, cambió un vínculo o cambiaron los
   parámetros) y las calculadas hace más de 7 días (los resultados pierden peso con el tiempo).
   Lo ejecuta un temporizador cada 10 minutos.
-- --todas: busca todas las parejas con hijos registrados y las calcula (primera carga o reconstrucción).
+- --todas: busca todas las parejas declaradas en alguna región y las calcula (primera carga o reconstrucción).
 """
 from datetime import timedelta
 
@@ -21,8 +21,10 @@ def pending_pairs(now=None):
     config = ScoringConfig.objects.filter(pk=1).first()
     if config and config.updated_at > cutoff:
         cutoff = config.updated_at
-    return (PairScore.objects.filter(year=0).filter(Q(stale=True) | Q(updated_at__isnull=True) | Q(updated_at__lt=cutoff))
+    rows = (PairScore.objects.filter(year=0, age=PairScore.Age.ALL)
+            .filter(Q(stale=True) | Q(updated_at__isnull=True) | Q(updated_at__lt=cutoff))
             .order_by("-stale", "updated_at").values_list("sire_id", "dam_id"))
+    return list(dict.fromkeys(rows))  # una pareja declarada en dos regiones se calcula una vez
 
 
 class Command(BaseCommand):
