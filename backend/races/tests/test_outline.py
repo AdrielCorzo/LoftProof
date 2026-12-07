@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 from races import fetch
 from races.models import Race, ResultSource
-from races.outline import outline, verdict
+from races.outline import choice_url, outline, verdict
 
 BASE = "https://derby.example.com"
 URL = f"{BASE}/results.php?opt=1"
@@ -55,8 +55,8 @@ class OutlineTests(SimpleTestCase):
         self.assertEqual(found.other_sites, 1)
         self.assertEqual(found.selects, [{"name": "season", "form": f"{BASE}/results.php",
                                           "options": [("14", "2025"), ("15", "2026")]}])
-        self.assertEqual(found.forms, [{"action": f"{BASE}/results.php", "method": "POST",
-                                        "fields": ["opt=1", "season"]}])
+        self.assertEqual(found.forms, [{"action": f"{BASE}/results.php", "method": "POST", "fields": ["opt=1", "season"],
+                                        "hidden": {"opt": "1"}, "selects": ["season"]}])
         self.assertEqual(found.scripts, [f"{BASE}/js/jquery.min.js"])
 
     def test_page_filled_in_by_javascript(self):
@@ -77,6 +77,40 @@ class OutlineTests(SimpleTestCase):
                                          "Pistas: no se ve de dónde salen los datos.")
 
 
+SEASON_FORM = """<html><body>
+<form action="results.php?opt=9&amp;old=1" method="get">
+  <input type="hidden" name="opt" value="1">
+  <input type="hidden" name="seasonToken" value="188f436c4fd101b164142bdf812b715b0123456789abcdef-largo">
+  <select name="seasonId"><option value="14">Season 2025</option><option value="15">Season 2026</option></select>
+</form>
+<form method="post" action="/buscar.php"><select name="pais"><option value="ZW">Zimbabue</option></select></form>
+<table><tr><th>Event</th></tr><tr><td>No Results.</td></tr></table></body></html>"""
+
+SEASON_PAGE = """<html><body><table>
+<tr><th>Event</th><th>Date</th><th></th></tr>
+<tr><td>Hot Spot 1</td><td>2026-10-03</td><td><a href="results.php?opt=2&raceId=310">View</a></td></tr>
+<tr><td>Final</td><td>2026-11-21</td><td><a href="results.php?opt=2&raceId=318">View</a></td></tr>
+</table><a href="news.php">News</a></body></html>"""
+
+
+class ChoiceTests(SimpleTestCase):
+    def test_address_the_browser_would_open(self):
+        found = outline(SEASON_FORM, URL, BASE)
+        # Lleva los campos ocultos enteros (aunque en pantalla se recorten) y sustituye los que ya iban en la dirección.
+        self.assertEqual(choice_url(found, "seasonId", "15"),
+                         f"{BASE}/results.php?old=1&opt=1"
+                         "&seasonToken=188f436c4fd101b164142bdf812b715b0123456789abcdef-largo&seasonId=15")
+
+    def test_wrong_choices_are_explained(self):
+        found = outline(SEASON_FORM, URL, BASE)
+        with self.assertRaisesMessage(ValueError, "Opciones: 14 (Season 2025), 15 (Season 2026)"):
+            choice_url(found, "seasonId", "99")
+        with self.assertRaisesMessage(ValueError, "Desplegables: seasonId, pais"):
+            choice_url(found, "temporada", "15")
+        with self.assertRaisesMessage(ValueError, "POST"):
+            choice_url(found, "pais", "ZW")
+
+
 class InspeccionarFuenteTests(TestCase):
     def setUp(self):
         self.source = ResultSource.objects.create(name="Derby Ejemplo", base_url=BASE,
@@ -93,10 +127,40 @@ class InspeccionarFuenteTests(TestCase):
         fetcher.assert_called_once_with(URL, BASE)
         self.assertIn("IMPORTABLE: la tabla 1", text)
         self.assertIn("cabecera: Pos. | Owner | Ring No. | Speed", text)
-        self.assertIn(f"* {BASE}/results.php?race=12  [Hot Spot 3]", text)
+        self.assertIn(f"  1* {BASE}/results.php?race=12  [Hot Spot 3]", text)
         self.assertIn("15 = 2026", text)
         self.assertNotIn("clave", text)
         self.assertFalse(Race.objects.exists())
+
+    def test_choose_a_season_and_open_a_race_in_the_same_session(self):
+        pages = {URL: SEASON_FORM, f"{BASE}/results.php?opt=2&raceId=318": RESULTS_PAGE}
+        calls = []
+
+        def fetcher(url, base, jar=None):
+            calls.append((url, jar))
+            return pages.get(url, SEASON_PAGE)
+
+        with mock.patch.object(fetch, "fetch", side_effect=fetcher):
+            season = self.run_command(url=URL, elegir="seasonId=15", breve=True, filas=5)
+            race = self.run_command(url=URL, elegir="seasonId=15", abrir=2, breve=True)
+        self.assertIn("Hot Spot 1 | 2026-10-03 | View", season)
+        self.assertIn(f"  1* {BASE}/results.php?opt=2&raceId=310  [View]", season)
+        self.assertIn(f"  2* {BASE}/results.php?opt=2&raceId=318  [View]", season)
+        self.assertNotIn("news.php", season)        # --breve: solo enlaces de resultados
+        self.assertNotIn("DESPLEGABLES", season)
+        self.assertIn("IMPORTABLE: la tabla 1", race)
+        chosen = f"{BASE}/results.php?old=1&opt=1&seasonToken=188f436c4fd101b164142bdf812b715b0123456789abcdef-largo&seasonId=15"
+        self.assertEqual([url for url, _ in calls[2:]], [URL, chosen, f"{BASE}/results.php?opt=2&raceId=318"])
+        jars = {id(jar) for _, jar in calls[2:]}
+        self.assertEqual(len(jars), 1)              # las tres páginas comparten las mismas cookies
+        self.assertIsNotNone(calls[2][1])
+
+    def test_choices_that_do_not_exist_stop_with_a_clear_message(self):
+        with mock.patch.object(fetch, "fetch", return_value=SEASON_FORM):
+            with self.assertRaisesMessage(CommandError, "no es una opción"):
+                self.run_command(url=URL, elegir="seasonId=99")
+            with self.assertRaisesMessage(CommandError, "No hay enlace número 7"):
+                self.run_command(url=URL, abrir=7)
 
     def test_inactive_or_forbidden_sources_are_not_read(self):
         for change in ({"enabled": False}, {"permission": Race.Permission.NOT_ALLOWED}):

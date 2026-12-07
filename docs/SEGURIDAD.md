@@ -59,7 +59,8 @@ Los pedidos de dueño están en el panel: **Pendiente → Pedidos de dueño** (a
 | Sin acceso a la red interna | Solo http/https, solo el dominio de la fuente, nunca direcciones privadas ni redirecciones a otra web | — | `races/fetch.py` |
 | Límites de descarga | Tiempo y tamaño máximos por página; pocas páginas por ejecución | `SCRAPER_TIMEOUT_SECONDS` = 20, `SCRAPER_MAX_MB` = 5, `SCRAPER_JOBS_PER_RUN` = 5 | `races/fetch.py`, `races/ingest.py` |
 | Sellado | Cada importación queda en el registro encadenado | — | `races/ingest.py` |
-| Inspección sin importar | `inspeccionar_fuente` lee una sola página de una fuente activa con las mismas reglas y no guarda nada en la base de datos; la copia del HTML (`--guardar`) queda en la carpeta privada | — | `races/outline.py` |
+| Inspección sin importar | `inspeccionar_fuente` lee páginas de una fuente activa con las mismas reglas y no guarda nada en la base de datos; la copia del HTML (`--guardar`) queda en la carpeta privada | — | `races/outline.py` |
+| Cookies de la fuente | Para elegir una temporada en un desplegable se guardan las cookies de esa web solo en memoria y solo durante esa lectura. Nunca se inicia sesión ni se envían a otra web | — | `races/fetch.py` (new_session) |
 
 ## 2 quater. Copias de seguridad
 

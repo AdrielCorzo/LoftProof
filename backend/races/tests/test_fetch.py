@@ -27,7 +27,7 @@ class PoliteFetchTests(SimpleTestCase):
     def setUp(self):
         cache.clear()
         self.clock = Clock()
-        self.downloads = []
+        self.downloads, self.jars = [], []
         self.robots = "User-agent: *\nDisallow: /admin/\n"
         for target, replacement in (("time.time", self.clock.time), ("time.sleep", self.clock.sleep)):
             patcher = mock.patch(f"races.fetch.{target}", replacement)
@@ -37,8 +37,9 @@ class PoliteFetchTests(SimpleTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def download(self, url, base_url, limit_bytes):
+    def download(self, url, base_url, limit_bytes, jar=None):
         self.downloads.append(url)
+        self.jars.append(jar)
         if url.endswith("/robots.txt"):
             if self.robots is None:
                 raise fetch.FetchError("La web respondió 404.")
@@ -110,6 +111,12 @@ class PoliteFetchTests(SimpleTestCase):
         cache.delete("scraper:robots:derby.example.com")
         fetch.fetch(f"{BASE}/hotspot.html", BASE)
         self.assertEqual(self.downloads.count(f"{BASE}/robots.txt"), 2)
+
+    def test_session_cookies_go_with_the_pages_but_not_with_robots(self):
+        jar = fetch.new_session()
+        fetch.fetch(f"{BASE}/final.html", BASE, jar=jar)
+        fetch.fetch(f"{BASE}/hotspot.html", BASE)
+        self.assertEqual(self.jars, [None, jar, None])
 
     @override_settings(SCRAPER_DELAY_SECONDS=0)
     def test_pause_can_be_turned_off(self):
