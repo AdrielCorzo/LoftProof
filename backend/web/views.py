@@ -1,6 +1,8 @@
 import json
 from functools import wraps
 
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
@@ -13,11 +15,12 @@ from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponseServerError
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
-from django.utils import timezone
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone, translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
+from django.views.i18n import set_language
 
 from accounts.models import User
 from core import security
@@ -37,7 +40,7 @@ from pedigrees.verify import canonical, verify_tree
 from pigeons.models import Pigeon
 from pigeons.rings import ring_country_year, ring_key
 
-from . import throttle
+from . import seo, throttle
 from .search import filter_options, search, without
 from .forms import LoginForm, PhotoForm, ResetForm, ReviewForm, SignupForm
 from .forms_loft import NoteForm
@@ -167,7 +170,7 @@ def pair_detail(request, sire, dam):
 
     from . import ranking
 
-    if not request.user.is_authenticated and _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+    if _page_limit_reached(request):
         return render(request, "web/error.html", {"code": 429}, status=429)
     sire_p = Pigeon.objects.filter(ring=canonical(sire)).first()
     dam_p = Pigeon.objects.filter(ring=canonical(dam)).first()
@@ -231,8 +234,15 @@ def policy_detail(request, kind, version=None):
     })
 
 
+def _page_limit_reached(request):
+    """Fichas abiertas por hora: por IP sin cuenta y por usuario con cuenta (frena a quien las copie en bloque)."""
+    if request.user.is_authenticated:
+        return _throttled(request, "pigeon_page_user", settings.SEARCHES_PER_USER_PER_HOUR)
+    return _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR)
+
+
 def pigeon_detail(request, ring):
-    if not request.user.is_authenticated and _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+    if _page_limit_reached(request):
         return render(request, "web/error.html", {"code": 429}, status=429)
     pigeon = Pigeon.objects.filter(ring=ring.upper()).select_related("owner", "sire", "dam").first()
     if pigeon is None:
@@ -240,6 +250,8 @@ def pigeon_detail(request, ring):
         if key and key != ring and Pigeon.objects.filter(ring=key).exists():
             return redirect("web:pigeon", ring=key)
         raise Http404
+    if ring != pigeon.ring:  # una sola dirección por paloma, la de la anilla en mayúsculas
+        return redirect("web:pigeon", ring=pigeon.ring, permanent=True)
     parents = [pigeon.sire, pigeon.dam]
     grand = []
     for parent in parents:
@@ -247,7 +259,10 @@ def pigeon_detail(request, ring):
     from loft import profile
 
     panel = profile.build(pigeon, request.user)
+    seo_title, seo_description = seo.pigeon_meta(pigeon)
     return render(request, "web/pigeon.html", {
+        "seo_title": seo_title,
+        "seo_description": seo_description,
         "pigeon": pigeon,
         "p": pigeon,
         "parents": parents,
@@ -430,7 +445,7 @@ def resend_activation(request):
 class ThrottledPasswordResetView(PasswordResetView):
     template_name = "web/password_reset.html"
     form_class = ResetForm
-    success_url = "/cuenta/recuperar/enviado/"
+    success_url = reverse_lazy("web:password_reset_done")
 
     def post(self, request, *args, **kwargs):
         ip = throttle.client_ip(request)
@@ -765,3 +780,14 @@ def upload_discard(request, public_id):
         upload.status = PedigreeUpload.Status.DISCARDED
         upload.save(update_fields=["status"])
     return redirect("web:dashboard")
+
+
+@require_POST
+def switch_language(request):
+    """Cambia de idioma y lleva a la misma página en el otro idioma (/ranking/ ↔ /en/ranking/).
+
+    La de Django resuelve la dirección en el idioma activo, que aquí siempre es el español porque esta vista
+    no lleva prefijo; desde /en/… no encontraría la página. Se resuelve en el idioma de la propia dirección."""
+    origin = translation.get_language_from_path(urlsplit(request.POST.get("next", "")).path)
+    with translation.override(origin or settings.LANGUAGE_CODE):
+        return set_language(request)

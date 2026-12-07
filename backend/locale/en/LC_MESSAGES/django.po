@@ -3433,3 +3433,17 @@ msgid "Tienes %(n)s crédito para las de otros criadores."
 msgid_plural "Tienes %(n)s créditos para las de otros criadores."
 msgstr[0] "You have %(n)s credit for other breeders' pigeons."
 msgstr[1] "You have %(n)s credits for other breeders' pigeons."
+
+#: web/seo.py
+#, python-format
+msgid "%(bird)s · Pedigrí de paloma mensajera · LoftProof"
+msgstr "%(bird)s · Racing pigeon pedigree · LoftProof"
+
+#: web/seo.py
+#, python-format
+msgid ""
+"Pedigrí y puntuación familiar de la paloma %(bird)s: %(score)s sobre 100. "
+"Vínculos verificados con otros criadores en LoftProof."
+msgstr ""
+"Pedigree and family score of the racing pigeon %(bird)s: %(score)s out of "
+"100. Links verified with other breeders on LoftProof."

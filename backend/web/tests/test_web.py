@@ -9,6 +9,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 from PIL import Image
 
 from accounts.models import User
@@ -160,11 +161,11 @@ class WebFlowTests(TestCase):
         self.assertRedirects(response, "/paloma/NL-12-1999319/")
 
     def test_english(self):
-        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
-        page = self.client.get("/")
+        self.addCleanup(translation.activate, "es")
+        page = self.client.get("/en/")
         self.assertContains(page, "How it works")
         self.assertContains(page, 'lang="en"')
-        self.assertContains(self.client.get(reverse("web:policy", args=["terms"])), "Terms of Use")
+        self.assertContains(self.client.get("/en/politicas/terms/"), "Terms of Use")
 
 
 @override_settings(MEDIA_ROOT=MEDIA)
@@ -227,8 +228,8 @@ class SearchTests(TestCase):
         self.assertContains(self.client.get("/"), "img/palomas-1200.jpg")
 
     def test_english_labels(self):
-        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
-        page = self.client.get(reverse("web:search"), {"q": "storm"})
+        self.addCleanup(translation.activate, "es")
+        page = self.client.get("/en/buscar/", {"q": "storm"})
         self.assertContains(page, "Verified")
         self.assertContains(page, "Filters")
 

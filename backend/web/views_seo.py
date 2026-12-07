@@ -3,33 +3,46 @@ from django.contrib.staticfiles.storage import staticfiles_storage
 from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils import translation
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-from legal.models import PolicyVersion
+from . import botblock
 
-PRIVATE = ["/cuenta/$", "/cuenta/palomar/", "/cuenta/creditos/", "/pedigri/", "/avisos/", "/pagos/", "/caso/",
-           "/paloma/", "/pareja/", "/buscar/"]
+# Zonas con cuenta o sin interés para un buscador: ni se rastrean. (Las políticas, las preguntas y el registro sí se
+# rastrean, para que los buscadores lean su noindex.)
+PRIVATE = ["/cuenta/", "/pedigri/", "/avisos/", "/caso/", "/pareja/", "/buscar/", "/pagos/",
+           "/paloma/*/pedigri", "/paloma/*/desbloquear", "/paloma/*/foto", "/paloma/*/nota", "/paloma/*/editar",
+           "/paloma/*/en-mi-palomar"]
+# Las rutas del inglés llevan /en/ delante.
+PRIVATE_ALL = PRIVATE + ["/en" + path for path in PRIVATE]
 
 
 @require_GET
 @cache_control(max_age=3600)
 def robots_txt(request):
-    lines = ["User-agent: *"] + [f"Disallow: {path}" for path in PRIVATE]
-    lines += ["", f"Sitemap: {request.build_absolute_uri(reverse('web:sitemap'))}", ""]
+    lines = ["# Los datos de LoftProof no se pueden copiar, exportar ni usar para entrenar IA."]
+    lines += [f"User-agent: {agent}" for agent in botblock.BLOCKED_AGENTS] + ["Disallow: /", ""]
+    lines += ["User-agent: *"] + [f"Disallow: {path}" for path in PRIVATE_ALL]
+    lines += ["", f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}", ""]
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
 
 
 @require_GET
 @cache_control(max_age=3600)
 def sitemap_xml(request):
-    paths = [reverse("web:home"), reverse("web:ranking"), reverse("web:faq"), reverse("web:verify_form")]
-    if settings.SIGNUP_OPEN:
-        paths.append(reverse("web:signup"))
-    published = PolicyVersion.objects.filter(published_at__isnull=False).values_list("kind", flat=True).distinct()
-    paths += [reverse("web:policy", args=[kind]) for kind in ("terms", "privacy", "sources") if kind in set(published)]
-    urls = "".join(f"<url><loc>{request.build_absolute_uri(p)}</loc></url>" for p in paths)
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    """Solo el inicio y el ranking, cada uno en los dos idiomas con sus enlaces hreflang."""
+    entries = []
+    for name in ("home", "ranking"):
+        urls = {}
+        for code, _label in settings.LANGUAGES:
+            with translation.override(code):
+                urls[code] = request.build_absolute_uri(reverse(f"web:{name}"))
+        alternates = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{url}"/>' for code, url in urls.items())
+        alternates += f'<xhtml:link rel="alternate" hreflang="x-default" href="{urls[settings.LANGUAGE_CODE]}"/>'
+        entries += [f"<url><loc>{url}</loc>{alternates}</url>" for url in urls.values()]
+    xml = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+           'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(entries) + "</urlset>")
     return HttpResponse(xml, content_type="application/xml; charset=utf-8")
 
 

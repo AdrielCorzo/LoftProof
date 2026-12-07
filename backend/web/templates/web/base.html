@@ -8,6 +8,8 @@
   <meta name="description" content="{% if seo_description %}{{ seo_description }}{% else %}{% block description %}{% translate 'Verifica el pedigrí de tus palomas mensajeras y guarda tu palomar por años.' %}{% endblock %}{% endif %}">
   <meta name="robots" content="{% block robots %}{{ robots }}{% endblock %}">
   {% if indexable %}<link rel="canonical" href="{{ canonical }}">
+  {% for code, url in hreflang %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+  {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ x_default }}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LoftProof">
   <meta property="og:locale" content="{% if LANG == 'en' %}en_US{% else %}es_ES{% endif %}">

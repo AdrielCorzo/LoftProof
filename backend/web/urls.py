@@ -1,16 +1,13 @@
 from django.contrib.auth.views import (LogoutView, PasswordResetCompleteView, PasswordResetConfirmView,
                                        PasswordResetDoneView)
-from django.urls import path
+from django.urls import path, reverse_lazy
 
-from . import views, views_credits, views_loft, views_seo
+from . import views, views_credits, views_loft
 
 app_name = "web"
 
 urlpatterns = [
     path("", views.home, name="home"),
-    path("robots.txt", views_seo.robots_txt, name="robots"),
-    path("sitemap.xml", views_seo.sitemap_xml, name="sitemap"),
-    path("favicon.ico", views_seo.favicon, name="favicon"),
     path("ranking/", views.ranking_view, name="ranking"),
     path("pareja/<str:sire>/<str:dam>/", views.pair_detail, name="pair"),
     path("preguntas/", views.faq, name="faq"),
@@ -22,7 +19,7 @@ urlpatterns = [
          name="password_reset_done"),
     path("cuenta/restablecer/<uidb64>/<token>/",
          PasswordResetConfirmView.as_view(template_name="web/password_reset_confirm.html",
-                                          success_url="/cuenta/restablecer/listo/"), name="password_reset_confirm"),
+                                          success_url=reverse_lazy("web:password_reset_complete")), name="password_reset_confirm"),
     path("cuenta/restablecer/listo/", PasswordResetCompleteView.as_view(template_name="web/password_reset_complete.html"),
          name="password_reset_complete"),
     path("cuenta/activar/reenviar/", views.resend_activation, name="resend_activation"),
@@ -53,7 +50,6 @@ urlpatterns = [
     path("cuenta/creditos/", views_credits.credits_page, name="credits"),
     path("cuenta/creditos/comprar/", views_credits.credits_buy, name="credits_buy"),
     path("cuenta/creditos/pago/", views_credits.credits_return, name="credits_return"),
-    path("pagos/stripe/webhook/", views_credits.stripe_webhook, name="stripe_webhook"),
     path("verificar/", views_credits.verify_form, name="verify_form"),
     path("verificar/<str:code>/", views_credits.verify_pedigree, name="verify_pedigree"),
     # Palomar por años

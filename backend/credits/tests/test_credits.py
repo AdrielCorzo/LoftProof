@@ -316,7 +316,7 @@ class StripeTests(CreditsBase):
 
     def post_webhook(self, payload, secret=WEBHOOK_SECRET):
         body, sig = signed(payload, secret)
-        return self.client.post(reverse("web:stripe_webhook"), body, content_type="application/json",
+        return self.client.post(reverse("stripe_webhook"), body, content_type="application/json",
                                 HTTP_STRIPE_SIGNATURE=sig)
 
     def test_buy_without_stripe_explains_how_to_get_credits(self):
@@ -324,7 +324,7 @@ class StripeTests(CreditsBase):
         response = self.client.post(reverse("web:credits_buy"), {"credits": "10"}, follow=True)
         self.assertContains(response, "contact@")
         self.assertFalse(Purchase.objects.exists())
-        self.assertEqual(self.client.post(reverse("web:stripe_webhook"), b"{}", content_type="application/json")
+        self.assertEqual(self.client.post(reverse("stripe_webhook"), b"{}", content_type="application/json")
                          .status_code, 404)
 
     @override_settings(**STRIPE_ON)
@@ -356,7 +356,7 @@ class StripeTests(CreditsBase):
     def test_webhook_rejects_bad_signature_and_wrong_amount(self):
         Purchase.objects.create(user=self.bob, credits=10, amount_cents=1000, stripe_session="cs_test_1")
         self.assertEqual(self.post_webhook(self.event(self.session()), secret="whsec_falso").status_code, 400)
-        self.assertEqual(self.client.post(reverse("web:stripe_webhook"), b"{}", content_type="application/json")
+        self.assertEqual(self.client.post(reverse("stripe_webhook"), b"{}", content_type="application/json")
                          .status_code, 400)
         self.post_webhook(self.event(self.session(amount=100)))
         self.post_webhook(self.event(self.session(status="unpaid")))

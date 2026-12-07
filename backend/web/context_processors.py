@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.urls import translate_url
 from django.utils import timezone
 
 from legal.models import PolicyVersion
@@ -36,9 +37,12 @@ def site(request):
     seo_title, seo_description = seo.page_meta(request) if indexable else (None, None)
     return {
         "nav_active": nav_active(request),
-        "robots": "index,follow,max-image-preview:large" if indexable else "noindex",
+        "robots": seo.robots_value(request),
         "indexable": indexable,
         "canonical": request.build_absolute_uri(request.path) if indexable else "",
+        "hreflang": seo.alternates(request, settings.LANGUAGES) if indexable else [],
+        "x_default": (request.build_absolute_uri(translate_url(request.path, settings.LANGUAGE_CODE))
+                      if indexable else ""),
         "seo_title": seo_title,
         "seo_description": seo_description,
         "og_image": seo.absolute_static(request, "img/og-image.png"),
