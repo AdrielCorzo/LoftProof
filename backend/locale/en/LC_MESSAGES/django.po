@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 18:03-0500\n"
+"POT-Creation-Date: 2026-12-06 19:01-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#| msgid "Tu cuenta está en revisión."
 msgid "Tu cuenta está en revisión"
 msgstr "Your account is under review"
 
@@ -39,7 +38,246 @@ msgstr ""
 "Several photos in a row were not pigeon pedigrees. You can upload again in "
 "one hour."
 
-#| msgid "Guardar en LoftProof"
+#, python-format
+msgid "Ya figuras como dueño de %(r)s"
+msgstr "You are now listed as the owner of %(r)s"
+
+msgid "Revisamos tu pedido y la paloma ya aparece a tu nombre."
+msgstr "We reviewed your request and the pigeon is now in your name."
+
+#, python-format
+msgid "Pedido de dueño de %(r)s rechazado"
+msgstr "Ownership request for %(r)s declined"
+
+msgid ""
+"No pudimos comprobar que la paloma sea tuya. Escríbenos si tienes pruebas."
+msgstr ""
+"We could not confirm the pigeon is yours. Write to us if you have evidence."
+
+msgid "En el palomar"
+msgstr "In the loft"
+
+msgid "Vendida"
+msgstr "Sold"
+
+msgid "Regalada"
+msgstr "Given away"
+
+msgid "Perdida"
+msgstr "Lost"
+
+msgid "Muerta"
+msgstr "Dead"
+
+msgid "Del palomar"
+msgstr "Loft bird"
+
+msgid "Pichón"
+msgstr "Youngster"
+
+msgid "Otra"
+msgstr "Other"
+
+msgid "La vendí"
+msgstr "I sold it"
+
+msgid "La regalé"
+msgstr "I gave it away"
+
+msgid "Se perdió"
+msgstr "It was lost"
+
+msgid "Se murió"
+msgstr "It died"
+
+msgid "Otro"
+msgstr "Other"
+
+msgid "La foto es muy pequeña"
+msgstr "The photo is too small"
+
+msgid "La foto está oscura"
+msgstr "The photo is too dark"
+
+msgid "La foto está borrosa o movida"
+msgstr "The photo is blurry or shaken"
+
+msgid "Falta parte de la hoja"
+msgstr "Part of the page is missing"
+
+msgid "Hay reflejos que tapan las anillas"
+msgstr "Glare is hiding the rings"
+
+msgid "No parecen registros de palomas"
+msgstr "These do not look like pigeon records"
+
+msgid "Padres"
+msgstr "Parents"
+
+msgid "Hijos"
+msgstr "Offspring"
+
+msgid "Hermanos"
+msgstr "Siblings"
+
+msgid "Medios hermanos"
+msgstr "Half-siblings"
+
+msgid "Abuelos"
+msgstr "Grandparents"
+
+msgid "Nietos"
+msgstr "Grandchildren"
+
+msgid "Tíos"
+msgstr "Uncles and aunts"
+
+msgid "Primos"
+msgstr "Cousins"
+
+msgid "Padre"
+msgstr "Sire"
+
+msgid "Madre"
+msgstr "Dam"
+
+msgid "Progenitor"
+msgstr "Parent"
+
+msgid "Hijo"
+msgstr "Son"
+
+msgid "Hija"
+msgstr "Daughter"
+
+msgid "Hijo/a"
+msgstr "Child"
+
+msgid "Hermano"
+msgstr "Brother"
+
+msgid "Hermana"
+msgstr "Sister"
+
+msgid "Hermano/a"
+msgstr "Sibling"
+
+msgid "Medio hermano"
+msgstr "Half-brother"
+
+msgid "Media hermana"
+msgstr "Half-sister"
+
+msgid "Medio hermano/a"
+msgstr "Half-sibling"
+
+msgid "Abuelo"
+msgstr "Grandsire"
+
+msgid "Abuela"
+msgstr "Granddam"
+
+msgid "Abuelo/a"
+msgstr "Grandparent"
+
+msgid "Nieto"
+msgstr "Grandson"
+
+msgid "Nieta"
+msgstr "Granddaughter"
+
+msgid "Nieto/a"
+msgstr "Grandchild"
+
+msgid "Tío"
+msgstr "Uncle"
+
+msgid "Tía"
+msgstr "Aunt"
+
+msgid "Tío/a"
+msgstr "Uncle/aunt"
+
+msgid "Primo"
+msgstr "Cousin"
+
+msgid "Prima"
+msgstr "Cousin"
+
+msgid "Primo/a"
+msgstr "Cousin"
+
+#, python-format
+msgid "No reconozco el formato de la anilla «%(r)s» (país-año-número)."
+msgstr "I do not recognise the ring format “%(r)s” (country-year-number)."
+
+#, python-format
+msgid "El año tiene que estar entre %(a)s y %(b)s."
+msgstr "The year must be between %(a)s and %(b)s."
+
+#, python-format
+msgid "La paloma %(r)s está registrada como %(s)s."
+msgstr "Pigeon %(r)s is registered as a %(s)s."
+
+msgid "El macho y la hembra no pueden ser la misma paloma."
+msgstr "The cock and the hen cannot be the same pigeon."
+
+msgid "El número de pareja tiene que ser 1 o más."
+msgstr "The pair number must be 1 or higher."
+
+#, python-format
+msgid "Ya tienes una pareja %(n)s en %(y)s."
+msgstr "You already have a pair %(n)s in %(y)s."
+
+msgid "Un pichón no puede ser su propio padre o madre."
+msgstr "A youngster cannot be its own sire or dam."
+
+#, python-format
+msgid ""
+"La anilla %(r)s ya tiene otros padres registrados en LoftProof. Si están "
+"mal, ábrelo desde la ficha de la paloma."
+msgstr ""
+"Ring %(r)s already has different parents registered in LoftProof. If they "
+"are wrong, raise it from the pigeon’s page."
+
+msgid "Esta paloma está en una pareja de este año. Borra antes la pareja."
+msgstr "This pigeon is in a pair this year. Delete the pair first."
+
+msgid "Solo puedes anotar palomas que son o fueron tuyas."
+msgstr "You can only add notes to pigeons that are or were yours."
+
+msgid "Elige una categoría."
+msgstr "Choose a category."
+
+msgid "Escribe la nota."
+msgstr "Write the note."
+
+#, python-format
+msgid ""
+"%(r)s figura en resultados a nombre de otro palomar. La guardamos en tu "
+"palomar y un administrador revisará si puedes figurar como dueño."
+msgstr ""
+"%(r)s appears in results under another loft. We saved it in your loft and an"
+" administrator will check whether you can be listed as the owner."
+
+#, python-format
+msgid ""
+"%(r)s es de otra cuenta. Queda solo en tu palomar privado; no cambia su "
+"ficha pública."
+msgstr ""
+"%(r)s belongs to another account. It stays only in your private loft; its "
+"public page does not change."
+
+msgid "Solo el dueño puede corregir los datos de esta paloma."
+msgstr "Only the owner can correct this pigeon’s details."
+
+msgid ""
+"No se puede cambiar el sexo: la paloma ya figura como padre o madre. Si está"
+" mal, escríbenos."
+msgstr ""
+"The sex cannot be changed: the pigeon is already recorded as a sire or dam. "
+"If that is wrong, write to us."
+
 msgid "Abrir en LoftProof"
 msgstr "Open in LoftProof"
 
@@ -181,12 +419,6 @@ msgctxt "verificación"
 msgid "En disputa"
 msgstr "Disputed"
 
-msgid "Padre"
-msgstr "Sire"
-
-msgid "Madre"
-msgstr "Dam"
-
 msgid "Abuelo paterno"
 msgstr "Paternal grandsire"
 
@@ -248,6 +480,16 @@ msgstr ""
 "That ring is already registered by another loft. If it is yours, open a "
 "dispute from its page."
 
+#, python-format
+msgid ""
+"Esa anilla figura en los resultados a nombre de «%(loft)s». Enviamos un "
+"pedido para que un administrador compruebe que es tuya; cuando lo apruebe "
+"podrás subir su pedigrí."
+msgstr ""
+"That ring appears in results under “%(loft)s”. We sent a request for an "
+"administrator to confirm it is yours; once approved you can upload its "
+"pedigree."
+
 msgid "Esa anilla ya tiene padres registrados."
 msgstr "That ring already has parents on record."
 
@@ -273,17 +515,240 @@ msgstr "No evidence yet"
 msgid "En disputa"
 msgstr "Disputed"
 
-msgid "Model name"
+msgid "Error del servidor"
+msgstr "Server error"
+
+msgid "Algo falló de nuestro lado"
+msgstr "Something went wrong on our side"
+
+msgid ""
+"No es culpa tuya. Ya quedó registrado el error. Prueba de nuevo en unos "
+"minutos; lo que guardaste antes sigue a salvo."
 msgstr ""
+"It is not your fault. The error has been logged. Try again in a few minutes;"
+" everything you saved before is safe."
+
+msgid "Ir al inicio"
+msgstr "Go to the home page"
+
+msgid "Model name"
+msgstr "Model name"
 
 msgid "Add link"
-msgstr ""
+msgstr "Add link"
 
 msgid "Add"
-msgstr ""
+msgstr "Add"
 
 msgid "You don’t have permission to view or edit anything."
+msgstr "You don’t have permission to view or edit anything."
+
+msgid "La propia paloma"
+msgstr "The pigeon itself"
+
+msgid "Padre, madre, hijos y hermanos"
+msgstr "Sire, dam, offspring and siblings"
+
+msgid "Medios hermanos, abuelos, nietos y tíos"
+msgstr "Half-siblings, grandparents, grandchildren, uncles and aunts"
+
+msgid "Final de derby"
+msgstr "Derby final"
+
+msgid "Nacional"
+msgstr "National"
+
+msgid "Hot spot"
+msgstr "Hot spot"
+
+msgid "Club"
+msgstr "Club"
+
+msgid ""
+"La puntuación va de 0 a 100 y parte de 50, que significa «sin datos» o «en "
+"la media». Sale de los resultados de la propia paloma y de los de su familia"
+" en carreras y derbies."
 msgstr ""
+"The score runs from 0 to 100 and starts at 50, which means “no data” or "
+"“average”. It comes from the results of the pigeon itself and of its family "
+"in races and derbies."
+
+msgid "Cada resultado se convierte en un rendimiento."
+msgstr "Each result becomes a performance value."
+
+#, python-format
+msgid ""
+"Ganar vale 100; quedar a mitad de tabla, unos 51; perderse, %(lost)s. La "
+"curva premia más los primeros puestos: 35 + 65 × p², donde p es la posición "
+"relativa en la carrera."
+msgstr ""
+"Winning is worth 100; finishing mid-table, about 51; being lost, %(lost)s. "
+"The curve rewards top places more: 35 + 65 × p², where p is the relative "
+"position in the race."
+
+msgid "Cada resultado tiene un peso."
+msgstr "Each result has a weight."
+
+#, python-format
+msgid ""
+"El peso multiplica el parentesco, el tipo de carrera, el tamaño del lote (un"
+" lote cuenta entero desde %(full)s palomas), la antigüedad (cada año pierde "
+"un %(decay)s %%) y la verificación del vínculo (verificado cuenta entero, "
+"sin prueba un %(pending)s %%, en disputa o rechazado nada)."
+msgstr ""
+"The weight multiplies the relationship, the race type, the field size (a "
+"field counts in full from %(full)s pigeons), age (each year it loses "
+"%(decay)s %%) and link verification (verified counts in full, unproven "
+"%(pending)s %%, disputed or rejected nothing)."
+
+msgid "Se hace la media ponderada con prudencia."
+msgstr "A cautious weighted average is taken."
+
+#, python-format
+msgid ""
+"Con pocos datos la puntuación se queda cerca de 50: hace falta una familia "
+"con muchos buenos resultados para acercarse a 100 (constante de prudencia K "
+"= %(k)s)."
+msgstr ""
+"With little data the score stays close to 50: it takes a family with many "
+"good results to approach 100 (caution constant K = %(k)s)."
+
+msgid "Ajuste manual, solo por errores de datos."
+msgstr "Manual adjustment, only for data errors."
+
+#, python-format
+msgid ""
+"El equipo puede sumar o restar como máximo %(limit)s puntos para corregir un"
+" error comprobado. Siempre se indica en la ficha de la paloma, con el "
+"motivo."
+msgstr ""
+"The team can add or subtract at most %(limit)s points to correct a confirmed"
+" error. It is always shown on the pigeon’s page, with the reason."
+
+msgid ""
+"Puntuación = 50 + Σ(peso × (rendimiento − 50)) ÷ (Σ peso + K) + ajuste "
+"manual"
+msgstr ""
+"Score = 50 + Σ(weight × (performance − 50)) ÷ (Σ weight + K) + manual "
+"adjustment"
+
+msgid "Cuánto cuenta cada pariente"
+msgstr "How much each relative counts"
+
+msgid "Cuánto cuenta cada tipo de carrera"
+msgstr "How much each race type counts"
+
+msgid ""
+"La puntuación se guarda con 4 decimales y se muestra con 2 (por ejemplo, "
+"97,50). Con millones de palomas, en caso de empate decide la confianza "
+"(cuántos datos hay detrás) y después la anilla."
+msgstr ""
+"The score is stored with 4 decimals and shown with 2 (for example, 97.50). "
+"With millions of pigeons, ties are broken by confidence (how much data is "
+"behind it) and then by ring."
+
+msgid "¿Qué es LoftProof?"
+msgstr "What is LoftProof?"
+
+msgid ""
+"Una plataforma para comprobar el pedigrí de las palomas mensajeras con lo "
+"que hace su familia en carreras y derbies. Los criadores suben sus pedigríes"
+" y registros; LoftProof verifica los vínculos y calcula una puntuación "
+"familiar."
+msgstr ""
+"A platform to check racing pigeon pedigrees against what the family does in "
+"races and derbies. Breeders upload their pedigrees and records; LoftProof "
+"verifies the links and calculates a family score."
+
+msgid "¿Cómo se calcula la puntuación?"
+msgstr "How is the score calculated?"
+
+msgid "¿Por qué sube o baja la puntuación de una paloma?"
+msgstr "Why does a pigeon’s score go up or down?"
+
+msgid ""
+"Cambia sola cuando hay resultados nuevos de la paloma o de un pariente, "
+"cuando un vínculo se verifica o entra en disputa, cuando se añaden hijos o "
+"hermanos y, poco a poco, con el paso del tiempo, porque los resultados "
+"antiguos pesan menos. La flecha ▲/▼ indica el último cambio."
+msgstr ""
+"It changes by itself when there are new results for the pigeon or a "
+"relative, when a link is verified or disputed, when offspring or siblings "
+"are added and, little by little, over time, because older results weigh "
+"less. The ▲/▼ arrow shows the latest change."
+
+msgid "¿Por qué una paloma no sale en el ranking?"
+msgstr "Why is a pigeon not in the ranking?"
+
+#, python-format
+msgid ""
+"Para entrar hace falta un mínimo de datos (confianza de al menos un %(pct)s "
+"%%): una paloma sin resultados en su familia se queda en 50 y fuera del "
+"ranking. También puede estar fuera mientras el equipo revisa un posible "
+"error o fraude."
+msgstr ""
+"It needs a minimum of data (confidence of at least %(pct)s %%): a pigeon "
+"with no results in its family stays at 50 and out of the ranking. It may "
+"also be left out while the team reviews a possible error or fraud."
+
+msgid "¿Qué significa que un vínculo esté verificado?"
+msgstr "What does a verified link mean?"
+
+msgid ""
+"Que la relación entre padres e hijo está respaldada: la declaró el dueño de "
+"la pareja, coincide con un pedigrí ya verificado o lo confirmaron los "
+"criadores en una disputa. Los vínculos sin prueba cuentan menos y los que "
+"están en disputa no cuentan."
+msgstr ""
+"That the parent–offspring relationship is backed: the pair’s owner declared "
+"it, it matches an already verified pedigree, or the breeders confirmed it in"
+" a dispute. Unproven links count less and disputed ones do not count."
+
+msgid "¿De dónde salen los resultados?"
+msgstr "Where do the results come from?"
+
+msgid ""
+"Los importa LoftProof de carreras y derbies cuyas webs lo permiten. Los "
+"criadores no suben resultados. Si una paloma de los resultados no estaba en "
+"LoftProof, se crea sin dueño hasta que su criador la reclame."
+msgstr ""
+"LoftProof imports them from races and derbies whose websites allow it. "
+"Breeders do not upload results. If a pigeon in the results was not on "
+"LoftProof, it is created without an owner until its breeder claims it."
+
+msgid "¿Cómo reclamo una paloma que aparece sin dueño?"
+msgstr "How do I claim a pigeon listed without an owner?"
+
+msgid ""
+"Añádela a tu palomar o sube su pedigrí. Si el palomar que figura en los "
+"resultados coincide con el de tu cuenta, pasa a tu nombre al momento; si no,"
+" un administrador lo revisa."
+msgstr ""
+"Add it to your loft or upload its pedigree. If the loft shown in the results"
+" matches your account’s, it moves to your name at once; otherwise an "
+"administrator reviews it."
+
+msgid "¿Quién ve mi palomar y mis notas?"
+msgstr "Who can see my loft and my notes?"
+
+msgid ""
+"Solo tú. Tus años, parejas privadas, la situación de cada paloma y tus notas"
+" no son públicos. Son públicos la ficha de cada paloma, su árbol verificado,"
+" sus resultados y su puntuación."
+msgstr ""
+"Only you. Your years, private pairs, each pigeon’s status and your notes are"
+" not public. Each pigeon’s page, its verified tree, its results and its "
+"score are public."
+
+msgid "¿La puntuación garantiza algo?"
+msgstr "Does the score guarantee anything?"
+
+msgid ""
+"No. Es una estimación basada en los datos disponibles: no garantiza la "
+"ascendencia, la salud ni el rendimiento futuro de ninguna paloma."
+msgstr ""
+"No. It is an estimate based on the available data: it does not guarantee the"
+" ancestry, health or future performance of any pigeon."
 
 msgid "Estados Unidos"
 msgstr "United States"
@@ -412,7 +877,6 @@ msgstr ""
 "\n"
 "If it was not you, ignore this email: your password stays the same."
 
-#| msgid "Repite la contraseña"
 msgid "Elegir una contraseña nueva"
 msgstr "Choose a new password"
 
@@ -440,6 +904,67 @@ msgstr "I do not recognise this ring format (country-year-number)."
 msgid "Indica al menos el padre o la madre."
 msgstr "Enter at least the sire or the dam."
 
+msgid "Marca la casilla para confirmar."
+msgstr "Tick the box to confirm."
+
+msgid "Escribe la anilla."
+msgstr "Enter the ring."
+
+msgid "Apartado"
+msgstr "Section"
+
+msgid "Número"
+msgstr "Number"
+
+msgid "Macho (padre)"
+msgstr "Cock (sire)"
+
+msgid "Hembra (madre)"
+msgstr "Hen (dam)"
+
+msgid "Anillas de los pichones"
+msgstr "Youngsters’ rings"
+
+msgid "Una o varias, separadas por comas o en líneas distintas."
+msgstr "One or more, separated by commas or on separate lines."
+
+#, python-format
+msgid "No reconozco estas anillas: %(r)s"
+msgstr "I do not recognise these rings: %(r)s"
+
+msgid "Escribe al menos una anilla."
+msgstr "Enter at least one ring."
+
+msgid "Como máximo 40 pichones a la vez."
+msgstr "At most 40 youngsters at a time."
+
+msgid "Categoría"
+msgstr "Category"
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "Nota"
+msgstr "Note"
+
+msgid "A quién, por cuánto, dónde… (solo la ves tú)"
+msgstr "To whom, for how much, where… (only you can see it)"
+
+msgid "Foto de tus registros"
+msgstr "Photo of your records"
+
+msgid "Nº"
+msgstr "No."
+
+msgid "Pichones"
+msgstr "Youngsters"
+
+msgid "No guardar esta fila"
+msgstr "Do not save this row"
+
+msgid "Marca la casilla: comprueba cada dato con la foto antes de guardar."
+msgstr "Tick the box: check every entry against the photo before saving."
+
 msgid "Todo"
 msgstr "Everything"
 
@@ -451,6 +976,9 @@ msgstr "Score"
 
 msgid "Más recientes"
 msgstr "Most recent"
+
+msgid "Solo mis palomas"
+msgstr "Only my pigeons"
 
 #, python-format
 msgid "Palomar: %(v)s"
@@ -467,8 +995,135 @@ msgstr "With results"
 msgid "Buscar en: %(v)s"
 msgstr "Search in: %(v)s"
 
+msgid "Subió en el último cálculo"
+msgstr "Went up in the last calculation"
+
+msgid "Bajó en el último cálculo"
+msgstr "Went down in the last calculation"
+
+msgid "Corregir nombre o sexo"
+msgstr "Correct name or sex"
+
+msgid "Guardar"
+msgstr "Save"
+
+msgid "El sexo no se puede cambiar si la paloma ya figura como padre o madre."
+msgstr ""
+"The sex cannot be changed if the pigeon is already recorded as a sire or "
+"dam."
+
 msgid "Sin declarar"
 msgstr "Not declared"
+
+msgid "sin reclamar"
+msgstr "unclaimed"
+
+msgid "Sin dueño en LoftProof"
+msgstr "No owner on LoftProof"
+
+msgid "Abrir la ficha y el árbol"
+msgstr "Open the page and family tree"
+
+msgid "en el ranking"
+msgstr "in the ranking"
+
+#, python-format
+msgid "Ajuste manual: %(n)s"
+msgstr "Manual adjustment: %(n)s"
+
+msgid "Puntuación familiar"
+msgstr "Family score"
+
+#, python-format
+msgid "Resultados usados: %(r)s · parientes con resultados: %(k)s"
+msgstr "Results used: %(r)s · relatives with results: %(k)s"
+
+msgid "Resultados de esta paloma"
+msgstr "This pigeon’s results"
+
+msgid "Carrera"
+msgstr "Race"
+
+msgid "Puesto"
+msgstr "Place"
+
+msgid "Sin resultados en las fuentes que LoftProof importa."
+msgstr "No results in the sources LoftProof imports."
+
+#, python-format
+msgid "Pariente con vínculo verificado (%(n)s)"
+msgid_plural "Parientes con vínculo verificado (%(n)s)"
+msgstr[0] "Relative with a verified link (%(n)s)"
+msgstr[1] "Relatives with a verified link (%(n)s)"
+
+msgid "Todavía no hay parientes con el vínculo verificado."
+msgstr "No relatives with a verified link yet."
+
+#, python-format
+msgid "%(n)s pariente sin verificar"
+msgid_plural "%(n)s parientes sin verificar"
+msgstr[0] "%(n)s unverified relative"
+msgstr[1] "%(n)s unverified relatives"
+
+msgid ""
+"Vínculos declarados sin prueba todavía o en disputa: cuentan a la mitad o "
+"nada en la puntuación."
+msgstr ""
+"Links declared without evidence yet, or in dispute: they count half or "
+"nothing in the score."
+
+msgid "Mis notas"
+msgstr "My notes"
+
+msgid "solo las ves tú"
+msgstr "only you can see them"
+
+msgid "En tu palomar:"
+msgstr "In your loft:"
+
+#, python-format
+msgid "pareja %(n)s"
+msgstr "pair %(n)s"
+
+msgid "Guardar nota"
+msgstr "Save note"
+
+msgid ""
+"«La vendí», «La regalé», «Se perdió» y «Se murió» cambian su situación en tu"
+" palomar."
+msgstr ""
+"“I sold it”, “I gave it away”, “It was lost” and “It died” change its status"
+" in your loft."
+
+msgid "Volvió a mi palomar"
+msgstr "It is back in my loft"
+
+msgid "Sin dueño"
+msgstr "No owner"
+
+#, python-format
+msgid "%(n)s resultado"
+msgid_plural "%(n)s resultados"
+msgstr[0] "%(n)s result"
+msgstr[1] "%(n)s results"
+
+msgid "Sin prueba"
+msgstr "No evidence"
+
+#, python-format
+msgid "y %(n)s más"
+msgid_plural "y %(n)s más"
+msgstr[0] "and %(n)s more"
+msgstr[1] "and %(n)s more"
+
+msgid "Dónde buscar"
+msgstr "Where to search"
+
+msgid "Mis palomas"
+msgstr "My pigeons"
+
+msgid "Todo LoftProof"
+msgstr "All of LoftProof"
 
 msgid "Buscar palomas"
 msgstr "Search pigeons"
@@ -481,19 +1136,24 @@ msgstr "Search"
 
 msgid ""
 "Acepta anillas con o sin guiones (BE256100101, BE 2025 6100101), nombres de "
-"paloma o de palomar."
+"paloma o de palomar. Con «Mis palomas» y sin texto, ves todas las que han "
+"sido tuyas."
 msgstr ""
 "Rings with or without dashes (BE256100101, BE 2025 6100101), pigeon names or"
-" loft names."
+" loft names. With “My pigeons” and no text, you see every pigeon that has "
+"been yours."
 
 msgid "Filtros"
 msgstr "Filters"
 
-msgid "Buscar en"
-msgstr "Search in"
+msgid "Situación (mis palomas)"
+msgstr "Status (my pigeons)"
 
 msgid "Cualquiera"
 msgstr "Any"
+
+msgid "Buscar en"
+msgstr "Search in"
 
 msgid "Estado del vínculo"
 msgstr "Link status"
@@ -550,7 +1210,6 @@ msgstr "Main"
 msgid "Subir pedigrí"
 msgstr "Upload pedigree"
 
-#| msgid "Avisos para ti"
 msgid "Avisos"
 msgstr "Notices"
 
@@ -559,6 +1218,9 @@ msgstr "My account"
 
 msgid "Salir"
 msgstr "Log out"
+
+msgid "Ranking"
+msgstr "Ranking"
 
 msgid "Entrar"
 msgstr "Log in"
@@ -575,7 +1237,6 @@ msgstr "Accept them to keep uploading pedigrees."
 msgid "Revisar y aceptar"
 msgstr "Review and accept"
 
-#| msgid "Mi cuenta"
 msgid "Activa tu cuenta"
 msgstr "Activate your account"
 
@@ -593,6 +1254,9 @@ msgstr "Send again"
 msgid "Legal"
 msgstr "Legal"
 
+msgid "Preguntas frecuentes"
+msgstr "FAQ"
+
 msgid "Términos de uso"
 msgstr "Terms of Use"
 
@@ -605,7 +1269,6 @@ msgstr "Data Sources and Verification"
 msgid "Caso"
 msgstr "Case"
 
-#| msgid "Guardar en LoftProof"
 msgid "Sin acuerdo: decide LoftProof"
 msgstr "No agreement: LoftProof decides"
 
@@ -719,6 +1382,57 @@ msgstr[1] ""
 "You have %(n)s pedigrees with conflicts. At %(limit)s the account goes to "
 "review."
 
+msgid "Mi palomar por años"
+msgstr "My loft by year"
+
+msgid "Todos los años"
+msgstr "All years"
+
+msgid ""
+"Cada año guarda tus parejas numeradas con sus pichones, todas tus palomas y "
+"las demás. Lo puedes subir por foto."
+msgstr ""
+"Each year keeps your numbered pairs with their youngsters, all your pigeons "
+"and the others. You can upload it from a photo."
+
+#, python-format
+msgid "%(n)s pareja"
+msgid_plural "%(n)s parejas"
+msgstr[0] "%(n)s pair"
+msgstr[1] "%(n)s pairs"
+
+#, python-format
+msgid "%(n)s pichón"
+msgid_plural "%(n)s pichones"
+msgstr[0] "%(n)s youngster"
+msgstr[1] "%(n)s youngsters"
+
+#, python-format
+msgid "%(n)s paloma"
+msgid_plural "%(n)s palomas"
+msgstr[0] "%(n)s pigeon"
+msgstr[1] "%(n)s pigeons"
+
+msgid "Empezar este año"
+msgstr "Start this year"
+
+#, python-format
+msgid ""
+"%(n)s paloma ha sido tuya. Búscala para ver todo sobre ella y añadirle "
+"notas."
+msgid_plural ""
+"%(n)s palomas han sido tuyas. Búscalas para ver todo sobre ellas y añadirles"
+" notas."
+msgstr[0] ""
+"%(n)s pigeon has been yours. Search for it to see everything about it and "
+"add notes."
+msgstr[1] ""
+"%(n)s pigeons have been yours. Search for them to see everything about them "
+"and add notes."
+
+msgid "Añadidas hace poco"
+msgstr "Recently added"
+
 msgid "Avisos para ti"
 msgstr "Notices for you"
 
@@ -744,22 +1458,61 @@ msgstr "Continue"
 msgid "Descartar"
 msgstr "Discard"
 
-msgid "Mis palomas"
-msgstr "My pigeons"
+msgid "Página no encontrada"
+msgstr "Page not found"
 
-msgid "Anterior"
-msgstr "Previous"
+msgid "Demasiadas consultas"
+msgstr "Too many requests"
 
-#, python-format
-msgid "Página %(n)s de %(total)s"
-msgstr "Page %(n)s of %(total)s"
+msgid "No se pudo abrir la página"
+msgstr "The page could not be opened"
 
-msgid "Siguiente"
-msgstr "Next"
+msgid "Esta página no existe"
+msgstr "This page does not exist"
 
 msgid ""
-"Todavía no tienes palomas registradas. Empieza subiendo el pedigrí de una."
-msgstr "You have no pigeons yet. Start by uploading a pedigree."
+"Puede que el enlace esté mal escrito o que la página ya no exista. Si "
+"buscabas una paloma, búscala por su anilla."
+msgstr ""
+"The link may be mistyped or the page may no longer exist. If you were "
+"looking for a pigeon, search for it by ring."
+
+msgid "No tienes acceso a esta página"
+msgstr "You do not have access to this page"
+
+msgid "Si crees que es un error, entra con la cuenta correcta o escríbenos."
+msgstr ""
+"If you think this is a mistake, sign in with the right account or write to "
+"us."
+
+msgid "El formulario caducó"
+msgstr "The form expired"
+
+msgid ""
+"Por seguridad, los formularios caducan. Vuelve atrás, recarga la página y "
+"envíalo otra vez. Si sigue pasando, comprueba que tu navegador acepta "
+"cookies de este sitio."
+msgstr ""
+"For security, forms expire. Go back, reload the page and send it again. If "
+"it keeps happening, check that your browser accepts cookies from this site."
+
+msgid "Demasiadas consultas seguidas"
+msgstr "Too many requests in a row"
+
+msgid "Espera un rato y vuelve a probar. Con una cuenta puedes consultar más."
+msgstr "Wait a while and try again. With an account you can look up more."
+
+msgid "No pudimos procesar la petición"
+msgstr "We could not process the request"
+
+msgid "Vuelve atrás y prueba otra vez."
+msgstr "Go back and try again."
+
+msgid "¿Necesitas ayuda?"
+msgstr "Need help?"
+
+msgid "¿Otra pregunta?"
+msgstr "Another question?"
 
 msgid "Inicio"
 msgstr "Home"
@@ -832,14 +1585,294 @@ msgstr ""
 "Verification and scores are estimates based on the data available: they do "
 "not guarantee the ancestry, health or performance of any pigeon."
 
-#| msgid "Repite la contraseña"
+msgid "Ranking de palomas"
+msgstr "Pigeon ranking"
+
+msgid "¿Cómo se calcula?"
+msgstr "How is it calculated?"
+
+msgid ""
+"Las mejores por puntuación familiar. Cambia sola con cada resultado o "
+"vínculo nuevo."
+msgstr ""
+"The best by family score. It updates by itself with each new result or link."
+
+msgid "Ver el ranking completo"
+msgstr "See the full ranking"
+
+msgid ""
+"El ranking aparecerá cuando lleguen los primeros resultados de carreras."
+msgstr "The ranking will appear when the first race results arrive."
+
+msgid "Revisar registros"
+msgstr "Review records"
+
+msgid "Revisa lo que se leyó"
+msgstr "Check what was read"
+
+msgid ""
+"La IA copió solo lo que se ve claro. Los campos en ámbar quedaron en blanco "
+"porque no se leían bien: complétalos mirando la foto. Corrige lo que haga "
+"falta y marca «No guardar» en las filas que sobren."
+msgstr ""
+"The AI copied only what is clearly visible. Amber fields were left blank "
+"because they could not be read: fill them in from the photo. Fix anything "
+"needed and tick “Do not save” on rows you do not want."
+
+msgid ""
+"Tu cuenta está en revisión: no puedes guardar datos hasta que un "
+"administrador la revise."
+msgstr ""
+"Your account is under review: you cannot save data until an administrator "
+"reviews it."
+
+msgid "No se guardó nada. Corrige esto y vuelve a confirmar:"
+msgstr "Nothing was saved. Fix this and confirm again:"
+
+msgid "Foto de los registros subidos"
+msgstr "Photo of the uploaded records"
+
+msgid "Toca la foto para verla en grande."
+msgstr "Tap the photo to see it full size."
+
+msgid "Parejas"
+msgstr "Pairs"
+
+#, python-format
+msgid "Pareja %(n)s"
+msgstr "Pair %(n)s"
+
+msgid "Pareja nueva"
+msgstr "New pair"
+
+msgid "(separadas por comas)"
+msgstr "(separated by commas)"
+
+msgid "Otras palomas de la foto"
+msgstr "Other pigeons in the photo"
+
+msgid ""
+"Comprobé cada dato con la foto, completé lo que estaba en blanco y todo está"
+" bien. Declaro, bajo mi responsabilidad, que la información es verdadera."
+msgstr ""
+"I checked every entry against the photo, filled in the blanks and everything"
+" is correct. I declare, under my own responsibility, that the information is"
+" true."
+
+msgid ""
+"Se guarda todo o nada: si una fila tiene un problema, te lo mostramos y no "
+"se guarda ninguna."
+msgstr ""
+"Everything is saved or nothing is: if a row has a problem, we show it to you"
+" and no row is saved."
+
+msgid "Confirmar y guardar"
+msgstr "Confirm and save"
+
+msgid "Descartar esta foto"
+msgstr "Discard this photo"
+
+#, python-format
+msgid "Palomar %(y)s"
+msgstr "Loft %(y)s"
+
+msgid "Año anterior"
+msgstr "Previous year"
+
+msgid "Año siguiente"
+msgstr "Next year"
+
+msgid "Descargar CSV"
+msgstr "Download CSV"
+
+msgid "Subir por foto"
+msgstr "Upload from a photo"
+
+msgid "Fotos leídas sin confirmar"
+msgstr "Photos read but not confirmed"
+
+msgid "Revisar y confirmar"
+msgstr "Review and confirm"
+
+msgid "Apartados del año"
+msgstr "Sections of the year"
+
+msgid "Todas"
+msgstr "All"
+
+msgid "Otras"
+msgstr "Others"
+
+msgid "Cuenta como prueba para verificar a sus pichones"
+msgstr "Counts as evidence to verify its youngsters"
+
+msgid "Declarada"
+msgstr "Declared"
+
+msgid "Una de las dos palomas no figura a tu nombre"
+msgstr "One of the two pigeons is not in your name"
+
+msgid "Solo en tu palomar"
+msgstr "Only in your loft"
+
+msgid "Añadir pichones"
+msgstr "Add youngsters"
+
+msgid "Declaro que estos pichones son hijos de esta pareja."
+msgstr "I declare these youngsters are bred from this pair."
+
+msgid "Guardar pichones"
+msgstr "Save youngsters"
+
+msgid "Borrar la pareja"
+msgstr "Delete the pair"
+
+msgid ""
+"Sus pichones siguen en el año y sus padres no cambian. Si la pareja estaba "
+"declarada, se retira la declaración."
+msgstr ""
+"Its youngsters stay in the year and their parents do not change. If the pair"
+" was declared, the declaration is withdrawn."
+
+msgid "Sí, borrar"
+msgstr "Yes, delete"
+
+#, python-format
+msgid "No hay parejas en %(y)s. Añade la primera o súbelas por foto."
+msgstr "No pairs in %(y)s. Add the first one or upload them from a photo."
+
+msgid "Nueva pareja"
+msgstr "New pair"
+
+msgid ""
+"Declaro que la información es verdadera. Si las dos palomas figuran a mi "
+"nombre, la pareja cuenta como declaración de pichones."
+msgstr ""
+"I declare the information is true. If both pigeons are in my name, the pair "
+"counts as a breeding declaration."
+
+msgid "Guardar pareja"
+msgstr "Save pair"
+
+msgid "Quitar de este año"
+msgstr "Remove from this year"
+
+msgid "Sin pichones este año. Añádelos desde cada pareja."
+msgstr "No youngsters this year. Add them from each pair."
+
+msgid "Sin otras palomas este año (compradas, prestadas, de paso…)."
+msgstr "No other pigeons this year (bought, on loan, strays…)."
+
+msgid "Este año todavía no tiene palomas."
+msgstr "This year has no pigeons yet."
+
+msgid "Añadir una paloma"
+msgstr "Add a pigeon"
+
+msgid "Declaro que la información es verdadera y que la paloma es o fue mía."
+msgstr "I declare the information is true and that the pigeon is or was mine."
+
+msgid "Añadir"
+msgstr "Add"
+
+msgid "Anterior"
+msgstr "Previous"
+
+#, python-format
+msgid "Página %(n)s de %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
+msgid "Siguiente"
+msgstr "Next"
+
+msgid ""
+"Tu cuenta está en revisión: puedes ver tu palomar, pero no añadir datos "
+"hasta que un administrador la revise."
+msgstr ""
+"Your account is under review: you can see your loft, but you cannot add data"
+" until an administrator reviews it."
+
+msgid ""
+"En cada año guardas tus parejas por número, los pichones de cada pareja, "
+"todas tus palomas y las demás (compradas, prestadas, de paso…)."
+msgstr ""
+"Each year you keep your pairs by number, each pair’s youngsters, all your "
+"pigeons and the others (bought, on loan, strays…)."
+
+#, python-format
+msgid "%(n)s otra"
+msgid_plural "%(n)s otras"
+msgstr[0] "%(n)s other"
+msgstr[1] "%(n)s others"
+
+msgid "Todavía no tienes años. Crea el primero."
+msgstr "You have no years yet. Create the first one."
+
+msgid "Abrir o crear el año"
+msgstr "Open or create the year"
+
+msgid "Todas las palomas que han sido tuyas"
+msgstr "Every pigeon that has been yours"
+
+msgid "Subir registros por foto"
+msgstr "Upload records from a photo"
+
+#, python-format
+msgid "Subir registros de %(y)s por foto"
+msgstr "Upload %(y)s records from a photo"
+
+msgid ""
+"Sirve una foto de tu libreta, de las tarjetas de nido o de una lista de "
+"anillas: parejas con su número, sus pichones u otras palomas."
+msgstr ""
+"A photo of your notebook, nest cards or a ring list works: numbered pairs, "
+"their youngsters or other pigeons."
+
+msgid "Hoja entera, recta y de cerca, con buena luz y sin flash."
+msgstr ""
+"The whole page, straight and close up, in good light and without flash."
+
+msgid "Si la foto no se ve bien, te pediremos otra antes de leerla."
+msgstr ""
+"If the photo is not clear, we will ask for another one before reading it."
+
+msgid ""
+"La IA solo copia lo que está escrito. Lo que no se lea claro queda en blanco"
+" para que lo completes tú."
+msgstr ""
+"The AI only copies what is written. Anything unclear is left blank for you "
+"to fill in."
+
+msgid "Sube otra foto"
+msgstr "Upload another photo"
+
+#, python-format
+msgid "Te queda %(n)s lectura con IA hoy."
+msgid_plural "Te quedan %(n)s lecturas con IA hoy."
+msgstr[0] "You have %(n)s AI reading left today."
+msgstr[1] "You have %(n)s AI readings left today."
+
+msgid "Las fotos borrosas u oscuras se rechazan sin gastar lecturas."
+msgstr "Blurry or dark photos are rejected without using up readings."
+
+msgid "La foto se guarda reducida y sin datos de ubicación."
+msgstr "The photo is stored resized and without location data."
+
+msgid "Leer la foto"
+msgstr "Read the photo"
+
+msgid "Puede tardar unos segundos."
+msgstr "It may take a few seconds."
+
+msgid "Añadir a mano, sin foto"
+msgstr "Add by hand, without a photo"
+
 msgid "¿Olvidaste la contraseña?"
 msgstr "Forgot your password?"
 
 msgid "¿No tienes cuenta?"
 msgstr "No account yet?"
 
-#| msgid "Sin anilla todavía"
 msgid "No tienes avisos todavía."
 msgstr "You have no notices yet."
 
@@ -850,10 +1883,6 @@ msgid "Los avisos sobre tus palomas, tus casos y tu cuenta se envían siempre."
 msgstr ""
 "Notices about your pigeons, your cases and your account are always sent."
 
-msgid "Guardar"
-msgstr "Save"
-
-#| msgid "Repite la contraseña"
 msgid "Recuperar contraseña"
 msgstr "Recover password"
 
@@ -864,23 +1893,18 @@ msgstr ""
 "Enter your account email and we will send you a link to choose a new "
 "password."
 
-#| msgid "Enviar"
 msgid "Enviar enlace"
 msgstr "Send link"
 
-#| msgid "Contraseña"
 msgid "Contraseña cambiada"
 msgstr "Password changed"
 
-#| msgid "Contraseña"
 msgid "Contraseña nueva"
 msgstr "New password"
 
-#| msgid "Repite la contraseña"
 msgid "Elige una contraseña nueva"
 msgstr "Choose a new password"
 
-#| msgid "Contraseña"
 msgid "Guardar contraseña"
 msgstr "Save password"
 
@@ -893,7 +1917,6 @@ msgstr "It expired or was already used."
 msgid "Pide uno nuevo"
 msgstr "Request a new one"
 
-#| msgid "Revisar y aceptar"
 msgid "Revisa tu email"
 msgstr "Check your email"
 
@@ -904,7 +1927,6 @@ msgstr ""
 "If an account exists with that email, we just sent you a link. It expires in"
 " 2 hours. Check your spam folder too."
 
-#| msgid "Volver a revisar"
 msgid "Volver a entrar"
 msgstr "Back to log in"
 
@@ -914,29 +1936,14 @@ msgid_plural "%(n)s disputas abiertas"
 msgstr[0] "%(n)s open dispute"
 msgstr[1] "%(n)s open disputes"
 
-msgid "Puntuación familiar"
-msgstr "Family score"
-
 msgid "Árbol"
 msgstr "Tree"
 
-msgid "Hijos"
-msgstr "Offspring"
+msgid "Mis notas sobre esta paloma"
+msgstr "My notes on this pigeon"
 
 msgid "Resultados"
 msgstr "Results"
-
-msgid "Carrera"
-msgstr "Race"
-
-msgid "Fecha"
-msgstr "Date"
-
-msgid "Puesto"
-msgstr "Place"
-
-msgid "Perdida"
-msgstr "Lost"
 
 msgid "Sin resultados registrados todavía."
 msgstr "No results recorded yet."
@@ -962,19 +1969,69 @@ msgstr "All versions"
 msgid "Versión %(n)s · %(d)s"
 msgstr "Version %(n)s · %(d)s"
 
+msgid ""
+"Ordenado por la puntuación familiar. Se actualiza solo cuando hay resultados"
+" o vínculos nuevos."
+msgstr ""
+"Ordered by family score. It updates by itself when there are new results or "
+"links."
+
+msgid "Cómo se calcula"
+msgstr "How it is calculated"
+
+msgid "Filtrar el ranking"
+msgstr "Filter the ranking"
+
+msgid "Todos"
+msgstr "All"
+
+msgid "Machos"
+msgstr "Cocks"
+
+msgid "Hembras"
+msgstr "Hens"
+
+msgid "Ver"
+msgstr "Show"
+
+msgid "Todavía no hay palomas con datos suficientes para este ranking."
+msgstr "No pigeons have enough data for this ranking yet."
+
 #, python-format
-msgid "%(n)s paloma"
-msgid_plural "%(n)s palomas"
-msgstr[0] "%(n)s pigeon"
-msgstr[1] "%(n)s pigeons"
+msgid "Página %(n)s"
+msgstr "Page %(n)s"
+
+msgid ""
+"Solo entran las palomas con datos suficientes. La puntuación es una "
+"estimación basada en los datos disponibles y no garantiza el rendimiento de "
+"ninguna paloma."
+msgstr ""
+"Only pigeons with enough data are included. The score is an estimate based "
+"on the available data and does not guarantee any pigeon’s performance."
+
+msgid "Hiciste muchas búsquedas seguidas. Espera un rato y vuelve a probar."
+msgstr "You made many searches in a row. Wait a while and try again."
+
+msgid "toca una para ver todo debajo"
+msgstr "tap one to see everything below"
 
 msgid "Sin resultados"
 msgstr "No results"
 
 msgid ""
+"Ninguna de tus palomas coincide. Prueba en «Todo LoftProof» o con otra parte"
+" de la anilla."
+msgstr ""
+"None of your pigeons match. Try “All of LoftProof” or another part of the "
+"ring."
+
+msgid ""
 "No hay palomas que coincidan. Prueba con menos filtros o con otra parte de "
 "la anilla."
 msgstr "No pigeons match. Try fewer filters or another part of the ring."
+
+msgid "Esa anilla no está en LoftProof."
+msgstr "That ring is not on LoftProof."
 
 msgid ""
 "Para subir pedigríes y recibir avisos cuando alguien declare tus palomas."
@@ -1085,9 +2142,6 @@ msgstr "Review again"
 msgid "Revisar pedigrí"
 msgstr "Review pedigree"
 
-msgid "Revisa lo que se leyó"
-msgstr "Check what was read"
-
 msgid ""
 "La IA pasó las anillas al formato de LoftProof (país-año-número). Compáralas"
 " con la foto y corrige lo que haga falta. Las marcadas en ámbar tienen poca "
@@ -1109,12 +2163,6 @@ msgstr "Uploaded pedigree photo"
 
 msgid "Paloma principal"
 msgstr "Main pigeon"
-
-msgid "Padres"
-msgstr "Parents"
-
-msgid "Abuelos"
-msgstr "Grandparents"
 
 msgid "Bisabuelos"
 msgstr "Great-grandparents"
@@ -1149,21 +2197,6 @@ msgstr ""
 "Take a straight, well-lit photo of the whole pedigree. AI will read the "
 "rings and then you check them."
 
-#, python-format
-msgid "Te queda %(n)s lectura con IA hoy."
-msgid_plural "Te quedan %(n)s lecturas con IA hoy."
-msgstr[0] "You have %(n)s AI reading left today."
-msgstr[1] "You have %(n)s AI readings left today."
-
-msgid "La foto se guarda reducida y sin datos de ubicación."
-msgstr "The photo is stored resized and without location data."
-
-msgid "Leer la foto"
-msgstr "Read the photo"
-
-msgid "Puede tardar unos segundos."
-msgstr "It may take a few seconds."
-
 msgid "Rellenar a mano, sin foto"
 msgstr "Fill in by hand, no photo"
 
@@ -1197,7 +2230,6 @@ msgstr ""
 "Confirm this email is yours so you can upload pedigrees. The link expires in"
 " %(days)s days."
 
-#| msgid "Crear cuenta"
 msgid "Activar mi cuenta"
 msgstr "Activate my account"
 
@@ -1207,7 +2239,6 @@ msgid ""
 msgstr ""
 "The activation link is invalid or expired. Log in and request a new one."
 
-#| msgid "Cuenta creada. Ya puedes subir el pedigrí de tus palomas."
 msgid "Cuenta activada. Ya puedes subir el pedigrí de tus palomas."
 msgstr "Account activated. You can now upload your pigeons’ pedigrees."
 
@@ -1221,11 +2252,9 @@ msgstr ""
 msgid "Te enviamos otro email de activación."
 msgstr "We sent you another activation email."
 
-#| msgid "Demasiados registros desde esta conexión. Prueba más tarde."
 msgid "No pudimos enviar el email ahora. Prueba más tarde."
 msgstr "We could not send the email right now. Try again later."
 
-#| msgid "Demasiados registros desde esta conexión. Prueba más tarde."
 msgid "Demasiadas solicitudes. Prueba más tarde."
 msgstr "Too many requests. Try again later."
 
@@ -1246,11 +2275,6 @@ msgstr ""
 "Uploads are paused because several photos in a row were not pigeon "
 "pedigrees. You can upload again in %(n)s minutes."
 
-#| msgid ""
-#| "Tu cuenta está en revisión porque 3 pedigríes entraron en conflicto con "
-#| "registros verificados. No puedes subir más hasta que un administrador revise"
-#| " el caso. Te contactaremos y podrás dar tu versión y aportar pruebas; la "
-#| "revisión no tiene coste."
 msgid ""
 "Tu cuenta está en revisión. No puedes subir pedigríes hasta que un "
 "administrador la revise. Te contactaremos y podrás dar tu versión y aportar "
@@ -1304,6 +2328,127 @@ msgstr "System"
 msgid "Resumen con IA (solo equipo)"
 msgstr "AI summary (team only)"
 
+msgid ""
+"La foto es muy pequeña. Hazla con la cámara del teléfono, no una captura "
+"reducida."
+msgstr ""
+"The photo is too small. Take it with your phone camera, not a reduced "
+"screenshot."
+
+msgid "La foto está oscura. Busca buena luz, sin sombras sobre la hoja."
+msgstr "The photo is dark. Find good light, with no shadows over the page."
+
+msgid ""
+"La foto está borrosa o movida. Apoya los codos, enfoca tocando la pantalla y"
+" repite."
+msgstr ""
+"The photo is blurry or shaken. Rest your elbows, tap the screen to focus and"
+" try again."
+
+msgid ""
+"Hay reflejos que tapan las anillas. Inclina un poco el teléfono o apaga el "
+"flash."
+msgstr ""
+"Glare is hiding the rings. Tilt the phone a little or turn off the flash."
+
+msgid "Falta parte de la hoja. Encuadra la hoja entera, recta y de cerca."
+msgstr ""
+"Part of the page is missing. Frame the whole page, straight and close up."
+
+msgid ""
+"Esa foto no parece un registro de palomas. Sube una foto de tus parejas, "
+"pichones o lista de anillas."
+msgstr ""
+"That photo does not look like pigeon records. Upload a photo of your pairs, "
+"youngsters or ring list."
+
+#, python-format
+msgid "%(r)s añadida a %(y)s."
+msgstr "%(r)s added to %(y)s."
+
+#, python-format
+msgid "Pareja %(n)s guardada."
+msgstr "Pair %(n)s saved."
+
+msgid ""
+"Esta pareja queda en tu palomar privado. Cuenta como declaración de pichones"
+" cuando las dos palomas figuran a tu nombre."
+msgstr ""
+"This pair stays in your private loft. It counts as a breeding declaration "
+"when both pigeons are in your name."
+
+#, python-format
+msgid "Pichones añadidos a la pareja %(n)s: %(r)s"
+msgstr "Youngsters added to pair %(n)s: %(r)s"
+
+#, python-format
+msgid "Pareja %(n)s borrada. Sus pichones siguen en %(y)s."
+msgstr "Pair %(n)s deleted. Its youngsters stay in %(y)s."
+
+#, python-format
+msgid "%(r)s quitada de %(y)s. Sigue en tu lista de palomas."
+msgstr "%(r)s removed from %(y)s. It stays in your list of pigeons."
+
+msgid ""
+"Llegaste al límite de lecturas con IA de hoy. Puedes añadir las palomas a "
+"mano."
+msgstr ""
+"You reached today’s AI reading limit. You can add the pigeons by hand."
+
+msgid ""
+"No se pudo leer la foto ahora. Añade las palomas a mano o prueba más tarde."
+msgstr ""
+"The photo could not be read right now. Add the pigeons by hand or try later."
+
+msgid ""
+"Foto leída. Compara cada dato con la foto, rellena lo que quedó en blanco y "
+"confirma."
+msgstr ""
+"Photo read. Compare every entry with the photo, fill in the blanks and "
+"confirm."
+
+msgid "No hay nada que guardar: rellena al menos una fila o descarta la foto."
+msgstr ""
+"There is nothing to save: fill in at least one row or discard the photo."
+
+#, python-format
+msgid "Guardado en %(y)s: %(p)s parejas, %(j)s pichones y %(b)s palomas."
+msgstr "Saved in %(y)s: %(p)s pairs, %(j)s youngsters and %(b)s pigeons."
+
+msgid "Nota guardada. Solo la ves tú."
+msgstr "Note saved. Only you can see it."
+
+msgid "Revisa la nota: falta la categoría o la fecha no es válida."
+msgstr "Check the note: the category is missing or the date is not valid."
+
+msgid "Datos corregidos."
+msgstr "Details corrected."
+
+msgid "No había nada que cambiar."
+msgstr "There was nothing to change."
+
+msgid "Año del palomar"
+msgstr "Loft year"
+
+msgid "Pareja"
+msgstr "Pair"
+
+msgid "Papel en la pareja"
+msgstr "Role in the pair"
+
+msgid "Situación"
+msgstr "Status"
+
+msgid "Desde"
+msgstr "Since"
+
+msgid "Años en mi palomar"
+msgstr "Years in my loft"
+
+#~ msgid ""
+#~ "Todavía no tienes palomas registradas. Empieza subiendo el pedigrí de una."
+#~ msgstr "You have no pigeons yet. Start by uploading a pedigree."
+
 #~ msgid "En revisión por LoftProof"
 #~ msgstr "Under review by LoftProof"
 
@@ -1329,9 +2474,6 @@ msgstr "AI summary (team only)"
 #~ msgstr ""
 #~ "This does not look like a pigeon pedigree. Check the photo or fill it in by "
 #~ "hand."
-
-#~ msgid "declarado"
-#~ msgstr "declared"
 
 #~ msgid "Puntos"
 #~ msgstr "Points"

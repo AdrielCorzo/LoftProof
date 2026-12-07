@@ -222,9 +222,93 @@ AccuracySec=10s
 [Install]
 WantedBy=timers.target
 EOF
+# Importación de resultados: un temporizador procesa la cola cada 5 minutos.
+cat > /etc/systemd/system/loftproof-import.service <<EOF
+[Unit]
+Description=LoftProof: importar resultados en cola
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py procesar_importaciones
+TimeoutStartSec=30min
+EOF
+cat > /etc/systemd/system/loftproof-import.timer <<EOF
+[Unit]
+Description=LoftProof: importar resultados cada 5 minutos
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
+EOF
+# Puntuaciones: cada hora se recalculan por lotes las que tocan (parámetros nuevos, paso del tiempo).
+cat > /etc/systemd/system/loftproof-scores.service <<EOF
+[Unit]
+Description=LoftProof: recalcular puntuaciones pendientes
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py recalcular_puntuaciones --pendientes --max 20000
+TimeoutStartSec=55min
+Nice=10
+EOF
+cat > /etc/systemd/system/loftproof-scores.timer <<EOF
+[Unit]
+Description=LoftProof: recalcular puntuaciones cada hora
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
+# Copia de seguridad: cada noche, base de datos + fotos (deploy/backup.sh).
+cat > /etc/systemd/system/loftproof-backup.service <<EOF
+[Unit]
+Description=LoftProof: copia de seguridad de la base de datos y las fotos
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash $APP_DIR/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle
+EOF
+cat > /etc/systemd/system/loftproof-backup.timer <<EOF
+[Unit]
+Description=LoftProof: copia de seguridad cada noche
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
 systemctl enable loftproof >/dev/null
 systemctl enable --now loftproof-mail.timer >/dev/null
+systemctl enable --now loftproof-import.timer >/dev/null
+systemctl enable --now loftproof-backup.timer >/dev/null
+systemctl enable --now loftproof-scores.timer >/dev/null
+# La primera copia se hace ahora mismo si todavía no hay ninguna.
+if [ ! -f /var/lib/loftproof/backup-status.json ]; then
+  bash "$APP_DIR/deploy/backup.sh" || echo "Aviso: la primera copia de seguridad falló; revisa journalctl -u loftproof-backup."
+fi
 systemctl restart loftproof
 
 # ---------------------------------------------------------------------------
@@ -370,6 +454,11 @@ echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"
 echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
 echo "Registro:            $SIGNUP_STATE"
+echo "Copias de seguridad: cada noche en /var/backups/loftproof (restaurar: bash $APP_DIR/deploy/restore.sh)"
+if ! grep -q '^BACKUP_REMOTE=.\+' /etc/loftproof/backup.conf 2>/dev/null; then
+  echo "                     Solo están en este servidor: activa las copias automáticas del VPS en Hostinger"
+  echo "                     o configura BACKUP_REMOTE en /etc/loftproof/backup.conf (ver deploy/backup.sh)."
+fi
 if grep -q '^EMAIL_HOST=.\+' "$ENV_FILE"; then echo "Correo saliente:     configurado"; else
   echo "Correo saliente:     SIN CONFIGURAR (no salen emails; ver docs/SEGURIDAD.md, apartado Correo)"; fi
 if [ -z "$DOMAIN" ]; then

@@ -37,3 +37,20 @@ class RememberLanguageMiddleware:
             get_user_model().objects.filter(pk=user.pk).update(language=lang)
             user.language = lang
         return self.get_response(request)
+
+
+class SecurityHeadersMiddleware:
+    """Cabeceras que le dicen al navegador qué puede cargar la página (config/security.py → CONTENT_SECURITY_POLICY).
+
+    Solo se aceptan scripts, estilos e imágenes del propio sitio: si alguien consiguiera colar código en
+    una página (por ejemplo en un nombre de paloma), el navegador no lo ejecutaría ni lo enviaría fuera."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if settings.CONTENT_SECURITY_POLICY:
+            response.headers.setdefault("Content-Security-Policy", settings.CONTENT_SECURITY_POLICY)
+        response.headers.setdefault("Permissions-Policy", settings.PERMISSIONS_POLICY)
+        return response

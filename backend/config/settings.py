@@ -43,12 +43,14 @@ INSTALLED_APPS = [
     "races",
     "legal",
     "pedigrees",
+    "loft",
     "notify",
     "web",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "web.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "web.middleware.BrowserLanguageMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -150,3 +152,13 @@ AI_MODEL_STRONG = env("AI_MODEL_STRONG", "claude-sonnet-5-5")
 
 # Textos legales versionados en el repositorio (docs/legal).
 LEGAL_DOCS_DIR = Path(env("LEGAL_DOCS_DIR", str(REPO_DIR / "docs" / "legal")))
+
+# Avisos de errores por email: ERROR_ALERT_EMAILS=tu@ejemplo.com (separados por comas) en el .env.
+# El aviso nunca incluye lo que la persona escribió en formularios (contraseñas, notas…).
+ADMINS = [("LoftProof", email) for email in env_list("ERROR_ALERT_EMAILS", "")]
+DEFAULT_EXCEPTION_REPORTER_FILTER = "core.errors.PrivateExceptionReporterFilter"
+if ADMINS and EMAIL_CONFIGURED:  # noqa: F405 — viene de config/email.py
+    LOGGING["handlers"]["mail_admins"] = {"class": "django.utils.log.AdminEmailHandler", "level": "ERROR",
+                                          "include_html": False}
+    LOGGING["loggers"] = {"django.request": {"handlers": ["console", "mail_admins"], "level": "ERROR",
+                                             "propagate": False}}

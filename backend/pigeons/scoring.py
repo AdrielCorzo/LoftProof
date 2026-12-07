@@ -20,6 +20,8 @@ from django.utils import timezone
 
 from .models import Pigeon
 
+# Valores por defecto (iguales al prototipo). Los que se usan de verdad están en el panel:
+# Palomas y pedigríes → Parámetros de la puntuación (modelo ScoringConfig).
 WEIGHTS = {
     "self": 1.0,
     "parent": 0.5,
@@ -41,6 +43,54 @@ TIER_WEIGHT = {"final": 1.5, "national": 1.3, "hotspot": 1.0, "club": 0.7}
 K = 3.0
 YEARLY_DECAY = 0.85
 FIELD_SIZE_ADJUST = True
+STORE_DECIMALS = 4  # 97,5021: con millones de palomas, 2 decimales en pantalla y 4 para desempatar
+
+
+@dataclass(frozen=True)
+class Params:
+    weights: dict
+    verify: dict
+    tiers: dict
+    k: float = K
+    decay: float = YEARLY_DECAY
+    field_adjust: bool = FIELD_SIZE_ADJUST
+    field_full: int = 1000
+    lost: float = 15.0
+    manual_limit: float = 10.0
+    ranking_min_confidence: float = 0.1
+    ranking_home_size: int = 10
+
+    @classmethod
+    def defaults(cls):
+        return cls(weights=dict(WEIGHTS), verify=dict(VERIFY_FACTOR), tiers=dict(TIER_WEIGHT))
+
+    @classmethod
+    def from_config(cls, c):
+        return cls(
+            weights={"self": c.w_self, "parent": c.w_parent, "child": c.w_child, "sibling": c.w_sibling,
+                     "half_sibling": c.w_half_sibling, "grandparent": c.w_grandparent,
+                     "grandchild": c.w_grandchild, "uncle": c.w_uncle, "cousin": c.w_cousin},
+            verify={Pigeon.LinkStatus.VERIFIED: 1.0, Pigeon.LinkStatus.PENDING: c.verify_pending,
+                    Pigeon.LinkStatus.DISPUTED: 0.0, Pigeon.LinkStatus.REJECTED: 0.0},
+            tiers={"final": c.tier_final, "national": c.tier_national, "hotspot": c.tier_hotspot, "club": c.tier_club},
+            k=c.smoothing_k, decay=c.yearly_decay, field_adjust=c.field_size_adjust, field_full=c.field_size_full,
+            lost=c.lost_performance, manual_limit=c.manual_adjust_limit,
+            ranking_min_confidence=c.ranking_min_confidence, ranking_home_size=c.ranking_home_size,
+        )
+
+
+def get_params() -> Params:
+    """Parámetros vigentes (del panel si existen; si no, los de por defecto). Con caché de 5 minutos."""
+    from django.core.cache import cache
+
+    from .models import SCORING_CACHE_KEY, ScoringConfig
+
+    params = cache.get(SCORING_CACHE_KEY)
+    if params is None:
+        config = ScoringConfig.objects.filter(pk=1).first()
+        params = Params.from_config(config) if config else Params.defaults()
+        cache.set(SCORING_CACHE_KEY, params, 300)
+    return params
 
 
 @dataclass
@@ -96,27 +146,30 @@ def family(pigeon: Pigeon) -> dict[int, str]:
     return rel
 
 
-def performance(rank: int | None, field_size: int) -> float:
+def performance(rank: int | None, field_size: int, lost: float = 15.0) -> float:
     if not rank:
-        return 15.0
+        return lost
     p = 1 - (rank - 1) / (field_size - 1) if field_size > 1 else 1.0
     return 35 + 65 * p * p
 
 
-def result_weight(tier: str, field_size: int, race_date: date, today: date) -> float:
+def result_weight(tier: str, field_size: int, race_date: date, today: date, params: Params | None = None) -> float:
+    params = params or Params.defaults()
     years = max(0.0, (today - race_date).days / 365.25)
-    lot = min(1.0, math.log10(max(field_size, 10)) / 3) if FIELD_SIZE_ADJUST else 1.0
-    return TIER_WEIGHT.get(tier, 1.0) * lot * (YEARLY_DECAY ** years)
+    full = math.log10(max(params.field_full, 10))
+    lot = min(1.0, math.log10(max(field_size, 10)) / full) if params.field_adjust else 1.0
+    return params.tiers.get(tier, 1.0) * lot * (params.decay ** years)
 
 
-def compute_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
+def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | None = None) -> ScoreResult:
     from races.models import Race, Result
 
+    params = params or get_params()
     today = today or timezone.localdate()
     members = family(pigeon)
     members[pigeon.pk] = "self"
     statuses = dict(Pigeon.objects.filter(pk__in=list(members)).values_list("id", "link_status"))
-    own_factor = VERIFY_FACTOR.get(pigeon.link_status, 0.0)
+    own_factor = params.verify.get(pigeon.link_status, 0.0)
 
     results = (
         Result.objects.filter(pigeon_id__in=list(members))
@@ -131,7 +184,7 @@ def compute_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
     groups: dict[str, float] = {}
     for res in results:
         relation = members[res.pigeon_id]
-        other_factor = VERIFY_FACTOR.get(statuses.get(res.pigeon_id), 0.0)
+        other_factor = params.verify.get(statuses.get(res.pigeon_id), 0.0)
         if relation == "self":
             factor = 1.0
         elif relation in ("child", "grandchild"):
@@ -141,17 +194,18 @@ def compute_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
         else:
             factor = min(own_factor, other_factor)
         race = res.race
-        weight = WEIGHTS.get(relation, 0.0) * result_weight(race.tier, race.field_size, race.date, today) * factor
+        weight = (params.weights.get(relation, 0.0)
+                  * result_weight(race.tier, race.field_size, race.date, today, params) * factor)
         if weight <= 0:
             continue
-        delta = (performance(res.rank, race.field_size) - 50) * weight
+        delta = (performance(res.rank, race.field_size, params.lost) - 50) * weight
         total_weight += weight
         total_delta += delta
         groups[relation] = groups.get(relation, 0.0) + delta
         used += 1
         if relation != "self":
             with_results.add(res.pigeon_id)
-    denominator = total_weight + K or 1.0
+    denominator = total_weight + params.k or 1.0
     score = max(0.0, min(100.0, 50 + total_delta / denominator))
     return ScoreResult(
         score=score,
@@ -162,9 +216,30 @@ def compute_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
     )
 
 
+def final_score(computed: float, manual_adjust: float, params: Params) -> float:
+    adjust = max(-params.manual_limit, min(params.manual_limit, manual_adjust or 0.0))
+    return max(0.0, min(100.0, computed + adjust))
+
+
 def update_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
-    result = compute_score(pigeon, today)
-    Pigeon.objects.filter(pk=pigeon.pk).update(
-        score=round(result.score, 3), score_confidence=round(result.confidence, 4), score_updated_at=timezone.now()
-    )
+    """Recalcula y guarda la puntuación (con 4 decimales), su confianza y cuánto cambió."""
+    params = get_params()
+    result = compute_score(pigeon, today, params)
+    row = Pigeon.objects.filter(pk=pigeon.pk).values("score", "manual_adjust", "score_updated_at").first()
+    if row is None:
+        return result
+    new = round(final_score(result.score, row["manual_adjust"], params), STORE_DECIMALS)
+    fields = {"score": new, "score_confidence": round(result.confidence, 4), "score_updated_at": timezone.now()}
+    delta = round(new - row["score"], STORE_DECIMALS)
+    if row["score_updated_at"] is not None and abs(delta) >= 0.0001:
+        fields["score_delta"] = delta  # la flecha ▲/▼ muestra el último cambio real
+    Pigeon.objects.filter(pk=pigeon.pk).update(**fields)
     return result
+
+
+def refresh_family(pigeon: Pigeon, today: date | None = None) -> int:
+    """Recalcula la paloma y a todos sus parientes (sus puntuaciones dependen de ella)."""
+    ids = [pigeon.pk, *family(pigeon)]
+    for member in Pigeon.objects.filter(pk__in=ids).only("id", "link_status", "sire_id", "dam_id"):
+        update_score(member, today)
+    return len(ids)

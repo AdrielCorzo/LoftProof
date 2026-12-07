@@ -16,10 +16,26 @@
 | Las disputas y su chat | `backend/pedigrees/cases.py` |
 | Bloqueos automáticos de cuentas | `backend/core/security.py` |
 | El formato de las anillas | `backend/pigeons/rings.py` |
-| La puntuación familiar | `backend/pigeons/scoring.py` |
+| La puntuación familiar | `backend/pigeons/scoring.py`; sus **parámetros se cambian en el panel** (Palomas y pedigríes → Parámetros de la puntuación) |
+| El ranking (portada y /ranking/) | `backend/web/ranking.py` y `backend/web/templates/web/_ranking_rows.html` |
+| Las preguntas frecuentes (/preguntas/) | `backend/web/faq.py`: las cifras salen de los parámetros del panel |
+| Ajuste manual de una paloma o sacarla del ranking | Panel → Palomas → la paloma → «Ajuste manual y ranking» |
+| Las pruebas automáticas en GitHub | `.github/workflows/pruebas.yml` |
 | Avisos, correos y campañas | `backend/notify/services.py`; plantilla del email en `backend/notify/templates/notify/email.html` |
 | Las políticas | `docs/legal/*.md` (al desplegar se publican como versión nueva si cambiaron) |
 | El registro encadenado | `backend/ledger/services.py` |
+| El palomar por años (reglas de parejas, pichones, reclamar palomas, notas) | `backend/loft/services.py` |
+| Sus páginas | `backend/web/views_loft.py` y `backend/web/templates/web/loft_*.html` |
+| Cómo se revisa la nitidez de una foto antes de la IA | `backend/loft/quality.py` |
+| Cómo se leen con IA las fotos de registros | `backend/loft/reader.py` |
+| Lo que se ve debajo del buscador (puntuación, parientes, resultados, notas) | `backend/loft/profile.py` y `backend/web/templates/web/_pigeon_panel.html` |
+| Descargar páginas de resultados (robots.txt, dominios) | `backend/races/fetch.py` |
+| Leer tablas o CSV de resultados | `backend/races/parse.py` |
+| Guardar resultados y crear palomas sin reclamar | `backend/races/ingest.py` |
+| Las copias de seguridad y cómo restaurarlas | `deploy/backup.sh` y `deploy/restore.sh` |
+| Las páginas de error | `backend/web/templates/web/error.html` y `backend/templates/500.html` |
+| Las cabeceras de seguridad del navegador | `backend/web/middleware.py` (valores en `backend/config/security.py`) |
+| Exportar el palomar a CSV | `backend/web/views_loft.py` (season_export, loft_export) |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
 | Colores del panel | `backend/static/admin_loftproof/admin.css` |

@@ -1,0 +1,395 @@
+"""Reglas del palomar por años. Todo lo que cambia datos públicos queda sellado en el registro.
+
+Qué es público y qué es privado:
+- Privado (solo lo ve el criador): sus años, en qué apartado está cada paloma, sus notas y la
+  situación (vendida, perdida…).
+- Público: que una paloma nueva existe y quién es su dueño, los padres de un pichón y la
+  declaración de pichones de una pareja. Por eso esas operaciones piden la casilla de
+  declaración y se registran en el registro encadenado.
+
+Protecciones:
+- Una pareja solo cuenta como prueba (declaración de pichones) si la cuenta es dueña de los dos.
+- Nadie cambia los padres de una paloma que ya los tiene ni de una paloma de otra cuenta.
+- Una paloma importada de resultados (sin dueño) se reclama sola si el palomar coincide con el
+  de la cuenta; si no coincide, queda un pedido para que lo decida un administrador.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, models, transaction
+from django.db.models import Max
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
+from ledger.services import append
+from legal.models import PolicyVersion
+from pigeons.models import BreedingDeclaration, DeclaredYoungster, Pigeon
+from pigeons.rings import normalize_ring
+from pigeons.scoring import refresh_family
+
+from .models import LoftBird, OwnershipClaim, Pair, PigeonNote, Season, SeasonBird
+
+MIN_YEAR = 1950
+
+
+class LoftError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- utilidades
+def max_year():
+    return timezone.localdate().year + 1
+
+
+def clean_ring(raw: str) -> str:
+    """Anilla en formato LoftProof o LoftError si no se reconoce."""
+    result = normalize_ring(raw)
+    if not result.ok:
+        raise LoftError(_("No reconozco el formato de la anilla «%(r)s» (país-año-número).") % {"r": str(raw or "")[:40]})
+    return result.ring
+
+
+def _fold(text: str) -> str:
+    text = "".join(c for c in unicodedata.normalize("NFD", str(text or "")) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]", "", text.casefold())
+
+
+GENERIC_LOFT_WORDS = ("loft", "lofts", "palomar", "duiven", "hok", "team", "racing", "pigeons")
+
+
+def same_loft(label: str, user) -> bool:
+    """¿El palomar que figura en los resultados es el de esta cuenta?"""
+    target = _fold(label)
+    for word in GENERIC_LOFT_WORDS:
+        target = target.replace(word, "")
+    if len(target) < 3:
+        return False
+    for mine in (user.loft_name, user.name):
+        candidate = _fold(mine)
+        for word in GENERIC_LOFT_WORDS:
+            candidate = candidate.replace(word, "")
+        if len(candidate) >= 3 and (candidate == target or candidate in target or target in candidate):
+            return True
+    return False
+
+
+def ai_reads_left(user) -> int:
+    """Lecturas con IA que le quedan hoy a la cuenta (pedigríes y registros comparten el límite)."""
+    from pedigrees.models import PedigreeUpload
+
+    from .models import RecordUpload
+
+    since = timezone.now() - timedelta(days=1)
+    used = (PedigreeUpload.objects.filter(user=user, ai_used=True, created_at__gte=since).count()
+            + RecordUpload.objects.filter(user=user, ai_used=True, created_at__gte=since).count())
+    return max(0, settings.AI_READS_PER_USER_PER_DAY - used)
+
+
+def _terms_version():
+    terms = PolicyVersion.current(PolicyVersion.Kind.TERMS)
+    return terms.version if terms else None
+
+
+def season_for(user, year: int, create=True) -> Season:
+    if not (MIN_YEAR <= int(year) <= max_year()):
+        raise LoftError(_("El año tiene que estar entre %(a)s y %(b)s.") % {"a": MIN_YEAR, "b": max_year()})
+    if create:
+        return Season.objects.get_or_create(user=user, year=int(year))[0]
+    return Season.objects.get(user=user, year=int(year))
+
+
+def track(user, pigeon) -> LoftBird:
+    """Apunta la paloma en «todas las que han sido mías»."""
+    return LoftBird.objects.get_or_create(user=user, pigeon=pigeon)[0]
+
+
+def _check_parents(child: Pigeon):
+    try:
+        child.clean()
+    except ValidationError as exc:
+        messages = [m for msgs in exc.message_dict.values() for m in msgs]
+        raise LoftError(" ".join(messages))
+
+
+def _link_status_for(user, sire, dam):
+    """El vínculo se verifica solo si la cuenta es dueña del padre y de la madre (como en verify_tree)."""
+    if sire and dam and sire.owner_id == user.pk and dam.owner_id == user.pk:
+        return Pigeon.LinkStatus.VERIFIED
+    return Pigeon.LinkStatus.PENDING
+
+
+# ---------------------------------------------------------------- palomas
+@transaction.atomic
+def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[Pigeon, str]:
+    """Busca o crea la paloma y decide quién figura como dueño.
+
+    Devuelve (paloma, resultado): «new» (creada), «mine», «claimed» (era de resultados y ahora es
+    de la cuenta), «request» (pedido de dueño para el administrador) u «other» (de otra cuenta:
+    solo queda en el palomar privado)."""
+    ring = clean_ring(ring)
+    sex = sex if sex in ("M", "H") else ""
+    name = (name or "").strip()[:120]
+    pigeon = Pigeon.objects.select_for_update().filter(ring=ring).first()
+    now = timezone.now()
+    if pigeon is None:
+        pigeon = Pigeon.objects.create(
+            ring=ring, name=name, sex=sex, owner=user, owner_label=user.display_name,
+            link_status=Pigeon.LinkStatus.PENDING, attested_by=user, attested_at=now,
+            attested_terms_version=_terms_version(),
+        )
+        append(action="loft.register", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
+               summary=f"{user.display_name} registró la paloma {pigeon.ring} en su palomar y declaró que es suya")
+        return pigeon, "new"
+
+    if sex and pigeon.sex and pigeon.sex != sex:
+        raise LoftError(_("La paloma %(r)s está registrada como %(s)s.") % {
+            "r": pigeon.ring, "s": pigeon.get_sex_display().lower()})
+
+    if pigeon.owner_id == user.pk:
+        outcome = "mine"
+    elif pigeon.owner_id:
+        return pigeon, "other"
+    elif not pigeon.owner_label or same_loft(pigeon.owner_label, user):
+        previous = pigeon.owner_label
+        pigeon.owner = user
+        pigeon.owner_label = user.display_name
+        pigeon.attested_by, pigeon.attested_at = user, now
+        pigeon.attested_terms_version = _terms_version()
+        pigeon.save(update_fields=["owner", "owner_label", "attested_by", "attested_at", "attested_terms_version"])
+        append(action="loft.claim", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
+               summary=f"{user.display_name} reclamó la paloma {pigeon.ring}"
+               + (f" (en los resultados figuraba «{previous}»)" if previous else ""))
+        outcome = "claimed"
+    else:
+        request_claim(user, pigeon)
+        return pigeon, "request"
+
+    fields = []
+    if sex and not pigeon.sex:
+        pigeon.sex = sex
+        fields.append("sex")
+    if name and not pigeon.name:
+        pigeon.name = name
+        fields.append("name")
+    if fields:
+        pigeon.save(update_fields=fields)
+    return pigeon, outcome
+
+
+def request_claim(user, pigeon) -> OwnershipClaim | None:
+    """Pedido de dueño para una paloma importada cuyo palomar no coincide con el de la cuenta."""
+    try:
+        with transaction.atomic():
+            return OwnershipClaim.objects.get_or_create(user=user, pigeon=pigeon, status=OwnershipClaim.Status.OPEN,
+                                                        defaults={"results_label": pigeon.owner_label[:120]})[0]
+    except IntegrityError:
+        return OwnershipClaim.objects.filter(user=user, pigeon=pigeon, status=OwnershipClaim.Status.OPEN).first()
+
+
+def _put_in_season(season, pigeon, category, pair=None) -> SeasonBird:
+    entry, created = SeasonBird.objects.get_or_create(season=season, pigeon=pigeon,
+                                                      defaults={"category": category, "pair": pair})
+    if not created:
+        changed = []
+        if category == SeasonBird.Category.YOUNG or entry.category != SeasonBird.Category.YOUNG:
+            if entry.category != category:
+                entry.category = category
+                changed.append("category")
+        if pair and entry.pair_id != pair.pk:
+            entry.pair = pair
+            changed.append("pair")
+        if changed:
+            entry.save(update_fields=changed)
+    return entry
+
+
+@transaction.atomic
+def add_bird(season: Season, ring: str, *, category=SeasonBird.Category.LOFT, name="", sex="") -> tuple[SeasonBird, str]:
+    if category not in SeasonBird.Category.values:
+        category = SeasonBird.Category.LOFT
+    pigeon, outcome = register_pigeon(season.user, ring, sex=sex, name=name)
+    track(season.user, pigeon)
+    return _put_in_season(season, pigeon, category), outcome
+
+
+# ---------------------------------------------------------------- parejas
+def next_pair_number(season: Season) -> int:
+    return (season.pairs.aggregate(m=Max("number"))["m"] or 0) + 1
+
+
+@transaction.atomic
+def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str) -> tuple[Pair, dict]:
+    """Crea la pareja (o devuelve la que ya existe con esos dos). Devuelve (pareja, resultados por paloma)."""
+    user = season.user
+    if clean_ring(sire_ring) == clean_ring(dam_ring):
+        raise LoftError(_("El macho y la hembra no pueden ser la misma paloma."))
+    sire, sire_outcome = register_pigeon(user, sire_ring, sex="M")
+    dam, dam_outcome = register_pigeon(user, dam_ring, sex="H")
+    existing = Pair.objects.filter(season=season, sire=sire, dam=dam).first()
+    if existing:
+        return existing, {"sire": sire_outcome, "dam": dam_outcome}
+    number = int(number or next_pair_number(season))
+    if number < 1:
+        raise LoftError(_("El número de pareja tiene que ser 1 o más."))
+    if Pair.objects.filter(season=season, number=number).exists():
+        raise LoftError(_("Ya tienes una pareja %(n)s en %(y)s.") % {"n": number, "y": season.year})
+    for bird in (sire, dam):
+        track(user, bird)
+        _put_in_season(season, bird, SeasonBird.Category.LOFT)
+    pair = Pair.objects.create(season=season, number=number, sire=sire, dam=dam)
+    if sire.owner_id == user.pk and dam.owner_id == user.pk:
+        declaration, _created = BreedingDeclaration.objects.get_or_create(
+            breeder=user, season=season.year, sire=sire, dam=dam)
+        if not Pair.objects.filter(declaration=declaration).exists():
+            pair.declaration = declaration
+            pair.save(update_fields=["declaration"])
+        append(action="loft.pair", actor=user, object_type=pair._meta.label, object_id=str(pair.pk),
+               summary=f"{user.display_name} declaró la pareja {number} de {season.year}: {sire.ring} × {dam.ring}")
+    return pair, {"sire": sire_outcome, "dam": dam_outcome}
+
+
+def split_rings(text: str) -> list[str]:
+    parts = re.split(r"[\n,;]+", str(text or ""))
+    return [p.strip() for p in parts if p.strip()]
+
+
+@transaction.atomic
+def add_youngster(pair: Pair, ring: str, *, name="", sex="") -> tuple[SeasonBird, str]:
+    """Registra un pichón de la pareja. Pone los padres solo si la paloma no los tiene y es de la cuenta."""
+    season, user = pair.season, pair.season.user
+    pigeon, outcome = register_pigeon(user, ring, sex=sex, name=name)
+    if pigeon.pk in (pair.sire_id, pair.dam_id):
+        raise LoftError(_("Un pichón no puede ser su propio padre o madre."))
+    has_other_parents = ((pigeon.sire_id and pigeon.sire_id != pair.sire_id)
+                         or (pigeon.dam_id and pigeon.dam_id != pair.dam_id))
+    if has_other_parents:
+        raise LoftError(_("La anilla %(r)s ya tiene otros padres registrados en LoftProof. "
+                          "Si están mal, ábrelo desde la ficha de la paloma.") % {"r": pigeon.ring})
+    if pigeon.owner_id == user.pk and not (pigeon.sire_id and pigeon.dam_id):
+        pigeon.sire, pigeon.dam = pair.sire, pair.dam
+        _check_parents(pigeon)
+        pigeon.link_status = _link_status_for(user, pair.sire, pair.dam)
+        pigeon.save(update_fields=["sire", "dam", "link_status"])
+        append(action="loft.youngster", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
+               summary=f"{user.display_name} declaró que {pigeon.ring} es hijo de {pair.sire.ring} × {pair.dam.ring} "
+               f"(pareja {pair.number} de {season.year})")
+    else:
+        probe = Pigeon(pk=pigeon.pk, ring=pigeon.ring, year=pigeon.year, sire=pair.sire, dam=pair.dam)
+        _check_parents(probe)
+    if pair.declaration_id:
+        DeclaredYoungster.objects.get_or_create(declaration=pair.declaration, ring=pigeon.ring)
+    track(user, pigeon)
+    entry = _put_in_season(season, pigeon, SeasonBird.Category.YOUNG, pair=pair)
+    transaction.on_commit(lambda: refresh_family(pigeon))
+    return entry, outcome
+
+
+@transaction.atomic
+def remove_pair(pair: Pair):
+    user = pair.season.user
+    declaration = pair.declaration
+    SeasonBird.objects.filter(pair=pair).update(pair=None)
+    summary = f"{user.display_name} borró la pareja {pair.number} de {pair.season.year}: {pair.sire.ring} × {pair.dam.ring}"
+    pair_id = pair.pk
+    pair.delete()
+    if declaration:
+        declaration.delete()
+        append(action="loft.pair_removed", actor=user, object_type=Pair._meta.label, object_id=str(pair_id),
+               summary=summary + " (y su declaración de pichones)")
+
+
+@transaction.atomic
+def remove_entry(entry: SeasonBird):
+    """Quita la paloma de ese año (privado). Si era pichón de una pareja declarada, se retira de la declaración."""
+    in_pair = Pair.objects.filter(season=entry.season).filter(
+        models.Q(sire=entry.pigeon) | models.Q(dam=entry.pigeon)).exists()
+    if in_pair:
+        raise LoftError(_("Esta paloma está en una pareja de este año. Borra antes la pareja."))
+    if entry.pair_id and entry.pair.declaration_id:
+        DeclaredYoungster.objects.filter(declaration=entry.pair.declaration, ring=entry.pigeon.ring).delete()
+    entry.delete()
+
+
+# ---------------------------------------------------------------- notas
+def add_note(user, pigeon, category: str, body: str = "", happened_on=None) -> PigeonNote:
+    record = LoftBird.objects.filter(user=user, pigeon=pigeon).first()
+    if record is None:
+        raise LoftError(_("Solo puedes anotar palomas que son o fueron tuyas."))
+    if category not in PigeonNote.Category.values:
+        raise LoftError(_("Elige una categoría."))
+    body = (body or "").strip()[:1000]
+    if category == PigeonNote.Category.OTHER and not body:
+        raise LoftError(_("Escribe la nota."))
+    note = PigeonNote.objects.create(user=user, pigeon=pigeon, category=category, body=body, happened_on=happened_on)
+    status = PigeonNote.STATUS_FOR.get(category)
+    if status:
+        record.status = status
+        record.status_at = happened_on or timezone.localdate()
+        record.save(update_fields=["status", "status_at"])
+    return note
+
+
+def set_active(user, pigeon):
+    LoftBird.objects.filter(user=user, pigeon=pigeon).update(status=LoftBird.Status.ACTIVE, status_at=timezone.localdate())
+
+
+# ---------------------------------------------------------------- resumen
+OUTCOME_MESSAGES = {
+    "request": gettext_lazy("%(r)s figura en resultados a nombre de otro palomar. La guardamos en tu palomar y un "
+                 "administrador revisará si puedes figurar como dueño."),
+    "other": gettext_lazy("%(r)s es de otra cuenta. Queda solo en tu palomar privado; no cambia su ficha pública."),
+}
+
+
+def outcome_message(ring, outcome):
+    template = OUTCOME_MESSAGES.get(outcome)
+    return str(template) % {"r": ring} if template else ""
+
+
+# ---------------------------------------------------------------- corregir datos de una paloma propia
+@transaction.atomic
+def edit_pigeon(user, pigeon, *, name: str, sex: str) -> list[str]:
+    """El dueño corrige nombre y sexo. El sexo no se cambia si ya actúa como padre o madre en algún sitio."""
+    pigeon = Pigeon.objects.select_for_update().get(pk=pigeon.pk)
+    if pigeon.owner_id != user.pk:
+        raise LoftError(_("Solo el dueño puede corregir los datos de esta paloma."))
+    name = (name or "").strip()[:120]
+    sex = sex if sex in ("M", "H") else ""
+    changed = []
+    if name != pigeon.name:
+        changed.append("name")
+    if sex != pigeon.sex:
+        acts_as_parent = (
+            Pigeon.objects.filter(models.Q(sire=pigeon) | models.Q(dam=pigeon)).exists()
+            or Pair.objects.filter(models.Q(sire=pigeon) | models.Q(dam=pigeon)).exists()
+            or BreedingDeclaration.objects.filter(models.Q(sire=pigeon) | models.Q(dam=pigeon)).exists()
+        )
+        if pigeon.sex and acts_as_parent:
+            raise LoftError(_("No se puede cambiar el sexo: la paloma ya figura como padre o madre. "
+                              "Si está mal, escríbenos."))
+        changed.append("sex")
+    if not changed:
+        return []
+    before = {"name": pigeon.name, "sex": pigeon.sex}
+    pigeon.name, pigeon.sex = name, sex
+    pigeon.save(update_fields=changed)
+    append(action="pigeon.edit", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
+           summary=f"{user.display_name} corrigió {', '.join(changed)} de {pigeon.ring}",
+           data={"before": before, "after": {"name": name, "sex": sex}})
+    return changed
+
+
+# ---------------------------------------------------------------- exportar a CSV
+_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_cell(value) -> str:
+    """Evita que una hoja de cálculo ejecute como fórmula un texto escrito por alguien."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(_FORMULA) else text

@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Preguntas frecuentes" %}{% endblock %}
+{% block main %}
+<div class="wrap mid faq">
+  <h1>{% translate "Preguntas frecuentes" %}</h1>
+  {% for q, a in items %}
+    <details id="q{{ forloop.counter }}"{% if forloop.counter == 2 %} open{% endif %}>
+      <summary><h2>{{ q }}</h2></summary>
+      <div class="ans">{{ a }}</div>
+    </details>
+  {% endfor %}
+  <p class="small mut" style="margin-top:22px">{% translate "¿Otra pregunta?" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
+</div>
+<script type="application/ld+json">{{ json_ld }}</script>
+{% endblock %}

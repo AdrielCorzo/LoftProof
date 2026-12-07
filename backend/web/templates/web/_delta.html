@@ -1,0 +1,1 @@
+{% load i18n %}{% if d >= 0.005 %}<span class="delta up" title="{% translate 'Subió en el último cálculo' %}">▲ {{ d|floatformat:2 }}</span>{% elif d <= -0.005 %}<span class="delta down" title="{% translate 'Bajó en el último cálculo' %}">▼ {{ d|floatformat:2|cut:"-" }}</span>{% endif %}

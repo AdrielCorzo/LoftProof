@@ -9,6 +9,7 @@ from django.db.models import Exists, OuterRef, Q
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from loft.models import LoftBird
 from pigeons.models import Pigeon
 from pigeons.rings import normalize_ring
 from races.models import Race, Result
@@ -16,7 +17,7 @@ from races.models import Race, Result
 from .forms import COUNTRIES
 
 COUNTRY_NAMES = dict(COUNTRIES)
-FIELDS = ("en", "palomar", "pais", "anio", "sexo", "estado", "min", "res", "orden")
+FIELDS = ("mias", "sit", "en", "palomar", "pais", "anio", "sexo", "estado", "min", "res", "orden")
 SEARCH_IN = [("all", gettext_lazy("Todo")), ("ring", gettext_lazy("Anilla")), ("name", gettext_lazy("Nombre")),
              ("loft", gettext_lazy("Palomar"))]
 MIN_SCORES = ["50", "60", "70", "80"]
@@ -33,11 +34,22 @@ def country_name(code):
     return str(COUNTRY_NAMES.get(code, code))
 
 
-def search(params):
-    """Devuelve (queryset, filtros activos). `params` es request.GET."""
+def search(params, user=None):
+    """Devuelve (queryset, filtros activos, orden). `params` es request.GET.
+
+    Con mias=1 busca solo entre las palomas que son o fueron de la cuenta (y sit= filtra su situación)."""
     q = (params.get("q") or "").strip()[:80]
     where = params.get("en") if params.get("en") in dict(SEARCH_IN) else "all"
     qs = Pigeon.objects.select_related("owner")
+    active = []
+    if params.get("mias") == "1" and user is not None and user.is_authenticated:
+        mine = LoftBird.objects.filter(user=user, pigeon=OuterRef("pk"))
+        situation = params.get("sit")
+        if situation in LoftBird.Status.values:
+            mine = mine.filter(status=situation)
+            active.append(("sit", str(LoftBird.Status(situation).label)))
+        qs = qs.filter(Exists(mine))
+        active.insert(0, ("mias", _("Solo mis palomas")))
     if q:
         ring_q = Q(ring__icontains=_ring_like(q))
         normalized = normalize_ring(q)
@@ -46,7 +58,6 @@ def search(params):
         name_q, loft_q = Q(name__icontains=q), Q(owner_label__icontains=q)
         qs = qs.filter({"ring": ring_q, "name": name_q, "loft": loft_q}.get(where, ring_q | name_q | loft_q))
 
-    active = []
     loft = (params.get("palomar") or "").strip()[:80]
     if loft:
         qs = qs.filter(owner_label__icontains=loft)
@@ -97,4 +108,5 @@ def filter_options():
         "statuses": Pigeon.LinkStatus.choices,
         "min_scores": MIN_SCORES,
         "sorts": SORTS,
+        "situations": LoftBird.Status.choices,
     }

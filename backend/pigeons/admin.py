@@ -3,9 +3,9 @@ from django.contrib import admin, messages
 from core.admin_mixins import LedgerAdminMixin
 from races.models import Result
 
-from .models import BreedingDeclaration, DeclaredYoungster, Pigeon
+from .models import BreedingDeclaration, DeclaredYoungster, Pigeon, ScoringConfig
 from .rings import normalize_ring
-from .scoring import update_score
+from .scoring import get_params, refresh_family, update_score
 
 
 class ResultInline(admin.TabularInline):
@@ -19,19 +19,24 @@ class ResultInline(admin.TabularInline):
 @admin.register(Pigeon)
 class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
     list_display = ("ring", "name", "owner_column", "year", "sex", "link_status", "score_column")
-    list_filter = ("link_status", "sex", "country")
+    list_filter = ("link_status", "sex", "ranking_hidden", "country")
     search_fields = ("ring", "name", "owner_label")
     search_help_text = "Anilla (con o sin guiones), nombre de la paloma o palomar."
     list_select_related = ("owner",)
     autocomplete_fields = ("owner", "sire", "dam", "attested_by")
-    readonly_fields = ("ring_raw", "score", "score_confidence", "score_updated_at", "created_at", "updated_at")
+    readonly_fields = ("ring_raw", "score", "score_confidence", "score_delta", "score_updated_at", "created_at",
+                       "updated_at")
     inlines = (ResultInline,)
     actions = ("recalculate_scores", "mark_verified", "mark_disputed")
     fieldsets = (
         (None, {"fields": ("ring", "ring_raw", "name", "sex", "year", "country")}),
         ("Dueño", {"fields": ("owner", "owner_label")}),
         ("Padres", {"fields": ("sire", "dam", "link_status")}),
-        ("Puntuación", {"fields": ("score", "score_confidence", "score_updated_at")}),
+        ("Puntuación", {"fields": ("score", "score_confidence", "score_delta", "score_updated_at"),
+                        "description": "Se calcula sola. Los parámetros están en «Parámetros de la puntuación»."}),
+        ("Ajuste manual y ranking", {"fields": ("manual_adjust", "manual_reason", "ranking_hidden"),
+                                     "description": "Solo para corregir errores de datos. El ajuste se suma a la "
+                                                    "puntuación calculada, se ve en la ficha pública y queda en el registro."}),
         ("Declaración de veracidad", {"classes": ("collapse",), "fields": ("attested_by", "attested_at", "attested_terms_version")}),
         ("Fechas", {"classes": ("collapse",), "fields": ("created_at", "updated_at")}),
     )
@@ -49,11 +54,31 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
     @admin.display(description="puntuación", ordering="score")
     def score_column(self, obj):
-        return f"{obj.score:.1f}"
+        mark = " ✎" if obj.manual_adjust else ""
+        return f"{obj.score:.2f}{mark}"
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        limit = get_params().manual_limit
+        base_clean = form.clean
+        if "manual_adjust" in form.base_fields:
+            form.base_fields["manual_adjust"].required = False  # vacío = sin ajuste
+
+        def clean(self_form):
+            data = base_clean(self_form)
+            if data.get("manual_adjust") is None:
+                data["manual_adjust"] = 0.0
+            adjust = data.get("manual_adjust") or 0
+            if abs(adjust) > limit:
+                self_form.add_error("manual_adjust", f"Como máximo ±{limit:g} puntos (Parámetros de la puntuación).")
+            return data
+
+        form.clean = clean
+        return form
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        update_score(obj)
+        refresh_family(obj)
 
     @admin.action(description="Recalcular la puntuación")
     def recalculate_scores(self, request, queryset):
@@ -68,7 +93,7 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
             old = pigeon.get_link_status_display()
             pigeon.link_status = status
             pigeon.save(update_fields=["link_status"])
-            update_score(pigeon)
+            refresh_family(pigeon)
             self._ledger(request, "admin.link_status", pigeon,
                          f"Admin cambió el vínculo de {pigeon.ring}: {old} → {pigeon.get_link_status_display()}")
 
@@ -94,3 +119,50 @@ class BreedingDeclarationAdmin(LedgerAdminMixin, admin.ModelAdmin):
     autocomplete_fields = ("breeder", "sire", "dam")
     list_select_related = ("sire", "dam", "breeder")
     inlines = (DeclaredYoungsterInline,)
+
+
+@admin.register(ScoringConfig)
+class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    """Una sola ficha con todos los parámetros. Al guardar, las puntuaciones se recalculan solas por lotes."""
+
+    readonly_fields = ("updated_at", "updated_by", "pending_now")
+    fieldsets = (
+        ("Parentesco: cuánto cuenta el resultado de cada pariente", {"fields": (
+            "w_self", ("w_parent", "w_child", "w_sibling"), ("w_half_sibling", "w_grandparent", "w_grandchild"),
+            ("w_uncle", "w_cousin"))}),
+        ("Tipo de carrera", {"fields": (("tier_final", "tier_national", "tier_hotspot", "tier_club"),)}),
+        ("Tiempo, lote y verificación", {"fields": (
+            "yearly_decay", ("field_size_adjust", "field_size_full"), "lost_performance", "verify_pending",
+            "smoothing_k")}),
+        ("Ranking y ajustes manuales", {"fields": ("ranking_min_confidence", "ranking_home_size",
+                                                   "manual_adjust_limit")}),
+        ("Cambio", {"fields": ("change_note", "updated_at", "updated_by", "pending_now"),
+                    "description": "Explica el motivo: queda en el registro encadenado. Las palomas se "
+                                   "recalculan solas en las horas siguientes (cada hora, por lotes)."}),
+    )
+
+    def has_add_permission(self, request):
+        return not ScoringConfig.objects.exists() and super().has_add_permission(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    list_display = ("__str__", "updated_at", "updated_by", "change_note")
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        ScoringConfig.objects.get_or_create(pk=1)
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    def changelist_view(self, request, extra_context=None):
+        ScoringConfig.objects.get_or_create(pk=1)  # siempre hay una ficha que editar
+        return super().changelist_view(request, extra_context)
+
+    @admin.display(description="palomas pendientes de recalcular")
+    def pending_now(self, obj):
+        from pigeons.management.commands.recalcular_puntuaciones import pending_queryset
+
+        return f"{pending_queryset()[:100001].count():,}".replace(",", ".")
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)

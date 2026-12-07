@@ -1,4 +1,3 @@
-from datetime import timedelta
 from functools import wraps
 
 from django.conf import settings
@@ -10,7 +9,7 @@ from django.core import signing
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseServerError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -24,6 +23,7 @@ from core.ai import AIError
 from ledger.services import append
 from legal.models import PolicyVersion
 from legal.services import accept, pending_for
+from loft.services import ai_reads_left
 from notify.models import Notification
 from notify.services import UNSUB_SALT, send_now
 from pedigrees import cases, images
@@ -38,6 +38,7 @@ from pigeons.rings import normalize_ring, ring_country_year
 from . import throttle
 from .search import filter_options, search, without
 from .forms import LoginForm, PhotoForm, ResetForm, ReviewForm, SignupForm
+from .forms_loft import NoteForm
 from .markdown import render_policy
 
 
@@ -69,12 +70,80 @@ def _client_meta(request):
     return throttle.client_ip(request) or None, request.META.get("HTTP_USER_AGENT", "")[:300]
 
 
+# ---------------------------------------------------------------- páginas de error
+def page_not_found(request, exception=None):
+    return render(request, "web/error.html", {"code": 404}, status=404)
+
+
+def permission_denied(request, exception=None):
+    return render(request, "web/error.html", {"code": 403}, status=403)
+
+
+def bad_request(request, exception=None):
+    return render(request, "web/error.html", {"code": 400}, status=400)
+
+
+def csrf_failure(request, reason=""):
+    return render(request, "web/error.html", {"code": "csrf"}, status=403)
+
+
+def server_error(request):
+    """Sin consultas ni contexto: tiene que funcionar aunque falle la base de datos."""
+    from django.template import loader
+
+    return HttpResponseServerError(loader.get_template("500.html").render())
+
+
+def _throttled(request, scope, limit, ident=None):
+    """Cuenta una consulta y dice si se pasó del límite por hora."""
+    ident = ident or (str(request.user.pk) if request.user.is_authenticated else throttle.client_ip(request))
+    if throttle.is_blocked(scope, ident, limit):
+        return True
+    throttle.hit(scope, ident, 3600)
+    return False
+
+
 # ---------------------------------------------------------------- páginas públicas
 def home(request):
+    from . import ranking
+
     stats = {
         "pigeons": Pigeon.objects.count() if request.user.is_authenticated else None,
     }
-    return render(request, "web/home.html", {"stats": stats})
+    return render(request, "web/home.html", {"stats": stats, "top": ranking.top()})
+
+
+def ranking_view(request):
+    from . import ranking
+    from .search import country_name
+
+    if not request.user.is_authenticated and _throttled(request, "ranking", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+        return render(request, "web/error.html", {"code": 429}, status=429)
+    qs, active = ranking.filtered(request.GET)
+    try:
+        number = int(request.GET.get("p") or 1)
+    except ValueError:
+        number = 1
+    result = ranking.page(qs, number)
+    params = request.GET.copy()
+    params.pop("p", None)
+    options = filter_options()
+    return render(request, "web/ranking.html", {
+        "result": result, "active": active, "qs_no_page": params.urlencode(), "options": options,
+        "country_label": country_name(active["pais"]) if "pais" in active else "",
+        "min_confidence": ranking.get_params().ranking_min_confidence,
+    })
+
+
+def faq(request):
+    from django.utils.safestring import mark_safe
+
+    from pigeons.scoring import get_params
+
+    from .faq import items, json_ld
+
+    faq_items = items(get_params())
+    return render(request, "web/faq.html", {"items": faq_items, "json_ld": mark_safe(json_ld(faq_items))})
 
 
 def policy_detail(request, kind, version=None):
@@ -101,6 +170,8 @@ def policy_detail(request, kind, version=None):
 
 
 def pigeon_detail(request, ring):
+    if not request.user.is_authenticated and _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+        return render(request, "web/error.html", {"code": 429}, status=429)
     pigeon = Pigeon.objects.filter(ring=ring.upper()).select_related("owner", "sire", "dam").first()
     if pigeon is None:
         normalized = normalize_ring(ring)
@@ -111,16 +182,22 @@ def pigeon_detail(request, ring):
     grand = []
     for parent in parents:
         grand += [parent.sire if parent else None, parent.dam if parent else None]
-    results = pigeon.results.select_related("race").order_by("-race__date")[:30]
-    children = Pigeon.objects.filter(sire=pigeon) | Pigeon.objects.filter(dam=pigeon)
+    from loft import profile
+
+    from . import ranking
+
+    panel = profile.build(pigeon, request.user)
     return render(request, "web/pigeon.html", {
         "pigeon": pigeon,
+        "p": pigeon,
         "parents": parents,
         "grand": grand,
-        "results": results,
-        "children": children.order_by("-year", "ring")[:24],
+        "panel": panel,
+        "results": panel["results"],
         "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
-        "is_owner": request.user.is_authenticated and pigeon.owner_id == request.user.pk,
+        "is_owner": panel["is_owner"],
+        "on_pigeon_page": True,
+        "rank_position": ranking.position(pigeon),
     })
 
 
@@ -187,25 +264,51 @@ class ThrottledLoginView(LoginView):
         return super().form_valid(form)
 
 
-def _search_context(request):
-    qs, active, sort = search(request.GET)
+def _search_context(request, default_mine=False):
+    qs, active, sort = search(request.GET, user=request.user)
     return {
         "q": (request.GET.get("q") or "").strip(),
         "params": request.GET,
-        "active": [{"label": label, "remove": without(request.GET, key)} for key, label in active],
+        "active": [{"key": key, "label": label, "remove": without(request.GET, key)} for key, label in active],
+        "n_filters": sum(1 for key, _label in active if key != "mias"),
+        "filters_open": any(key != "mias" for key, _label in active),
         "sort": sort,
         "options": filter_options(),
+        "scope_mine": request.GET.get("mias") == "1" or (default_mine and "mias" not in request.GET),
     }, qs
 
 
 @login_required
 def search_view(request):
+    """Lista de resultados y, debajo, todo lo que sabemos de la paloma elegida (la primera, o ?sel=ANILLA)."""
+    from loft import profile
+
+    from . import ranking
+
     context, qs = _search_context(request)
     searched = bool(context["q"] or context["active"] or request.GET.get("orden"))
+    if (searched or request.GET.get("sel")) and _throttled(request, "search", settings.SEARCHES_PER_USER_PER_HOUR):
+        context.update({"page": None, "searched": False, "panel": None, "limited": True})
+        return render(request, "web/search.html", context, status=429)
     page = Paginator(qs, 20).get_page(request.GET.get("p")) if searched else None
     params = request.GET.copy()
     params.pop("p", None)
-    context.update({"page": page, "searched": searched, "qs_no_page": params.urlencode()})
+    selected = None
+    sel = (request.GET.get("sel") or "").strip()[:40]
+    if sel:
+        selected = Pigeon.objects.filter(ring=canonical(sel)).select_related("owner").first()
+    elif page and page.object_list:
+        selected = page.object_list[0]
+    sel_params = request.GET.copy()
+    sel_params.pop("sel", None)
+    params.pop("sel", None)
+    context.update({
+        "page": page, "searched": searched, "qs_no_page": params.urlencode(),
+        "sel_base": sel_params.urlencode(), "sel_missing": bool(sel and not selected),
+        "panel": profile.build(selected, request.user) if selected else None,
+        "rank_position": ranking.position(selected) if selected else None,
+        "note_form": NoteForm(),
+    })
     return render(request, "web/search.html", context)
 
 
@@ -298,14 +401,24 @@ def unsubscribe(request, token):
 
 @login_required
 def dashboard(request):
-    pigeons = Paginator(Pigeon.objects.filter(owner=request.user).order_by("-created_at"), 20)
-    page = pigeons.get_page(request.GET.get("p"))
-    uploads = PedigreeUpload.objects.filter(user=request.user).exclude(status=PedigreeUpload.Status.SAVED)[:5]
+    """Panel del criador: su palomar organizado por años, el buscador (por defecto, sus palomas) y los avisos."""
+    from loft.models import LoftBird
+    from .views_loft import seasons_summary
+
+    uploads = (PedigreeUpload.objects.filter(user=request.user)
+               .exclude(status__in=[PedigreeUpload.Status.SAVED, PedigreeUpload.Status.DISCARDED])[:5])
     notices = Dispute.objects.filter(notify=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
     my_disputes = Dispute.objects.filter(upload__user=request.user, status=Dispute.Status.OPEN).select_related("pigeon")[:20]
-    context, _qs = _search_context(request)
+    context, _qs = _search_context(request, default_mine=True)
+    seasons = list(seasons_summary(request.user)[:12])
+    this_year = timezone.localdate().year
     context.update({
-        "page": page, "uploads": uploads, "notices": notices, "my_disputes": my_disputes,
+        "seasons": seasons, "this_year": this_year,
+        "has_this_year": any(s.year == this_year for s in seasons),
+        "n_mine": LoftBird.objects.filter(user=request.user).count(),
+        "recent": [r.pigeon for r in LoftBird.objects.filter(user=request.user)
+                   .select_related("pigeon").order_by("-created_at")[:6]],
+        "uploads": uploads, "notices": notices, "my_disputes": my_disputes,
         "strike_limit": User.STRIKE_LIMIT,
     })
     return render(request, "web/dashboard.html", context)
@@ -360,9 +473,7 @@ def _blocked_reason(user):
 @policies_accepted
 def upload_start(request):
     blocked = _blocked_reason(request.user)
-    since = timezone.now() - timedelta(days=1)
-    reads_today = PedigreeUpload.objects.filter(user=request.user, ai_used=True, created_at__gte=since).count()
-    reads_left = max(0, settings.AI_READS_PER_USER_PER_DAY - reads_today)
+    reads_left = ai_reads_left(request.user)  # pedigríes y fotos del palomar comparten el límite diario
     form = PhotoForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and not blocked:
         manual = "manual" in request.POST

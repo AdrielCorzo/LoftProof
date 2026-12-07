@@ -29,6 +29,71 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 
 Las cuentas en revisión se ven en el panel: **Pendiente → Cuentas en revisión**. Para reactivar: Cuentas → seleccionar → «Reactivar». Cada detección queda en **Registro y seguridad → Eventos de seguridad**.
 
+## 2 bis. Palomar por años, fotos de registros y notas
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Palomar privado | Los años, apartados, situación (vendida, perdida…) y notas solo los ve su dueño | — | `web/views_loft.py`, `loft/profile.py` |
+| Foto revisada antes de la IA | Fotos pequeñas, oscuras o borrosas se rechazan sin gastar IA y se pide otra | `LOFT_PHOTO_MIN_SIDE` = 700, `LOFT_PHOTO_MIN_BRIGHTNESS` = 40, `LOFT_PHOTO_MIN_SHARPNESS` = 120 | `loft/quality.py` |
+| La IA no inventa | Copia solo lo escrito; si duda, deja el campo en blanco. El servidor borra anillas con «?» o «_» | — | `loft/reader.py` |
+| Confirmación final | El criador rellena lo que quedó en blanco y marca la casilla; se guarda todo o nada | — | `web/views_loft.py` (record_review) |
+| Mismo límite de IA | Pedigríes y fotos de registros comparten las lecturas del día | `AI_READS_PER_USER_PER_DAY` | `loft/services.py` (ai_reads_left) |
+| Fotos que no son registros | Cuentan igual que las fotos que no son pedigríes (pausa de 1 hora, revisión) | `BAD_IMAGES_LIMIT` | `core/security.py` |
+| Parejas como prueba | Una pareja solo cuenta como declaración de pichones si la cuenta es dueña del macho y de la hembra | — | `loft/services.py` (add_pair) |
+| Padres ajenos | Nadie pone padres a una paloma de otra cuenta ni cambia padres ya registrados | — | `loft/services.py` (add_youngster) |
+| Reclamar palomas importadas | Se reclama sola solo si el palomar de los resultados coincide con el de la cuenta; si no, pedido al administrador. Vale también al subir el pedigrí | — | `loft/services.py` (register_pigeon), `pedigrees/services.py` |
+| Cuenta en revisión | Puede ver su palomar pero no añadir datos | — | `web/views_loft.py` |
+
+Los pedidos de dueño están en el panel: **Pendiente → Pedidos de dueño** (acciones «Aprobar» y «Rechazar»).
+
+## 2 ter. Importación de resultados (scraping)
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Solo LoftProof añade resultados | Ningún criador sube resultados; los importa el temporizador o el equipo | — | `races/ingest.py` |
+| Permiso de la fuente | Cada web empieza desactivada; con «No lo permite» no se importa nada | — | `races/models.py` (ResultSource) |
+| robots.txt | Se respeta con el nombre de nuestro robot; si lo prohíbe, la importación queda bloqueada | `SCRAPER_USER_AGENT` | `races/fetch.py` |
+| Sin acceso a la red interna | Solo http/https, solo el dominio de la fuente, nunca direcciones privadas ni redirecciones a otra web | — | `races/fetch.py` |
+| Límites de descarga | Tiempo y tamaño máximos por página; pocas páginas por ejecución | `SCRAPER_TIMEOUT_SECONDS` = 20, `SCRAPER_MAX_MB` = 5, `SCRAPER_JOBS_PER_RUN` = 5 | `races/fetch.py`, `races/ingest.py` |
+| Sellado | Cada importación queda en el registro encadenado | — | `races/ingest.py` |
+
+## 2 quater. Copias de seguridad
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Copia diaria | Cada noche (03:30) base de datos + fotos + credenciales, comprobada antes de darla por buena | `loftproof-backup.timer` | `deploy/backup.sh` |
+| Cuánto se guardan | 14 días de copias diarias y 8 semanas de copias de domingo, en `/var/backups/loftproof` (solo root) | `KEEP_DAILY`, `KEEP_WEEKLY` | `deploy/backup.sh` |
+| Espacio en disco | Si no hay espacio suficiente, no se hace la copia y salta el aviso | — | `deploy/backup.sh` |
+| Aviso en el panel | La portada del panel muestra la última copia; en rojo si falló o tiene más de 36 h | `BACKUP_MAX_AGE_HOURS` = 36 | `core/admin_dashboard.py` |
+| Copia fuera del servidor | Opcional y **muy recomendable**: `BACKUP_REMOTE` en `/etc/loftproof/backup.conf` (rsync por SSH), o las copias automáticas del VPS en Hostinger | — | `deploy/backup.sh` |
+| Restaurar | Pide escribir RESTAURAR, hace antes una copia de lo actual, para la web y la vuelve a arrancar | — | `deploy/restore.sh` |
+
+Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash … restore.sh 20261206-033012` restaura esa.
+
+## 2 quinquies. Navegador y consultas
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Política de contenido (CSP) | El navegador solo ejecuta scripts del propio sitio y no deja meter la web dentro de otra | `CONTENT_SECURITY_POLICY` | `web/middleware.py` |
+| Permisos del navegador | Cámara, micrófono, ubicación y pagos desactivados para la página | `PERMISSIONS_POLICY` | `web/middleware.py` |
+| Límite de búsquedas | Frena que una cuenta se lleve la base de datos a base de búsquedas | `SEARCHES_PER_USER_PER_HOUR` = 300 | `web/views.py` (search_view) |
+| Fichas públicas | Sin cuenta, máximo de fichas de paloma por conexión y hora | `PIGEON_PAGES_PER_IP_PER_HOUR` = 300 | `web/views.py` (pigeon_detail) |
+| Páginas de error propias | 404, 403, 400, 500 y formulario caducado, sin mostrar detalles técnicos | — | `web/views.py`, `templates/500.html` |
+| Exportar a CSV | Solo los datos propios; los textos que empiezan por «=», «+», «-» o «@» no se ejecutan como fórmulas | — | `web/views_loft.py`, `loft/services.py` (csv_cell) |
+| Corregir una paloma | Solo el dueño; el sexo no cambia si ya figura como padre o madre; queda en el registro | — | `loft/services.py` (edit_pigeon) |
+
+## 2 sexies. Puntuación y ranking
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Parámetros con límites | Cada parámetro tiene un rango permitido; cada cambio queda en el registro con su motivo | — | `pigeons/models.py` (ScoringConfig) |
+| Ajuste manual acotado | Máximo ±10 puntos (editable), motivo obligatorio, se muestra en la ficha pública | `manual_adjust_limit` | `pigeons/scoring.py`, `pigeons/admin.py` |
+| Fuera del ranking | El equipo puede sacar una paloma mientras investiga | `ranking_hidden` | `web/ranking.py` |
+| Datos mínimos | Solo entran palomas con confianza suficiente | `ranking_min_confidence` = 0,1 | `web/ranking.py` |
+| Ranking sin cuenta | Mismo límite por conexión que las fichas públicas | `PIGEON_PAGES_PER_IP_PER_HOUR` | `web/views.py` (ranking_view) |
+| Recálculo continuo | Cada hora, por lotes de 20.000, las palomas con datos que no se recalcularon desde el último cambio de parámetros o desde hace 7 días | `loftproof-scores.timer` | `pigeons/management/commands/recalcular_puntuaciones.py` |
+| Avisos de errores | Con `ERROR_ALERT_EMAILS` y el correo configurado, cada error 500 llega por email, sin los datos de formularios | `ERROR_ALERT_EMAILS` | `config/settings.py`, `core/errors.py` |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |

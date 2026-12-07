@@ -29,6 +29,7 @@ CATEGORIES = (
         models=(
             ("pedigrees.Dispute", "Las resuelven los palomeros; a ti te llegan tras 3 meses o si no hay acuerdo."),
             ("pedigrees.PedigreeUpload", "Cada pedigrí subido: foto, lectura de la IA y tokens gastados."),
+            ("loft.OwnershipClaim", "Criadores que piden figurar como dueños de palomas importadas de resultados."),
         ),
     ),
     Category(
@@ -37,6 +38,19 @@ CATEGORIES = (
         models=(
             ("pigeons.Pigeon", "Anilla, dueño, padres, estado del vínculo y puntuación."),
             ("pigeons.BreedingDeclaration", "«Esta temporada, esta pareja tuvo estos pichones.»"),
+            ("pigeons.ScoringConfig", "Cómo se calcula la puntuación y el ranking: pesos, carreras, tiempo, ajustes."),
+        ),
+    ),
+    Category(
+        key="palomar", title="Palomar por años", icon="📅",
+        description="Lo que cada criador organiza por años: parejas, pichones, palomas y notas privadas.",
+        models=(
+            ("loft.Season", "Años de cada palomar, con sus parejas."),
+            ("loft.Pair", "Parejas numeradas. Las de palomas propias cuentan como declaración de pichones."),
+            ("loft.SeasonBird", "Cada paloma en cada año: del palomar, pichón u otra."),
+            ("loft.LoftBird", "Todas las palomas que tuvo cada criador y su situación."),
+            ("loft.PigeonNote", "Notas privadas de los criadores (vendida, regalada, perdida…). Solo para soporte."),
+            ("loft.RecordUpload", "Fotos de registros: qué se leyó, fotos rechazadas y tokens gastados."),
         ),
     ),
     Category(
@@ -45,8 +59,10 @@ CATEGORIES = (
         models=(
             ("races.Race", "Fecha, tipo, tamaño del lote y permiso de la fuente."),
             ("races.Result", "Puesto de cada paloma en cada carrera."),
+            ("races.ImportJob", "Páginas de resultados para importar: se procesan solas cada 5 minutos."),
+            ("races.ResultSource", "Webs de resultados, su permiso y su robots.txt."),
         ),
-        soon=("Importador de resultados", "Fuentes y permisos de scraping"),
+        soon=("Descubrir solas las carreras nuevas de cada web",),
     ),
     Category(
         key="cuentas", title="Cuentas", icon="👤",

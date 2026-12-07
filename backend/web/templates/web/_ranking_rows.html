@@ -1,0 +1,8 @@
+{% load i18n %}<ol class="rank">{% for r in rows %}
+  <li><a href="{% url 'web:pigeon' r.ring %}">
+    <span class="pos">{{ r.position }}</span>
+    <span class="t"><b>{{ r.name|default:r.ring }}</b>{% if r.name %} <span class="mono mut">{{ r.ring }}</span>{% endif %}
+      <span class="m">{{ r.owner_label|default:_("Sin dueño") }}{% if r.country %} · {{ r.country }}{% endif %}{% if r.year %} · {{ r.year }}{% endif %}</span></span>
+    <span class="sc"><span class="pill">{{ r.score|floatformat:2 }}</span>{% include "web/_delta.html" with d=r.score_delta %}</span>
+  </a></li>{% endfor %}
+</ol>

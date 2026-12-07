@@ -49,7 +49,14 @@ class Pigeon(models.Model):
     )
     score = models.FloatField("puntuación familiar", default=50.0, db_index=True)
     score_confidence = models.FloatField("confianza de la puntuación", default=0.0)
-    score_updated_at = models.DateTimeField("puntuación calculada", null=True, blank=True)
+    score_updated_at = models.DateTimeField("puntuación calculada", null=True, blank=True, db_index=True)
+    score_delta = models.FloatField("variación en el último cálculo", default=0.0)
+    manual_adjust = models.FloatField(
+        "ajuste manual (puntos)", default=0.0,
+        help_text="Se suma a la puntuación calculada. Solo para corregir errores de datos; se muestra en la ficha.")
+    manual_reason = models.CharField("motivo del ajuste manual", max_length=300, blank=True)
+    ranking_hidden = models.BooleanField("fuera del ranking", default=False,
+                                         help_text="Por ejemplo, mientras se investiga un fraude.")
     attested_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="attested_pigeons", verbose_name="declaró veracidad",
@@ -64,6 +71,8 @@ class Pigeon(models.Model):
         verbose_name_plural = "palomas"
         ordering = ["ring"]
         indexes = [
+            # Ranking: ordenar millones de palomas por puntuación sin recorrer la tabla.
+            models.Index(fields=["-score", "-score_confidence", "ring"], name="pigeon_ranking"),
             # Búsquedas «contiene» rápidas por anilla y nombre con millones de filas.
             GinIndex(OpClass(Upper("ring"), name="gin_trgm_ops"), name="pigeon_ring_trgm"),
             GinIndex(OpClass(Upper("name"), name="gin_trgm_ops"), name="pigeon_name_trgm"),
@@ -95,6 +104,8 @@ class Pigeon(models.Model):
                 errors[field] = f"{label} ({parent.year}) tiene que ser anterior a la paloma ({self.year})."
         if self.sire_id and self.dam_id and self.sire_id == self.dam_id:
             errors["dam"] = "El padre y la madre no pueden ser la misma paloma."
+        if self.manual_adjust and not (self.manual_reason or "").strip():
+            errors["manual_reason"] = "Escribe el motivo del ajuste manual."
         if errors:
             raise ValidationError(errors)
 
@@ -161,3 +172,87 @@ class DeclaredYoungster(models.Model):
         result = normalize_ring(self.ring)
         self.ring = result.ring if result.ok else format_ring(self.ring)
         super().save(*args, **kwargs)
+
+
+class ScoringConfig(models.Model):
+    """Parámetros de la puntuación familiar. Hay una sola fila; se edita en el panel.
+
+    Al guardar, todas las palomas con datos se recalculan poco a poco (temporizador cada hora)."""
+
+    # Parentesco: cuánto pesa un resultado según quién lo logró.
+    w_self = models.FloatField("la propia paloma", default=1.0)
+    w_parent = models.FloatField("padre o madre", default=0.5)
+    w_child = models.FloatField("hijos", default=0.5)
+    w_sibling = models.FloatField("hermanos", default=0.5)
+    w_half_sibling = models.FloatField("medios hermanos", default=0.25)
+    w_grandparent = models.FloatField("abuelos", default=0.25)
+    w_grandchild = models.FloatField("nietos", default=0.25)
+    w_uncle = models.FloatField("tíos", default=0.25)
+    w_cousin = models.FloatField("primos", default=0.125)
+    # Tipo de carrera.
+    tier_final = models.FloatField("final de derby", default=1.5)
+    tier_national = models.FloatField("nacional", default=1.3)
+    tier_hotspot = models.FloatField("hot spot", default=1.0)
+    tier_club = models.FloatField("club", default=0.7)
+    # Otros factores.
+    yearly_decay = models.FloatField("lo que conserva un resultado cada año", default=0.85,
+                                     help_text="0,85 = cada año un resultado pesa un 15 % menos.")
+    field_size_adjust = models.BooleanField("tener en cuenta el tamaño del lote", default=True)
+    field_size_full = models.PositiveIntegerField("palomas para que un lote cuente entero", default=1000)
+    lost_performance = models.FloatField("rendimiento de una paloma perdida", default=15.0,
+                                         help_text="De 0 a 100. Ganar = 100; mitad de tabla ≈ 51.")
+    verify_pending = models.FloatField("peso de un vínculo sin prueba", default=0.5,
+                                       help_text="Verificado = 1; en disputa o rechazado = 0.")
+    smoothing_k = models.FloatField("prudencia con pocos datos (K)", default=3.0,
+                                    help_text="Más alto = hacen falta más resultados para alejarse de 50.")
+    manual_adjust_limit = models.FloatField("ajuste manual máximo (± puntos)", default=10.0)
+    ranking_min_confidence = models.FloatField(
+        "confianza mínima para salir en el ranking", default=0.1,
+        help_text="De 0 a 1. Evita que palomas con un solo resultado lejano encabecen el ranking.")
+    ranking_home_size = models.PositiveSmallIntegerField("palomas del ranking en la portada", default=10)
+    change_note = models.CharField("motivo del último cambio", max_length=300, blank=True)
+    updated_at = models.DateTimeField("modificado", auto_now=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+", verbose_name="modificado por")
+
+    class Meta:
+        verbose_name = "parámetros de la puntuación"
+        verbose_name_plural = "parámetros de la puntuación"
+
+    def __str__(self):
+        return "Parámetros de la puntuación"
+
+    def clean(self):
+        errors = {}
+        for name in ("w_self", "w_parent", "w_child", "w_sibling", "w_half_sibling", "w_grandparent", "w_grandchild",
+                     "w_uncle", "w_cousin", "tier_final", "tier_national", "tier_hotspot", "tier_club"):
+            if not 0 <= getattr(self, name) <= 5:
+                errors[name] = "Entre 0 y 5."
+        if not 0 < self.yearly_decay <= 1:
+            errors["yearly_decay"] = "Entre 0 (sin incluir) y 1."
+        if not 0 <= self.lost_performance <= 100:
+            errors["lost_performance"] = "Entre 0 y 100."
+        if not 0 <= self.verify_pending <= 1:
+            errors["verify_pending"] = "Entre 0 y 1."
+        if not 0 < self.smoothing_k <= 50:
+            errors["smoothing_k"] = "Entre 0 (sin incluir) y 50."
+        if not 0 <= self.manual_adjust_limit <= 50:
+            errors["manual_adjust_limit"] = "Entre 0 y 50."
+        if not 0 <= self.ranking_min_confidence <= 1:
+            errors["ranking_min_confidence"] = "Entre 0 y 1."
+        if self.field_size_full < 10:
+            errors["field_size_full"] = "Al menos 10."
+        if not 1 <= self.ranking_home_size <= 50:
+            errors["ranking_home_size"] = "Entre 1 y 50."
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # siempre la misma fila
+        super().save(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete(SCORING_CACHE_KEY)
+
+
+SCORING_CACHE_KEY = "loftproof:scoring-config"
