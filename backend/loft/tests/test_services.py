@@ -174,15 +174,15 @@ class PhotoQualityTests(TestCase):
 
 
 class ReaderTests(TestCase):
-    def test_tidy_blanks_doubtful_rings_and_normalizes(self):
+    def test_tidy_blanks_doubtful_rings_and_keeps_them_as_written(self):
         data = tidy({"ok": True, "pairs": [
             {"no": "3", "sire": "BE 2021 6040011", "dam": "21-NL-15?3210", "young": ["BE 2025 6100101", "BE 2025 61001__"]},
             {"no": "x", "sire": "", "dam": "", "young": []},
         ], "birds": [{"ring": "CU 2024 0412", "name": "Rayo", "sex": "H"}, {"ring": "", "name": "", "sex": ""}]})
-        self.assertEqual(data["pairs"][0], {"no": "3", "sire": "BE-21-6040011", "dam": "",
-                                            "young": ["BE-25-6100101"]})
+        self.assertEqual(data["pairs"][0], {"no": "3", "sire": "BE 2021 6040011", "dam": "",
+                                            "young": ["BE 2025 6100101"]})
         self.assertEqual(data["pairs"][1]["no"], "")
-        self.assertEqual(data["birds"], [{"ring": "CU-24-0412", "name": "Rayo", "sex": "H"}])
+        self.assertEqual(data["birds"], [{"ring": "CU 2024 0412", "name": "Rayo", "sex": "H"}])
 
     def _client(self, text):
         response = SimpleNamespace(content=[SimpleNamespace(type="text", text=text)],

@@ -40,13 +40,13 @@
           {% else %}<span class="chip pend" title="{% translate 'Una de las dos palomas no figura a tu nombre' %}">{% translate "Solo en tu palomar" %}</span>{% endif %}
         </header>
         <div class="mates">
-          <a href="{% url 'web:search' %}?mias=1&q={{ pair.sire.ring|urlencode }}&sel={{ pair.sire.ring|urlencode }}#ficha"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ pair.sire.ring }}</b>{% if pair.sire.name %}<span>{{ pair.sire.name }}</span>{% endif %}</a>
+          <a href="{% url 'web:search' %}?mias=1&q={{ pair.sire.ring_display|urlencode }}&sel={{ pair.sire.ring|urlencode }}#ficha"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ pair.sire.ring_display }}</b>{% if pair.sire.name %}<span>{{ pair.sire.name }}</span>{% endif %}</a>
           <span class="x" aria-hidden="true">×</span>
-          <a href="{% url 'web:search' %}?mias=1&q={{ pair.dam.ring|urlencode }}&sel={{ pair.dam.ring|urlencode }}#ficha"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ pair.dam.ring }}</b>{% if pair.dam.name %}<span>{{ pair.dam.name }}</span>{% endif %}</a>
+          <a href="{% url 'web:search' %}?mias=1&q={{ pair.dam.ring_display|urlencode }}&sel={{ pair.dam.ring|urlencode }}#ficha"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ pair.dam.ring_display }}</b>{% if pair.dam.name %}<span>{{ pair.dam.name }}</span>{% endif %}</a>
         </div>
         <p class="small mut" style="margin:10px 0 6px">{% blocktranslate count n=pair.youngsters.all|length %}{{ n }} pichón{% plural %}{{ n }} pichones{% endblocktranslate %}</p>
         {% if pair.youngsters.all %}<div class="chips" style="margin-top:0">{% for y in pair.youngsters.all %}
-          <a href="{% url 'web:search' %}?mias=1&q={{ y.pigeon.ring|urlencode }}&sel={{ y.pigeon.ring|urlencode }}#ficha" class="mono">{{ y.pigeon.ring }}</a>{% endfor %}</div>{% endif %}
+          <a href="{% url 'web:search' %}?mias=1&q={{ y.pigeon.ring_display|urlencode }}&sel={{ y.pigeon.ring|urlencode }}#ficha" class="mono">{{ y.pigeon.ring_display }}</a>{% endfor %}</div>{% endif %}
         {% if can_write %}
         <details class="add"{% if pair.young_form.errors %} open{% endif %}>
           <summary>{% translate "Añadir pichones" %}</summary>
@@ -91,14 +91,14 @@
     <div class="sres">
       {% for b in page.object_list %}
         <div class="sr bird">
-          <a class="t" href="{% url 'web:search' %}?mias=1&q={{ b.pigeon.ring|urlencode }}&sel={{ b.pigeon.ring|urlencode }}#ficha"><b class="mono">{{ b.pigeon.ring }}</b>{% if b.pigeon.name %} {{ b.pigeon.name }}{% endif %}</a>
+          <a class="t" href="{% url 'web:search' %}?mias=1&q={{ b.pigeon.ring_display|urlencode }}&sel={{ b.pigeon.ring|urlencode }}#ficha"><b class="mono">{{ b.pigeon.ring_display }}</b>{% if b.pigeon.name %} {{ b.pigeon.name }}{% endif %}</a>
           <span class="m">{{ b.get_category_display }}{% if b.pair %} · {% blocktranslate with n=b.pair.number %}pareja {{ n }}{% endblocktranslate %}{% endif %}{% if b.pigeon.sex %} · {{ b.pigeon.get_sex_display }}{% endif %}</span>
           <span class="r">
             <span class="pill">{{ b.pigeon.score|floatformat:2 }}</span>
             {% if b.loft_status != "active" %}<span class="chip bad">{{ b.loft_status_label }}</span>{% endif %}
             <form method="post" action="{% url 'web:season_remove_bird' season.year b.pk %}">{% csrf_token %}
               <input type="hidden" name="next" value="{{ request.get_full_path }}">
-              <button class="lnk small" type="submit" aria-label="{% translate 'Quitar de este año' %} {{ b.pigeon.ring }}">{% translate "Quitar" %}</button></form>
+              <button class="lnk small" type="submit" aria-label="{% translate 'Quitar de este año' %} {{ b.pigeon.ring_display }}">{% translate "Quitar" %}</button></form>
           </span>
         </div>
       {% empty %}

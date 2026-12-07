@@ -3,7 +3,7 @@
 {% block main %}
 <div class="wrap mid">
   <h1>{% translate "Resultado de la verificación" %}</h1>
-  <p class="mut" style="margin-top:8px"><span class="mono">{{ upload.root.ring }}</span>{% if upload.root.name %} · {{ upload.root.name }}{% endif %}</p>
+  <p class="mut" style="margin-top:8px"><span class="mono">{% firstof upload.root.text upload.root.ring %}</span>{% if upload.root.name %} · {{ upload.root.name }}{% endif %}</p>
   <div class="counts">
     {% if counts.auto %}<span class="chip auto">{% blocktranslate count n=counts.auto %}{{ n }} verificado{% plural %}{{ n }} verificados{% endblocktranslate %}</span>{% endif %}
     {% if counts.pend %}<span class="chip pend">{% blocktranslate count n=counts.pend %}{{ n }} sin prueba{% plural %}{{ n }} sin prueba{% endblocktranslate %}</span>{% endif %}

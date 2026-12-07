@@ -1,10 +1,10 @@
 {
   "versiones": {
     "terms": 4,
-    "privacy": 5,
-    "sources": 6
+    "privacy": 6,
+    "sources": 7
   },
   "importante": false,
-  "nota_es": "Al descargar el pedigrí de una paloma de tu palomar puedes subir una foto de la paloma para que salga en el PDF. Se guarda privada en tu cuenta, sin ubicación, y solo la ves tú.",
-  "nota_en": "When you download the pedigree of a pigeon in your loft you can upload a photo of the pigeon so it appears in the PDF. It is kept privately in your account, without location data, and only you can see it."
+  "nota_es": "Las anillas se muestran tal como aparecen, sin abreviar, y se aceptan anillas personalizadas. La IA copia las anillas tal como están escritas.",
+  "nota_en": "Rings are shown exactly as they appear, without abbreviation, and custom rings are accepted. AI copies rings exactly as written."
 }

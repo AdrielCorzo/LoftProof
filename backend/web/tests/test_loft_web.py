@@ -85,6 +85,28 @@ class LoftWebTests(TestCase):
         self.assertContains(self.client.get(self.season_url(ver="otras")), "NL-19-1543210")
         self.assertContains(self.client.get(self.season_url(ver="todas")), "BE-21-6040055")
 
+    def test_rings_are_shown_as_written_and_custom_rings_are_accepted(self):
+        services.season_for(self.user, 2025)
+        for ring in ("be 2025 6100101", "Ñandú 12/3"):
+            response = self.client.post(reverse("web:season_add_bird", args=[2025]),
+                                        {"ring": ring, "category": "loft", "attest": "on"})
+            self.assertEqual(response.status_code, 302)
+        custom = Pigeon.objects.get(ring="ÑANDÚ-12-3")
+        self.assertEqual(custom.ring_display, "Ñandú 12/3")
+        page = self.client.get(reverse("web:pigeon", args=[custom.ring]))
+        self.assertContains(page, "Ñandú 12/3")
+        standard = Pigeon.objects.get(ring="BE-25-6100101")
+        self.assertContains(self.client.get(reverse("web:pigeon", args=[standard.ring])), "be 2025 6100101")
+        # Se encuentra escrita de cualquier forma, y una dirección con otra forma lleva a la ficha.
+        self.assertContains(self.client.get(reverse("web:search"), {"q": "ñandú 12-3"}), "Ñandú 12/3")
+        self.assertContains(self.client.get(reverse("web:search"), {"q": "BE256100101"}), "be 2025 6100101")
+        self.assertRedirects(self.client.get(reverse("web:pigeon", args=["BE256100101"])),
+                             reverse("web:pigeon", args=["BE-25-6100101"]), fetch_redirect_response=False)
+        # Sin ningún número no es una anilla.
+        self.client.post(reverse("web:season_add_bird", args=[2025]),
+                         {"ring": "sin anilla", "category": "loft", "attest": "on"})
+        self.assertFalse(Pigeon.objects.filter(ring="SIN-ANILLA").exists())
+
     def test_account_in_review_cannot_write(self):
         services.season_for(self.user, 2025)
         User.objects.filter(pk=self.user.pk).update(status=User.Status.REVIEW)

@@ -2,6 +2,7 @@ from io import BytesIO
 
 from django.core.management import call_command
 from django.test import TestCase
+from django.utils import timezone
 from PIL import Image
 
 from accounts.models import User
@@ -44,6 +45,21 @@ class VerifyTreeTests(TestCase):
         self.assertEqual(res["SS"]["status"], "auto")
         self.assertEqual(res["SS"]["explain"], "v_chain")
         self.assertEqual(res["DS"]["status"], "new")
+
+    def test_custom_rings_are_accepted_and_kept_as_written(self):
+        res = verify_tree({"ring": "Loft Yo 25/7", "year": "2025"},
+                          {"S": {"ring": "KW020"}, "D": {"ring": "sin anilla"}}, self.me)
+        self.assertEqual(res["S"]["status"], "new")
+        self.assertIn(["v_custom", []], res["S"]["info"])
+        self.assertEqual(res["D"]["status"], "ring")  # sin números no es una anilla
+        upload = PedigreeUpload.objects.create(
+            user=self.me, root={"ring": "LOFT-YO-25-7", "text": "Loft Yo 25/7", "name": "Prueba", "sex": "M", "year": "2025"},
+            nodes={"S": {"ring": "KW-020", "text": "KW020", "name": ""}}, status=PedigreeUpload.Status.VERIFIED)
+        upload.attested_at = timezone.now()
+        upload.save()
+        pigeon = save_upload(upload)
+        self.assertEqual((pigeon.ring, pigeon.ring_display), ("LOFT-YO-25-7", "Loft Yo 25/7"))
+        self.assertEqual((pigeon.sire.ring, pigeon.sire.ring_display), ("KW-020", "KW020"))
 
     def test_breeder_declaration_verifies_root(self):
         decl = BreedingDeclaration.objects.create(breeder=self.vanroy, season=2025, sire=self.sire, dam=self.dam)

@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from accounts.models import User
 from pedigrees.models import POSITIONS
 from pedigrees.messages import position_label
-from pigeons.rings import normalize_ring
+from pigeons.rings import is_ring
 
 COUNTRIES = [
     ("US", _("Estados Unidos")), ("PR", _("Puerto Rico")), ("CU", _("Cuba")), ("MX", _("México")),
@@ -153,9 +153,8 @@ class ReviewForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        root = normalize_ring(data.get("ring", ""))
-        if data.get("ring") and not root.ok:
-            self.add_error("ring", _("No reconozco el formato de esta anilla (país-año-número)."))
+        if data.get("ring") and not is_ring(data["ring"]):
+            self.add_error("ring", _("Esto no parece una anilla: tiene que llevar algún número."))
         if not (data.get("ring_S") or "").strip() and not (data.get("ring_D") or "").strip():
             raise forms.ValidationError(_("Indica al menos el padre o la madre."))
         return data

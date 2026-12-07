@@ -34,7 +34,7 @@ from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
 from pedigrees.services import SaveError, root_ring_problem, save_upload
 from pedigrees.verify import canonical, verify_tree
 from pigeons.models import Pigeon
-from pigeons.rings import normalize_ring, ring_country_year
+from pigeons.rings import ring_country_year, ring_key
 
 from . import throttle
 from .search import filter_options, search, without
@@ -221,9 +221,9 @@ def pigeon_detail(request, ring):
         return render(request, "web/error.html", {"code": 429}, status=429)
     pigeon = Pigeon.objects.filter(ring=ring.upper()).select_related("owner", "sire", "dam").first()
     if pigeon is None:
-        normalized = normalize_ring(ring)
-        if normalized.ok and normalized.ring != ring:
-            return redirect("web:pigeon", ring=normalized.ring)
+        key = ring_key(ring)
+        if key and key != ring and Pigeon.objects.filter(ring=key).exists():
+            return redirect("web:pigeon", ring=key)
         raise Http404
     parents = [pigeon.sire, pigeon.dam]
     grand = []
@@ -624,6 +624,7 @@ def upload_review(request, public_id):
                 new_nodes[pos] = {
                     "ring": canonical(raw),
                     "raw": previous.get("raw") or raw,
+                    "text": raw,
                     "name": (data.get(f"name_{pos}") or "").strip(),
                     "conf": 1 if previous.get("ring") != raw else previous.get("conf", 1),
                 }
@@ -631,7 +632,8 @@ def upload_review(request, public_id):
             if not year:
                 parsed = ring_country_year(ring)
                 year = parsed[1] if parsed else None
-            upload.root = {"ring": ring, "raw": root.get("raw", ""), "name": data.get("name", "").strip(),
+            upload.root = {"ring": ring, "raw": root.get("raw", ""), "text": data["ring"].strip(),
+                           "name": data.get("name", "").strip(),
                            "sex": data.get("sex", ""), "year": str(year) if year else ""}
             upload.nodes = new_nodes
             upload.verification = verify_tree(upload.root, new_nodes, request.user)

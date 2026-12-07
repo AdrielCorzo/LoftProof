@@ -23,7 +23,6 @@ from loft.models import LoftBird, Pair, RecordUpload, Season, SeasonBird
 from loft.services import LoftError
 from pedigrees import images
 from pigeons.models import Pigeon
-from pigeons.rings import normalize_ring
 
 from .forms_loft import (BirdForm, BirdRowFormSet, NoteForm, PairForm, PairRowFormSet, RecordConfirmForm,
                          RecordPhotoForm, YearForm, YoungForm)

@@ -1,11 +1,11 @@
 {% extends "web/base.html" %}{% load i18n %}
-{% block title %}{{ pigeon.ring }}{% endblock %}
+{% block title %}{{ pigeon.ring_display }}{% endblock %}
 {% block main %}
 <div class="wrap">
   <div class="pig-head">
     <div>
-      <p class="mono mut" style="margin:0 0 4px">{{ pigeon.ring }}</p>
-      <h1>{{ pigeon.name|default:pigeon.ring }}</h1>
+      <p class="mono mut" style="margin:0 0 4px">{{ pigeon.ring_display }}</p>
+      <h1>{{ pigeon.name|default:pigeon.ring_display }}</h1>
       <p class="mut" style="margin-top:6px">{% if pigeon.sex %}{{ pigeon.get_sex_display }} · {% endif %}{% if pigeon.year %}{{ pigeon.year }} · {% endif %}{{ pigeon.owner_display }}</p>
       <span class="chip {{ pigeon.link_status }}">{{ pigeon.get_link_status_display }}</span>
       {% if open_disputes %}<span class="chip disp">{% blocktranslate count n=open_disputes %}{{ n }} disputa abierta{% plural %}{{ n }} disputas abiertas{% endblocktranslate %}</span>{% endif %}
@@ -35,7 +35,7 @@
   </div>
 
   {% if is_owner %}<div style="margin-top:8px">{% include "web/_edit_pigeon.html" %}</div>{% endif %}
-  {% if panel.record %}<p class="small" style="margin-top:12px"><a href="{% url 'web:search' %}?mias=1&q={{ pigeon.ring|urlencode }}&sel={{ pigeon.ring|urlencode }}#ficha">{% translate "Mis notas sobre esta paloma" %} →</a></p>{% endif %}
+  {% if panel.record %}<p class="small" style="margin-top:12px"><a href="{% url 'web:search' %}?mias=1&q={{ pigeon.ring_display|urlencode }}&sel={{ pigeon.ring|urlencode }}#ficha">{% translate "Mis notas sobre esta paloma" %} →</a></p>{% endif %}
 
   {% if pairs %}<div style="margin-top:18px">{% include "web/_pigeon_pairs.html" %}</div>{% endif %}
 
