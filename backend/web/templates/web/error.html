@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}{% load i18n %}
 {% block title %}{% if code == 404 %}{% translate "Página no encontrada" %}{% elif code == 429 %}{% translate "Demasiadas consultas" %}{% else %}{% translate "No se pudo abrir la página" %}{% endif %}{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block main %}
 <div class="wrap narrow errpage">
   <p class="mono mut">{% if code == "csrf" %}403{% else %}{{ code }}{% endif %}</p>

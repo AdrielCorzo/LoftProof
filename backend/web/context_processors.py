@@ -4,6 +4,8 @@ from django.utils import timezone
 from legal.models import PolicyVersion
 from legal.services import pending_for
 
+from . import seo
+
 
 # Qué parte del menú se marca como actual según la página (nombre de la ruta en web/urls.py).
 NAV_SECTIONS = {
@@ -30,8 +32,16 @@ def site(request):
         unread = user.notifications.filter(read_at__isnull=True).count()
         if not user.is_staff:
             pending = pending_for(user)
+    indexable = seo.is_indexable(request)
+    seo_title, seo_description = seo.page_meta(request) if indexable else (None, None)
     return {
         "nav_active": nav_active(request),
+        "robots": "index,follow,max-image-preview:large" if indexable else "noindex",
+        "indexable": indexable,
+        "canonical": request.build_absolute_uri(request.path) if indexable else "",
+        "seo_title": seo_title,
+        "seo_description": seo_description,
+        "og_image": seo.absolute_static(request, "img/og-image.png"),
         "CONTACT_EMAIL": settings.CONTACT_EMAIL,
         "POLICY_KINDS": PolicyVersion.Kind.choices,
         "unread_notifications": unread,
