@@ -37,13 +37,13 @@
 
   <section class="hrank" aria-labelledby="rank-h">
     <div class="row" style="justify-content:space-between;align-items:baseline">
-      <h2 id="rank-h" style="margin:0">{% translate "Ranking de palomas" %}</h2>
-      <a href="{% url 'web:faq' %}#q2" class="small">{% translate "¿Cómo se calcula?" %}</a>
+      <h2 id="rank-h" style="margin:0">{% translate "Ranking de parejas reproductoras" %}</h2>
+      <a href="{% url 'web:faq' %}#q3" class="small">{% translate "¿Cómo se calcula?" %}</a>
     </div>
-    <p class="mut small" style="margin-top:6px">{% translate "Las mejores por puntuación familiar. Cambia sola con cada resultado o vínculo nuevo." %}</p>
+    <p class="mut small" style="margin-top:6px">{% translate "Las mejores parejas por los resultados de toda su familia. Cambia sola con cada resultado nuevo." %}</p>
     {% if top %}
       {% include "web/_ranking_rows.html" with rows=top %}
-      <p style="margin-top:12px"><a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver el ranking completo" %}</a></p>
+      <p style="margin-top:12px"><a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver 100 más" %}</a></p>
     {% else %}
       <p class="mut">{% translate "El ranking aparecerá cuando lleguen los primeros resultados de carreras." %}</p>
     {% endif %}

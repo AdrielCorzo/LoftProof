@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.admin import AdminSite
 
 from .admin_categories import CATEGORIES, OTHER
@@ -40,6 +42,33 @@ class LoftProofAdminSite(AdminSite):
         if rest:
             result.append(block(OTHER, [{**m, "help": ""} for m in rest]))
         return result
+
+    def has_permission(self, request):
+        """Solo entra el administrador (superusuario). Con ADMIN_SUPERUSER_ONLY=0 también entra el equipo
+        con acceso al panel, cada uno con sus permisos. Un criador nunca entra: no tiene acceso al panel."""
+        user = request.user
+        if not (user.is_active and user.is_staff):
+            return False
+        return user.is_superuser or not settings.ADMIN_SUPERUSER_ONLY
+
+    def login(self, request, extra_context=None):
+        """Mismo límite de intentos que la web: 5 fallos por email y conexión, 15 minutos de espera."""
+        from web import throttle
+
+        if request.method == "POST":
+            email = (request.POST.get("username") or "").strip().lower()
+            ident = f"admin|{email}|{throttle.client_ip(request)}"
+            if throttle.is_blocked("admin_login", ident, settings.LOGIN_ATTEMPTS_LIMIT):
+                messages.error(request, "Demasiados intentos. Espera 15 minutos.")
+                request.method = "GET"
+                return super().login(request, extra_context)
+            response = super().login(request, extra_context)
+            if request.user.is_authenticated and self.has_permission(request):
+                throttle.reset("admin_login", ident)
+            else:
+                throttle.hit("admin_login", ident, 15 * 60)
+            return response
+        return super().login(request, extra_context)
 
     def index(self, request, extra_context=None):
         context = {"lp": dashboard(request)}

@@ -138,6 +138,9 @@ def run_job(job: ImportJob, fetcher=None) -> ImportJob:
                f"{stats['results']} resultados, {stats['new_pigeons']} palomas nuevas sin reclamar",
                data={"url": job.url, **stats})
     stats["scores_updated"] = recalc_scores(touched)
+    from pigeons.pairs import refresh_pairs_of
+
+    stats["pairs_updated"] = refresh_pairs_of(touched)
     return finish(ImportJob.Status.DONE, stats=stats)
 
 

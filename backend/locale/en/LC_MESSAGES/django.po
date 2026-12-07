@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:01-0500\n"
+"POT-Creation-Date: 2026-12-06 19:35-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -132,6 +132,9 @@ msgstr "Grandchildren"
 msgid "Tíos"
 msgstr "Uncles and aunts"
 
+msgid "Sobrinos"
+msgstr "Nephews and nieces"
+
 msgid "Primos"
 msgstr "Cousins"
 
@@ -197,6 +200,15 @@ msgstr "Aunt"
 
 msgid "Tío/a"
 msgstr "Uncle/aunt"
+
+msgid "Sobrino"
+msgstr "Nephew"
+
+msgid "Sobrina"
+msgstr "Niece"
+
+msgid "Sobrino/a"
+msgstr "Nephew/niece"
 
 msgid "Primo"
 msgstr "Cousin"
@@ -543,14 +555,30 @@ msgstr "Add"
 msgid "You don’t have permission to view or edit anything."
 msgstr "You don’t have permission to view or edit anything."
 
+msgid "Hijos de la pareja"
+msgstr "Offspring of the pair"
+
+msgid "Hijos de uno solo, con otra pareja"
+msgstr "Offspring of only one of them, with another mate"
+
+msgid "Hermanos del macho o de la hembra"
+msgstr "Siblings of the cock or the hen"
+
+msgid "Padres del macho o de la hembra"
+msgstr "Parents of the cock or the hen"
+
+msgid "El macho y la hembra (sus propios resultados)"
+msgstr "The cock and the hen (their own results)"
+
 msgid "La propia paloma"
 msgstr "The pigeon itself"
 
 msgid "Padre, madre, hijos y hermanos"
 msgstr "Sire, dam, offspring and siblings"
 
-msgid "Medios hermanos, abuelos, nietos y tíos"
-msgstr "Half-siblings, grandparents, grandchildren, uncles and aunts"
+msgid "Medios hermanos, abuelos, nietos, tíos y sobrinos"
+msgstr ""
+"Half-siblings, grandparents, grandchildren, uncles/aunts and nephews/nieces"
 
 msgid "Final de derby"
 msgstr "Derby final"
@@ -663,6 +691,74 @@ msgstr ""
 msgid "¿Cómo se calcula la puntuación?"
 msgstr "How is the score calculated?"
 
+msgid "¿Cómo se calcula el ranking de parejas reproductoras?"
+msgstr "How is the breeding pair ranking calculated?"
+
+msgid ""
+"Una pareja es un macho y una hembra con hijos registrados en LoftProof. Su "
+"puntuación sale de los resultados de toda su familia en carreras y derbies: "
+"hijos, hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, además de"
+" los resultados propios del macho y de la hembra."
+msgstr ""
+"A pair is a cock and a hen with offspring registered on LoftProof. Its score"
+" comes from the results of its whole family in races and derbies: offspring,"
+" siblings, parents, grandchildren, nephews and nieces, uncles and aunts, "
+"grandparents and cousins, plus the cock's and the hen's own results."
+
+msgid ""
+"Para cada pariente que compitió se calcula su rendimiento medio: cada "
+"resultado vale según el puesto y las palomas que compitieron en la carrera, "
+"el tipo de carrera y su antigüedad."
+msgstr ""
+"For each relative that competed we calculate its average performance: each "
+"result is valued by the placing and the number of pigeons in the race, the "
+"race type and its age."
+
+msgid ""
+"Cada pariente pesa según su parentesco con la pareja (tabla de abajo), la "
+"verificación de su vínculo y cuántos resultados tiene: un pariente con "
+"muchas carreras pesa más que uno con una sola. Quien es pariente por los dos"
+" lados cuenta una sola vez, con el peso más alto."
+msgstr ""
+"Each relative weighs according to its relationship to the pair (table "
+"below), the verification of its link and how many results it has: a relative"
+" with many races weighs more than one with a single race. A relative on both"
+" sides counts only once, with the higher weight."
+
+#, python-format
+msgid ""
+"Se suman los rendimientos y se dividen entre los parientes que compitieron, "
+"con prudencia (K = %(k)s): una pareja con un solo pariente afortunado no "
+"supera a una pareja probada."
+msgstr ""
+"Performances are added up and divided by the relatives that competed, with "
+"caution (K = %(k)s): a pair with a single lucky relative does not overtake a"
+" proven pair."
+
+#, python-format
+msgid ""
+"Para entrar en el ranking hacen falta al menos %(n)s parientes que hayan "
+"competido."
+msgstr "To enter the ranking at least %(n)s relatives must have competed."
+
+msgid "Cuánto cuenta cada pariente de la pareja"
+msgstr "How much each relative of the pair counts"
+
+msgid ""
+"Pareja = 50 + Σ(peso × (rendimiento − 50)) ÷ (Σ peso + K) + ajuste manual"
+msgstr ""
+"Pair = 50 + Σ(weight × (performance − 50)) ÷ (Σ weight + K) + manual "
+"adjustment"
+
+msgid ""
+"Se puede ver por años: el ranking de un año solo usa los resultados de las "
+"carreras de ese año. La portada muestra las mejores y el ranking completo, "
+"100 por página."
+msgstr ""
+"It can be viewed by year: a year's ranking only uses the results of that "
+"year's races. The home page shows the best pairs and the full ranking shows "
+"100 per page."
+
 msgid "¿Por qué sube o baja la puntuación de una paloma?"
 msgstr "Why does a pigeon’s score go up or down?"
 
@@ -677,19 +773,19 @@ msgstr ""
 "are added and, little by little, over time, because older results weigh "
 "less. The ▲/▼ arrow shows the latest change."
 
-msgid "¿Por qué una paloma no sale en el ranking?"
-msgstr "Why is a pigeon not in the ranking?"
+msgid "¿Por qué una pareja no sale en el ranking?"
+msgstr "Why is a pair not in the ranking?"
 
 #, python-format
 msgid ""
-"Para entrar hace falta un mínimo de datos (confianza de al menos un %(pct)s "
-"%%): una paloma sin resultados en su familia se queda en 50 y fuera del "
-"ranking. También puede estar fuera mientras el equipo revisa un posible "
-"error o fraude."
+"Porque todavía no tiene suficientes parientes con resultados (al menos "
+"%(n)s), porque sus vínculos aún no tienen prueba o están en disputa, o "
+"porque el equipo la sacó temporalmente mientras revisa un posible error o "
+"fraude."
 msgstr ""
-"It needs a minimum of data (confidence of at least %(pct)s %%): a pigeon "
-"with no results in its family stays at 50 and out of the ranking. It may "
-"also be left out while the team reviews a possible error or fraud."
+"Because it does not yet have enough relatives with results (at least %(n)s),"
+" because its links have no evidence yet or are disputed, or because the team"
+" removed it temporarily while reviewing a possible error or fraud."
 
 msgid "¿Qué significa que un vínculo esté verificado?"
 msgstr "What does a verified link mean?"
@@ -1015,6 +1111,15 @@ msgstr ""
 msgid "Sin declarar"
 msgstr "Not declared"
 
+msgid "Como reproductora"
+msgstr "As a breeder"
+
+#, python-format
+msgid "%(n)s pariente compitió"
+msgid_plural "%(n)s parientes compitieron"
+msgstr[0] "%(n)s relative competed"
+msgstr[1] "%(n)s relatives competed"
+
 msgid "sin reclamar"
 msgstr "unclaimed"
 
@@ -1023,9 +1128,6 @@ msgstr "No owner on LoftProof"
 
 msgid "Abrir la ficha y el árbol"
 msgstr "Open the page and family tree"
-
-msgid "en el ranking"
-msgstr "in the ranking"
 
 #, python-format
 msgid "Ajuste manual: %(n)s"
@@ -1585,20 +1687,21 @@ msgstr ""
 "Verification and scores are estimates based on the data available: they do "
 "not guarantee the ancestry, health or performance of any pigeon."
 
-msgid "Ranking de palomas"
-msgstr "Pigeon ranking"
+msgid "Ranking de parejas reproductoras"
+msgstr "Breeding pair ranking"
 
 msgid "¿Cómo se calcula?"
 msgstr "How is it calculated?"
 
 msgid ""
-"Las mejores por puntuación familiar. Cambia sola con cada resultado o "
-"vínculo nuevo."
+"Las mejores parejas por los resultados de toda su familia. Cambia sola con "
+"cada resultado nuevo."
 msgstr ""
-"The best by family score. It updates by itself with each new result or link."
+"The best pairs by the results of their whole family. It updates by itself "
+"with each new result."
 
-msgid "Ver el ranking completo"
-msgstr "See the full ranking"
+msgid "Ver 100 más"
+msgstr "See 100 more"
 
 msgid ""
 "El ranking aparecerá cuando lleguen los primeros resultados de carreras."
@@ -1883,6 +1986,72 @@ msgid "Los avisos sobre tus palomas, tus casos y tu cuenta se envían siempre."
 msgstr ""
 "Notices about your pigeons, your cases and your account are always sent."
 
+msgid "Ranking de parejas"
+msgstr "Pair ranking"
+
+msgid "Pareja reproductora"
+msgstr "Breeding pair"
+
+msgid "Puntuación de la pareja, todos los años"
+msgstr "Pair score, all years"
+
+msgid "en el ranking"
+msgstr "in the ranking"
+
+#, python-format
+msgid "%(c)s parientes compitieron · %(r)s resultados"
+msgstr "%(c)s relatives competed · %(r)s results"
+
+msgid "Fuera del ranking mientras se revisa"
+msgstr "Out of the ranking while under review"
+
+#, python-format
+msgid ""
+"Para entrar en el ranking hace falta al menos %(n)s pariente que haya "
+"competido."
+msgid_plural ""
+"Para entrar en el ranking hacen falta al menos %(n)s parientes que hayan "
+"competido."
+msgstr[0] "To enter the ranking at least %(n)s relative must have competed."
+msgstr[1] "To enter the ranking at least %(n)s relatives must have competed."
+
+msgid "Ningún pariente de esta pareja tiene resultados todavía."
+msgstr "No relative of this pair has results yet."
+
+msgid "De dónde sale la puntuación"
+msgstr "Where the score comes from"
+
+msgid "Parentesco con la pareja"
+msgstr "Relationship to the pair"
+
+msgid "Compitieron"
+msgstr "Competed"
+
+msgid "Rendimiento medio"
+msgstr "Average performance"
+
+msgid "Peso"
+msgstr "Weight"
+
+msgid ""
+"Rendimiento: 100 = ganar, 50 = mitad de tabla. El peso suma el parentesco, "
+"la verificación del vínculo y cuántos resultados tiene cada pariente."
+msgstr ""
+"Performance: 100 = winning, 50 = mid-table. The weight combines the "
+"relationship, link verification and how many results each relative has."
+
+msgid "Por año de las carreras"
+msgstr "By race year"
+
+#, python-format
+msgid "%(n)s hijo registrado"
+msgid_plural "%(n)s hijos registrados"
+msgstr[0] "%(n)s registered offspring"
+msgstr[1] "%(n)s registered offspring"
+
+msgid "Sin hijos registrados."
+msgstr "No registered offspring."
+
 msgid "Recuperar contraseña"
 msgstr "Recover password"
 
@@ -1970,11 +2139,13 @@ msgid "Versión %(n)s · %(d)s"
 msgstr "Version %(n)s · %(d)s"
 
 msgid ""
-"Ordenado por la puntuación familiar. Se actualiza solo cuando hay resultados"
-" o vínculos nuevos."
+"Parejas (macho × hembra) ordenadas por los resultados de toda su familia en "
+"carreras y derbies: los hijos y hermanos cuentan más que los parientes "
+"lejanos. Se actualiza solo con cada resultado nuevo."
 msgstr ""
-"Ordered by family score. It updates by itself when there are new results or "
-"links."
+"Pairs (cock × hen) ordered by the results of their whole family in races and"
+" derbies: offspring and siblings count more than distant relatives. It "
+"updates by itself with each new result."
 
 msgid "Cómo se calcula"
 msgstr "How it is calculated"
@@ -1982,32 +2153,78 @@ msgstr "How it is calculated"
 msgid "Filtrar el ranking"
 msgstr "Filter the ranking"
 
+msgid "Año de las carreras"
+msgstr "Race year"
+
 msgid "Todos"
 msgstr "All"
-
-msgid "Machos"
-msgstr "Cocks"
-
-msgid "Hembras"
-msgstr "Hens"
 
 msgid "Ver"
 msgstr "Show"
 
-msgid "Todavía no hay palomas con datos suficientes para este ranking."
-msgstr "No pigeons have enough data for this ranking yet."
+#, python-format
+msgid "Solo cuentan los resultados de las carreras de %(y)s."
+msgstr "Only results from %(y)s races count."
+
+msgid "Todavía no hay parejas con datos suficientes para este ranking."
+msgstr "No pairs have enough data for this ranking yet."
+
+msgid "100 anteriores"
+msgstr "Previous 100"
 
 #, python-format
 msgid "Página %(n)s"
 msgstr "Page %(n)s"
 
+msgid "100 más"
+msgstr "100 more"
+
+#, python-format
+msgid "Solo entran parejas con al menos %(n)s pariente que haya competido."
+msgid_plural ""
+"Solo entran parejas con al menos %(n)s parientes que hayan competido."
+msgstr[0] ""
+"Only pairs with at least %(n)s relative that has competed are included."
+msgstr[1] ""
+"Only pairs with at least %(n)s relatives that have competed are included."
+
 msgid ""
-"Solo entran las palomas con datos suficientes. La puntuación es una "
-"estimación basada en los datos disponibles y no garantiza el rendimiento de "
-"ninguna paloma."
+"La puntuación es una estimación basada en los datos disponibles y no "
+"garantiza el rendimiento de ninguna paloma."
 msgstr ""
-"Only pigeons with enough data are included. The score is an estimate based "
-"on the available data and does not guarantee any pigeon’s performance."
+"The score is an estimate based on the available data and does not guarantee "
+"any pigeon’s performance."
+
+msgid "Leyendo la foto"
+msgstr "Reading the photo"
+
+msgid "Leyendo la foto…"
+msgstr "Reading the photo…"
+
+msgid ""
+"La IA está leyendo las anillas. Suele tardar menos de un minuto; esta página"
+" se actualiza sola."
+msgstr ""
+"The AI is reading the rings. It usually takes less than a minute; this page "
+"refreshes by itself."
+
+msgid "Está tardando más de lo normal."
+msgstr "It is taking longer than usual."
+
+msgid "Volver a comprobar"
+msgstr "Check again"
+
+msgid "Seguir a mano"
+msgstr "Continue by hand"
+
+msgid "Dejarlo y añadir a mano"
+msgstr "Drop it and add by hand"
+
+msgid ""
+"Puedes cerrar esta página: la lectura seguirá y la encontrarás en tu cuenta."
+msgstr ""
+"You can close this page: the reading will continue and you will find it in "
+"your account."
 
 msgid "Hiciste muchas búsquedas seguidas. Espera un rato y vuelve a probar."
 msgstr "You made many searches in a row. Wait a while and try again."
@@ -2290,6 +2507,13 @@ msgid ""
 msgstr ""
 "You reached today’s AI reading limit. You can fill in the pedigree by hand."
 
+msgid "Pedigrí leído. Compara cada anilla con la foto antes de confirmar."
+msgstr "Pedigree read. Compare each ring with the photo before confirming."
+
+msgid "No se pudo leer la foto automáticamente. Rellena los datos a mano."
+msgstr ""
+"The photo could not be read automatically. Fill in the details by hand."
+
 msgid ""
 "Esa foto no parece un pedigrí de paloma. Sube una foto del pedigrí o "
 "rellénalo a mano. Varias fotos seguidas que no sean pedigríes pausan las "
@@ -2298,13 +2522,6 @@ msgstr ""
 "That photo does not look like a pigeon pedigree. Upload a photo of the "
 "pedigree or fill it in by hand. Several photos in a row that are not "
 "pedigrees pause uploads for one hour."
-
-msgid "Pedigrí leído. Compara cada anilla con la foto antes de confirmar."
-msgstr "Pedigree read. Compare each ring with the photo before confirming."
-
-msgid "No se pudo leer la foto automáticamente. Rellena los datos a mano."
-msgstr ""
-"The photo could not be read automatically. Fill in the details by hand."
 
 msgid ""
 "Pedigrí guardado. Los vínculos en disputa no cuentan hasta que se resuelvan."
@@ -2396,16 +2613,16 @@ msgstr ""
 "You reached today’s AI reading limit. You can add the pigeons by hand."
 
 msgid ""
-"No se pudo leer la foto ahora. Añade las palomas a mano o prueba más tarde."
-msgstr ""
-"The photo could not be read right now. Add the pigeons by hand or try later."
-
-msgid ""
 "Foto leída. Compara cada dato con la foto, rellena lo que quedó en blanco y "
 "confirma."
 msgstr ""
 "Photo read. Compare every entry with the photo, fill in the blanks and "
 "confirm."
+
+msgid ""
+"No se pudo leer la foto ahora. Añade las palomas a mano o prueba más tarde."
+msgstr ""
+"The photo could not be read right now. Add the pigeons by hand or try later."
 
 msgid "No hay nada que guardar: rellena al menos una fila o descarta la foto."
 msgstr ""
@@ -2444,6 +2661,33 @@ msgstr "Since"
 
 msgid "Años en mi palomar"
 msgstr "Years in my loft"
+
+#, python-format
+#~ msgid ""
+#~ "Para entrar hace falta un mínimo de datos (confianza de al menos un %(pct)s "
+#~ "%%): una paloma sin resultados en su familia se queda en 50 y fuera del "
+#~ "ranking. También puede estar fuera mientras el equipo revisa un posible "
+#~ "error o fraude."
+#~ msgstr ""
+#~ "It needs a minimum of data (confidence of at least %(pct)s %%): a pigeon "
+#~ "with no results in its family stays at 50 and out of the ranking. It may "
+#~ "also be left out while the team reviews a possible error or fraud."
+
+#~ msgid "Ver el ranking completo"
+#~ msgstr "See the full ranking"
+
+#~ msgid ""
+#~ "Ordenado por la puntuación familiar. Se actualiza solo cuando hay resultados"
+#~ " o vínculos nuevos."
+#~ msgstr ""
+#~ "Ordered by family score. It updates by itself when there are new results or "
+#~ "links."
+
+#~ msgid "Machos"
+#~ msgstr "Cocks"
+
+#~ msgid "Hembras"
+#~ msgstr "Hens"
 
 #~ msgid ""
 #~ "Todavía no tienes palomas registradas. Empieza subiendo el pedigrí de una."

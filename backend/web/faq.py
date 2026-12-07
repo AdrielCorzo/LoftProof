@@ -15,6 +15,23 @@ def _num(value):
     return number_format(float(text), decimal_pos=len(text.split(".")[1]) if "." in text else 0)
 
 
+def pair_relation_labels():
+    """Parentescos con la pareja, del más cercano al más lejano (misma tabla que el panel)."""
+    return {
+        "child": _("Hijos de la pareja"),
+        "half_child": _("Hijos de uno solo, con otra pareja"),
+        "sibling": _("Hermanos del macho o de la hembra"),
+        "parent": _("Padres del macho o de la hembra"),
+        "self": _("El macho y la hembra (sus propios resultados)"),
+        "grandchild": _("Nietos"),
+        "nephew": _("Sobrinos"),
+        "half_sibling": _("Medios hermanos"),
+        "grandparent": _("Abuelos"),
+        "uncle": _("Tíos"),
+        "cousin": _("Primos"),
+    }
+
+
 def items(params):
     w, t = params.weights, params.tiers
     pending = params.verify.get(Pigeon.LinkStatus.PENDING, 0.5)
@@ -22,8 +39,8 @@ def items(params):
     weights_rows = format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
         (_("La propia paloma"), _num(w["self"])),
         (_("Padre, madre, hijos y hermanos"), " / ".join(_num(w[k]) for k in ("parent", "child", "sibling"))),
-        (_("Medios hermanos, abuelos, nietos y tíos"),
-         " / ".join(_num(w[k]) for k in ("half_sibling", "grandparent", "grandchild", "uncle"))),
+        (_("Medios hermanos, abuelos, nietos, tíos y sobrinos"),
+         " / ".join(_num(w[k]) for k in ("half_sibling", "grandparent", "grandchild", "uncle", "nephew"))),
         (_("Primos"), _num(w["cousin"])),
     ])
     tiers_rows = format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
@@ -70,14 +87,38 @@ def items(params):
             "carreras y derbies. Los criadores suben sus pedigríes y registros; LoftProof verifica los vínculos "
             "y calcula una puntuación familiar."))),
         (_("¿Cómo se calcula la puntuación?"), score_answer),
+        (_("¿Cómo se calcula el ranking de parejas reproductoras?"), format_html(
+            "<p>{a}</p><ol><li>{b}</li><li>{c}</li><li>{d}</li><li>{e}</li></ol>"
+            "<h3>{tt}</h3><table class='ftable'><tbody>{table}</tbody></table>"
+            "<p class='formula'>{f}</p><p>{g}</p>",
+            a=_("Una pareja es un macho y una hembra con hijos registrados en LoftProof. Su puntuación sale de los "
+                "resultados de toda su familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, "
+                "tíos, abuelos y primos, además de los resultados propios del macho y de la hembra."),
+            b=_("Para cada pariente que compitió se calcula su rendimiento medio: cada resultado vale según el "
+                "puesto y las palomas que compitieron en la carrera, el tipo de carrera y su antigüedad."),
+            c=_("Cada pariente pesa según su parentesco con la pareja (tabla de abajo), la verificación de su "
+                "vínculo y cuántos resultados tiene: un pariente con muchas carreras pesa más que uno con una sola. "
+                "Quien es pariente por los dos lados cuenta una sola vez, con el peso más alto."),
+            d=_("Se suman los rendimientos y se dividen entre los parientes que compitieron, con prudencia "
+                "(K = %(k)s): una pareja con un solo pariente afortunado no supera a una pareja probada.") % {
+                "k": _num(params.pair_k)},
+            e=_("Para entrar en el ranking hacen falta al menos %(n)s parientes que hayan competido.") % {
+                "n": params.pair_min_competitors},
+            tt=_("Cuánto cuenta cada pariente de la pareja"),
+            table=format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
+                (label, _num(params.pair_weights[key])) for key, label in pair_relation_labels().items()]),
+            f=_("Pareja = 50 + Σ(peso × (rendimiento − 50)) ÷ (Σ peso + K) + ajuste manual"),
+            g=_("Se puede ver por años: el ranking de un año solo usa los resultados de las carreras de ese año. "
+                "La portada muestra las mejores y el ranking completo, 100 por página."),
+        )),
         (_("¿Por qué sube o baja la puntuación de una paloma?"), format_html("<p>{}</p>", _(
             "Cambia sola cuando hay resultados nuevos de la paloma o de un pariente, cuando un vínculo se verifica "
             "o entra en disputa, cuando se añaden hijos o hermanos y, poco a poco, con el paso del tiempo, porque "
             "los resultados antiguos pesan menos. La flecha ▲/▼ indica el último cambio."))),
-        (_("¿Por qué una paloma no sale en el ranking?"), format_html("<p>{}</p>", _(
-            "Para entrar hace falta un mínimo de datos (confianza de al menos un %(pct)s %%): una paloma sin "
-            "resultados en su familia se queda en 50 y fuera del ranking. También puede estar fuera mientras el "
-            "equipo revisa un posible error o fraude.") % {"pct": round(params.ranking_min_confidence * 100)})),
+        (_("¿Por qué una pareja no sale en el ranking?"), format_html("<p>{}</p>", _(
+            "Porque todavía no tiene suficientes parientes con resultados (al menos %(n)s), porque sus "
+            "vínculos aún no tienen prueba o están en disputa, o porque el equipo la sacó temporalmente mientras "
+            "revisa un posible error o fraude.") % {"n": params.pair_min_competitors})),
         (_("¿Qué significa que un vínculo esté verificado?"), format_html("<p>{}</p>", _(
             "Que la relación entre padres e hijo está respaldada: la declaró el dueño de la pareja, coincide con "
             "un pedigrí ya verificado o lo confirmaron los criadores en una disputa. Los vínculos sin prueba "

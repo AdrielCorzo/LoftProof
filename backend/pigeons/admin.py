@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 from core.admin_mixins import LedgerAdminMixin
 from races.models import Result
 
-from .models import BreedingDeclaration, DeclaredYoungster, Pigeon, ScoringConfig
+from .models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, ScoringConfig
 from .rings import normalize_ring
 from .scoring import get_params, refresh_family, update_score
 
@@ -24,15 +24,16 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
     search_help_text = "Anilla (con o sin guiones), nombre de la paloma o palomar."
     list_select_related = ("owner",)
     autocomplete_fields = ("owner", "sire", "dam", "attested_by")
-    readonly_fields = ("ring_raw", "score", "score_confidence", "score_delta", "score_updated_at", "created_at",
-                       "updated_at")
+    readonly_fields = ("ring_raw", "score", "score_confidence", "score_delta", "score_results", "score_relatives",
+                       "score_updated_at", "created_at", "updated_at")
     inlines = (ResultInline,)
     actions = ("recalculate_scores", "mark_verified", "mark_disputed")
     fieldsets = (
         (None, {"fields": ("ring", "ring_raw", "name", "sex", "year", "country")}),
         ("Dueño", {"fields": ("owner", "owner_label")}),
         ("Padres", {"fields": ("sire", "dam", "link_status")}),
-        ("Puntuación", {"fields": ("score", "score_confidence", "score_delta", "score_updated_at"),
+        ("Puntuación", {"fields": ("score", "score_confidence", "score_delta", "score_results", "score_relatives",
+                                   "score_updated_at"),
                         "description": "Se calcula sola. Los parámetros están en «Parámetros de la puntuación»."}),
         ("Ajuste manual y ranking", {"fields": ("manual_adjust", "manual_reason", "ranking_hidden"),
                                      "description": "Solo para corregir errores de datos. El ajuste se suma a la "
@@ -129,13 +130,20 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
     fieldsets = (
         ("Parentesco: cuánto cuenta el resultado de cada pariente", {"fields": (
             "w_self", ("w_parent", "w_child", "w_sibling"), ("w_half_sibling", "w_grandparent", "w_grandchild"),
-            ("w_uncle", "w_cousin"))}),
+            ("w_uncle", "w_nephew", "w_cousin"))}),
         ("Tipo de carrera", {"fields": (("tier_final", "tier_national", "tier_hotspot", "tier_club"),)}),
         ("Tiempo, lote y verificación", {"fields": (
             "yearly_decay", ("field_size_adjust", "field_size_full"), "lost_performance", "verify_pending",
             "smoothing_k")}),
-        ("Ranking y ajustes manuales", {"fields": ("ranking_min_confidence", "ranking_home_size",
-                                                   "manual_adjust_limit")}),
+        ("Ranking de parejas: tabla de parentesco", {
+            "description": "Cuánto cuenta el resultado de cada pariente del macho o de la hembra. Si alguien es "
+                           "pariente por los dos lados, cuenta una sola vez con el peso más alto.",
+            "fields": ("pair_w_child", ("pair_w_half_child", "pair_w_sibling"), ("pair_w_parent", "pair_w_self"),
+                       ("pair_w_grandchild", "pair_w_nephew", "pair_w_half_sibling"),
+                       ("pair_w_grandparent", "pair_w_uncle", "pair_w_cousin"))}),
+        ("Ranking de parejas: reglas", {"fields": (
+            ("pair_result_k", "pair_smoothing_k"), "pair_min_competitors", "ranking_home_size")}),
+        ("Ajustes manuales", {"fields": ("manual_adjust_limit",)}),
         ("Cambio", {"fields": ("change_note", "updated_at", "updated_by", "pending_now"),
                     "description": "Explica el motivo: queda en el registro encadenado. Las palomas se "
                                    "recalculan solas en las horas siguientes (cada hora, por lotes)."}),
@@ -166,3 +174,77 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         obj.updated_by = request.user
         super().save_model(request, obj, form, change)
+        PairScore.objects.update(stale=True)  # el ranking de parejas se recalcula en la próxima hora
+
+
+@admin.register(PairScore)
+class PairScoreAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    """Ranking de parejas: se calcula solo. Aquí solo se ajusta a mano o se saca del ranking."""
+
+    list_display = ("pair_column", "year", "score_column", "competitors", "results", "ranking_hidden", "updated_at")
+    list_filter = ("year", "ranking_hidden", "stale")
+    search_fields = ("=sire__ring", "=dam__ring")
+    search_help_text = "Anilla exacta del macho o de la hembra."
+    list_select_related = ("sire", "dam")
+    raw_id_fields = ("sire", "dam")
+    readonly_fields = ("sire", "dam", "year", "score", "score_delta", "confidence", "competitors", "children",
+                       "results", "breakdown", "stale", "updated_at")
+    fieldsets = (
+        (None, {"fields": (("sire", "dam"), "year")}),
+        ("Calculado", {"fields": (("score", "score_delta", "confidence"), ("competitors", "children", "results"),
+                                  "breakdown", ("stale", "updated_at"))}),
+        ("Ajuste manual y ranking", {"fields": ("manual_adjust", "manual_reason", "ranking_hidden"),
+                                     "description": "Solo para corregir errores de datos. Se muestra en la ficha "
+                                                    "pública de la pareja y queda en el registro."}),
+    )
+    actions = ("recalculate",)
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="pareja")
+    def pair_column(self, obj):
+        return f"{obj.sire.ring} × {obj.dam.ring}"
+
+    @admin.display(description="puntuación", ordering="score")
+    def score_column(self, obj):
+        return f"{obj.score:.2f}" + (" ✎" if obj.manual_adjust else "")
+
+    def get_search_results(self, request, queryset, search_term):
+        normalized = normalize_ring(search_term)
+        return super().get_search_results(request, queryset, normalized.ring if normalized.ok else search_term)
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        limit = get_params().manual_limit
+        base_clean = form.clean
+        if "manual_adjust" in form.base_fields:
+            form.base_fields["manual_adjust"].required = False
+
+        def clean(self_form):
+            data = base_clean(self_form)
+            if data.get("manual_adjust") is None:
+                data["manual_adjust"] = 0.0
+            if abs(data["manual_adjust"]) > limit:
+                self_form.add_error("manual_adjust", f"Como máximo ±{limit:g} puntos (Parámetros de la puntuación).")
+            elif data["manual_adjust"] and not (data.get("manual_reason") or "").strip():
+                self_form.add_error("manual_reason", "Escribe el motivo del ajuste manual.")
+            return data
+
+        form.clean = clean
+        return form
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        from .pairs import save_pair
+
+        save_pair(obj.sire_id, obj.dam_id)
+
+    @admin.action(description="Recalcular estas parejas ahora")
+    def recalculate(self, request, queryset):
+        from .pairs import save_pair
+
+        pairs = set(queryset.values_list("sire_id", "dam_id"))
+        for sire_id, dam_id in pairs:
+            save_pair(sire_id, dam_id)
+        self.message_user(request, f"{len(pairs)} parejas recalculadas.", messages.SUCCESS)

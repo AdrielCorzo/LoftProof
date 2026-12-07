@@ -120,7 +120,8 @@ echo "Versión del código: $REV"
 step "Entorno de Python"
 [ -x "$VENV/bin/python" ] || as_app python3 -m venv "$VENV"
 as_app "$VENV/bin/pip" install --quiet --upgrade pip
-as_app "$VENV/bin/pip" install --quiet -r "$BACKEND/requirements.txt"
+# Versiones exactas y comprobadas con su huella (requirements.lock): cada despliegue instala lo mismo que se probó.
+as_app "$VENV/bin/pip" install --quiet --require-hashes -r "$BACKEND/requirements.lock"
 
 # ---------------------------------------------------------------------------
 step "Configuración"
@@ -163,11 +164,20 @@ manage() {
 }
 
 # ---------------------------------------------------------------------------
+step "Aviso de fuera de servicio mientras se actualiza"
+install -d -m 755 /var/www/loftproof/errors
+install -m 644 "$APP_DIR/deploy/fuera-de-servicio.html" /var/www/loftproof/errors/fuera-de-servicio.html
+touch /var/www/loftproof/mantenimiento.on
+# Se quita siempre al terminar, también si algo falla (si la web no arranca, Nginx muestra el aviso igual).
+trap 'rm -f /var/www/loftproof/mantenimiento.on' EXIT
+
+# ---------------------------------------------------------------------------
 step "Base de datos, archivos estáticos y políticas"
 manage check --deploy --fail-level ERROR
 manage migrate --noinput
 manage collectstatic --noinput --verbosity 0
 manage cargar_politicas
+manage recalcular_parejas --primera-vez
 
 # ---------------------------------------------------------------------------
 step "Servicio de la aplicación (Gunicorn)"
@@ -248,6 +258,28 @@ AccuracySec=30s
 [Install]
 WantedBy=timers.target
 EOF
+# Lector de fotos con IA en segundo plano: siempre en marcha.
+cat > /etc/systemd/system/loftproof-reader.service <<EOF
+[Unit]
+Description=LoftProof: leer con IA las fotos en cola
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py procesar_lecturas
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
 # Puntuaciones: cada hora se recalculan por lotes las que tocan (parámetros nuevos, paso del tiempo).
 cat > /etc/systemd/system/loftproof-scores.service <<EOF
 [Unit]
@@ -271,6 +303,33 @@ Description=LoftProof: recalcular puntuaciones cada hora
 OnBootSec=10min
 OnUnitActiveSec=1h
 AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
+# Ranking de parejas: cada 10 minutos se recalculan las pendientes.
+cat > /etc/systemd/system/loftproof-pairs.service <<EOF
+[Unit]
+Description=LoftProof: recalcular el ranking de parejas
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py recalcular_parejas --max 5000
+TimeoutStartSec=9min
+Nice=10
+EOF
+cat > /etc/systemd/system/loftproof-pairs.timer <<EOF
+[Unit]
+Description=LoftProof: ranking de parejas cada 10 minutos
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=10min
+AccuracySec=30s
 
 [Install]
 WantedBy=timers.target
@@ -305,11 +364,14 @@ systemctl enable --now loftproof-mail.timer >/dev/null
 systemctl enable --now loftproof-import.timer >/dev/null
 systemctl enable --now loftproof-backup.timer >/dev/null
 systemctl enable --now loftproof-scores.timer >/dev/null
+systemctl enable --now loftproof-pairs.timer >/dev/null
 # La primera copia se hace ahora mismo si todavía no hay ninguna.
 if [ ! -f /var/lib/loftproof/backup-status.json ]; then
   bash "$APP_DIR/deploy/backup.sh" || echo "Aviso: la primera copia de seguridad falló; revisa journalctl -u loftproof-backup."
 fi
 systemctl restart loftproof
+systemctl enable loftproof-reader >/dev/null
+systemctl restart loftproof-reader
 
 # ---------------------------------------------------------------------------
 step "Certificado HTTPS y Nginx"
@@ -380,7 +442,24 @@ server {
         access_log off;
     }
 
+    # «Temporalmente fuera de servicio»: si la aplicación no responde o durante un mantenimiento.
+    error_page 502 503 504 /fuera-de-servicio.html;
+    location = /fuera-de-servicio.html {
+        root /var/www/loftproof/errors;
+        internal;
+        add_header Cache-Control "no-store" always;
+        add_header Retry-After 120 always;
+    }
+
+    # La comprobación de salud nunca pasa por el aviso de mantenimiento.
+    location = /healthz {
+        proxy_pass http://loftproof_app;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+
     location / {
+        if (-f /var/www/loftproof/mantenimiento.on) { return 503; }
         proxy_pass http://loftproof_app;
         proxy_set_header Host \$host;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
@@ -454,6 +533,8 @@ echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"
 echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
 echo "Registro:            $SIGNUP_STATE"
+rm -f /var/www/loftproof/mantenimiento.on
+echo "Aviso de mantenimiento: bash $APP_DIR/deploy/mantenimiento.sh on|off"
 echo "Copias de seguridad: cada noche en /var/backups/loftproof (restaurar: bash $APP_DIR/deploy/restore.sh)"
 if ! grep -q '^BACKUP_REMOTE=.\+' /etc/loftproof/backup.conf 2>/dev/null; then
   echo "                     Solo están en este servidor: activa las copias automáticas del VPS en Hostinger"

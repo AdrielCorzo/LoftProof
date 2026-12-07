@@ -18,10 +18,8 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from core import security
-from core.ai import AIError
 from loft import quality, services
 from loft.models import LoftBird, Pair, RecordUpload, Season, SeasonBird
-from loft.reader import read_records
 from loft.services import LoftError
 from pedigrees import images
 from pigeons.models import Pigeon
@@ -254,42 +252,63 @@ def record_upload(request, year):
                 form.add_error("photo", str(exc))
             else:
                 upload = RecordUpload(user=request.user, season=season)
-                problem = quality.check(jpeg)
+                problem = quality.check(jpeg)  # rápido y sin IA: la respuesta es inmediata
                 if problem:
                     upload.status, upload.problem, upload.checked_by = RecordUpload.Status.REJECTED, problem, "local"
                     upload.save()
                 else:
                     upload.photo.save("registro.jpg", ContentFile(jpeg), save=False)
-                    upload.ai_used = True
-                    try:
-                        ok, problem, data, result = read_records(jpeg)
-                    except AIError as exc:
-                        upload.ai_error = str(exc)[:300]
-                        upload.save()
-                        messages.warning(request, _("No se pudo leer la foto ahora. Añade las palomas a mano o prueba más tarde."))
-                        return redirect("web:season", year=season.year)
-                    upload.ai_model = result.model
-                    upload.ai_input_tokens, upload.ai_output_tokens = result.input_tokens, result.output_tokens
-                    if ok:
-                        upload.data = data
-                        upload.save()
-                        messages.success(request, _("Foto leída. Compara cada dato con la foto, rellena lo que quedó en blanco y confirma."))
-                        return redirect("web:record_review", public_id=upload.public_id)
-                    upload.status, upload.problem, upload.checked_by = RecordUpload.Status.REJECTED, problem, "ia"
-                    if problem != "not_records":
-                        upload.photo.delete(save=False)  # una foto ilegible no hace falta guardarla
+                    upload.ai_used, upload.status = True, RecordUpload.Status.QUEUED
                     upload.save()
-                    if problem == "not_records":
-                        outcome = security.register_bad_image(request.user, f"registro {upload.public_id}")
-                        if outcome != "ok":
-                            request.user.refresh_from_db()
-                            messages.error(request, _blocked_reason(request.user))
-                            return redirect("web:season", year=season.year)
+                    if settings.AI_BACKGROUND:
+                        return redirect("web:record_wait", public_id=upload.public_id)
+                    from loft.processing import process
+
+                    process(upload)
+                    response = _after_record_read(request, upload)
+                    if response is not None:
+                        return response
+                    problem = upload.problem
                 reads_left = services.ai_reads_left(request.user)
     return render(request, "web/loft_upload.html", {
         "season": season, "form": form, "blocked": blocked, "reads_left": reads_left,
         "problem": problem, "problem_tip": PROBLEM_TIPS.get(problem, ""),
     }, status=422 if problem else 200)
+
+
+def _after_record_read(request, upload):
+    """Siguiente pantalla tras leer una foto de registros. None = volver a pedir otra foto."""
+    from loft.processing import outcome_of
+
+    outcome = outcome_of(upload)
+    if outcome == "read":
+        messages.success(request, _("Foto leída. Compara cada dato con la foto, rellena lo que quedó en blanco y confirma."))
+        return redirect("web:record_review", public_id=upload.public_id)
+    if outcome == "manual":
+        messages.warning(request, _("No se pudo leer la foto ahora. Añade las palomas a mano o prueba más tarde."))
+        return redirect("web:season", year=upload.season.year)
+    if outcome == "blocked":
+        request.user.refresh_from_db()
+        messages.error(request, _blocked_reason(request.user))
+        return redirect("web:season", year=upload.season.year)
+    return None
+
+
+@login_required
+def record_wait(request, public_id):
+    upload = _record_upload_for(request, public_id)
+    if upload.status != RecordUpload.Status.QUEUED:
+        response = _after_record_read(request, upload)
+        if response is not None:
+            return response
+        messages.warning(request, PROBLEM_TIPS.get(upload.problem, PROBLEM_TIPS["blurry"]))
+        return redirect("web:record_upload", year=upload.season.year)
+    if request.method == "POST":
+        RecordUpload.objects.filter(pk=upload.pk, status=RecordUpload.Status.QUEUED).update(
+            status=RecordUpload.Status.DISCARDED)
+        return redirect("web:season", year=upload.season.year)
+    slow = (timezone.now() - upload.created_at).total_seconds() > settings.AI_QUEUE_SLOW_SECONDS
+    return render(request, "web/reading.html", {"slow": slow, "kind": "record", "upload": upload})
 
 
 def _rows_initial(upload):
@@ -345,6 +364,8 @@ def apply_rows(season, pair_rows, bird_rows):
 def record_review(request, public_id):
     upload = _record_upload_for(request, public_id)
     season = upload.season
+    if upload.status == RecordUpload.Status.QUEUED:
+        return redirect("web:record_wait", public_id=upload.public_id)
     if upload.status != RecordUpload.Status.READ:
         return redirect("web:season", year=season.year)
     pairs_initial, birds_initial = _rows_initial(upload)

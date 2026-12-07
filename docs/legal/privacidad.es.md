@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 1 · 6 de diciembre de 2026
+Versión 2 · 6 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
@@ -8,6 +8,8 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 ## 2. Qué datos tratamos
 - Datos de cuenta: nombre, nombre del palomar, email, país, uso principal y contraseña cifrada.
 - Tu contenido: palomas, anillas, pedigríes, fotos, declaraciones y mensajes en disputas.
+- Tu palomar por años: los años que creas, tus parejas numeradas y sus pichones, en qué apartado está cada paloma, su situación (en el palomar, vendida, regalada, perdida o muerta) y las fotos de tus registros.
+- Tus notas privadas sobre tus palomas (por ejemplo, a quién vendiste una paloma). Evita escribir en ellas datos personales de otras personas que no hagan falta.
 - Datos técnicos: dirección IP, dispositivo, navegador y registros de acceso y de seguridad.
 - Datos de fuentes públicas: nombres de criadores y palomares, y resultados publicados por carreras, derbies y federaciones.
 - Datos que otros usuarios aportan sobre ti: por ejemplo, cuando te indican como criador o como dueño anterior de una paloma.
@@ -23,11 +25,14 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 Parte de la información procede de fuentes públicas (resultados de carreras, clasificaciones, catálogos de subastas) o de otros usuarios. Que un dato sea público no lo excluye de la protección de datos: lo tratamos igualmente conforme a esta Política. Cuando informarte de forma individual sea imposible o exija un esfuerzo desproporcionado, esta Política es la información pública sobre ese tratamiento: qué datos usamos, de qué fuentes, para qué y cómo oponerte. Si tenemos tu contacto, te avisaremos dentro del plazo legal.
 
 ## 5. Inteligencia artificial y decisiones automatizadas
-- Usamos inteligencia artificial para leer fotos de pedigríes, convertir anillas al formato de LoftProof y resumir casos para el administrador. Tú revisas y confirmas lo leído antes de guardarlo.
+- Usamos inteligencia artificial para leer fotos de pedigríes y de registros del palomar, convertir anillas al formato de LoftProof y resumir casos para el administrador. Antes de enviarla a la IA, reducimos la foto y le quitamos los metadatos (como la ubicación). La IA copia solo lo que está escrito y deja en blanco lo que no se lee claro; tú revisas, completas y confirmas antes de guardar.
+- Las fotos se leen en segundo plano: quedan unos segundos en una cola hasta que se procesan. Una foto que no se puede leer (borrosa, oscura o con reflejos) no se guarda.
+- La puntuación familiar y el ranking de parejas reproductoras se calculan automáticamente a partir de resultados de carreras y vínculos entre palomas. Puntúan palomas y parejas, no personas, pero se muestran junto al nombre del palomar. El método y sus valores están publicados en «Preguntas frecuentes». El equipo puede aplicar un ajuste manual limitado para corregir un error de datos, o sacar una paloma o una pareja del ranking mientras revisa un posible error o fraude; el ajuste y su motivo se muestran en la ficha.
 - La verificación compara tu información con los registros existentes. La detención preventiva de una cuenta por conflictos es automática, pero un administrador revisa cada caso antes de tomar una decisión definitiva. Tienes derecho a obtener intervención humana, a expresar tu punto de vista y a impugnar la decisión.
 
 ## 6. Con quién compartimos datos
-- Con otros usuarios: las palomas, los pedigríes, los resultados y el nombre del palomar son visibles en la plataforma. Tu email y tus datos de contacto no se muestran.
+- Con otros usuarios y con el público: la ficha de cada paloma, su árbol, sus resultados, su puntuación, el ranking de parejas reproductoras y el nombre del palomar son visibles en la plataforma, también sin cuenta. Tu email y tus datos de contacto no se muestran.
+- Solo tú ves tu palomar por años, tus parejas que no cuentan como declaración, la situación de cada paloma y tus notas privadas. El equipo de LoftProof puede acceder a ellos únicamente para darte soporte, resolver una disputa o cumplir la ley.
 - Con proveedores que nos prestan servicios (alojamiento, email, inteligencia artificial y los laboratorios de ADN que tú elijas), bajo contrato y solo para ese fin.
 - Con autoridades, cuando la ley lo exija o para defender nuestros derechos.
 - No vendemos tus datos personales.
@@ -39,18 +44,20 @@ Nuestros servidores y algunos proveedores están en Estados Unidos. Cuando trans
 - Cuenta y contenido: mientras la cuenta esté activa y hasta 24 meses después de cerrarla, salvo que la ley exija otro plazo.
 - Registro encadenado: se conserva para proteger la integridad del historial; si procede borrar tus datos, los ocultamos o anonimizamos.
 - Registros técnicos y de seguridad: hasta 12 meses.
+- Copias de seguridad: hacemos una copia diaria de la base de datos y de las fotos y la conservamos hasta 8 semanas. Si borramos un dato, desaparece de las copias cuando estas caducan.
+- Fotos de registros que no se pudieron leer: no se guardan.
 
 ## 9. Tus derechos
-Puedes pedir acceso, rectificación, supresión, limitación y portabilidad de tus datos, y oponerte a su tratamiento, incluido el de datos obtenidos de fuentes públicas. Si resides en California, tienes derecho a saber qué datos tenemos, a pedir que los eliminemos o corrijamos y a no ser discriminado por ejercer tus derechos. Escríbenos a contact@loftproof.cloud; respondemos dentro del plazo legal. También puedes reclamar ante tu autoridad de protección de datos.
+Puedes pedir acceso, rectificación, supresión, limitación y portabilidad de tus datos, y oponerte a su tratamiento, incluido el de datos obtenidos de fuentes públicas. Si resides en California, tienes derecho a saber qué datos tenemos, a pedir que los eliminemos o corrijamos y a no ser discriminado por ejercer tus derechos. Desde tu cuenta puedes descargar tu palomar en un archivo CSV (por año o completo) y corregir el nombre y el sexo de tus palomas. Para lo demás, escríbenos a contact@loftproof.cloud; respondemos dentro del plazo legal. También puedes reclamar ante tu autoridad de protección de datos.
 
 ## 10. Si apareces en LoftProof sin tener cuenta
-Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públicos o porque otro usuario te mencionó. Puedes pedirnos acceso, corrección u oposición escribiendo a contact@loftproof.cloud, o crear una cuenta gratuita y reclamar tus palomas.
+Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públicos o porque otro usuario te mencionó. Las palomas que aparecen en resultados y que nadie ha registrado se muestran «sin reclamar», con el palomar que figura en la fuente; pueden aparecer también en el ranking de parejas. Puedes pedirnos acceso, corrección u oposición escribiendo a contact@loftproof.cloud, o crear una cuenta gratuita y reclamar tus palomas.
 
 ## 11. Menores
 LoftProof no está dirigido a menores de 18 años y no recogemos sus datos a sabiendas.
 
 ## 12. Seguridad
-Ciframos las conexiones y las contraseñas, limitamos el acceso interno y registramos las acciones de los administradores. Ningún sistema es infalible: si ocurre una brecha que te afecte, te avisaremos según exija la ley.
+Ciframos las conexiones y las contraseñas, limitamos el acceso interno y registramos las acciones de los administradores. Al panel de administración solo entra el administrador. Limitamos el número de búsquedas y de consultas para impedir la extracción masiva de datos, hacemos copias de seguridad diarias y los avisos internos de errores no incluyen lo que escribes en los formularios. Ningún sistema es infalible: si ocurre una brecha que te afecte, te avisaremos según exija la ley.
 
 ## 13. Cookies y almacenamiento local
 Solo usamos el almacenamiento técnico necesario para mantener tu sesión y recordar tu idioma. Si añadimos cookies analíticas o publicitarias, te pediremos permiso antes.

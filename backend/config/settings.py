@@ -149,6 +149,9 @@ LOGGING = {
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", "")
 AI_MODEL_FAST = env("AI_MODEL_FAST", "claude-haiku-5-5")
 AI_MODEL_STRONG = env("AI_MODEL_STRONG", "claude-sonnet-5-5")
+# Lectura de fotos con IA en segundo plano (servicio loftproof-reader). En desarrollo, en el momento.
+AI_BACKGROUND = env_bool("AI_BACKGROUND", not DEBUG)
+AI_QUEUE_SLOW_SECONDS = 180  # pasado este tiempo en cola, la pantalla de espera ofrece seguir a mano
 
 # Textos legales versionados en el repositorio (docs/legal).
 LEGAL_DOCS_DIR = Path(env("LEGAL_DOCS_DIR", str(REPO_DIR / "docs" / "legal")))

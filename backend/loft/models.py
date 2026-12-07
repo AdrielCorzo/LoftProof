@@ -153,6 +153,7 @@ def record_photo_path(instance, filename):
 
 class RecordUpload(models.Model):
     class Status(models.TextChoices):
+        QUEUED = "queued", "En cola para leer con IA"
         READ = "read", "Leída, falta revisar"
         SAVED = "saved", "Guardada"
         DISCARDED = "discarded", "Descartada"

@@ -36,6 +36,7 @@ class LegalTests(TestCase):
         tmp = Path(tempfile.mkdtemp())
         for f in settings.LEGAL_DOCS_DIR.iterdir():
             shutil.copy(f, tmp / f.name)
+        (tmp / "cambio.json").unlink(missing_ok=True)  # sin nota planificada: es un cambio menor
         terms_file = tmp / "terminos.es.md"
         terms_file.write_text(terms_file.read_text(encoding="utf-8") + "\n\nPárrafo nuevo.\n", encoding="utf-8")
         with override_settings(LEGAL_DOCS_DIR=tmp):
@@ -83,3 +84,43 @@ class LegalTests(TestCase):
         accept(self.user, pending[0])
         self.assertEqual(pending_for(self.user), [])
         self.assertEqual(PolicyAcceptance.objects.get(user=self.user, policy=major).text_hash, major.text_hash)
+
+
+class PlannedChangeTests(TestCase):
+    """docs/legal/cambio.json: nota y «importante» para la versión que se publica al desplegar."""
+
+    def test_repo_policies_publish_version_2_as_important_change(self):
+        import json
+        import shutil
+        import tempfile
+        from pathlib import Path
+
+        from django.conf import settings
+        from django.core.management import call_command
+        from django.test import override_settings
+
+        from legal.models import PolicyVersion
+        from web.markdown import render_policy
+
+        real = Path(settings.LEGAL_DOCS_DIR)
+        old = Path(tempfile.mkdtemp())
+        for path in real.glob("*.md"):  # una «versión 1» cualquiera, distinta de la actual
+            (old / path.name).write_text("# " + path.stem + "\n\nVersión 1\n\n## 1. Antes\nTexto anterior.\n", encoding="utf-8")
+        with override_settings(LEGAL_DOCS_DIR=old):
+            call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
+        call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
+        plan = json.loads((real / "cambio.json").read_text(encoding="utf-8"))
+        for kind in PolicyVersion.Kind.values:
+            current = PolicyVersion.current(kind)
+            self.assertEqual(current.version, plan["versiones"][kind], kind)
+            self.assertTrue(current.requires_acceptance)
+            self.assertEqual(current.change_note_es, plan["nota_es"])
+            self.assertLessEqual(len(plan["nota_es"]), 300)
+            html, _toc = render_policy(current.body_es, "s")
+            self.assertNotIn("###", html)
+            self.assertNotIn("<mark>", html)
+        sources = PolicyVersion.current("sources")
+        self.assertIn("Ranking de parejas reproductoras", sources.body_es)
+        self.assertIn("Breeding pair ranking", sources.body_en)
+        self.assertIn("notas privadas", PolicyVersion.current("privacy").body_es)
+        shutil.rmtree(old, ignore_errors=True)

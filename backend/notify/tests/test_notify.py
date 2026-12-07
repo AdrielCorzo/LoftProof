@@ -149,7 +149,7 @@ class AccountSecurityTests(TestCase):
             return self.client.post(reverse("web:upload_start"),
                                     {"photo": SimpleUploadedFile("gato.jpg", out.getvalue(), content_type="image/jpeg")}, follow=True)
 
-        with mock.patch("web.views.read_image", side_effect=empty) as reader:
+        with mock.patch("pedigrees.processing.read_image", side_effect=empty) as reader:
             self.assertContains(upload(), "no parece un pedigrí")
             upload()
             page = upload()

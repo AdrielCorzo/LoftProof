@@ -17,7 +17,12 @@
 | Bloqueos automáticos de cuentas | `backend/core/security.py` |
 | El formato de las anillas | `backend/pigeons/rings.py` |
 | La puntuación familiar | `backend/pigeons/scoring.py`; sus **parámetros se cambian en el panel** (Palomas y pedigríes → Parámetros de la puntuación) |
-| El ranking (portada y /ranking/) | `backend/web/ranking.py` y `backend/web/templates/web/_ranking_rows.html` |
+| El ranking de parejas (portada y /ranking/) | `backend/web/ranking.py` y `backend/web/templates/web/_ranking_rows.html` |
+| Cómo se puntúa una pareja (tabla de parentesco) | `backend/pigeons/pairs.py`; los pesos se cambian en el panel |
+| La lectura de fotos en segundo plano | `backend/core/management/commands/procesar_lecturas.py`, `backend/pedigrees/processing.py`, `backend/loft/processing.py` |
+| El aviso de fuera de servicio | `deploy/fuera-de-servicio.html` y `deploy/mantenimiento.sh` |
+| La nota de cambio de las políticas | `docs/legal/cambio.json` (qué versión, si es importante y qué cambió) |
+| Las versiones exactas de las librerías | `backend/requirements.lock` |
 | Las preguntas frecuentes (/preguntas/) | `backend/web/faq.py`: las cifras salen de los parámetros del panel |
 | Ajuste manual de una paloma o sacarla del ranking | Panel → Palomas → la paloma → «Ajuste manual y ranking» |
 | Las pruebas automáticas en GitHub | `.github/workflows/pruebas.yml` |

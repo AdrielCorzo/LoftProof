@@ -1,25 +1,25 @@
 {% extends "web/base.html" %}{% load i18n %}
-{% block title %}{% translate "Ranking de palomas" %}{% endblock %}
+{% block title %}{% translate "Ranking de parejas reproductoras" %}{% endblock %}
 {% block main %}
 <div class="wrap mid">
-  <h1>{% translate "Ranking de palomas" %}</h1>
-  <p class="mut" style="margin-top:8px">{% translate "Ordenado por la puntuación familiar. Se actualiza solo cuando hay resultados o vínculos nuevos." %} <a href="{% url 'web:faq' %}#q2">{% translate "Cómo se calcula" %}</a></p>
+  <h1>{% translate "Ranking de parejas reproductoras" %}</h1>
+  <p class="mut" style="margin-top:8px">{% translate "Parejas (macho × hembra) ordenadas por los resultados de toda su familia en carreras y derbies: los hijos y hermanos cuentan más que los parientes lejanos. Se actualiza solo con cada resultado nuevo." %} <a href="{% url 'web:faq' %}#q3">{% translate "Cómo se calcula" %}</a></p>
   <form method="get" class="fgrid rfil" role="search" aria-label="{% translate 'Filtrar el ranking' %}">
+    <label>{% translate "Año de las carreras" %}<select name="anio"><option value="">{% translate "Todos los años" %}</option>{% for y in options.years %}<option value="{{ y }}"{% if active.anio == y %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
     <label>{% translate "País" %}<select name="pais"><option value="">{% translate "Todos" %}</option>{% for v, l in options.countries %}<option value="{{ v }}"{% if active.pais == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
-    <label>{% translate "Año" %}<select name="anio"><option value="">{% translate "Todos" %}</option>{% for y in options.years %}<option value="{{ y }}"{% if active.anio == y|stringformat:"s" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
-    <label>{% translate "Sexo" %}<select name="sexo"><option value="">{% translate "Todos" %}</option><option value="M"{% if active.sexo == "M" %} selected{% endif %}>{% translate "Machos" %}</option><option value="H"{% if active.sexo == "H" %} selected{% endif %}>{% translate "Hembras" %}</option></select></label>
     <button class="btn" type="submit" style="align-self:end">{% translate "Ver" %}</button>
   </form>
+  {% if active.anio %}<p class="small mut" style="margin:10px 0 0">{% blocktranslate with y=active.anio %}Solo cuentan los resultados de las carreras de {{ y }}.{% endblocktranslate %}</p>{% endif %}
   {% if result.rows %}
     {% include "web/_ranking_rows.html" with rows=result.rows %}
   {% else %}
-    <p class="mut" style="margin-top:16px">{% translate "Todavía no hay palomas con datos suficientes para este ranking." %}</p>
+    <p class="mut" style="margin-top:16px">{% translate "Todavía no hay parejas con datos suficientes para este ranking." %}</p>
   {% endif %}
   {% if result.has_previous or result.has_next %}<div class="pager">
-    {% if result.has_previous %}<a href="?{{ qs_no_page }}&p={{ result.number|add:-1 }}">← {% translate "Anterior" %}</a>{% endif %}
+    {% if result.has_previous %}<a href="?{{ qs_no_page }}&p={{ result.number|add:-1 }}">← {% translate "100 anteriores" %}</a>{% endif %}
     <span class="mut small">{% blocktranslate with n=result.number %}Página {{ n }}{% endblocktranslate %}</span>
-    {% if result.has_next %}<a href="?{{ qs_no_page }}&p={{ result.number|add:1 }}">{% translate "Siguiente" %} →</a>{% endif %}
+    {% if result.has_next %}<a href="?{{ qs_no_page }}&p={{ result.number|add:1 }}">{% translate "100 más" %} →</a>{% endif %}
   </div>{% endif %}
-  <p class="small mut" style="margin-top:20px">{% blocktranslate trimmed with pct=min_confidence|floatformat:2 %}Solo entran las palomas con datos suficientes. La puntuación es una estimación basada en los datos disponibles y no garantiza el rendimiento de ninguna paloma.{% endblocktranslate %}</p>
+  <p class="small mut" style="margin-top:20px">{% blocktranslate trimmed count n=min_competitors %}Solo entran parejas con al menos {{ n }} pariente que haya competido.{% plural %}Solo entran parejas con al menos {{ n }} parientes que hayan competido.{% endblocktranslate %} {% translate "La puntuación es una estimación basada en los datos disponibles y no garantiza el rendimiento de ninguna paloma." %}</p>
 </div>
 {% endblock %}

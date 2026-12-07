@@ -96,7 +96,7 @@ class LoftWebTests(TestCase):
         services.season_for(self.user, 2025)
         return self.client.post(reverse("web:record_upload", args=[2025]), {"photo": photo(**kwargs)})
 
-    @mock.patch("web.views_loft.read_records")
+    @mock.patch("loft.processing.read_records")
     def test_blurry_photo_is_rejected_without_ai(self, reader):
         response = self._upload(blur=5)
         self.assertEqual(response.status_code, 422)
@@ -107,18 +107,18 @@ class LoftWebTests(TestCase):
                          ("rejected", "blurry", "local", False))
         self.assertFalse(upload.photo)
 
-    @mock.patch("web.views_loft.read_records", return_value=(False, "glare", {"pairs": [], "birds": []}, AI))
+    @mock.patch("loft.processing.read_records", return_value=(False, "glare", {"pairs": [], "birds": []}, AI))
     def test_ai_asks_for_another_photo(self, reader):
         response = self._upload()
         self.assertContains(response, "reflejos", status_code=422)
         self.assertFalse(SecurityEvent.objects.exists())  # una foto con reflejos no es una infracción
 
-    @mock.patch("web.views_loft.read_records", return_value=(False, "not_records", {"pairs": [], "birds": []}, AI))
+    @mock.patch("loft.processing.read_records", return_value=(False, "not_records", {"pairs": [], "birds": []}, AI))
     def test_not_records_counts_as_bad_image(self, reader):
         self._upload()
         self.assertEqual(SecurityEvent.objects.filter(kind="bad_image").count(), 1)
 
-    @mock.patch("web.views_loft.read_records", return_value=READ_OK)
+    @mock.patch("loft.processing.read_records", return_value=READ_OK)
     def test_photo_review_requires_filling_blanks_and_confirmation(self, reader):
         response = self._upload()
         upload = RecordUpload.objects.get()
@@ -148,7 +148,7 @@ class LoftWebTests(TestCase):
         self.assertEqual(pair.youngsters.get().pigeon.ring, "BE-25-6100101")
         self.assertTrue(SeasonBird.objects.filter(pigeon__ring="CU-24-0412").exists())
 
-    @mock.patch("web.views_loft.read_records", return_value=READ_OK)
+    @mock.patch("loft.processing.read_records", return_value=READ_OK)
     def test_review_saves_all_or_nothing(self, reader):
         self._upload()
         upload = RecordUpload.objects.get()

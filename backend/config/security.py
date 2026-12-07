@@ -14,6 +14,7 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 2                                 # el enlace
 ACTIVATION_LINK_DAYS = env_int("ACTIVATION_LINK_DAYS", 3)            # el enlace de activación caduca en 3 días
 ACTIVATION_EMAILS_PER_HOUR = env_int("ACTIVATION_EMAILS_PER_HOUR", 3)
 PASSWORD_MIN_LENGTH = 10
+ADMIN_SUPERUSER_ONLY = env_bool("ADMIN_SUPERUSER_ONLY", True)        # al panel solo entra el administrador
 
 # Registro: cerrado por defecto. Con código, solo invitados; SIGNUP_OPEN=1 lo abre a todos.
 SIGNUP_OPEN = env_bool("SIGNUP_OPEN", False)

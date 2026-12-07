@@ -8,19 +8,22 @@
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
+
+from django.core.cache import cache
 from django.db.models import Count, Q
 from django.utils.translation import gettext_lazy as _
 
 from pigeons.models import Pigeon
-from pigeons.scoring import compute_score, family, get_params
+from pigeons.scoring import family, get_params
 from races.models import Race
 
 from .models import LoftBird, PigeonNote
 
-ORDER = ["parent", "child", "sibling", "half_sibling", "grandparent", "grandchild", "uncle", "cousin"]
+ORDER = ["parent", "child", "sibling", "half_sibling", "grandparent", "grandchild", "uncle", "nephew", "cousin"]
 GROUP_LABELS = {
     "parent": _("Padres"), "child": _("Hijos"), "sibling": _("Hermanos"), "half_sibling": _("Medios hermanos"),
-    "grandparent": _("Abuelos"), "grandchild": _("Nietos"), "uncle": _("Tíos"), "cousin": _("Primos"),
+    "grandparent": _("Abuelos"), "grandchild": _("Nietos"), "uncle": _("Tíos"), "nephew": _("Sobrinos"), "cousin": _("Primos"),
 }
 LABELS = {
     "parent": (_("Padre"), _("Madre"), _("Progenitor")),
@@ -30,6 +33,7 @@ LABELS = {
     "grandparent": (_("Abuelo"), _("Abuela"), _("Abuelo/a")),
     "grandchild": (_("Nieto"), _("Nieta"), _("Nieto/a")),
     "uncle": (_("Tío"), _("Tía"), _("Tío/a")),
+    "nephew": (_("Sobrino"), _("Sobrina"), _("Sobrino/a")),
     "cousin": (_("Primo"), _("Prima"), _("Primo/a")),
 }
 PER_GROUP = 30
@@ -57,7 +61,22 @@ def allowed_results(qs):
               .exclude(race__source_status=Race.SourceStatus.EXCLUDED))
 
 
-def build(pigeon: Pigeon, user=None) -> dict:
+RELATIVES_CACHE_SECONDS = 900
+
+
+def relatives(pigeon: Pigeon) -> dict:
+    """Parientes agrupados en verificados y sin verificar. Con caché: una paloma con miles de hijos
+    no se recalcula en cada visita; la caché cambia sola cuando se recalcula su puntuación."""
+    stamp = pigeon.score_updated_at.timestamp() if pigeon.score_updated_at else 0
+    key = f"loftproof:relatives:{pigeon.pk}:{stamp}:{pigeon.link_status}"
+    data = cache.get(key)
+    if data is None:
+        data = _relatives(pigeon)
+        cache.set(key, data, RELATIVES_CACHE_SECONDS)
+    return data
+
+
+def _relatives(pigeon: Pigeon) -> dict:
     relations = family(pigeon)
     allowed = Q(results__isnull=False) & ~Q(results__race__permission=Race.Permission.NOT_ALLOWED) & \
         ~Q(results__race__source_status=Race.SourceStatus.EXCLUDED)
@@ -80,16 +99,22 @@ def build(pigeon: Pigeon, user=None) -> dict:
                             "rows": rows[:PER_GROUP], "more": max(0, len(rows) - PER_GROUP)})
         return out
 
-    results = list(allowed_results(pigeon.results.select_related("race")).order_by("-race__date")[:50])
-    score = compute_score(pigeon)
-    data = {
-        "pigeon": pigeon,
-        "score": score,
-        "results": results,
+    return {
         "verified": groups(verified),
         "unverified": groups(unverified),
         "n_verified": sum(len(v) for v in verified.values()),
         "n_unverified": sum(len(v) for v in unverified.values()),
+    }
+
+
+def build(pigeon: Pigeon, user=None) -> dict:
+    results = list(allowed_results(pigeon.results.select_related("race")).order_by("-race__date")[:50])
+    data = {
+        "pigeon": pigeon,
+        # El desglose se guarda al calcular la puntuación: abrir una ficha no recalcula nada.
+        "score": SimpleNamespace(results_used=pigeon.score_results, relatives_with_results=pigeon.score_relatives),
+        "results": results,
+        **relatives(pigeon),
         "record": None,
         "notes": [],
         "is_owner": bool(user and user.is_authenticated and pigeon.owner_id == user.pk),

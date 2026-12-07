@@ -15,6 +15,7 @@ def upload_path(instance, filename):
 
 class PedigreeUpload(models.Model):
     class Status(models.TextChoices):
+        QUEUED = "queued", "En cola para leer con IA"
         READ = "read", "Leído, falta revisar"
         VERIFIED = "verified", "Revisado y verificado, falta guardar"
         SAVED = "saved", "Guardado"

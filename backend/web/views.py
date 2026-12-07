@@ -10,6 +10,7 @@ from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponseServerError
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -29,7 +30,6 @@ from notify.services import UNSUB_SALT, send_now
 from pedigrees import cases, images
 from pedigrees.messages import describe, position_label, status_label
 from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
-from pedigrees.reader import read_image
 from pedigrees.services import SaveError, root_ring_problem, save_upload
 from pedigrees.verify import canonical, verify_tree
 from pigeons.models import Pigeon
@@ -103,6 +103,16 @@ def _throttled(request, scope, limit, ident=None):
     return False
 
 
+def _pairs_of(pigeon):
+    """Parejas reproductoras en las que figura la paloma, con su puntuación (todos los años)."""
+    from django.db.models import Q as _Q
+
+    from pigeons.models import PairScore
+
+    return list(PairScore.objects.filter(_Q(sire=pigeon) | _Q(dam=pigeon), year=0)
+                .select_related("sire", "dam").order_by("-score")[:12])
+
+
 # ---------------------------------------------------------------- páginas públicas
 def home(request):
     from . import ranking
@@ -127,11 +137,47 @@ def ranking_view(request):
     result = ranking.page(qs, number)
     params = request.GET.copy()
     params.pop("p", None)
-    options = filter_options()
     return render(request, "web/ranking.html", {
-        "result": result, "active": active, "qs_no_page": params.urlencode(), "options": options,
+        "result": result, "active": active, "qs_no_page": params.urlencode(),
+        "options": {"countries": filter_options()["countries"], "years": ranking.available_years()},
         "country_label": country_name(active["pais"]) if "pais" in active else "",
-        "min_confidence": ranking.get_params().ranking_min_confidence,
+        "min_competitors": ranking.get_params().pair_min_competitors,
+    })
+
+
+def pair_detail(request, sire, dam):
+    """Ficha pública de una pareja reproductora: su puntuación por años y sus hijos."""
+    from pigeons.models import PairScore
+
+    from . import ranking
+
+    if not request.user.is_authenticated and _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+        return render(request, "web/error.html", {"code": 429}, status=429)
+    sire_p = Pigeon.objects.filter(ring=canonical(sire)).first()
+    dam_p = Pigeon.objects.filter(ring=canonical(dam)).first()
+    if not sire_p or not dam_p:
+        raise Http404
+    rows = list(PairScore.objects.filter(sire=sire_p, dam=dam_p).order_by("year"))
+    if not rows and not Pigeon.objects.filter(sire=sire_p, dam=dam_p).exists():
+        raise Http404
+    overall = next((r for r in rows if r.year == 0), None)
+    for row in rows:
+        row.position = ranking.position(row)
+    children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p)
+                .annotate(n_results=Count("results")).order_by("-score", "ring")[:200])
+    from .faq import pair_relation_labels
+
+    labels = pair_relation_labels()
+    breakdown = []
+    if overall:
+        for key, label in labels.items():
+            item = (overall.breakdown or {}).get(key)
+            if item:
+                breakdown.append({"label": label, **item})
+    return render(request, "web/pair.html", {
+        "sire": sire_p, "dam": dam_p, "overall": overall, "years": [r for r in rows if r.year],
+        "breakdown": breakdown,
+        "children": children, "min_competitors": ranking.get_params().pair_min_competitors,
     })
 
 
@@ -184,8 +230,6 @@ def pigeon_detail(request, ring):
         grand += [parent.sire if parent else None, parent.dam if parent else None]
     from loft import profile
 
-    from . import ranking
-
     panel = profile.build(pigeon, request.user)
     return render(request, "web/pigeon.html", {
         "pigeon": pigeon,
@@ -197,7 +241,7 @@ def pigeon_detail(request, ring):
         "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
         "is_owner": panel["is_owner"],
         "on_pigeon_page": True,
-        "rank_position": ranking.position(pigeon),
+        "pairs": _pairs_of(pigeon),
     })
 
 
@@ -283,8 +327,6 @@ def search_view(request):
     """Lista de resultados y, debajo, todo lo que sabemos de la paloma elegida (la primera, o ?sel=ANILLA)."""
     from loft import profile
 
-    from . import ranking
-
     context, qs = _search_context(request)
     searched = bool(context["q"] or context["active"] or request.GET.get("orden"))
     if (searched or request.GET.get("sel")) and _throttled(request, "search", settings.SEARCHES_PER_USER_PER_HOUR):
@@ -306,7 +348,7 @@ def search_view(request):
         "page": page, "searched": searched, "qs_no_page": params.urlencode(),
         "sel_base": sel_params.urlencode(), "sel_missing": bool(sel and not selected),
         "panel": profile.build(selected, request.user) if selected else None,
-        "rank_position": ranking.position(selected) if selected else None,
+        "pairs": _pairs_of(selected) if selected else [],
         "note_form": NoteForm(),
     })
     return render(request, "web/search.html", context)
@@ -488,33 +530,51 @@ def upload_start(request):
             except images.ImageError as exc:
                 form.add_error("photo", str(exc))
             else:
-                upload = PedigreeUpload(user=request.user, ai_used=True)
+                # ai_used = True desde ya: la lectura cuenta para el límite diario aunque espere en cola.
+                upload = PedigreeUpload(user=request.user, ai_used=True, status=PedigreeUpload.Status.QUEUED)
                 upload.photo.save("pedigri.jpg", ContentFile(jpeg), save=False)
-                try:
-                    root, nodes, result = read_image(jpeg)
-                    upload.root, upload.nodes = root, nodes
-                    upload.ai_model = result.model
-                    upload.ai_input_tokens, upload.ai_output_tokens = result.input_tokens, result.output_tokens
-                    if not root.get("ring") and not nodes:
-                        upload.status = PedigreeUpload.Status.DISCARDED
-                        upload.ai_error = "no es un pedigrí"
-                        upload.save()
-                        outcome = security.register_bad_image(request.user, f"subida {upload.public_id}")
-                        if outcome == "ok":
-                            messages.warning(request, _("Esa foto no parece un pedigrí de paloma. Sube una foto del pedigrí o rellénalo a mano. "
-                                                        "Varias fotos seguidas que no sean pedigríes pausan las subidas durante una hora."))
-                        else:
-                            request.user.refresh_from_db()
-                            messages.error(request, _blocked_reason(request.user))
-                        return redirect("web:upload_start")
-                    else:
-                        messages.success(request, _("Pedigrí leído. Compara cada anilla con la foto antes de confirmar."))
-                except AIError as exc:
-                    upload.ai_error = str(exc)[:300]
-                    messages.warning(request, _("No se pudo leer la foto automáticamente. Rellena los datos a mano."))
                 upload.save()
-                return redirect("web:upload_review", public_id=upload.public_id)
+                if settings.AI_BACKGROUND:
+                    return redirect("web:upload_wait", public_id=upload.public_id)
+                from pedigrees.processing import process
+
+                process(upload)
+                return _after_pedigree_read(request, upload)
     return render(request, "web/upload_start.html", {"form": form, "blocked": blocked, "reads_left": reads_left})
+
+
+def _after_pedigree_read(request, upload):
+    """Mensaje y siguiente pantalla según cómo fue la lectura (en el momento o en segundo plano)."""
+    from pedigrees.processing import outcome_of
+
+    outcome = outcome_of(upload)
+    if outcome == "read":
+        messages.success(request, _("Pedigrí leído. Compara cada anilla con la foto antes de confirmar."))
+    elif outcome == "manual":
+        messages.warning(request, _("No se pudo leer la foto automáticamente. Rellena los datos a mano."))
+    elif outcome == "not_pedigree":
+        messages.warning(request, _("Esa foto no parece un pedigrí de paloma. Sube una foto del pedigrí o rellénalo a mano. "
+                                    "Varias fotos seguidas que no sean pedigríes pausan las subidas durante una hora."))
+        return redirect("web:upload_start")
+    else:
+        request.user.refresh_from_db()
+        messages.error(request, _blocked_reason(request.user))
+        return redirect("web:upload_start")
+    return redirect("web:upload_review", public_id=upload.public_id)
+
+
+@login_required
+def upload_wait(request, public_id):
+    """Pantalla «Leyendo la foto…»: se recarga sola hasta que el lector en segundo plano termina."""
+    upload = _upload_for(request, public_id)
+    if upload.status != PedigreeUpload.Status.QUEUED:
+        return _after_pedigree_read(request, upload)
+    if request.method == "POST":  # cansado de esperar: sigue a mano (el lector ya no la toca)
+        PedigreeUpload.objects.filter(pk=upload.pk, status=PedigreeUpload.Status.QUEUED).update(
+            status=PedigreeUpload.Status.READ, ai_error="la persona siguió a mano")
+        return redirect("web:upload_review", public_id=upload.public_id)
+    slow = (timezone.now() - upload.created_at).total_seconds() > settings.AI_QUEUE_SLOW_SECONDS
+    return render(request, "web/reading.html", {"slow": slow, "kind": "pedigree", "upload": upload})
 
 
 @login_required
@@ -523,6 +583,8 @@ def upload_review(request, public_id):
     upload = _upload_for(request, public_id)
     if upload.status == PedigreeUpload.Status.SAVED:
         return redirect("web:pigeon", ring=upload.saved_pigeon.ring)
+    if upload.status == PedigreeUpload.Status.QUEUED:
+        return redirect("web:upload_wait", public_id=upload.public_id)
     blocked = _blocked_reason(request.user)
     root, nodes = upload.root or {}, upload.nodes or {}
     initial = {"ring": root.get("ring", ""), "name": root.get("name", ""), "sex": root.get("sex", ""),

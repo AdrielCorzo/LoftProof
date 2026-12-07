@@ -1,12 +1,12 @@
 # Términos de uso
 
-Versión 1 · 6 de diciembre de 2026
+Versión 2 · 6 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
 
 ## 2. Qué es LoftProof y qué no es
-- LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras y puntuaciones familiares.
+- LoftProof organiza información sobre palomas mensajeras: anillas, pedigríes, resultados de carreras, puntuaciones familiares y un ranking de parejas reproductoras. También te permite llevar tu palomar por años, con tus parejas, pichones y notas privadas.
 - Las puntuaciones y los estados de verificación son estimaciones basadas en los datos disponibles. No garantizan el rendimiento, la salud, la ascendencia ni el valor de ninguna paloma.
 - No somos parte en ninguna compraventa, subasta, apuesta ni acuerdo entre usuarios. Nada en LoftProof es asesoramiento de compra o de inversión.
 
@@ -15,7 +15,9 @@ LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una 
 - Eres responsable de lo que ocurra con tu cuenta y de mantener tu contraseña en secreto. Avísanos si sospechas un uso no autorizado.
 
 ## 4. Lo que subes y tu declaración de veracidad
-- Eres el único responsable de la información, las fotos y los documentos que subes («tu contenido»): pedigríes, anillas, declaraciones de pichones, ventas y mensajes.
+- Eres el único responsable de la información, las fotos y los documentos que subes («tu contenido»): pedigríes, anillas, registros de tu palomar (parejas, pichones y palomas de cada año), declaraciones de pichones, ventas, notas y mensajes.
+- Cuando subes una foto, la inteligencia artificial copia lo que está escrito y deja en blanco lo que no se lee claro. Tú debes completar y comprobar cada dato con el original antes de marcar la casilla de confirmación: lo que se guarda es lo que tú confirmas.
+- Una pareja de tu palomar formada por dos palomas que figuran a tu nombre cuenta como declaración de pichones: es pública como evidencia y sirve para verificar a sus hijos. No puedes poner padres a una paloma de otra cuenta ni cambiar padres ya registrados; para eso está la disputa.
 - Cada vez que subes o confirmas información declaras, bajo tu responsabilidad, que: (a) es verdadera y exacta según tu leal saber; (b) tienes derecho a subirla y a autorizar su uso según estos Términos; y (c) no infringe derechos de terceros ni ninguna ley.
 - Guardamos constancia de cada declaración: usuario, fecha y hora, versión de los Términos y huella en el registro encadenado. Podemos presentar esa constancia ante otros usuarios, ante autoridades o en un procedimiento.
 - Subir a sabiendas información falsa o engañosa puede causar la suspensión o el cierre de tu cuenta y puede constituir fraude según la ley aplicable. Respondes frente a quienes resulten perjudicados.
@@ -26,26 +28,31 @@ Conservas la propiedad de tu contenido. Nos concedes una licencia mundial, no ex
 
 ## 6. Información pública de carreras
 - Los resultados de carreras y derbies provienen de fuentes públicas cuyo sitio permite importarlos, de acuerdos con organizadores o de datos que suben los propios organizadores. El detalle está en la Política de fuentes de datos y verificación.
+- Los resultados de carreras solo los añade LoftProof: los criadores no pueden subirlos ni modificarlos.
+- Si una paloma de los resultados no está registrada, la creamos «sin reclamar», con el palomar que figura en la fuente. Puedes reclamarla añadiéndola a tu palomar o subiendo su pedigrí: pasa a tu nombre si el palomar de los resultados coincide con el de tu cuenta; si no coincide, un administrador revisa el pedido y puede pedirte evidencia. Reclamar una paloma que no es tuya es un uso prohibido.
 - Mostramos esa información tal como la publica su fuente y no garantizamos que sea exacta ni completa. Si detectas un error, o eres titular de una fuente y quieres que retiremos datos, escríbenos.
 
 ## 7. Verificación, disputas y decisiones
 - Los estados «verificado», «sin prueba todavía» y «en disputa» describen la evidencia disponible en el sistema. No son un juicio sobre la honradez de nadie.
 - La inteligencia artificial nos ayuda a leer documentos y a resumir casos, pero las disputas y las suspensiones definitivas las revisa una persona.
 - Podemos pedir evidencia, incluida una prueba de ADN, y podemos corregir, ocultar o eliminar vínculos que no se puedan sostener.
+- La puntuación familiar y el ranking de parejas se calculan solos con un método publicado en «Preguntas frecuentes» y cambian cuando llegan resultados o vínculos nuevos, con el paso del tiempo o si ajustamos el método. Podemos cambiar sus parámetros para hacerlos más fiables.
+- Podemos aplicar un ajuste manual limitado a una puntuación para corregir un error de datos, y sacar una paloma o una pareja del ranking mientras revisamos un posible error o fraude. El ajuste y su motivo se muestran en la ficha. Nadie tiene derecho a un puesto concreto en el ranking.
 
 ## 8. Usos prohibidos
 No puedes:
 - subir información falsa, documentos alterados o pedigríes que no puedas acreditar;
 - suplantar a otra persona o palomar;
 - acosar o difamar a otros usuarios;
-- extraer datos de LoftProof con robots, scrapers u otros medios automatizados sin nuestro permiso escrito;
+- extraer datos de LoftProof con robots, scrapers u otros medios automatizados sin nuestro permiso escrito, o superar a propósito los límites de búsquedas y consultas;
+- reclamar como tuyas palomas que no lo son, o registrar parejas o pichones falsos para alterar puntuaciones o el ranking;
 - eludir medidas de seguridad o límites del servicio;
 - usar LoftProof para engañar a compradores o para cualquier actividad ilegal.
 
 ## 9. Suspensión y cierre de cuentas
 - Podemos limitar, suspender o cerrar cuentas que incumplan estos Términos o pongan en riesgo la fiabilidad de los datos.
 - Detención preventiva: si una cuenta acumula tres pedigríes en conflicto con registros verificados, el sistema detiene automáticamente la subida de nuevos pedigríes y abre una revisión. Un administrador revisa el caso antes de cualquier decisión definitiva.
-- Pausa por fotos no válidas: tres fotos seguidas que no sean pedigríes de palomas pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión.
+- Pausa por fotos no válidas: tres fotos seguidas que no sean pedigríes ni registros de palomas pausan las subidas durante una hora; si se repite varias veces, la cuenta pasa a revisión. Una foto borrosa u oscura no cuenta: solo te pedimos otra.
 - Te informaremos del motivo, de los hechos en que se basa la decisión y de cómo reclamar. Puedes responder en el chat del caso o escribirnos; revisaremos tu reclamación sin coste.
 - Puedes cerrar tu cuenta cuando quieras.
 
@@ -53,7 +60,7 @@ No puedes:
 El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a contact@loftproof.cloud con la obra protegida, el enlace al contenido que la infringe y tus datos de contacto. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
 
 ## 11. Sin garantías
-El servicio se ofrece «tal cual» y «según disponibilidad». En la medida en que la ley lo permita, no garantizamos que los datos, las verificaciones o las puntuaciones sean exactos, completos o adecuados para un fin concreto, ni que el servicio funcione sin interrupciones.
+El servicio se ofrece «tal cual» y «según disponibilidad». En la medida en que la ley lo permita, no garantizamos que los datos, las verificaciones o las puntuaciones sean exactos, completos o adecuados para un fin concreto, ni que el servicio funcione sin interrupciones. El servicio puede estar temporalmente fuera de servicio por mantenimiento, actualizaciones o averías; lo indicaremos con un aviso. Hacemos copias de seguridad diarias, pero te recomendamos conservar tus propios documentos y descargar tu palomar de vez en cuando.
 
 ## 12. Limitación de responsabilidad
 En la medida en que la ley lo permita, LoftProof no responde de daños indirectos, lucro cesante o pérdida de datos, ni de decisiones de compra, venta o cría tomadas con base en la plataforma. Nuestra responsabilidad total frente a ti se limita a la cantidad mayor entre lo que nos hayas pagado en los 12 meses anteriores al hecho y 100 dólares estadounidenses. Nada de esto limita la responsabilidad que la ley no permite excluir, como la derivada de dolo o negligencia grave, ni tus derechos irrenunciables como consumidor.

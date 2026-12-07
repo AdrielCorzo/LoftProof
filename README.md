@@ -36,9 +36,21 @@ Comandos útiles (dentro de `backend/`):
 
 - `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar. Con `--pendientes` solo las que tocan (lo hace solo un temporizador cada hora).
 - `python manage.py verificar_registro`: comprueba que nadie alteró el registro encadenado. También hay un botón «Verificar la cadena» en el panel.
+- `python manage.py recalcular_parejas [--todas]`: recalcula el ranking de parejas reproductoras (lo hace solo un temporizador cada 10 minutos).
+- `python manage.py procesar_lecturas`: lector de fotos con IA en segundo plano (servicio `loftproof-reader`, siempre en marcha).
 - `python manage.py procesar_importaciones`: importa las páginas de resultados en cola (lo hace solo un temporizador cada 5 minutos).
 - `python manage.py importar_resultados --fuente ID --url … --carrera … --fecha AAAA-MM-DD --pais XX`: importa una página ahora mismo.
 - `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
+
+### Dependencias
+
+`backend/requirements.txt` dice qué librerías usamos y en qué rango de versiones. `backend/requirements.lock` fija las versiones exactas con su huella: es lo que instalan el servidor y las pruebas. Para actualizar librerías (y volver a pasar las pruebas):
+
+```
+cd backend
+pip install uv
+uv pip compile requirements.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --generate-hashes --no-header -o requirements.lock
+```
 
 ### Desarrollo local
 
@@ -46,7 +58,7 @@ Necesitas PostgreSQL 16 con un usuario que pueda crear bases de datos.
 
 ```
 cd backend
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.lock
 export DJANGO_DEBUG=1 DATABASE_URL=postgres://loftproof:CLAVE@127.0.0.1:5432/loftproof
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py test
@@ -65,6 +77,10 @@ curl -fsSLo deploy.sh https://raw.githubusercontent.com/AdrielCorzo/LoftProof/ma
 bash deploy.sh              # cada vez que haya código nuevo
 ```
 
+Aviso de mantenimiento: `bash /srv/loftproof/app/deploy/mantenimiento.sh on` muestra «Temporalmente fuera de servicio» a todos y `off` lo quita. El mismo aviso sale solo si la aplicación se cae, y `deploy.sh` lo activa mientras actualiza.
+
+Políticas: los textos están en `docs/legal`. Al cambiarlos, sube el número de «Versión» del encabezado y describe el cambio en `docs/legal/cambio.json`; el despliegue publica la versión nueva y, si es importante, pide a todos que la acepten.
+
 Copias de seguridad: `deploy.sh` programa una copia cada noche (base de datos y fotos) y hace la primera al instalarse. Para restaurar: `bash /srv/loftproof/app/deploy/restore.sh`. Las copias quedan en el propio servidor: activa también las copias automáticas del VPS en Hostinger o una copia externa (ver `deploy/backup.sh`).
 
 `deploy.sh` trae el código, instala dependencias, aplica migraciones, reinicia Gunicorn y configura Nginx con HTTPS. Sin dominio usa un certificado autofirmado para la IP. Con dominio: `bash deploy.sh --domain app.ejemplo.com --email tu@ejemplo.com`.
@@ -76,7 +92,6 @@ Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de
 ## Límites actuales
 
 - El registro es por invitación (`SIGNUP_INVITE_CODE` en `/etc/loftproof/loftproof.env`) hasta que un abogado revise las políticas. Para abrirlo: `SIGNUP_OPEN=1`.
-- La lectura con IA se hace dentro de la petición (unos segundos). Con mucho tráfico pasará a segundo plano.
 - Importación de resultados: hay un lector genérico de tablas HTML y CSV. Cada web nueva se da de alta en el panel (Carreras → Fuentes de resultados) con su permiso; si su tabla es rara, se ajustan las columnas en «columnas». Aún no se descubren solas las páginas de cada carrera: se añaden en Importaciones.
 - La puntuación se recalcula sola: al momento para la familia afectada (resultados, pedigríes, pichones, disputas) y cada hora por lotes para el resto. Sus parámetros se editan en el panel y la explicación pública está en /preguntas/.
 - Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.

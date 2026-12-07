@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 1 · December 6, 2026
+Version 2 · December 6, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -10,7 +10,9 @@ LoftProof combines two kinds of information:
 ## 2. How we obtain public information
 - Before importing data from a site we check its robots.txt file and its terms of use. If the terms prohibit automated extraction, we do not import that site unless we sign an agreement with its owner.
 - We only access public pages: never password-protected areas, and we do not circumvent blocks or technical limits.
-- Our importer identifies itself, limits how often it visits and stops if the owner asks.
+- Our importer identifies itself as “LoftProofBot”, limits how often it visits, only reads pages of the registered site and stops if the owner asks or if robots.txt forbids it.
+- Results are added only by LoftProof. Breeders cannot upload or modify results.
+- If a pigeon in the results was not on LoftProof, it is created as “unclaimed”, with the loft named in the source, until its breeder claims it. If the loft in the source does not match the claiming account's, an administrator reviews it.
 - We also receive results through data agreements or because the organizers upload them.
 - Each race shows its permission status: allows import, data agreement, organizer uploads or not allowed. Races that do not allow it are not imported and count toward no score.
 
@@ -18,7 +20,9 @@ LoftProof combines two kinds of information:
 A result being public does not release us from protecting the personal data it contains, such as a breeder's name. We apply the Privacy Policy to that information, and anyone may object to its use or ask for it to be corrected.
 
 ## 4. Information uploaded by users
-- Pedigrees, rings, youngster declarations, sales and photos are uploaded by each breeder or organizer under their own responsibility.
+- Pedigrees, rings, loft records by year (numbered pairs, youngsters and pigeons), youngster declarations, sales and photos are uploaded by each breeder or organizer under their own responsibility.
+- When reading a photo, artificial intelligence copies only what is written and leaves blank anything it cannot read clearly; it never completes rings. If the photo is not clear, we ask for another one. The breeder completes, checks and confirms with a checkbox before saving.
+- A pair made of two pigeons of the same breeder counts as a youngster declaration and is evidence to verify their offspring. If either pigeon is not in their name, the pair stays only in their private loft and proves nothing.
 - Before a pedigree is saved, the uploader reviews the data and declares that it is true. That declaration is recorded with the date, the Terms version and the fingerprint in the chained ledger.
 
 ## 5. How we verify
@@ -28,7 +32,16 @@ A result being public does not release us from protecting the personal data it c
 - Artificial intelligence reads documents and suggests resolutions; decisions on disputes and accounts are made by a person.
 
 ## 6. Family score
-The 0–100 score is calculated with a method published on the platform, from the pigeon's own results and its relatives' results, weighted by kinship, race type, field size, age and verification. It is a statistical estimate, not a guarantee of performance.
+The 0–100 score is calculated with a method published on the platform (“FAQ”), from the pigeon's own results and its relatives' results (parents, offspring, siblings, half-siblings, grandparents, grandchildren, uncles and aunts, nephews and nieces, and cousins), weighted by kinship, race type, field size, age and verification. It is stored with 4 decimals and shown with 2. It is a statistical estimate, not a guarantee of performance.
+
+### Breeding pair ranking
+- A pair is a cock and a hen with registered offspring. Its score comes from the results of its whole family: the pair's own offspring count most; then offspring of only one of them, siblings, parents and their own results; and with less weight, grandchildren, nephews and nieces, half-siblings, grandparents, uncles and aunts, and cousins.
+- Each result is valued by the placing and the number of pigeons that competed. A relative with many results weighs more than one with a single result, and a minimum number of relatives that have competed is required to enter the ranking.
+- The ranking can be viewed by year (results of that year's races) or across all years.
+- The exact values are published under “FAQ” and may change; every change is recorded.
+
+### Manual adjustments
+The team may add or subtract a limited number of points to correct a confirmed data error (for example, a result duplicated in the source) and may remove a pigeon or a pair from the ranking while reviewing a possible error or fraud. The adjustment and its reason are shown on the page and recorded in the chained ledger.
 
 ## 7. Disputes
 - When two declarations clash, we notify the parties and ask for evidence: breeder confirmation, invoice, ring transfer or DNA test.
@@ -39,7 +52,9 @@ The 0–100 score is calculated with a method published on the platform, from th
 ## 8. Fraud prevention
 If an account accumulates three pedigrees that conflict with verified records, new pedigree uploads are stopped and a review opens. We explain the reason and how to complain, and an admin reviews the case before any final decision.
 
-Artificial intelligence checks that each uploaded photo is a pedigree. Three photos in a row that are not pause uploads for one hour; if this happens repeatedly, the account goes to admin review.
+Artificial intelligence checks that each uploaded photo is a pedigree or a pigeon record. Three photos in a row that are not pause uploads for one hour; if this happens repeatedly, the account goes to admin review. A blurry or dark photo does not count as an infringement.
+
+We limit searches and lookups per account and per connection to prevent bulk data extraction.
 
 ## 9. Corrections and removals
 If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.cloud stating the race, the ring or the specific item.

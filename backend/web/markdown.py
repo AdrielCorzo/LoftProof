@@ -1,4 +1,4 @@
-"""Texto de las políticas → HTML seguro. «## » = título de sección, «- » = viñeta."""
+"""Texto de las políticas → HTML seguro. «## » = sección, «### » = subtítulo, «- » = viñeta."""
 import re
 
 from django.utils.html import escape
@@ -29,6 +29,10 @@ def render_policy(body: str, prefix: str):
         if not line:
             flush_para()
             flush_list()
+        elif line.startswith("### "):
+            flush_para()
+            flush_list()
+            out.append(f"<h3>{_inline(line[4:].strip())}</h3>")
         elif line.startswith("## "):
             flush_para()
             flush_list()
