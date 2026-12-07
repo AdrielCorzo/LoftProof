@@ -3212,6 +3212,65 @@ msgstr "Since"
 msgid "Años en mi palomar"
 msgstr "Years in my loft"
 
+#, python-format
+msgid "Ganaste %(n)s créditos"
+msgstr "You earned %(n)s credits"
+
+#, python-format
+msgid "%(name)s creó su cuenta con tu código de invitación."
+msgstr "%(name)s created their account with your invitation code."
+
+msgid "¿Cómo gano créditos invitando a otros palomeros?"
+msgstr "How do I earn credits by inviting other fanciers?"
+
+#, python-format
+msgid ""
+"En «Créditos» tienes tu código de invitación y un enlace para compartir. "
+"Cuando otro palomero crea su cuenta con tu código (y la activa, si se lo "
+"pedimos), te regalamos %(n)s créditos. El código es opcional al registrarse:"
+" sin código la cuenta se crea igual."
+msgstr ""
+"In “Credits” you have your invitation code and a link to share. When another"
+" fancier creates their account with your code (and activates it, if we ask "
+"them to), we give you %(n)s credits. The code is optional when signing up: "
+"without a code the account is created all the same."
+
+msgid "Código de invitación (opcional)"
+msgstr "Invitation code (optional)"
+
+msgid "Si te invitó otro palomero, escribe su código."
+msgstr "If another fancier invited you, enter their code."
+
+msgid "No existe ese código de invitación. Revísalo o déjalo vacío."
+msgstr "That invitation code does not exist. Check it or leave it empty."
+
+msgid "Invita a otros palomeros"
+msgstr "Invite other fanciers"
+
+#, python-format
+msgid ""
+"Por cada palomero que cree su cuenta con tu código te regalamos %(n)s "
+"créditos."
+msgstr ""
+"For every fancier who creates their account with your code, we give you "
+"%(n)s credits."
+
+msgid "Tu código"
+msgstr "Your code"
+
+msgid "O comparte este enlace"
+msgstr "Or share this link"
+
+msgid "Invitación"
+msgstr "Invitation"
+
+#, python-format
+msgid "%(n)s palomero se registró con tu código · %(c)s créditos ganados"
+msgid_plural ""
+"%(n)s palomeros se registraron con tu código · %(c)s créditos ganados"
+msgstr[0] "%(n)s fancier signed up with your code · %(c)s credits earned"
+msgstr[1] "%(n)s fanciers signed up with your code · %(c)s credits earned"
+
 #~ msgid "Tus palomas y las de tu palomar se ven completas sin pagar."
 #~ msgstr "Your pigeons and those in your loft are shown in full for free."
 

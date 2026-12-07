@@ -20,6 +20,7 @@ class CreditTransaction(models.Model):
         PEDIGREE = "pedigree", "Descargar pedigrí"
         REFUND = "refund", "Devolución"
         BONUS = "bonus", "Créditos de bienvenida"
+        REFERRAL = "referral", "Invitación"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="credit_transactions",
                              verbose_name="cuenta")

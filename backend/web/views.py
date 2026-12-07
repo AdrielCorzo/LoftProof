@@ -254,7 +254,8 @@ def signup(request):
     if closed:
         return render(request, "web/signup_closed.html")
     ip = throttle.client_ip(request)
-    form = SignupForm(request.POST or None)
+    # Enlace de invitación: /cuenta/registro/?ref=CÓDIGO deja el código ya escrito.
+    form = SignupForm(request.POST or None, initial={"invite_code": request.GET.get("ref", "").strip()[:12]})
     if request.method == "POST":
         if throttle.is_blocked("signup", ip, settings.SIGNUPS_PER_IP_PER_HOUR):
             messages.error(request, _("Demasiados registros desde esta conexión. Prueba más tarde."))
@@ -266,12 +267,14 @@ def signup(request):
                     data["email"], data["password1"], name=data["name"], loft_name=data["loft_name"],
                     country=data["country"] if data["country"] != "OT" else "", role=data["role"],
                     language=request.LANGUAGE_CODE[:2], marketing_opt_in=data.get("marketing", False),
-                    email_verified=not settings.EMAIL_VERIFICATION_REQUIRED,
+                    email_verified=not settings.EMAIL_VERIFICATION_REQUIRED, referred_by=form.referrer,
                 )
+                invited = f" (invitado por {form.referrer.display_name})" if form.referrer else ""
                 append(action="user.signup", actor=user, object_type=user._meta.label, object_id=str(user.pk),
-                       summary=f"Nuevo palomar registrado: {user.display_name}")
+                       summary=f"Nuevo palomar registrado: {user.display_name}{invited}")
                 if user.email_verified:
                     welcome = credits_services.grant_welcome(user)
+                    credits_services.grant_referral(user)
                 ip_addr, agent = _client_meta(request)
                 for kind in PolicyVersion.Kind.values:
                     policy = PolicyVersion.current(kind)
@@ -288,7 +291,7 @@ def signup(request):
                     messages.info(request, _("Te regalamos %(n)s créditos para que pruebes LoftProof.") % {
                         "n": welcome.amount})
             return redirect("web:dashboard")
-    return render(request, "web/signup.html", {"form": form, "invite": "invite_code" in form.fields})
+    return render(request, "web/signup.html", {"form": form})
 
 
 class ThrottledLoginView(LoginView):
@@ -385,6 +388,7 @@ def activate(request, token):
         append(action="user.activate", actor=user, object_type=user._meta.label, object_id=str(user.pk),
                summary=f"Email confirmado: {user.display_name}")
         welcome = credits_services.grant_welcome(user)
+        credits_services.grant_referral(user)
         if welcome:
             messages.info(request, _("Te regalamos %(n)s créditos para que pruebes LoftProof.") % {"n": welcome.amount})
     messages.success(request, _("Cuenta activada. Ya puedes subir el pedigrí de tus palomas."))

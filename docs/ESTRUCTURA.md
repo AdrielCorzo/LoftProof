@@ -49,6 +49,7 @@
 | El pedigrí de 4 generaciones en pantalla (/paloma/ANILLA/pedigri/) | `backend/web/views_credits.py` (pedigree_view) y `backend/web/templates/web/pedigree.html` |
 | La compra con Stripe y su aviso (webhook) | `backend/credits/payments.py` |
 | Sus páginas (desbloquear, descargar, Mis créditos, /verificar/) | `backend/web/views_credits.py` y `backend/web/templates/web/credits.html`, `_unlock.html`, `_pedigree_button.html`, `verify_pedigree.html` |
+| El código de invitación de cada cuenta y los créditos por invitar | `backend/accounts/models.py` (referral_code), `backend/credits/services.py` (grant_referral); cantidades en `backend/config/payments.py` y `config/security.py` |
 | Agregar o quitar créditos a una cuenta | Panel → Cuentas → busca la cuenta → «Agregar o quitar» (`backend/accounts/admin.py`) |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |

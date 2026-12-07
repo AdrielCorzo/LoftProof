@@ -55,3 +55,6 @@ class RingNormalizationTests(SimpleTestCase):
         self.assertEqual(ring_country_year("BE-25-6100101"), ("BE", 2025))
         self.assertEqual(ring_country_year("BE-94-6661024"), ("BE", 1994))
         self.assertIsNone(ring_country_year("12345"))
+        # El país de la paloma tiene 2 letras aunque la anilla lleve un prefijo de 3.
+        self.assertEqual(ring_country_year("KSA-25-99"), ("SA", 2025))
+        self.assertEqual(ring_country_year("AUS-25-1234"), ("AU", 2025))

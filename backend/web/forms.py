@@ -33,7 +33,8 @@ class SignupForm(forms.Form):
                                 help_text=_("10 caracteres o más, que no sea fácil de adivinar."))
     password2 = forms.CharField(label=_("Repite la contraseña"),
                                 widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
-    invite_code = forms.CharField(label=_("Código de invitación"), required=False, max_length=64)
+    invite_code = forms.CharField(label=_("Código de invitación (opcional)"), required=False, max_length=64,
+                                  help_text=_("Si te invitó otro palomero, escribe su código."))
     marketing = forms.BooleanField(required=False, label=_("Quiero recibir novedades de LoftProof por email (opcional)."))
     accept = forms.BooleanField(label="", required=True, error_messages={
         "required": _("Para crear la cuenta debes aceptar los Términos de uso y confirmar que leíste la Política de privacidad.")})
@@ -43,8 +44,11 @@ class SignupForm(forms.Form):
         self.fields["email"].widget.attrs.update({"autocomplete": "email", "inputmode": "email"})
         self.fields["name"].widget.attrs["autocomplete"] = "name"
         self.fields["loft_name"].widget.attrs["autocomplete"] = "organization"
-        if settings.SIGNUP_OPEN or not settings.SIGNUP_INVITE_CODE:
-            del self.fields["invite_code"]
+        self.fields["invite_code"].widget.attrs.update({"autocomplete": "off", "autocapitalize": "characters"})
+        self.referrer = None
+        if not settings.SIGNUP_OPEN:
+            self.fields["invite_code"].label = _("Código de invitación")
+            self.fields["invite_code"].help_text = ""
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -53,10 +57,23 @@ class SignupForm(forms.Form):
         return email
 
     def clean_invite_code(self):
+        """Vale el código de un palomero con cuenta (le da créditos) o el código general del registro.
+        Con el registro abierto se puede dejar vacío."""
         code = self.cleaned_data.get("invite_code", "").strip()
-        if not constant_time_compare(code, settings.SIGNUP_INVITE_CODE):
+        if not code:
+            if settings.SIGNUP_OPEN:
+                return ""
             raise forms.ValidationError(_("El código de invitación no es válido."))
-        return code
+        if settings.SIGNUP_INVITE_CODE and constant_time_compare(code, settings.SIGNUP_INVITE_CODE):
+            return code
+        referrer = User.objects.filter(referral_code=code.upper(), is_active=True,
+                                       status=User.Status.ACTIVE).first()
+        if referrer is None:
+            if settings.SIGNUP_OPEN:
+                raise forms.ValidationError(_("No existe ese código de invitación. Revísalo o déjalo vacío."))
+            raise forms.ValidationError(_("El código de invitación no es válido."))
+        self.referrer = referrer
+        return referrer.referral_code
 
     def clean(self):
         data = super().clean()

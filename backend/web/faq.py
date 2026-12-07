@@ -150,6 +150,10 @@ def items(params):
             _("Tus palomas y las de tu palomar se ven completas sin pagar, con su pedigrí de 4 generaciones. "
               "Al crear tu cuenta te regalamos %(n)s créditos para probar. Si de una paloma no tenemos más "
               "información que la ficha básica, te lo decimos y no se cobra.") % {"n": settings.CREDITS_WELCOME})),
+        (_("¿Cómo gano créditos invitando a otros palomeros?"), format_html("<p>{}</p>", _(
+            "En «Créditos» tienes tu código de invitación y un enlace para compartir. Cuando otro palomero crea su "
+            "cuenta con tu código (y la activa, si se lo pedimos), te regalamos %(n)s créditos. El código es "
+            "opcional al registrarse: sin código la cuenta se crea igual.") % {"n": settings.CREDITS_REFERRAL})),
         (_("¿Cómo compro créditos?"), format_html("<p>{}</p>", _(
             "En «Créditos» (arriba, junto a «Mi cuenta») eliges un paquete y pagas con tarjeta en la página segura "
             "de Stripe. LoftProof no ve ni guarda tu tarjeta. Los créditos no caducan. Si el pago con tarjeta no "

@@ -118,12 +118,17 @@ def normalize_ring(raw: str) -> RingResult:
     return RingResult("-".join([country, year, *rest]), True)
 
 
+# Prefijos de 3 letras que se conservan en la anilla, con su código de país de 2 letras.
+RING_PREFIX_COUNTRY = {"AUS": "AU", "KSA": "SA"}
+
+
 def ring_country_year(ring: str) -> tuple[str, int] | None:
-    """País y año completo de una anilla ya normalizada («BE-25-6100101» → ("BE", 2025))."""
+    """País (código de 2 letras) y año completo de una anilla ya normalizada («BE-25-6100101» → ("BE", 2025))."""
     match = _RING_YEAR.match(re.sub(r"[\s_]+", "-", str(ring or "").upper().strip()))
     if not match:
         return None
     year = int(match.group(2))
     if year < 100:
         year += 2000 if year <= 40 else 1900
-    return match.group(1), year
+    country = match.group(1)
+    return RING_PREFIX_COUNTRY.get(country, country[:2]), year

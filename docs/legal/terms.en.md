@@ -1,6 +1,6 @@
 # Terms of Use
 
-Version 3 · December 7, 2026
+Version 4 · December 7, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
@@ -68,6 +68,7 @@ The software, the design, the LoftProof brand and the database belong to us or o
 - Downloading a pigeon's pedigree as PDF costs 3 credits; downloading it again within the next 7 days is free. The PDF includes a 4-generation tree and, on the following pages, the results of the pigeon and its relatives. It includes verified links and links that do not have proof yet, each with its status and an explanation of what it means. It reflects the data we had that day and is not a certificate of ancestry, health or performance.
 - Each downloaded pedigree carries a verification code. Anyone can check it on loftproof.cloud and see the date, the pigeon and its ancestors, but not who downloaded it.
 - When you create your account (or activate it with the email link, if we ask you to) we give you 5 welcome credits, once per person. Opening several accounts to get them is a prohibited use and we may cancel those credits.
+- Every account has an invitation code. The code is optional when signing up. If someone creates their account with your code (and activates it, if we ask them to), we give you 3 credits, for at most 20 invited accounts every 30 days. Inviting yourself or creating fake accounts to get them is a prohibited use and we may cancel those credits.
 - You buy credits by card through Stripe, our payment provider. LoftProof does not see or store your card details. We may also add credits manually, for example after a payment agreed by other means or as compensation.
 - Credits do not expire, are not money or a deposit, earn no interest and cannot be transferred to another account or exchanged for money. They are for your personal use.
 - When you use a credit you receive the content immediately, so used credits are not returned, unless you did not receive the content because of a technical failure on our side: in that case we return the credits. Purchased credits are not refunded, unless applicable law gives you a right of withdrawal or refund.

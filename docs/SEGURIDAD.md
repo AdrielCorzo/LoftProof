@@ -8,7 +8,8 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 |---|---|---|---|
 | Panel solo para el administrador | Al panel solo entra el superusuario; un criador nunca. Mismo límite de intentos que la web (5 fallos, 15 min) | `ADMIN_SUPERUSER_ONLY` = 1 | `core/admin_site.py` |
 | Datos de cada cuenta | Nadie ve ni cambia el palomar, las fotos, las notas ni las subidas de otra cuenta (comprobado con pruebas en cada página) | — | `web/tests/test_access.py` |
-| Registro por invitación | Solo crea cuenta quien tenga el código | `SIGNUP_INVITE_CODE`, `SIGNUP_OPEN` | `web/views.py` (signup) |
+| Registro abierto con invitación opcional | Cualquiera crea cuenta; con `SIGNUP_OPEN=0` solo quien traiga el código general o el de un palomero activo | `SIGNUP_OPEN` = 1, `SIGNUP_INVITE_CODE` | `web/forms.py`, `web/views.py` (signup) |
+| Premio por invitar | 3 créditos para quien invita, cuando el invitado activa su cuenta; una vez por cuenta invitada, como mucho 20 cada 30 días y nunca a cuentas suspendidas | `CREDITS_REFERRAL` = 3, `REFERRALS_PER_MONTH` = 20 | `credits/services.py` (grant_referral) |
 | Límite de registros | Frena altas masivas desde una conexión | `SIGNUPS_PER_IP_PER_HOUR` = 5 | `web/throttle.py` |
 | Intentos de contraseña | Tras 5 fallos, 15 minutos de espera | `LOGIN_ATTEMPTS_LIMIT` = 5 | `web/views.py` (ThrottledLoginView) |
 | Contraseñas | 10 caracteres o más, no comunes, no parecidas al email | `PASSWORD_MIN_LENGTH` | `config/settings.py` |
