@@ -52,8 +52,8 @@ class ScoreParityTests(TestCase):
     def test_every_pigeon_matches_prototype(self):
         from dataclasses import replace
 
-        # El prototipo no contaba a los sobrinos: con su peso a 0 el cálculo es idéntico.
-        prototype = replace(Params.defaults(), weights={**WEIGHTS, "nephew": 0.0})
+        # El prototipo no contaba a los sobrinos y el lote tenía tope 1 (1.000 palomas): con eso es idéntico.
+        prototype = replace(Params.defaults(), weights={**WEIGHTS, "nephew": 0.0}, field_cap=1.0)
         for ring, expected in FIXTURE["scores"].items():
             with self.subTest(ring=ring):
                 result = compute_score(self.birds[ring], today=TODAY, params=prototype)

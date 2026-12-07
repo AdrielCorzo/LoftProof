@@ -25,7 +25,7 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
     list_select_related = ("owner",)
     autocomplete_fields = ("owner", "sire", "dam", "attested_by")
     readonly_fields = ("ring_raw", "score", "score_confidence", "score_delta", "score_results", "score_relatives",
-                       "score_updated_at", "created_at", "updated_at")
+                       "score_sprint", "score_middle", "score_long", "score_updated_at", "created_at", "updated_at")
     inlines = (ResultInline,)
     actions = ("recalculate_scores", "mark_verified", "mark_disputed")
     fieldsets = (
@@ -33,7 +33,7 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
         ("Dueño", {"fields": ("owner", "owner_label")}),
         ("Padres", {"fields": ("sire", "dam", "link_status")}),
         ("Puntuación", {"fields": ("score", "score_confidence", "score_delta", "score_results", "score_relatives",
-                                   "score_updated_at"),
+                                   ("score_sprint", "score_middle", "score_long"), "score_updated_at"),
                         "description": "Se calcula sola. Los parámetros están en «Parámetros de la puntuación»."}),
         ("Ajuste manual y ranking", {"fields": ("manual_adjust", "manual_reason", "ranking_hidden"),
                                      "description": "Solo para corregir errores de datos. El ajuste se suma a la "
@@ -76,9 +76,11 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
         form.clean = clean
         return form
 
-    def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
-        refresh_family(obj)
+    def save_related(self, request, form, formsets, change):
+        # Después de guardar los resultados de la tabla de abajo (los que añade soporte a mano cuando falta uno):
+        # así la puntuación de la paloma, de su familia y de sus parejas ya los incluye.
+        super().save_related(request, form, formsets, change)
+        refresh_family(form.instance)
 
     @admin.action(description="Recalcular la puntuación")
     def recalculate_scores(self, request, queryset):
@@ -132,8 +134,12 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
             ("w_uncle", "w_nephew", "w_cousin"))}),
         ("Tipo de carrera", {"fields": (("tier_final", "tier_national", "tier_hotspot", "tier_club"),)}),
         ("Tiempo, lote y verificación", {"fields": (
-            "yearly_decay", ("field_size_adjust", "field_size_full"), "lost_performance", "verify_pending",
-            "smoothing_k")}),
+            "yearly_decay", ("field_size_adjust", "field_size_full", "field_size_cap"), "lost_performance",
+            "verify_pending", "smoothing_k")}),
+        ("Distancias (cortes de la AU)", {
+            "description": "Velocidad: por debajo del medio fondo. Cada paloma tiene una puntuación general y otra "
+                           "por distancia; las carreras sin distancia publicada solo cuentan en la general.",
+            "fields": (("middle_from_miles", "long_from_miles"),)}),
         ("Ranking de parejas: tabla de parentesco", {
             "description": "Cuánto cuenta el resultado de cada pariente del macho o de la hembra. Si alguien es "
                            "pariente por los dos lados, cuenta una sola vez con el peso más alto.",
@@ -141,7 +147,7 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
                        ("pair_w_grandchild", "pair_w_nephew", "pair_w_half_sibling"),
                        ("pair_w_grandparent", "pair_w_uncle", "pair_w_cousin"))}),
         ("Ranking de parejas: reglas", {"fields": (
-            ("pair_result_k", "pair_smoothing_k"), "pair_min_competitors", "ranking_home_size")}),
+            ("pair_result_k", "pair_smoothing_k"), "pair_yearly_decay", "pair_min_children", "ranking_home_size")}),
         ("Ajustes manuales", {"fields": ("manual_adjust_limit",)}),
         ("Cambio", {"fields": ("change_note", "updated_at", "updated_by", "pending_now"),
                     "description": "Explica el motivo: queda en el registro encadenado. Las palomas se "
@@ -180,17 +186,20 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
 class PairScoreAdmin(LedgerAdminMixin, admin.ModelAdmin):
     """Ranking de parejas: se calcula solo. Aquí solo se ajusta a mano o se saca del ranking."""
 
-    list_display = ("pair_column", "year", "score_column", "competitors", "results", "ranking_hidden", "updated_at")
+    list_display = ("pair_column", "year", "score_column", "score_returned", "children_competed", "competitors",
+                    "results", "ranking_hidden", "updated_at")
     list_filter = ("year", "ranking_hidden", "stale")
     search_fields = ("=sire__ring", "=dam__ring")
     search_help_text = "Anilla exacta del macho o de la hembra."
     list_select_related = ("sire", "dam")
     raw_id_fields = ("sire", "dam")
-    readonly_fields = ("sire", "dam", "year", "score", "score_delta", "confidence", "competitors", "children",
+    readonly_fields = ("sire", "dam", "year", "score", "score_delta", "confidence", "score_returned",
+                       "confidence_returned", "competitors", "children", "children_competed", "children_returned",
                        "results", "breakdown", "stale", "updated_at")
     fieldsets = (
         (None, {"fields": (("sire", "dam"), "year")}),
-        ("Calculado", {"fields": (("score", "score_delta", "confidence"), ("competitors", "children", "results"),
+        ("Calculado", {"fields": (("score", "score_delta", "confidence"), ("score_returned", "confidence_returned"),
+                                  ("children", "children_competed", "children_returned"), ("competitors", "results"),
                                   "breakdown", ("stale", "updated_at"))}),
         ("Ajuste manual y ranking", {"fields": ("manual_adjust", "manual_reason", "ranking_hidden"),
                                      "description": "Solo para corregir errores de datos. Se muestra en la ficha "

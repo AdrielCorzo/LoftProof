@@ -16,6 +16,11 @@
       {% if pigeon.manual_adjust %}<p class="small" style="margin:4px 0 0"><span class="chip pend">{% blocktranslate with n=pigeon.manual_adjust|floatformat:2 %}Ajuste manual: {{ n }}{% endblocktranslate %}</span> <span class="mut">{{ pigeon.manual_reason }}</span></p>{% endif %}
       <div class="meter"><i style="width:{{ pigeon.score|floatformat:0 }}%"></i></div>
       <p class="small mut" style="margin:0">{% translate "Puntuación familiar" %}</p>
+      <table class="ftable small" style="margin-top:8px"><tbody>
+        <tr><td>{% translate "Velocidad" %}</td><td class="mono" style="text-align:right">{% if pigeon.score_sprint is not None %}{{ pigeon.score_sprint|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+        <tr><td>{% translate "Medio fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.score_middle is not None %}{{ pigeon.score_middle|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+        <tr><td>{% translate "Fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.score_long is not None %}{{ pigeon.score_long|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+      </tbody></table>
     </div>
   </div>
 

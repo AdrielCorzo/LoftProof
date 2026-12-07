@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 8 · 7 de diciembre de 2026
+Versión 9 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -13,7 +13,7 @@ LoftProof combina dos tipos de información:
 - Nuestro importador se identifica como «LoftProofBot», limita la frecuencia de sus visitas (al menos 3 segundos entre páginas de un mismo sitio, o más si su robots.txt lo pide), solo lee páginas del sitio dado de alta y deja de acceder si el titular lo pide o si el robots.txt lo prohíbe.
 - Cuando un sitio guarda la temporada elegida en una cookie de sesión, la usamos solo mientras leemos esas páginas y no la conservamos. Nunca iniciamos sesión en el sitio.
 - De los derbies importamos solo carreras de más de 100 millas (160,9 km): la final, los hot spots y las demás carreras de esa distancia. Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente, y la distancia, la que publica la fuente.
-- Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados.
+- Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados. Si falta un resultado de una paloma o de un pichón, el criador puede escribir a contact@loftproof.cloud con la anilla, la carrera, la fecha y un enlace a los resultados publicados; el equipo lo comprueba y, si es correcto, lo añade a mano. Ese resultado cuenta igual que uno importado y queda en el registro encadenado.
 - Si una paloma de los resultados no estaba en LoftProof, se crea «sin reclamar», con el palomar que figura en la fuente, hasta que su criador la reclame. Si el palomar de la fuente no coincide con el de la cuenta que la reclama, lo revisa un administrador.
 - También recibimos resultados mediante acuerdos de datos o porque los propios organizadores los suben.
 - Cada carrera muestra su estado de permiso: permite importar, acuerdo de datos, sube el organizador o no lo permite. Las carreras que no lo permiten no se importan ni cuentan para ninguna puntuación.
@@ -36,11 +36,15 @@ Que un resultado sea público no nos libera de proteger los datos personales que
 
 ## 6. Puntuación familiar
 La puntuación de 0 a 100 se calcula con un método publicado en la plataforma («Preguntas frecuentes»), a partir de los resultados propios y de los parientes (padres, hijos, hermanos, medios hermanos, abuelos, nietos, tíos, sobrinos y primos), ponderados por parentesco, tipo de carrera, tamaño del lote, antigüedad y verificación. Se guarda con 4 decimales y se muestra con 2. Es una estimación estadística, no una garantía de rendimiento.
+- El tamaño del lote no tiene tope: un derby con más palomas cuenta más (por ejemplo, 10.000 palomas cuentan más que 1.000). El valor crece cada vez más despacio según el número de palomas.
+- Cada paloma tiene una puntuación general, con todas sus carreras, y otra para cada distancia: velocidad, medio fondo y fondo. Los cortes siguen a la AU (American Racing Pigeon Union): medio fondo desde 250 millas, fondo desde 350 millas y velocidad por debajo de 250 millas. La distancia es la que publica la fuente; las carreras sin distancia publicada solo cuentan en la general.
 
 ### Ranking de parejas reproductoras
 - Una pareja es un macho y una hembra con hijos registrados. Su puntuación sale de los resultados de toda su familia: los hijos de la pareja son los que más cuentan; después, los hijos de uno solo, los hermanos, los padres y los resultados propios; y con menos peso, nietos, sobrinos, medios hermanos, abuelos, tíos y primos.
-- Cada resultado vale según el puesto y las palomas que compitieron. Un pariente con muchos resultados pesa más que uno con un solo resultado, y hace falta un mínimo de parientes que hayan competido para entrar en el ranking.
-- El ranking se puede ver por años (resultados de las carreras de ese año) o con todos los años.
+- Cada resultado vale según el puesto y las palomas que compitieron. Un pariente con muchos resultados pesa más que uno con un solo resultado.
+- Cada pareja tiene dos puntuaciones generales: una con todos los hijos, en la que las palomas perdidas cuentan con un rendimiento bajo, y otra «sin perdidas», que solo usa los pichones y parientes que no se perdieron en ninguna carrera (hasta la final). El ranking se puede ordenar por cualquiera de las dos.
+- Para entrar en el ranking hacen falta al menos 2 pichones de la pareja con resultados (y, en el orden «sin perdidas», al menos 2 que no se hayan perdido).
+- El ranking se puede ver con todos los años, donde los resultados antiguos pesan algo menos cada año, o por años, con solo los resultados de las carreras de ese año.
 - Los valores exactos están publicados en «Preguntas frecuentes» y pueden cambiar; cada cambio queda registrado.
 
 ### Ajustes manuales

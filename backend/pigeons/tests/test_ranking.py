@@ -169,7 +169,7 @@ class PairRankingTests(TestCase):
                                                                  (self.c_sire.pk, self.c_dam.pk)])
         self.assertEqual([r.sire_id for r in ranking.ranked(2024)], [self.c_sire.pk])
         self.assertEqual([r.sire_id for r in ranking.ranked(2026)], [self.a_sire.pk])
-        set_config(pair_min_competitors=1)
+        set_config(pair_min_children=1)
         self.assertEqual(len(list(ranking.ranked())), 3)
 
     def test_new_result_updates_pair_right_away(self):
@@ -228,7 +228,8 @@ class PairRankingTests(TestCase):
         sire = Pigeon.objects.create(ring="DE-20-5000", sex="M")
         for i in range(110):
             dam = Pigeon.objects.create(ring=f"DE-20-6{i:03d}", sex="H")
-            PairScore.objects.create(sire=sire, dam=dam, year=0, score=60 + i / 1000, competitors=5, stale=False)
+            PairScore.objects.create(sire=sire, dam=dam, year=0, score=60 + i / 1000, competitors=5,
+                                     children_competed=5, stale=False)
         first = ranking.page(ranking.ranked(), 1)
         self.assertEqual((len(first["rows"]), first["has_next"]), (100, True))
         second = ranking.page(ranking.ranked(), 2)
@@ -240,10 +241,10 @@ class PairRankingTests(TestCase):
         self.assertContains(response, "Hermanos del macho o de la hembra")
         self.assertContains(response, "FAQPage")
         self.assertContains(response, "15 %")
-        set_config(yearly_decay=0.8, pair_min_competitors=4, pair_w_cousin=0.111)
+        set_config(yearly_decay=0.8, pair_min_children=4, pair_w_cousin=0.111)
         response = self.client.get(reverse("web:faq"))
         self.assertContains(response, "20 %")
-        self.assertContains(response, "al menos 4 parientes")
+        self.assertContains(response, "al menos 4 pichones")
         self.assertContains(response, "0,111")
 
     def test_admin_pages(self):
