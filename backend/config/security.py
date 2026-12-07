@@ -40,6 +40,9 @@ SCRAPER_USER_AGENT = env("SCRAPER_USER_AGENT", "LoftProofBot/1.0 (+https://loftp
 SCRAPER_TIMEOUT_SECONDS = env_int("SCRAPER_TIMEOUT_SECONDS", 20)
 SCRAPER_MAX_MB = env_int("SCRAPER_MAX_MB", 5)
 SCRAPER_JOBS_PER_RUN = env_int("SCRAPER_JOBS_PER_RUN", 5)              # páginas por ejecución del temporizador
+SCRAPER_DELAY_SECONDS = env_int("SCRAPER_DELAY_SECONDS", 3)            # pausa mínima entre dos visitas a la misma web
+SCRAPER_MAX_DELAY_SECONDS = env_int("SCRAPER_MAX_DELAY_SECONDS", 60)   # si robots.txt pide más espera, no se lee esa web
+SCRAPER_ROBOTS_CACHE_MINUTES = env_int("SCRAPER_ROBOTS_CACHE_MINUTES", 60)  # cada cuánto se vuelve a pedir robots.txt
 
 # --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py
 BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", "/var/lib/loftproof/backup-status.json")

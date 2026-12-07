@@ -34,7 +34,8 @@
 | Cómo se revisa la nitidez de una foto antes de la IA | `backend/loft/quality.py` |
 | Cómo se leen con IA las fotos de registros | `backend/loft/reader.py` |
 | Lo que se ve debajo del buscador (puntuación, parientes, resultados, notas) | `backend/loft/profile.py` y `backend/web/templates/web/_pigeon_panel.html` |
-| Descargar páginas de resultados (robots.txt, dominios) | `backend/races/fetch.py` |
+| Descargar páginas de resultados (robots.txt, dominios, pausa entre visitas) | `backend/races/fetch.py` |
+| Ver cómo está hecha una página antes de importarla (tablas, enlaces, desplegables) | `python manage.py inspeccionar_fuente` y `backend/races/outline.py` |
 | Leer tablas o CSV de resultados | `backend/races/parse.py` |
 | Guardar resultados y crear palomas sin reclamar | `backend/races/ingest.py` |
 | Las copias de seguridad y cómo restaurarlas | `deploy/backup.sh` y `deploy/restore.sh` |

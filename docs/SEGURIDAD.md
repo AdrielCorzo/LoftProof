@@ -54,10 +54,12 @@ Los pedidos de dueño están en el panel: **Pendiente → Pedidos de dueño** (a
 |---|---|---|---|
 | Solo LoftProof añade resultados | Ningún criador sube resultados; los importa el temporizador o el equipo | — | `races/ingest.py` |
 | Permiso de la fuente | Cada web empieza desactivada; con «No lo permite» no se importa nada | — | `races/models.py` (ResultSource) |
-| robots.txt | Se respeta con el nombre de nuestro robot; si lo prohíbe, la importación queda bloqueada | `SCRAPER_USER_AGENT` | `races/fetch.py` |
+| robots.txt | Se respeta con el nombre de nuestro robot; si lo prohíbe, la importación queda bloqueada. Se vuelve a pedir cada hora | `SCRAPER_USER_AGENT`, `SCRAPER_ROBOTS_CACHE_MINUTES` = 60 | `races/fetch.py` |
+| Pausa entre visitas | Entre dos visitas a la misma web pasan al menos 3 segundos, o lo que pida su robots.txt (Crawl-delay, Request-rate). Si pide más de 60 segundos, esa web no se lee | `SCRAPER_DELAY_SECONDS` = 3, `SCRAPER_MAX_DELAY_SECONDS` = 60 | `races/fetch.py` |
 | Sin acceso a la red interna | Solo http/https, solo el dominio de la fuente, nunca direcciones privadas ni redirecciones a otra web | — | `races/fetch.py` |
 | Límites de descarga | Tiempo y tamaño máximos por página; pocas páginas por ejecución | `SCRAPER_TIMEOUT_SECONDS` = 20, `SCRAPER_MAX_MB` = 5, `SCRAPER_JOBS_PER_RUN` = 5 | `races/fetch.py`, `races/ingest.py` |
 | Sellado | Cada importación queda en el registro encadenado | — | `races/ingest.py` |
+| Inspección sin importar | `inspeccionar_fuente` lee una sola página de una fuente activa con las mismas reglas y no guarda nada en la base de datos; la copia del HTML (`--guardar`) queda en la carpeta privada | — | `races/outline.py` |
 
 ## 2 quater. Copias de seguridad
 
