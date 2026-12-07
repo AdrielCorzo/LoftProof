@@ -2,11 +2,15 @@
 import hashlib
 import hmac
 import json
+import shutil
+import tempfile
 import time
 from datetime import date, timedelta
+from io import BytesIO
 from unittest import mock
 
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -19,6 +23,7 @@ from ledger.models import LedgerEntry
 from legal.models import PolicyVersion
 from legal.services import accept
 from loft.models import LoftBird
+from PIL import Image
 from pigeons.models import Pigeon
 from races.models import Race, Result
 
@@ -556,3 +561,137 @@ class NoInfoAndPedigreePageTests(CreditsBase):
             rl_config.pageCompression = old
         self.assertIn(b"Sin prueba todav", pdf)
         self.assertIn(b"Lo declar", pdf)  # «Lo declaró quien subió el pedigrí, pero aún no hay prueba…»
+
+
+def make_photo(size=(1600, 1200), color=(40, 120, 200), fmt="JPEG", exif_gps=False):
+    """Una foto de prueba en memoria. Con exif_gps lleva una ubicación GPS, que debe desaparecer al guardarla."""
+    img = Image.new("RGB", size, color)
+    out = BytesIO()
+    kwargs = {}
+    if exif_gps and fmt == "JPEG":
+        exif = Image.Exif()
+        exif[0x8825] = {1: "N", 2: (25.0, 46.0, 0.0), 3: "W", 4: (80.0, 11.0, 0.0)}  # GPSInfo
+        kwargs["exif"] = exif
+    img.save(out, format=fmt, **kwargs)
+    return out.getvalue()
+
+
+class PedigreePhotoTests(CreditsBase):
+    """Foto opcional de la paloma en el pedigrí: solo si está en el palomar de quien descarga."""
+
+    def setUp(self):
+        super().setUp()
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+        self.settings_override = override_settings(MEDIA_ROOT=self.media)
+        self.settings_override.enable()
+        self.addCleanup(self.settings_override.disable)
+        self.give(self.bob, 20)
+        self.url = reverse("web:pedigree_pdf", args=[self.bird.ring])
+
+    def upload(self, raw, name="paloma.jpg", ctype="image/jpeg", **extra):
+        return self.client.post(self.url, {"photo": SimpleUploadedFile(name, raw, content_type=ctype), **extra})
+
+    def in_loft(self, user):
+        return LoftBird.objects.create(user=user, pigeon=self.bird)
+
+    def test_pdf_with_photo_is_bigger_and_snapshot_keeps_only_its_fingerprint(self):
+        pdf_plain = pedigree.render(pedigree.snapshot(self.bird), "ABCDEF123456", "https://x.test/v/", "es")
+        photo = make_photo(color=(200, 30, 30))
+        data = pedigree.snapshot(self.bird, photo)
+        self.assertEqual(len(data["photo_sha256"]), 64)
+        self.assertNotIn("photo_sha256", pedigree.snapshot(self.bird))  # sin foto, el registro queda como antes
+        pdf_photo = pedigree.render(data, "ABCDEF123456", "https://x.test/v/", "es", photo)
+        self.assertTrue(pdf_photo.startswith(b"%PDF"))
+        self.assertGreater(len(pdf_photo), len(pdf_plain))
+
+    def test_corrupt_photo_does_not_break_the_pdf(self):
+        pdf = pedigree.render(pedigree.snapshot(self.bird), "ABCDEF123456", "https://x.test/v/", "es", b"no soy una foto")
+        self.assertTrue(pdf.startswith(b"%PDF"))
+
+    def test_owner_of_the_loft_bird_can_attach_a_photo_and_it_is_saved_without_gps_and_small(self):
+        record = self.in_loft(self.bob)
+        self.client.force_login(self.bob)
+        response = self.upload(make_photo(size=(3000, 2000), exif_gps=True))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        record.refresh_from_db()
+        self.assertTrue(record.photo)
+        with record.photo.open("rb") as handle:
+            saved = Image.open(BytesIO(handle.read()))
+        self.assertLessEqual(max(saved.size), 900)
+        self.assertFalse(saved.getexif())  # sin metadatos: ni GPS ni modelo del teléfono
+        self.assertIn("photo_sha256", PedigreeDownload.objects.get().snapshot)
+
+    def test_without_the_bird_in_the_loft_the_photo_is_ignored_and_nothing_is_stored(self):
+        self.client.force_login(self.bob)
+        response = self.upload(make_photo())
+        self.assertEqual(response.status_code, 200)  # el PDF sale igual, sin foto
+        self.assertNotIn("photo_sha256", PedigreeDownload.objects.get().snapshot)
+        self.assertFalse(LoftBird.objects.exists())
+
+    def test_invalid_file_is_rejected_before_charging(self):
+        self.in_loft(self.bob)
+        self.client.force_login(self.bob)
+        before = services.balance(self.bob)
+        response = self.upload(b"%PDF-1.4 esto no es una foto", name="x.jpg")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(services.balance(self.bob), before)
+        self.assertFalse(PedigreeDownload.objects.exists())
+        self.assertFalse(LoftBird.objects.get().photo)
+
+    def test_saved_photo_is_reused_only_when_asked(self):
+        record = self.in_loft(self.bob)
+        self.client.force_login(self.bob)
+        self.upload(make_photo())
+        record.refresh_from_db()
+        first = record.photo.name
+        self.client.post(self.url)  # sin casilla: sale sin foto
+        self.client.post(self.url, {"use_saved_photo": "1"})
+        shas = [d.snapshot.get("photo_sha256") for d in PedigreeDownload.objects.order_by("id")]
+        self.assertIsNotNone(shas[0])
+        self.assertIsNone(shas[1])
+        self.assertIsNotNone(shas[2])
+        record.refresh_from_db()
+        self.assertEqual(record.photo.name, first)  # reutilizar no crea otro archivo
+
+    def test_new_photo_replaces_the_old_file(self):
+        record = self.in_loft(self.bob)
+        self.client.force_login(self.bob)
+        self.upload(make_photo(color=(10, 10, 10)))
+        record.refresh_from_db()
+        old = record.photo.name
+        self.upload(make_photo(color=(240, 240, 240)))
+        record.refresh_from_db()
+        self.assertNotEqual(record.photo.name, old)
+        self.assertFalse(record.photo.storage.exists(old))
+
+    def test_saved_photo_is_private(self):
+        record = self.in_loft(self.bob)
+        self.client.force_login(self.bob)
+        self.upload(make_photo())
+        photo_url = reverse("web:pigeon_photo", args=[self.bird.ring])
+        self.assertEqual(self.client.get(photo_url)["Content-Type"], "image/jpeg")
+        self.client.force_login(self.ana)  # la dueña de la paloma, pero no es su foto
+        self.assertEqual(self.client.get(photo_url).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(photo_url).status_code, 302)  # sin sesión, al login
+        record.refresh_from_db()
+        self.assertTrue(record.photo)
+
+    def test_failed_download_does_not_save_the_photo(self):
+        record = self.in_loft(self.bob)
+        self.client.force_login(self.bob)
+        with mock.patch("credits.pedigree.render", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                self.upload(make_photo())
+        record.refresh_from_db()
+        self.assertFalse(record.photo)
+
+    def test_upload_field_only_shows_for_birds_in_my_loft(self):
+        self.client.force_login(self.bob)
+        page = reverse("web:pigeon", args=[self.bird.ring])
+        self.assertNotContains(self.client.get(page), 'name="photo"')
+        self.in_loft(self.bob)
+        self.assertContains(self.client.get(page), 'name="photo"')
+        self.assertContains(self.client.get(page), 'enctype="multipart/form-data"')

@@ -5,8 +5,9 @@
      el estado del vínculo y los mejores resultados de cada uno.
    - Resultados de la paloma y de todos sus parientes con resultados (hijos, hermanos, sobrinos, primos…).
 2. fingerprint(snapshot): huella SHA-256. Se guarda con la descarga y se imprime en el PDF.
-3. render(snapshot, code, verify_url, language): el PDF.
-   Página 1: el árbol. Página 2 en adelante: los resultados de la familia.
+3. render(snapshot, code, verify_url, language, photo): el PDF.
+   Página 1: el árbol y, si quien descarga la subió, la foto de la paloma (debajo de la leyenda de estados).
+   Página 2 en adelante: los resultados de la familia.
 
 Solo se usan resultados de fuentes que permiten importarlos (mismo criterio que la ficha).
 Los textos van en Helvetica: nada de símbolos fuera de Windows-1252 (♂, →, ≥…).
@@ -119,7 +120,7 @@ def status_notes() -> list:
     ]
 
 
-def snapshot(pigeon: Pigeon) -> dict:
+def snapshot(pigeon: Pigeon, photo: bytes | None = None) -> dict:
     tree_nodes = tree(pigeon)
     own = _results_by_pigeon([pigeon.pk]).get(pigeon.pk, [])
     own.sort(key=lambda r: r["date"], reverse=True)
@@ -143,7 +144,7 @@ def snapshot(pigeon: Pigeon) -> dict:
             "n_results": len(rows), "results": rows[:RESULTS_PER_RELATIVE],
         })
 
-    return {
+    data = {
         "v": SNAPSHOT_VERSION,
         "generated_at": timezone.now().isoformat(timespec="seconds"),
         "tree": tree_nodes,
@@ -154,6 +155,9 @@ def snapshot(pigeon: Pigeon) -> dict:
         "score_results": pigeon.score_results,
         "score_relatives": pigeon.score_relatives,
     }
+    if photo:  # solo queda la huella de la foto: el PDF la incluye, pero la foto no se guarda en el registro
+        data["photo_sha256"] = hashlib.sha256(photo).hexdigest()
+    return data
 
 
 def fingerprint(data: dict) -> str:
@@ -196,12 +200,12 @@ def _result_line(row):
 
 
 # ---------------------------------------------------------------- PDF
-def render(data: dict, code: str, verify_url: str, language: str = "es") -> bytes:
+def render(data: dict, code: str, verify_url: str, language: str = "es", photo: bytes | None = None) -> bytes:
     with translation.override(language):
-        return _render(data, code, verify_url)
+        return _render(data, code, verify_url, photo)
 
 
-def _render(data, code, verify_url):
+def _render(data, code, verify_url, photo=None):
     from reportlab.graphics import renderPDF
     from reportlab.graphics.barcode.qr import QrCodeWidget
     from reportlab.graphics.shapes import Drawing
@@ -209,7 +213,7 @@ def _render(data, code, verify_url):
     from reportlab.lib.pagesizes import landscape, letter
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.lib.utils import simpleSplit
+    from reportlab.lib.utils import ImageReader, simpleSplit
     from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, NextPageTemplate, PageBreak, PageTemplate,
                                     Paragraph, Spacer, Table, TableStyle)
 
@@ -272,7 +276,9 @@ def _render(data, code, verify_url):
                     cy = top - box_h / 2 - 8 * mm  # arriba: debajo va la explicación de los estados
                 centers[pos] = (x, cy, box_h)
                 _box(canvas, x, cy, col_w, box_h, data["tree"][pos], pos, col)
-        _legend(canvas, margin, centers[0][1] - centers[0][2] / 2 - 7 * mm, col_w, bottom)
+        legend_end = _legend(canvas, margin, centers[0][1] - centers[0][2] / 2 - 7 * mm, col_w, bottom)
+        if photo:
+            _photo(canvas, margin, legend_end - 3 * mm, col_w, bottom)
         # líneas entre generaciones
         canvas.setStrokeColor(line)
         canvas.setLineWidth(0.8)
@@ -311,6 +317,26 @@ def _render(data, code, verify_url):
                                       part[len(head):].lstrip())
                 else:
                     canvas.drawString(x, y, part)
+        return y
+
+    def _photo(canvas, x, top_y, w, bottom_y):
+        """La foto de la paloma, entera y centrada, en el hueco que queda bajo la leyenda."""
+        avail_h = top_y - bottom_y
+        if avail_h < 20 * mm:  # no cabe: mejor sin foto que una foto diminuta
+            return
+        try:
+            reader = ImageReader(io.BytesIO(photo))
+            iw, ih = reader.getSize()
+        except Exception:  # noqa: BLE001 - una foto dañada no debe impedir el pedigrí
+            return
+        scale = min(w / iw, avail_h / ih)
+        pw, ph = iw * scale, ih * scale
+        px = x + (w - pw) / 2
+        py = top_y - ph
+        canvas.drawImage(reader, px, py, pw, ph, mask=None)
+        canvas.setStrokeColor(line)
+        canvas.setLineWidth(0.8)
+        canvas.rect(px, py, pw, ph, stroke=1, fill=0)
 
     def _box(canvas, x, cy, w, h, node, pos, col):
         y = cy - h / 2

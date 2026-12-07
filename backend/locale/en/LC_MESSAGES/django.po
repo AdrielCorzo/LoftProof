@@ -3325,3 +3325,19 @@ msgstr[1] "%(n)s fanciers signed up with your code · %(c)s credits earned"
 
 #~ msgid "Puntos"
 #~ msgstr "Points"
+
+msgid "Foto de la paloma (opcional)"
+msgstr "Photo of the pigeon (optional)"
+
+msgid "Incluir mi foto guardada"
+msgstr "Include my saved photo"
+
+msgid "Tu foto guardada de esta paloma"
+msgstr "Your saved photo of this pigeon"
+
+msgid ""
+"Sale en la 1.ª página del pedigrí. Se guarda privada en tu cuenta, sin "
+"ubicación. Si subes otra, reemplaza a la anterior."
+msgstr ""
+"It appears on page 1 of the pedigree. It is saved privately in your account, "
+"without location data. Uploading another one replaces the previous one."

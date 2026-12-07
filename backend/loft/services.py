@@ -393,3 +393,14 @@ def csv_cell(value) -> str:
     """Evita que una hoja de cálculo ejecute como fórmula un texto escrito por alguien."""
     text = "" if value is None else str(value)
     return "'" + text if text.startswith(_FORMULA) else text
+
+
+def save_bird_photo(record: LoftBird, jpeg: bytes) -> None:
+    """Guarda la foto (ya reducida y sin metadatos) de una paloma del palomar y borra la anterior."""
+    from django.core.files.base import ContentFile
+
+    old = record.photo.name if record.photo else ""
+    record.photo.save("foto.jpg", ContentFile(jpeg), save=False)  # el nombre real lo pone bird_photo_path
+    record.save(update_fields=["photo"])
+    if old and old != record.photo.name:
+        record.photo.storage.delete(old)

@@ -23,6 +23,7 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 |---|---|---|---|
 | Foto segura | Solo JPG/PNG/WebP; se reduce y se le quitan los metadatos (ubicación GPS) | `PEDIGREE_MAX_UPLOAD_MB` = 12 | `pedigrees/images.py` |
 | Fotos privadas | La foto solo la ven quien la subió y el equipo | — | `web/views.py` (upload_photo) |
+| Foto de la paloma en el pedigrí | Solo si la paloma está en tu palomar; se reduce a 900 px y pierde los metadatos (GPS); solo la ve tu cuenta; una foto inválida se rechaza antes de cobrar y la nueva reemplaza (y borra) la anterior | `PIGEON_PHOTO_MAX_SIDE` = 900, `PEDIGREE_MAX_UPLOAD_MB` = 12 | `web/views_credits.py` (pedigree_download, pigeon_photo), `loft/services.py` |
 | Gasto de IA | Máximo de lecturas con IA por cuenta y día | `AI_READS_PER_USER_PER_DAY` = 10 | `web/views.py` (upload_start) |
 | **Fotos que no son pedigríes** | 3 en 24 h pausan las subidas 1 hora | `BAD_IMAGES_LIMIT` = 3, `BAD_IMAGES_BLOCK_MINUTES` = 60 | `core/security.py` |
 | **Reincidencia** | A los 3 bloqueos la cuenta pasa a revisión del administrador | `UPLOAD_BLOCKS_BEFORE_REVIEW` = 3 | `core/security.py` |
