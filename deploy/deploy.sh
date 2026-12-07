@@ -357,6 +357,34 @@ AccuracySec=30s
 [Install]
 WantedBy=timers.target
 EOF
+# Descubrir carreras nuevas: cada día se miran las temporadas recientes de las fuentes activas y se encolan
+# las carreras nuevas (solo fuentes activas, con permiso y con rastreo configurado; respeta robots.txt).
+cat > /etc/systemd/system/loftproof-crawl.service <<EOF
+[Unit]
+Description=LoftProof: buscar carreras nuevas en las fuentes activas
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py rastrear_activas --encolar
+TimeoutStartSec=30min
+Nice=10
+EOF
+cat > /etc/systemd/system/loftproof-crawl.timer <<EOF
+[Unit]
+Description=LoftProof: buscar carreras nuevas cada día
+
+[Timer]
+OnCalendar=*-*-* 06:15:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
 # Copia de seguridad: cada noche, base de datos + fotos (deploy/backup.sh).
 cat > /etc/systemd/system/loftproof-backup.service <<EOF
 [Unit]
@@ -388,6 +416,7 @@ systemctl enable --now loftproof-import.timer >/dev/null
 systemctl enable --now loftproof-backup.timer >/dev/null
 systemctl enable --now loftproof-scores.timer >/dev/null
 systemctl enable --now loftproof-pairs.timer >/dev/null
+systemctl enable --now loftproof-crawl.timer >/dev/null
 # La primera copia se hace ahora mismo si todavía no hay ninguna.
 if [ ! -f /var/lib/loftproof/backup-status.json ]; then
   bash "$APP_DIR/deploy/backup.sh" || echo "Aviso: la primera copia de seguridad falló; revisa journalctl -u loftproof-backup."

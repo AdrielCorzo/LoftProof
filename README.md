@@ -43,6 +43,7 @@ Comandos útiles (dentro de `backend/`). En el servidor, como root, se escriben 
 - `python manage.py inspeccionar_fuente --fuente ID --url … [--elegir seasonId=15] [--abrir N] [--breve]`: enseña las tablas y enlaces de una página antes de importarla; no guarda nada.
 - `python manage.py revisar_web URL`: primera revisión de una web de resultados nueva: qué dice su robots.txt, dónde están sus términos y si sus tablas traen anillas. No guarda nada.
 - `python manage.py rastrear_fuente --fuente ID [--temporada VALOR | --todas] [--encolar]`: encuentra las carreras de más de 100 millas (final, hot spots y demás carreras; nunca entrenamientos) de una fuente por temporadas. La distancia mínima se cambia con `RACE_MIN_DISTANCE_KM` en `/etc/loftproof/loftproof.env`. Con `--reimportar` vuelve a importar las carreras ya cargadas de esas temporadas (por ejemplo, tras mejorar la lectura de anillas). Sin `--encolar` solo enseña lo que haría.
+- `python manage.py rastrear_activas [--encolar] [--ultimas N]`: busca carreras nuevas en las temporadas más recientes (2 por defecto) de todas las fuentes activas con permiso y rastreo configurado, y las encola. Lo hace solo un temporizador cada día (`loftproof-crawl`, hacia las 6:15); sin `--encolar` es una simulación. Una fuente desactivada no se toca. Lo dudoso se avisa en el registro (`journalctl -u loftproof-crawl`). El histórico completo sigue siendo a mano con `rastrear_fuente --todas --encolar`.
 - `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
 
 ### Dependencias
@@ -97,7 +98,7 @@ Si el repositorio pasa a privado, `deploy.sh` muestra una clave de despliegue de
 ## Límites actuales
 
 - El registro está abierto y el código de invitación es opcional. Cada cuenta tiene su código: quien invita recibe `CREDITS_REFERRAL` créditos (3) cuando el invitado activa su cuenta, como mucho `REFERRALS_PER_MONTH` (20) cada 30 días. Para cerrarlo otra vez: `SIGNUP_OPEN=0` en `/etc/loftproof/loftproof.env` (entonces hace falta el código general `SIGNUP_INVITE_CODE` o el de un palomero). Las políticas siguen pendientes de revisión por un abogado.
-- Importación de resultados: hay un lector genérico de tablas HTML y CSV. Cada web nueva se da de alta en el panel (Carreras → Fuentes de resultados) con su permiso; si su tabla es rara, se ajustan las columnas en «columnas». Aún no se descubren solas las páginas de cada carrera: se añaden en Importaciones.
+- Importación de resultados: hay un lector genérico de tablas HTML y CSV. Cada web nueva se da de alta en el panel (Carreras → Fuentes de resultados) con su permiso; si su tabla es rara, se ajustan las columnas en «columnas». Las carreras nuevas de las fuentes con rastreo configurado se descubren solas cada día; en las demás las páginas se añaden en Importaciones.
 - La puntuación se recalcula sola: al momento para la familia afectada (resultados, pedigríes, pichones, disputas) y cada hora por lotes para el resto. Sus parámetros se editan en el panel y la explicación pública está en /preguntas/.
 - Los textos legales tienen datos entre corchetes por completar y necesitan revisión de un abogado.
 - Traducciones: `backend/locale/en`. Tras cambiar textos: `python manage.py makemessages -l en`, traducir y `compilemessages` (se suben los `.mo`).
