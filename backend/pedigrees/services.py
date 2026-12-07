@@ -11,6 +11,7 @@ from loft.models import LoftBird
 from loft.services import request_claim, same_loft
 from legal.models import PolicyVersion
 from pigeons.models import Pigeon
+from pigeons.rings import ring_key, tidy_ring
 from pigeons.scoring import refresh_family
 
 from .models import Dispute, PedigreeUpload
@@ -19,6 +20,12 @@ from .verify import AUTO, DISP, NEW, PEND, RING, canonical, verify_tree
 
 class SaveError(Exception):
     pass
+
+
+def _printed(node: dict, key: str) -> str:
+    """La anilla tal como la confirmó el criador al revisar el pedigrí (si no cambia nada, vacío)."""
+    text = tidy_ring(node.get("text") or node.get("raw") or "")
+    return text if text and ring_key(text) == key and text != key else ""
 
 
 def root_ring_problem(ring: str, user) -> str | None:
@@ -69,8 +76,8 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
             node = upload.nodes[pos]
             pigeon = Pigeon.objects.filter(ring=res["ring"]).first()
             if pigeon is None:
-                pigeon = Pigeon(ring=res["ring"], name=node.get("name", "")[:120], sex=res["role"],
-                                link_status=Pigeon.LinkStatus.PENDING)
+                pigeon = Pigeon(ring=res["ring"], ring_raw=_printed(node, res["ring"]), name=node.get("name", "")[:120],
+                                sex=res["role"], link_status=Pigeon.LinkStatus.PENDING)
                 pigeon.sire = pigeon_for(pos + "S")
                 pigeon.dam = pigeon_for(pos + "D")
                 pigeon.save()
@@ -80,6 +87,8 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
         terms = PolicyVersion.current(PolicyVersion.Kind.TERMS)
         now = timezone.now()
         main = Pigeon.objects.filter(ring=ring).first() or Pigeon(ring=ring)
+        if not main.ring_raw:
+            main.ring_raw = _printed(root, ring)
         main.owner = user
         main.owner_label = user.display_name
         main.name = root.get("name", "")[:120] or main.name

@@ -3,15 +3,15 @@ import base64
 import re
 
 from core.ai import run_json
-from pigeons.rings import normalize_ring
+from pigeons.rings import tidy_ring
 
 from .models import POSITIONS
 
-PROMPT = """You read racing pigeon pedigree documents (photos, scans or printed cards) and convert them to the LoftProof format. Extract the main pigeon and every ancestor shown, up to 4 generations.
+PROMPT = """You read racing pigeon pedigree documents (photos, scans or printed cards). Extract the main pigeon and every ancestor shown, up to 4 generations.
 Reply with JSON only, no other text: {"bird":{"ring":"","raw":"","name":"","sex":"M|H|","year":""},"ancestors":[{"pos":"S","ring":"","raw":"","name":"","conf":0.9}]}
 - pos is the path from the main pigeon: S = sire (father), D = dam (mother); SD = the sire's dam; DSS = the dam's sire's sire. At most 4 letters. In each pair on a pedigree card the sire is shown above the dam.
-- raw: the ring exactly as printed.
-- ring: the same ring in LoftProof format COUNTRY-YY-NUMBER. COUNTRY is the 2-letter ISO code (BELG, BEL or B -> BE; NL or NED -> NL; DV or D -> DE; GB -> GB; F -> FR; E -> ES; P -> PT; PL -> PL). YY is the last two digits of the year. NUMBER is the serial, keeping any organisation code. US union rings (AU, IF, NPA) become US-YY-AU-NUMBER. Examples: 12-NL-1999319 -> NL-12-1999319; 94-BELG-6661024 -> BE-94-6661024; NL 2017 1543210 -> NL-17-1543210; SK-2022-01002-783 -> SK-22-01002-783; AU 2019 ARPU 4410 -> US-19-AU-ARPU-4410.
+- raw: the ring exactly as printed, including custom rings. Do not convert or abbreviate it.
+- ring: the same as raw.
 - conf: 0 to 1, your confidence that you read the ring correctly. name: the pigeon's name if printed, else "".
 - sex: M for cock, H for hen, "" if unknown. year: 4 digits if known.
 - Never invent ancestors that are not on the document. If the image is not a pigeon pedigree, return {"bird":null,"ancestors":[]}."""
@@ -35,14 +35,12 @@ def _clean(value, limit=60):
 
 
 def _ring(item):
-    """La anilla impresa, normalizada por LoftProof, manda sobre la que interpretó la IA:
-    así una misma anilla impresa siempre da el mismo identificador."""
+    """La anilla tal como está impresa manda sobre la que interpretó la IA, y se enseña sin abreviar.
+    La clave interna (la misma para cada forma de escribirla) se calcula al verificar."""
     raw = _clean(item.get("raw"), 60)
     if raw:
-        normalized = normalize_ring(raw)
-        if normalized.ok:
-            return normalized.ring
-    return _clean(item.get("ring") or raw, 40)
+        return tidy_ring(raw)
+    return _clean(item.get("ring"), 60)
 
 
 def read_image(jpeg_bytes: bytes, client=None):

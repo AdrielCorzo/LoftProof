@@ -2,8 +2,8 @@
   <li><a href="{% url 'web:pair' r.sire.ring r.dam.ring %}">
     <span class="pos">{{ r.position }}</span>
     <span class="t">
-      <span class="mate"><span class="sx" aria-label="{% translate 'Macho' %}">♂</span> <b>{{ r.sire.name|default:r.sire.ring }}</b>{% if r.sire.name %} <span class="mono mut">{{ r.sire.ring }}</span>{% endif %}</span>
-      <span class="mate"><span class="sx" aria-label="{% translate 'Hembra' %}">♀</span> <b>{{ r.dam.name|default:r.dam.ring }}</b>{% if r.dam.name %} <span class="mono mut">{{ r.dam.ring }}</span>{% endif %}</span>
+      <span class="mate"><span class="sx" aria-label="{% translate 'Macho' %}">♂</span> <b>{{ r.sire.name|default:r.sire.ring_display }}</b>{% if r.sire.name %} <span class="mono mut">{{ r.sire.ring_display }}</span>{% endif %}</span>
+      <span class="mate"><span class="sx" aria-label="{% translate 'Hembra' %}">♀</span> <b>{{ r.dam.name|default:r.dam.ring_display }}</b>{% if r.dam.name %} <span class="mono mut">{{ r.dam.ring_display }}</span>{% endif %}</span>
       <span class="m">{{ r.sire.owner_label|default:_("Sin dueño") }}{% if r.dam.owner_label and r.dam.owner_label != r.sire.owner_label %} · {{ r.dam.owner_label }}{% endif %} · {% blocktranslate count n=r.competitors %}{{ n }} pariente compitió{% plural %}{{ n }} parientes compitieron{% endblocktranslate %}</span>
     </span>
     <span class="sc"><span class="pill">{{ r.score|floatformat:2 }}</span>{% include "web/_delta.html" with d=r.score_delta %}</span>

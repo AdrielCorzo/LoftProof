@@ -97,16 +97,34 @@ class IngestTests(TestCase):
         self.assertEqual(Race.objects.count(), 1)
         self.assertEqual(Result.objects.count(), 3)
 
-    def test_hidden_and_unreadable_rings_are_counted_apart(self):
+    def test_rings_are_kept_as_they_appear_and_custom_rings_are_imported(self):
         from races.ingest import import_rows
         from races.parse import Row
 
         race = Race.objects.create(name="Carrera", date=date(2026, 5, 2), country="ZW", field_size=10)
-        rows = [Row(1, "UNPAID"), Row(2, "-"), Row(3, "XX 12345"), Row(4, "XX 12345"), Row(5, "QATAR HPHC 25-96")]
+        rows = [Row(1, "UNPAID"), Row(2, "-"), Row(3, "KW020"), Row(4, "kw 020"), Row(5, "QATAR HPHC 25-96"),
+                Row(6, "RUZELL BALDAGO BINANGONAN RIZAL 25-679"), Row(7, "X" * 61 + "1")]
         stats, touched = import_rows(race, rows)
-        self.assertEqual((stats["hidden"], stats["bad_rings"], stats["results"]), (2, 2, 1))
-        self.assertEqual(stats["bad_ring_examples"], ["XX 12345"])
-        self.assertEqual(Pigeon.objects.get(pk=touched[0]).ring, "QA-25-HPHC-96")
+        self.assertEqual((stats["hidden"], stats["custom"], stats["duplicates"], stats["bad_rings"], stats["results"]),
+                         (2, 3, 1, 1, 3))
+        self.assertEqual(stats["custom_examples"], ["KW020", "kw 020", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"])
+        shown = [Pigeon.objects.get(pk=pk).ring_display for pk in touched]
+        self.assertEqual(shown, ["KW020", "QATAR HPHC 25-96", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"])
+        qatar = Pigeon.objects.get(ring="QA-25-HPHC-96")  # clave interna para no duplicar
+        self.assertEqual((qatar.country, qatar.year), ("QA", 2025))
+        custom = Pigeon.objects.get(ring="KW-020")
+        self.assertEqual((custom.country, custom.year), ("", None))  # una anilla personalizada no dice año
+
+    def test_reimport_fills_in_the_ring_as_it_appears(self):
+        from races.ingest import import_rows
+        from races.parse import Row
+
+        old = Pigeon.objects.create(ring="BE-25-6100101")
+        self.assertEqual(old.ring_display, "BE-25-6100101")
+        race = Race.objects.create(name="Carrera", date=date(2026, 5, 2), country="ZW", field_size=10)
+        import_rows(race, [Row(1, "BE 25-6100101")])
+        old.refresh_from_db()
+        self.assertEqual((old.ring, old.ring_display), ("BE-25-6100101", "BE 25-6100101"))
 
     def test_three_letter_ring_prefixes_save_a_two_letter_country(self):
         from races.ingest import import_rows

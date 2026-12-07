@@ -3,7 +3,7 @@ from django.utils import timezone
 
 from core.admin_mixins import LedgerAdminMixin
 
-from pigeons.rings import normalize_ring
+from pigeons.rings import ring_key
 
 from .models import ImportJob, Race, Result, ResultSource
 
@@ -27,9 +27,7 @@ class ResultAdmin(LedgerAdminMixin, admin.ModelAdmin):
     list_filter = ("race__tier",)
 
     def get_search_results(self, request, queryset, search_term):
-        normalized = normalize_ring(search_term)
-        term = normalized.ring if normalized.ok else search_term
-        return super().get_search_results(request, queryset, term)
+        return super().get_search_results(request, queryset, ring_key(search_term) if search_term.strip() else "")
 
 
 @admin.register(ResultSource)

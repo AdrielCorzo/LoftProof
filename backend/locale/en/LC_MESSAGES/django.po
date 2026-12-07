@@ -3271,6 +3271,35 @@ msgid_plural ""
 msgstr[0] "%(n)s fancier signed up with your code · %(c)s credits earned"
 msgstr[1] "%(n)s fanciers signed up with your code · %(c)s credits earned"
 
+msgid "Esto no parece una anilla: tiene que llevar algún número."
+msgstr "This does not look like a ring: it must contain a number."
+
+#, python-format
+msgid "«%(r)s» no parece una anilla: tiene que llevar algún número."
+msgstr "“%(r)s” does not look like a ring: it must contain a number."
+
+msgid ""
+"Anilla personalizada (no sigue el formato país-año-número): se guarda tal "
+"como está escrita. Comprueba que coincide con el pedigrí."
+msgstr ""
+"Custom ring (does not follow the country-year-number format): it is saved "
+"exactly as written. Check that it matches the pedigree."
+
+msgid "La IA copia las anillas tal como están impresas, sin abreviarlas."
+msgstr "AI copies the rings exactly as printed, without abbreviating them."
+
+msgid ""
+"La IA copió las anillas tal como están impresas. Compáralas con la foto y "
+"corrige lo que haga falta. Las marcadas en ámbar tienen poca confianza."
+msgstr ""
+"AI copied the rings exactly as printed. Compare them with the photo and "
+"correct anything needed. Those marked in amber have low confidence."
+
+msgid "Escribe las anillas tal como aparecen en el pedigrí, sin abreviarlas."
+msgstr ""
+"Write the rings exactly as they appear on the pedigree, without abbreviating"
+" them."
+
 #~ msgid "Tus palomas y las de tu palomar se ven completas sin pagar."
 #~ msgstr "Your pigeons and those in your loft are shown in full for free."
 

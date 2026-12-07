@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 4 · December 7, 2026
+Version 5 · December 7, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
@@ -28,7 +28,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 Some information comes from public sources (race results, rankings, auction catalogues) or from other users. Being public does not take data outside data protection law: we still process it under this Policy. Where informing you individually is impossible or would take disproportionate effort, this Policy is the public information about that processing: what data we use, from which sources, why and how to object. If we have your contact details, we will notify you within the legal deadline.
 
 ## 5. Artificial intelligence and automated decisions
-- We use artificial intelligence to read photos of pedigrees and loft records, convert rings to the LoftProof format and summarize cases for the admin. Before sending a photo to the AI we reduce it and strip its metadata (such as location). The AI copies only what is written and leaves blank anything it cannot read clearly; you review, complete and confirm before saving.
+- We use artificial intelligence to read photos of pedigrees and loft records, copy rings exactly as written and summarize cases for the admin. Before sending a photo to the AI we reduce it and strip its metadata (such as location). The AI copies only what is written and leaves blank anything it cannot read clearly; you review, complete and confirm before saving.
 - Photos are read in the background: they wait in a queue for a few seconds until processed. A photo that cannot be read (blurry, dark or with glare) is not kept.
 - The family score and the breeding pair ranking are calculated automatically from race results and links between pigeons. They score pigeons and pairs, not people, but they are shown next to the loft name. The method and its values are published under “FAQ”. The team may apply a limited manual adjustment to correct a data error, or remove a pigeon or a pair from the ranking while reviewing a possible error or fraud; the adjustment and its reason are shown on the page.
 - Verification compares your information with existing records. The preventive hold on an account because of conflicts is automatic, but an admin reviews every case before any final decision. You have the right to obtain human intervention, to express your point of view and to contest the decision.

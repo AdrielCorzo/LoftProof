@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from ledger.services import append
 from pigeons.models import Pigeon
-from pigeons.rings import normalize_ring
+from pigeons.rings import is_ring, normalize_ring, ring_key, tidy_ring
 from pigeons.scoring import family, update_score
 
 from . import fetch as fetch_module
@@ -26,9 +26,10 @@ logger = logging.getLogger("loftproof.ingest")
 
 def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
     """Guarda los resultados de una carrera. Devuelve (resumen, ids de palomas con resultado)."""
-    # hidden: filas sin anilla publicada («UNPAID», «-»); bad_rings: anillas con números que no se entienden.
-    stats = {"rows": len(rows), "results": 0, "new_pigeons": 0, "hidden": 0, "bad_rings": 0, "duplicates": 0,
-             "bad_ring_examples": []}
+    # hidden: filas sin anilla publicada («UNPAID», «-»). custom: anillas personalizadas (no siguen el formato
+    # país-año-número): se importan tal cual. bad_rings: textos demasiado largos para ser una anilla.
+    stats = {"rows": len(rows), "results": 0, "new_pigeons": 0, "hidden": 0, "custom": 0, "bad_rings": 0,
+             "duplicates": 0, "custom_examples": [], "bad_ring_examples": []}
     touched: list[int] = []
     seen = set()
     biggest = max((r.rank or 0 for r in rows), default=0)
@@ -36,26 +37,34 @@ def import_rows(race: Race, rows: list[Row]) -> tuple[dict, list[int]]:
         race.field_size = biggest
         race.save(update_fields=["field_size"])
     for row in rows:
-        normalized = normalize_ring(row.ring)
-        if not normalized.ok:
-            if not any(c.isdigit() for c in row.ring):
-                stats["hidden"] += 1
-                continue
-            stats["bad_rings"] += 1
-            if len(stats["bad_ring_examples"]) < 10 and row.ring[:40] not in stats["bad_ring_examples"]:
-                stats["bad_ring_examples"].append(row.ring[:40])
+        text = tidy_ring(row.ring)
+        if not any(c.isdigit() for c in row.ring):
+            stats["hidden"] += 1
             continue
-        if normalized.ring in seen:
+        if not is_ring(row.ring):
+            stats["bad_rings"] += 1
+            if len(stats["bad_ring_examples"]) < 10:
+                stats["bad_ring_examples"].append(text[:40])
+            continue
+        if not normalize_ring(text).ok:
+            stats["custom"] += 1
+            if len(stats["custom_examples"]) < 10 and text not in stats["custom_examples"]:
+                stats["custom_examples"].append(text)
+        key = ring_key(text)
+        if key in seen:
             stats["duplicates"] += 1
             continue
-        seen.add(normalized.ring)
-        pigeon = Pigeon.objects.filter(ring=normalized.ring).first()
+        seen.add(key)
+        pigeon = Pigeon.objects.filter(ring=key).first()
         if pigeon is None:
-            pigeon = Pigeon.objects.create(ring=normalized.ring, name=row.name[:120], owner_label=row.loft[:120],
+            pigeon = Pigeon.objects.create(ring=text, name=row.name[:120], owner_label=row.loft[:120],
                                            link_status=Pigeon.LinkStatus.PENDING)
             stats["new_pigeons"] += 1
         else:
             fields = []
+            if not pigeon.ring_raw and text != pigeon.ring:
+                pigeon.ring_raw = text
+                fields.append("ring_raw")
             if not pigeon.owner_id and not pigeon.owner_label and row.loft:
                 pigeon.owner_label = row.loft[:120]
                 fields.append("owner_label")

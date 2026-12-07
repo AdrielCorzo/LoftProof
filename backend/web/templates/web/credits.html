@@ -44,7 +44,7 @@
   {% if unlocked %}
   <h2>{% translate "Palomas desbloqueadas" %}</h2>
   <div class="sres">{% for a in unlocked %}
-    <a class="sr" href="{% url 'web:pigeon' a.pigeon.ring %}"><span class="t"><b class="mono">{{ a.pigeon.ring }}</b> {{ a.pigeon.name }}</span>
+    <a class="sr" href="{% url 'web:pigeon' a.pigeon.ring %}"><span class="t"><b class="mono">{{ a.pigeon.ring_display }}</b> {{ a.pigeon.name }}</span>
       <span class="m">{% blocktranslate with d=a.expires_at|date:"SHORT_DATE_FORMAT" %}hasta el {{ d }}{% endblocktranslate %}</span></a>{% endfor %}
   </div>
   {% endif %}
@@ -52,7 +52,7 @@
   {% if downloads %}
   <h2>{% translate "Pedigríes descargados" %}</h2>
   <div class="tscroll"><table><thead><tr><th>{% translate "Paloma" %}</th><th>{% translate "Fecha" %}</th><th>{% translate "Código de verificación" %}</th></tr></thead>
-    <tbody>{% for d in downloads %}<tr><td>{% if d.pigeon %}<a class="mono" href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring }}</a>{% else %}—{% endif %}</td>
+    <tbody>{% for d in downloads %}<tr><td>{% if d.pigeon %}<a class="mono" href="{% url 'web:pigeon' d.pigeon.ring %}">{{ d.pigeon.ring_display }}</a>{% else %}—{% endif %}</td>
       <td class="mono">{{ d.created_at|date:"SHORT_DATE_FORMAT" }}</td>
       <td><a class="mono" href="{% url 'web:verify_pedigree' d.code %}">{{ d.code }}</a></td></tr>{% endfor %}</tbody></table></div>
   {% endif %}
@@ -63,7 +63,7 @@
     <tbody>{% for m in page.object_list %}<tr>
       <td class="mono">{{ m.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
       <td>{% if m.kind == "purchase" %}{% translate "Compra" %}{% elif m.kind == "admin" %}{% translate "Ajuste de LoftProof" %}{% elif m.kind == "lookup" %}{% translate "Ver toda la información" %}{% elif m.kind == "pedigree" %}{% translate "Pedigrí en PDF" %}{% elif m.kind == "bonus" %}{% translate "Créditos de bienvenida" %}{% elif m.kind == "referral" %}{% translate "Invitación" %}{% else %}{% translate "Devolución" %}{% endif %}
-        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring }}</a>{% elif m.note and m.kind == "admin" or m.note and m.kind == "purchase" or m.note and m.kind == "referral" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
+        {% if m.pigeon %}· <a class="mono" href="{% url 'web:pigeon' m.pigeon.ring %}">{{ m.pigeon.ring_display }}</a>{% elif m.note and m.kind == "admin" or m.note and m.kind == "purchase" or m.note and m.kind == "referral" %}<span class="mut small"> · {{ m.note }}</span>{% endif %}</td>
       <td class="mono" style="text-align:right">{% if m.amount > 0 %}+{% endif %}{{ m.amount }}</td>
       <td class="mono" style="text-align:right">{{ m.balance_after }}</td></tr>{% endfor %}</tbody></table></div>
   {% if page.has_other_pages %}<p class="pager">{% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">{% translate "Anteriores" %}</a>{% endif %}

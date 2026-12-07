@@ -6,7 +6,8 @@ from django.utils.translation import pgettext
 def describe(code: str, args=None) -> str:
     a = list(args or [])
     texts = {
-        "v_fmt": lambda: _("La anilla no tiene un formato válido (país-año-número)."),
+        "v_fmt": lambda: _("Esto no parece una anilla: tiene que llevar algún número."),
+        "v_custom": lambda: _("Anilla personalizada (no sigue el formato país-año-número): se guarda tal como está escrita. Comprueba que coincide con el pedigrí."),
         "v_age": lambda: _("Sería del %(a)s y su hijo del %(b)s: la anilla probablemente está mal leída.") % {"a": a[0], "b": a[1]},
         "v_sex": lambda: _("En el sistema figura con el otro sexo."),
         "v_typo": lambda: _("Esa anilla no existe; el registro dice %(ring)s%(name)s. ¿Error de lectura?") % {

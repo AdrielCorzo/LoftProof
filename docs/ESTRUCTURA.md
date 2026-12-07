@@ -15,7 +15,7 @@
 | Qué pasa al guardar un pedigrí | `backend/pedigrees/services.py` |
 | Las disputas y su chat | `backend/pedigrees/cases.py` |
 | Bloqueos automáticos de cuentas | `backend/core/security.py` |
-| El formato de las anillas (y qué prefijos de país se aceptan: todos los códigos ISO y los de derbies, como QATAR o KSA) | `backend/pigeons/rings.py` |
+| Las anillas: se enseñan tal como aparecen (`Pigeon.ring_display`); por dentro, una clave para no duplicar palomas (`ring_key`: PAÍS-AA-NÚMERO en las estándar, letras y números en las personalizadas) y qué prefijos de país se reconocen | `backend/pigeons/rings.py` y `backend/pigeons/models.py` |
 | La puntuación familiar | `backend/pigeons/scoring.py`; sus **parámetros se cambian en el panel** (Palomas y pedigríes → Parámetros de la puntuación) |
 | El ranking de parejas (portada y /ranking/) | `backend/web/ranking.py` y `backend/web/templates/web/_ranking_rows.html` |
 | Cómo se puntúa una pareja (tabla de parentesco) | `backend/pigeons/pairs.py`; los pesos se cambian en el panel |

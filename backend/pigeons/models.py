@@ -5,7 +5,7 @@ from django.db import models
 from django.db.models.functions import Upper
 from django.utils.translation import gettext_lazy as _
 
-from .rings import format_ring, normalize_ring, ring_country_year
+from .rings import MAX_RING_LENGTH, ring_country_year, ring_key, tidy_ring
 
 
 class Pigeon(models.Model):
@@ -19,8 +19,11 @@ class Pigeon(models.Model):
         DISPUTED = "disputed", _("En disputa")
         REJECTED = "rejected", _("Vínculo rechazado")
 
-    ring = models.CharField("anilla", max_length=40, unique=True, help_text="Formato LoftProof: PAÍS-AA-NÚMERO.")
-    ring_raw = models.CharField("anilla tal como se declaró", max_length=60, blank=True)
+    ring = models.CharField(
+        "clave de la anilla", max_length=MAX_RING_LENGTH, unique=True,
+        help_text="Clave interna para no duplicar palomas (PAÍS-AA-NÚMERO en las estándar). En la web se enseña "
+                  "la anilla tal como apareció.")
+    ring_raw = models.CharField("anilla tal como aparece", max_length=MAX_RING_LENGTH, blank=True)
     name = models.CharField("nombre", max_length=120, blank=True)
     sex = models.CharField("sexo", max_length=1, choices=Sex.choices, blank=True)
     year = models.PositiveSmallIntegerField("año", null=True, blank=True, db_index=True)
@@ -111,12 +114,18 @@ class Pigeon(models.Model):
         if errors:
             raise ValidationError(errors)
 
+    @property
+    def ring_display(self):
+        """La anilla tal como apareció la primera vez (resultados, pedigrí o palomar), sin abreviar."""
+        return self.ring_raw or self.ring
+
     def save(self, *args, **kwargs):
         if self.ring:
-            result = normalize_ring(self.ring)
-            if not self.ring_raw and result.ring != format_ring(self.ring):
-                self.ring_raw = str(self.ring).strip()
-            self.ring = result.ring if result.ok else format_ring(self.ring)
+            text = tidy_ring(self.ring)
+            key = ring_key(text)
+            if not self.ring_raw and text != key:
+                self.ring_raw = text
+            self.ring = key
             parsed = ring_country_year(self.ring)
             if parsed:
                 self.country = self.country or parsed[0]
@@ -158,7 +167,7 @@ class DeclaredYoungster(models.Model):
     declaration = models.ForeignKey(
         BreedingDeclaration, on_delete=models.CASCADE, related_name="youngsters", verbose_name="declaración"
     )
-    ring = models.CharField("anilla del pichón", max_length=40, db_index=True)
+    ring = models.CharField("anilla del pichón", max_length=MAX_RING_LENGTH, db_index=True)
 
     class Meta:
         verbose_name = "pichón declarado"
@@ -171,8 +180,7 @@ class DeclaredYoungster(models.Model):
         return self.ring
 
     def save(self, *args, **kwargs):
-        result = normalize_ring(self.ring)
-        self.ring = result.ring if result.ok else format_ring(self.ring)
+        self.ring = ring_key(self.ring)
         super().save(*args, **kwargs)
 
 

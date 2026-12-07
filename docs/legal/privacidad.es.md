@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 4 · 7 de diciembre de 2026
+Versión 5 · 7 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
@@ -28,7 +28,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 Parte de la información procede de fuentes públicas (resultados de carreras, clasificaciones, catálogos de subastas) o de otros usuarios. Que un dato sea público no lo excluye de la protección de datos: lo tratamos igualmente conforme a esta Política. Cuando informarte de forma individual sea imposible o exija un esfuerzo desproporcionado, esta Política es la información pública sobre ese tratamiento: qué datos usamos, de qué fuentes, para qué y cómo oponerte. Si tenemos tu contacto, te avisaremos dentro del plazo legal.
 
 ## 5. Inteligencia artificial y decisiones automatizadas
-- Usamos inteligencia artificial para leer fotos de pedigríes y de registros del palomar, convertir anillas al formato de LoftProof y resumir casos para el administrador. Antes de enviarla a la IA, reducimos la foto y le quitamos los metadatos (como la ubicación). La IA copia solo lo que está escrito y deja en blanco lo que no se lee claro; tú revisas, completas y confirmas antes de guardar.
+- Usamos inteligencia artificial para leer fotos de pedigríes y de registros del palomar, copiar las anillas tal como están escritas y resumir casos para el administrador. Antes de enviarla a la IA, reducimos la foto y le quitamos los metadatos (como la ubicación). La IA copia solo lo que está escrito y deja en blanco lo que no se lee claro; tú revisas, completas y confirmas antes de guardar.
 - Las fotos se leen en segundo plano: quedan unos segundos en una cola hasta que se procesan. Una foto que no se puede leer (borrosa, oscura o con reflejos) no se guarda.
 - La puntuación familiar y el ranking de parejas reproductoras se calculan automáticamente a partir de resultados de carreras y vínculos entre palomas. Puntúan palomas y parejas, no personas, pero se muestran junto al nombre del palomar. El método y sus valores están publicados en «Preguntas frecuentes». El equipo puede aplicar un ajuste manual limitado para corregir un error de datos, o sacar una paloma o una pareja del ranking mientras revisa un posible error o fraude; el ajuste y su motivo se muestran en la ficha.
 - La verificación compara tu información con los registros existentes. La detención preventiva de una cuenta por conflictos es automática, pero un administrador revisa cada caso antes de tomar una decisión definitiva. Tienes derecho a obtener intervención humana, a expresar tu punto de vista y a impugnar la decisión.

@@ -30,7 +30,7 @@ from django.utils.translation import gettext_lazy
 from ledger.services import append
 from legal.models import PolicyVersion
 from pigeons.models import BreedingDeclaration, DeclaredYoungster, Pigeon
-from pigeons.rings import normalize_ring
+from pigeons.rings import is_ring, ring_key, tidy_ring
 from pigeons.scoring import refresh_family
 
 from .models import LoftBird, OwnershipClaim, Pair, PigeonNote, Season, SeasonBird
@@ -48,11 +48,10 @@ def max_year():
 
 
 def clean_ring(raw: str) -> str:
-    """Anilla en formato LoftProof o LoftError si no se reconoce."""
-    result = normalize_ring(raw)
-    if not result.ok:
-        raise LoftError(_("No reconozco el formato de la anilla «%(r)s» (país-año-número).") % {"r": str(raw or "")[:40]})
-    return result.ring
+    """La anilla tal como la escribió el criador (estándar o personalizada), o LoftError si no parece una."""
+    if not is_ring(raw):
+        raise LoftError(_("«%(r)s» no parece una anilla: tiene que llevar algún número.") % {"r": str(raw or "")[:40]})
+    return tidy_ring(raw)
 
 
 def _fold(text: str) -> str:
@@ -135,7 +134,7 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
     ring = clean_ring(ring)
     sex = sex if sex in ("M", "H") else ""
     name = (name or "").strip()[:120]
-    pigeon = Pigeon.objects.select_for_update().filter(ring=ring).first()
+    pigeon = Pigeon.objects.select_for_update().filter(ring=ring_key(ring)).first()
     now = timezone.now()
     if pigeon is None:
         pigeon = Pigeon.objects.create(
@@ -144,12 +143,16 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
             attested_terms_version=_terms_version(),
         )
         append(action="loft.register", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
-               summary=f"{user.display_name} registró la paloma {pigeon.ring} en su palomar y declaró que es suya")
+               summary=f"{user.display_name} registró la paloma {pigeon.ring_display} en su palomar y declaró que es suya")
         return pigeon, "new"
+
+    if not pigeon.ring_raw and ring != pigeon.ring:
+        pigeon.ring_raw = ring
+        pigeon.save(update_fields=["ring_raw"])
 
     if sex and pigeon.sex and pigeon.sex != sex:
         raise LoftError(_("La paloma %(r)s está registrada como %(s)s.") % {
-            "r": pigeon.ring, "s": pigeon.get_sex_display().lower()})
+            "r": pigeon.ring_display, "s": pigeon.get_sex_display().lower()})
 
     if pigeon.owner_id == user.pk:
         outcome = "mine"
@@ -227,7 +230,7 @@ def next_pair_number(season: Season) -> int:
 def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str) -> tuple[Pair, dict]:
     """Crea la pareja (o devuelve la que ya existe con esos dos). Devuelve (pareja, resultados por paloma)."""
     user = season.user
-    if clean_ring(sire_ring) == clean_ring(dam_ring):
+    if ring_key(clean_ring(sire_ring)) == ring_key(clean_ring(dam_ring)):
         raise LoftError(_("El macho y la hembra no pueden ser la misma paloma."))
     sire, sire_outcome = register_pigeon(user, sire_ring, sex="M")
     dam, dam_outcome = register_pigeon(user, dam_ring, sex="H")
@@ -270,7 +273,7 @@ def add_youngster(pair: Pair, ring: str, *, name="", sex="") -> tuple[SeasonBird
                          or (pigeon.dam_id and pigeon.dam_id != pair.dam_id))
     if has_other_parents:
         raise LoftError(_("La anilla %(r)s ya tiene otros padres registrados en LoftProof. "
-                          "Si están mal, ábrelo desde la ficha de la paloma.") % {"r": pigeon.ring})
+                          "Si están mal, ábrelo desde la ficha de la paloma.") % {"r": pigeon.ring_display})
     if pigeon.owner_id == user.pk and not (pigeon.sire_id and pigeon.dam_id):
         pigeon.sire, pigeon.dam = pair.sire, pair.dam
         _check_parents(pigeon)

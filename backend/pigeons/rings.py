@@ -122,8 +122,40 @@ def normalize_ring(raw: str) -> RingResult:
 RING_PREFIX_COUNTRY = {"AUS": "AU", "KSA": "SA"}
 
 
+MAX_RING_LENGTH = 60
+_CUSTOM_TOKENS = re.compile(r"[^\W\d_]+|\d+")
+
+
+def tidy_ring(raw: str) -> str:
+    """La anilla tal como aparece, solo sin espacios de más. Es lo que se enseña en la web y en el PDF."""
+    return re.sub(r"\s+", " ", str(raw or "")).strip()[:MAX_RING_LENGTH]
+
+
+def is_ring(raw: str) -> bool:
+    """¿Puede ser una anilla? Las estándar y las personalizadas: basta con que lleve algún número.
+    «UNPAID», «-» o un nombre sin números no lo son."""
+    text = tidy_ring(raw)
+    return bool(text) and len(str(raw or "").strip()) <= MAX_RING_LENGTH and any(c.isdigit() for c in text)
+
+
+def ring_key(raw: str) -> str:
+    """Clave interna para reconocer la misma paloma aunque cada fuente escriba la anilla distinto.
+
+    Las anillas estándar se reducen a PAÍS-AA-NÚMERO («BE 2025 6100101» y «BE256100101» → «BE-25-6100101»).
+    Las personalizadas se quedan con sus grupos de letras y de números, en mayúsculas y unidos por guiones,
+    sin importar los espacios o signos de cada fuente («KW020» y «kw 020» → «KW-020»). La clave no se
+    enseña: solo sirve para buscar, enlazar y no duplicar palomas."""
+    result = normalize_ring(raw)
+    if result.ok:
+        return result.ring
+    return "-".join(_CUSTOM_TOKENS.findall(tidy_ring(raw).upper()))
+
+
 def ring_country_year(ring: str) -> tuple[str, int] | None:
-    """País (código de 2 letras) y año completo de una anilla ya normalizada («BE-25-6100101» → ("BE", 2025))."""
+    """País (código de 2 letras) y año completo de una anilla estándar ya normalizada («BE-25-6100101» →
+    ("BE", 2025)). Las anillas personalizadas no dicen país ni año: devuelve None."""
+    if not normalize_ring(ring).ok:
+        return None
     match = _RING_YEAR.match(re.sub(r"[\s_]+", "-", str(ring or "").upper().strip()))
     if not match:
         return None

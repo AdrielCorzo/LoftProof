@@ -4,7 +4,7 @@ from core.admin_mixins import LedgerAdminMixin
 from races.models import Result
 
 from .models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, ScoringConfig
-from .rings import normalize_ring
+from .rings import ring_key
 from .scoring import get_params, refresh_family, update_score
 
 
@@ -20,7 +20,7 @@ class ResultInline(admin.TabularInline):
 class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
     list_display = ("ring", "name", "owner_column", "year", "sex", "link_status", "score_column")
     list_filter = ("link_status", "sex", "ranking_hidden", "country")
-    search_fields = ("ring", "name", "owner_label")
+    search_fields = ("ring", "ring_raw", "name", "owner_label")
     search_help_text = "Anilla (con o sin guiones), nombre de la paloma o palomar."
     list_select_related = ("owner",)
     autocomplete_fields = ("owner", "sire", "dam", "attested_by")
@@ -44,9 +44,8 @@ class PigeonAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
     def get_search_results(self, request, queryset, search_term):
         qs, may_have_duplicates = super().get_search_results(request, queryset, search_term)
-        normalized = normalize_ring(search_term)
-        if normalized.ok:
-            qs = qs | queryset.filter(ring=normalized.ring)
+        if search_term.strip():
+            qs = qs | queryset.filter(ring=ring_key(search_term))
         return qs, may_have_duplicates
 
     @admin.display(description="palomar", ordering="owner_label")
@@ -211,8 +210,7 @@ class PairScoreAdmin(LedgerAdminMixin, admin.ModelAdmin):
         return f"{obj.score:.2f}" + (" ✎" if obj.manual_adjust else "")
 
     def get_search_results(self, request, queryset, search_term):
-        normalized = normalize_ring(search_term)
-        return super().get_search_results(request, queryset, normalized.ring if normalized.ok else search_term)
+        return super().get_search_results(request, queryset, ring_key(search_term) if search_term.strip() else "")
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
