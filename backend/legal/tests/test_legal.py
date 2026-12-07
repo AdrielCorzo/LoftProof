@@ -129,7 +129,7 @@ class PlannedChangeTests(TestCase):
         self.assertIn("Credits and payments", PolicyVersion.current("terms").body_en)
         self.assertIn("Stripe", PolicyVersion.current("privacy").body_es)
         self.assertIn("código de verificación", sources.body_es)
-        self.assertIn("más de 150 millas", sources.body_es)
+        self.assertIn("más de 100 millas", sources.body_es)
         self.assertIn("Training flights and shorter races are not imported", sources.body_en)
         shutil.rmtree(old, ignore_errors=True)
 

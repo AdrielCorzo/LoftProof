@@ -174,6 +174,18 @@ manage() {
     "$ENV_FILE" "$BACKEND" "$VENV/bin/python" manage.py "$@"
 }
 
+# Orden «loftproof» para el administrador: «loftproof rastrear_fuente --fuente 1» ejecuta
+# «python manage.py rastrear_fuente --fuente 1» con el usuario y la configuración de la aplicación.
+cat > /usr/local/bin/loftproof <<EOF
+#!/bin/bash
+# Ejecuta una orden de LoftProof (python manage.py …). La instala deploy.sh.
+if [ "\$(id -u)" -ne 0 ]; then echo "Ejecútalo como root." >&2; exit 1; fi
+[ \$# -eq 0 ] && set -- help
+exec sudo -u $APP_USER -H bash -c 'set -a; . "\$1"; set +a; cd "\$2" || exit 1; shift 2; exec "\$@"' _ \\
+  "$ENV_FILE" "$BACKEND" "$VENV/bin/python" manage.py "\$@"
+EOF
+chmod 755 /usr/local/bin/loftproof
+
 # ---------------------------------------------------------------------------
 step "Aviso de fuera de servicio mientras se actualiza"
 install -d -m 755 /var/www/loftproof/errors
@@ -544,6 +556,7 @@ echo "Versión desplegada:  $REV"
 echo "Sitio:               $BASE_URL/"
 echo "Panel de admin:      $BASE_URL/$ADMIN_PATH"
 echo "Registro:            $SIGNUP_STATE"
+echo "Órdenes:             loftproof ORDEN (por ejemplo: loftproof rastrear_fuente --fuente 1)"
 rm -f /var/www/loftproof/mantenimiento.on
 echo "Aviso de mantenimiento: bash $APP_DIR/deploy/mantenimiento.sh on|off"
 echo "Copias de seguridad: cada noche en /var/backups/loftproof (restaurar: bash $APP_DIR/deploy/restore.sh)"

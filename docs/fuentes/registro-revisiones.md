@@ -19,3 +19,5 @@ Resuelto: `fetch.py` respeta `Crawl-delay` y `Request-rate` (PR #7).
 Revisión del 2026-12-06 en el servidor (Victoria Falls): la temporada se elige en el desplegable `seasonId` y la web la guarda en la cookie de sesión. Cada evento tiene enlaces Basketing (`opt=5`), Results (`opt=1&id=…`) y Prizes (`opt=3`). La página de resultados es la lista completa (país, puesto, criador, anilla, paloma, estado, competiciones, velocidad, llegada) e indica las palomas enjauladas. Se importan solo carreras (hot spots y final), no los Training Flights: `rastrear_fuente --fuente ID --todas`.
 
 Revisión del 2026-12-06 (temporada 2026 en el servidor): los eventos se llaman «ACTIVATION RACE», «Race N» y «Race N - HOTSPOT K»; la final, «Race N - FINAL». Decisión: solo carreras de más de 150 millas (241,4 km), sean hot spot, final o «Race N» (esta cuenta como carrera normal). La distancia sale de la columna «Distance».
+
+Cambio del 2026-12-06: el mínimo baja a 100 millas (160,9 km).

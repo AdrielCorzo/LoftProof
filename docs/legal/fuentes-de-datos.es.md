@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 5 · 7 de diciembre de 2026
+Versión 6 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -12,7 +12,7 @@ LoftProof combina dos tipos de información:
 - Solo accedemos a páginas públicas: nunca a áreas protegidas con contraseña, y no eludimos bloqueos ni límites técnicos.
 - Nuestro importador se identifica como «LoftProofBot», limita la frecuencia de sus visitas (al menos 3 segundos entre páginas de un mismo sitio, o más si su robots.txt lo pide), solo lee páginas del sitio dado de alta y deja de acceder si el titular lo pide o si el robots.txt lo prohíbe.
 - Cuando un sitio guarda la temporada elegida en una cookie de sesión, la usamos solo mientras leemos esas páginas y no la conservamos. Nunca iniciamos sesión en el sitio.
-- De los derbies importamos solo carreras de más de 150 millas (241,4 km): la final, los hot spots y las demás carreras de esa distancia. Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente, y la distancia, la que publica la fuente.
+- De los derbies importamos solo carreras de más de 100 millas (160,9 km): la final, los hot spots y las demás carreras de esa distancia. Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente, y la distancia, la que publica la fuente.
 - Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados.
 - Si una paloma de los resultados no estaba en LoftProof, se crea «sin reclamar», con el palomar que figura en la fuente, hasta que su criador la reclame. Si el palomar de la fuente no coincide con el de la cuenta que la reclama, lo revisa un administrador.
 - También recibimos resultados mediante acuerdos de datos o porque los propios organizadores los suben.
