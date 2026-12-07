@@ -10,6 +10,7 @@ from ledger.services import append
 from loft.models import LoftBird
 from loft.services import request_claim, same_loft
 from legal.models import PolicyVersion
+from pigeons.lookup import find_pigeon
 from pigeons.models import Pigeon
 from pigeons.rings import ring_key, tidy_ring
 from pigeons.scoring import refresh_family
@@ -30,7 +31,7 @@ def _printed(node: dict, key: str) -> str:
 
 def root_ring_problem(ring: str, user) -> str | None:
     """¿Se puede registrar esta anilla como paloma de esta cuenta?"""
-    existing = Pigeon.objects.filter(ring=canonical(ring)).first()
+    existing = find_pigeon(ring)
     if not existing:
         return None
     if existing.owner_id and existing.owner_id != user.pk:

@@ -211,6 +211,8 @@ class SupportAddsMissingResultTests(TestCase):
         data = {"ring": bird.ring, "ring_raw": "", "name": "", "sex": "", "year": "2025", "country": "US",
                 "owner": "", "owner_label": "", "sire": "", "dam": "", "link_status": "verified",
                 "manual_adjust": "0", "manual_reason": "",
+                "ring_aliases-TOTAL_FORMS": "0", "ring_aliases-INITIAL_FORMS": "0",
+                "ring_aliases-MIN_NUM_FORMS": "0", "ring_aliases-MAX_NUM_FORMS": "1000",
                 "results-TOTAL_FORMS": "1", "results-INITIAL_FORMS": "0", "results-MIN_NUM_FORMS": "0",
                 "results-MAX_NUM_FORMS": "1000", "results-0-race": str(club.pk), "results-0-rank": "1"}
         response = self.client.post(url, data)

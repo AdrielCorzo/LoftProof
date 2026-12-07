@@ -1,6 +1,6 @@
 # Términos de uso
 
-Versión 5 · 7 de diciembre de 2026
+Versión 6 · 7 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
@@ -20,6 +20,7 @@ LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una 
 - Una pareja de tu palomar formada por dos palomas que figuran a tu nombre cuenta como declaración de pichones: es pública como evidencia y sirve para verificar a sus hijos. No puedes poner padres a una paloma de otra cuenta ni cambiar padres ya registrados; para eso está la disputa.
 - Cada pareja se declara para la región donde vuelan sus pichones. Para el ranking de parejas de esa región solo cuentan los pichones que declaras en su pareja antes de que empiece allí la temporada de pichones (tu panel muestra las fechas y los días que faltan), y las adultas que declaraste a tiempo cuando eran pichones. Lo que declares después queda en tu palomar, pero no suma al ranking. Si un pichón declarado se pierde o se muere antes de correr, debes marcarlo así: cuenta como perdido para su pareja.
 - Las series de anillas que indiques como compradas para un año también son una declaración de veracidad: con ellas calculamos si tienes «palomar completo».
+- Si nos pides que carguemos tu palomar desde un archivo o desde tus registros (importación asistida), lo cargamos a tu nombre con lo que tú nos confirmas, como si lo hubieras subido tú: es tu contenido y tu declaración de veracidad. Los vínculos con los padres entran «sin verificar». Lo que no está claro no se carga y te lo devolvemos para que lo corrijas. Revisa tu palomar después de la carga y corrige o avísanos de cualquier error.
 - Cada vez que subes o confirmas información declaras, bajo tu responsabilidad, que: (a) es verdadera y exacta según tu leal saber; (b) tienes derecho a subirla y a autorizar su uso según estos Términos; y (c) no infringe derechos de terceros ni ninguna ley.
 - Guardamos constancia de cada declaración: usuario, fecha y hora, versión de los Términos y huella en el registro encadenado. Podemos presentar esa constancia ante otros usuarios, ante autoridades o en un procedimiento.
 - Subir a sabiendas información falsa o engañosa puede causar la suspensión o el cierre de tu cuenta y puede constituir fraude según la ley aplicable. Respondes frente a quienes resulten perjudicados.

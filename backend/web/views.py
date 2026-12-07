@@ -37,8 +37,9 @@ from pedigrees.messages import describe, position_label, status_label
 from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
 from pedigrees.services import SaveError, root_ring_problem, save_upload
 from pedigrees.verify import canonical, verify_tree
+from pigeons.lookup import find_pigeon
 from pigeons.models import Pigeon
-from pigeons.rings import ring_country_year, ring_key
+from pigeons.rings import ring_country_year
 
 from . import seo, throttle
 from .search import filter_options, search, without
@@ -186,8 +187,8 @@ def pair_detail(request, sire, dam):
 
     if _page_limit_reached(request):
         return render(request, "web/error.html", {"code": 429}, status=429)
-    sire_p = Pigeon.objects.filter(ring=canonical(sire)).first()
-    dam_p = Pigeon.objects.filter(ring=canonical(dam)).first()
+    sire_p = find_pigeon(sire)
+    dam_p = find_pigeon(dam)
     if not sire_p or not dam_p:
         raise Http404
     all_rows = list(PairScore.objects.filter(sire=sire_p, dam=dam_p, region__active=True)
@@ -271,9 +272,9 @@ def pigeon_detail(request, ring):
         return render(request, "web/error.html", {"code": 429}, status=429)
     pigeon = Pigeon.objects.filter(ring=ring.upper()).select_related("owner", "sire", "dam").first()
     if pigeon is None:
-        key = ring_key(ring)
-        if key and key != ring and Pigeon.objects.filter(ring=key).exists():
-            return redirect("web:pigeon", ring=key)
+        found = find_pigeon(ring)  # otra forma de escribir la anilla, o una variante guardada
+        if found is not None and found.ring != ring:
+            return redirect("web:pigeon", ring=found.ring)
         raise Http404
     if ring != pigeon.ring:  # una sola dirección por paloma, la de la anilla en mayúsculas
         return redirect("web:pigeon", ring=pigeon.ring, permanent=True)
@@ -403,7 +404,7 @@ def search_view(request):
     selected = None
     sel = (request.GET.get("sel") or "").strip()[:40]
     if sel:
-        selected = Pigeon.objects.filter(ring=canonical(sel)).select_related("owner").first()
+        selected = find_pigeon(sel)
     elif page and page.object_list:
         selected = page.object_list[0]
     sel_params = request.GET.copy()
