@@ -34,11 +34,19 @@ class RingNormalizationTests(SimpleTestCase):
                           ("EG25-453", "EG-25-453"), ("ARG24-1746912", "AR-24-1746912"),
                           ("THAI 25-123456", "TH-25-123456"), ("KSA 25 99", "KSA-25-99"),
                           ("AUS 25 1234", "AUS-25-1234"), ("AU25 HASH 68", "US-25-AU-HASH-68"),
-                          ("SA 25 12345", "ZA-25-12345")):
+                          ("SA 25 12345", "ZA-25-12345"), ("AUSTRIA 503-25-690", "AT-25-503-690"),
+                          ("BULGARIA 25-60567", "BG-25-60567"), ("SLOVENIJA 107-25-6915", "SI-25-107-6915"),
+                          ("MAROC 25-21567", "MA-25-21567"), ("MOZ ACMA 25-712", "MZ-25-ACMA-712"),
+                          ("PHA 25-1310902", "PH-25-PHA-1310902"), ("AUSTRALIA 25 123", "AUS-25-123")):
             with self.subTest(raw=raw):
                 result = normalize_ring(raw)
                 self.assertEqual((result.ring, result.ok), (ring, True))
                 self.assertEqual(normalize_ring(result.ring).ring, ring)  # estable al repetir
+
+    def test_codes_without_year_are_not_rings(self):
+        for raw in ("KW020", "KSA007", "ZA017", "RUZELL BALDAGO BINANGONAN RIZAL 25-679"):
+            with self.subTest(raw=raw):
+                self.assertFalse(normalize_ring(raw).ok)
 
     def test_every_country_code_maps_to_itself(self):
         from pigeons.rings import COUNTRY_ALIASES
