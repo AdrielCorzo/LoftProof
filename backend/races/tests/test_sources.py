@@ -34,9 +34,33 @@ class CargarFuentesTests(TestCase):
         with mock.patch.object(fetch, "robots_allows", side_effect=fetch.FetchError("sin red")):
             run()
             run()
-        self.assertEqual(ResultSource.objects.count(), 2)
+        self.assertEqual(ResultSource.objects.count(), 3)
         self.assertFalse(ResultSource.objects.filter(enabled=True).exists())
 
     def test_sin_red_usa_la_revision_guardada(self):
         run(sin_red=True)
         self.assertTrue(ResultSource.objects.get(base_url="https://www.victoriafallswcpr.com").enabled)
+
+
+class ArchivarPoliticasTests(TestCase):
+    def test_guarda_copia_y_huella(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp, self.settings(MEDIA_ROOT=tmp), \
+                mock.patch.object(fetch, "_get", return_value="User-agent: *\nDisallow:\n"), \
+                mock.patch.object(fetch, "robots_allows", return_value=True):
+            call_command("archivar_politicas", stdout=StringIO())
+            indices = list(Path(tmp).glob("politicas_fuentes/*/*/indice.json"))
+            self.assertEqual(len(indices), 3)
+            data = json.loads(indices[0].read_text())
+            self.assertTrue(all("sha256" in f for f in data["archivos"]))
+
+    def test_error_de_red_no_rompe(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp, self.settings(MEDIA_ROOT=tmp), \
+                mock.patch.object(fetch, "_get", side_effect=fetch.FetchError("sin red")), \
+                mock.patch.object(fetch, "robots_allows", return_value=True):
+            call_command("archivar_politicas", stdout=StringIO())
