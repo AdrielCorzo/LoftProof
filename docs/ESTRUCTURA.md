@@ -8,6 +8,10 @@
 | Las direcciones (URLs) de la web | `backend/web/urls.py` |
 | Una página de la web | `backend/web/templates/web/` y su vista en `backend/web/views.py` |
 | Colores y diseño de la web | `backend/static/css/loftproof.css` |
+| Qué páginas salen en Google (solo inicio, ranking y ficha de paloma), y sus títulos y descripciones | `backend/web/seo.py` (todo lo demás sale con `noindex`); `robots.txt` y `sitemap.xml` en `backend/web/views_seo.py` |
+| Bloqueo de robots de IA y de extracción de datos (robots.txt y 403) | lista en `backend/web/botblock.py`, aplicada en `backend/web/middleware.py` |
+| Idioma en la dirección: español en `/`, inglés en `/en/` | `backend/config/urls.py` (`i18n_patterns`); cambio de idioma en `switch_language` (`backend/web/views.py`) |
+| Logo, favicon e imagen para compartir en redes | `backend/static/img/` (`logo.svg`, `favicon.svg`, `favicon.ico`, `og-image.png`) |
 | Textos en inglés | `backend/locale/en/LC_MESSAGES/django.po` (luego `compilemessages`) |
 | El buscador y sus filtros | `backend/web/search.py` |
 | Cómo se lee un pedigrí con IA | `backend/pedigrees/reader.py` (instrucciones a la IA) y `backend/core/ai.py` (qué modelo se usa) |

@@ -2,6 +2,7 @@ import re
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from accounts.models import User
 from notify.models import Notification
@@ -80,8 +81,9 @@ class NavTests(TestCase):
         self.assertEqual(links(html, "nav"), ["Ranking", "Preguntas frecuentes"])
 
     def test_menu_is_translated_to_english(self):
+        self.addCleanup(translation.activate, "es")
         self.login()
-        html = self.client.get(reverse("web:dashboard"), headers={"accept-language": "en"}).content.decode()
+        html = self.client.get("/en/cuenta/").content.decode()
         self.assertEqual(links(html, "tabbar"), ["My loft", "Search", "Upload", "Ranking", "Notices"])
         self.assertIn("Log out", html)
 

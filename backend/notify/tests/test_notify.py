@@ -8,6 +8,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 from PIL import Image
 
 from accounts.models import SecurityEvent, User
@@ -174,11 +175,32 @@ class AccountSecurityTests(TestCase):
 
 
 class LanguageTests(TestCase):
-    def test_browser_language(self):
+    def test_spanish_at_root_and_english_under_en(self):
+        self.addCleanup(translation.activate, "es")
+        call_command("cargar_politicas", verbosity=0)
+        self.assertContains(self.client.get("/"), "Cómo funciona")
+        self.assertContains(self.client.get("/en/"), "How it works")
+        self.assertContains(self.client.get("/en/ranking/"), "Ranking")
+
+    def test_home_sends_foreign_browsers_to_english(self):
+        self.addCleanup(translation.activate, "es")
         call_command("cargar_politicas", verbosity=0)
         self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es-MX,es;q=0.9,en;q=0.8"), "Cómo funciona")
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9"), "How it works")
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="nl-BE,nl;q=0.9"), "How it works")
+        for header in ("en-US,en;q=0.9", "nl-BE,nl;q=0.9"):
+            response = self.client.get("/", HTTP_ACCEPT_LANGUAGE=header)
+            self.assertRedirects(response, "/en/", fetch_redirect_response=False)
         self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="pl,es;q=0.5"), "Cómo funciona")
+        # Sin cabecera de idioma y los robots ven siempre el español.
+        self.assertContains(self.client.get("/"), "Cómo funciona")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en", HTTP_USER_AGENT="Googlebot/2.1"),
+                            "Cómo funciona")
+        # Quien elige español no vuelve a ser redirigido.
         self.client.post(reverse("set_language"), {"language": "es", "next": "/"})
         self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US"), "Cómo funciona")
+
+    def test_language_switch_keeps_the_page(self):
+        self.addCleanup(translation.activate, "es")
+        response = self.client.post(reverse("set_language"), {"language": "en", "next": "/ranking/"})
+        self.assertRedirects(response, "/en/ranking/", fetch_redirect_response=False)
+        response = self.client.post(reverse("set_language"), {"language": "es", "next": "/en/ranking/"})
+        self.assertRedirects(response, "/ranking/", fetch_redirect_response=False)
