@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 4,
     "privacy": 6,
-    "sources": 9
+    "sources": 10
   },
   "importante": false,
-  "nota_es": "Fuentes de datos: puntuación por distancia (velocidad, medio fondo y fondo, con los cortes de la AU), lote sin tope, dos puntuaciones por pareja (todos los hijos y sin perdidas), mínimo de 2 pichones para el ranking y resultados que faltan añadidos por soporte.",
-  "nota_en": "Data sources: score by distance (sprint, middle and long distance, with AU cut-offs), field size without a cap, two scores per pair (all offspring and without losses), a minimum of 2 youngsters for the ranking, and missing results added by support."
+  "nota_es": "Fuentes de datos: solo puntúan carreras de al menos 100 palomas; un pichón perdido en la final aporta sus carreras anteriores; el ranking actual de parejas cuenta las últimas 3 temporadas (−10 % por temporada).",
+  "nota_en": "Data sources: only races with at least 100 pigeons score; a youngster lost in the final contributes its earlier races; the current pair ranking counts the last 3 seasons (−10 % per season)."
 }

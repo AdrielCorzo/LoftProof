@@ -12,10 +12,12 @@ Cómo se calcula (los pesos están en el panel, «Parámetros de la puntuación�
 4. Se suman los rendimientos y se dividen entre los parientes que compitieron, con prudencia:
    puntuación = 50 + Σ peso·(rendimiento − 50) ÷ (Σ peso + K).
 5. Dos puntuaciones generales con la misma fórmula:
-   - «todos los hijos»: cuenta todos los resultados, también las palomas perdidas (rendimiento 15);
-   - «sin perdidas»: solo los parientes que no se perdieron en ninguna carrera (hasta la final).
-6. Se guarda para «todos los años» (year = 0, los resultados antiguos pesan menos: −10 % al año) y
-   para cada año de carreras (solo los resultados de ese año, sin antigüedad).
+   - «todos los hijos»: cuenta todos los resultados, también las carreras en que se perdió (rendimiento 15).
+     Un pichón perdido en la final aporta sus carreras anteriores: se promedian todas (80, 72 y 15);
+   - «sin perdidas»: quita solo las carreras en que se perdió; ese pichón cuenta con las demás (80 y 72).
+   Solo cuentan carreras de al menos 100 palomas.
+6. Se guarda el ranking actual (year = 0: −10 % por temporada hasta 2 temporadas atrás; lo de hace 3 o
+   más ya no cuenta) y el de cada año de carreras (solo los resultados de ese año, sin antigüedad).
 7. Para entrar en el ranking hacen falta al menos 2 pichones de la pareja con resultados (panel).
 """
 from __future__ import annotations
@@ -28,7 +30,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import PairScore, Pigeon
-from .scoring import STORE_DECIMALS, family, final_score, get_params, performance, result_weight
+from .scoring import STORE_DECIMALS, family, final_score, get_params, pair_result_weight, performance, result_weight
 
 IMMEDIATE_LIMIT = 30  # parejas que se recalculan al momento; el resto, el temporizador
 
@@ -72,7 +74,7 @@ def pair_members(sire: Pigeon, dam: Pigeon, params) -> dict[int, tuple[str, floa
 
 
 def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=None) -> dict:
-    """Devuelve {año: datos}; año 0 = todos los años. Solo años con algún pariente que compitió."""
+    """Devuelve {año: datos}; año 0 = ranking actual. Solo años con algún pariente que compitió."""
     from races.models import Race, Result
 
     params = params or get_params()
@@ -83,15 +85,15 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
     members = pair_members(birds[sire_id], birds[dam_id], params)
     children = Pigeon.objects.filter(sire_id=sire_id, dam_id=dam_id).count()
 
-    # (año, paloma) → [Σ peso·rendimiento, Σ peso, nº de resultados, ¿se perdió?]
-    acc = defaultdict(lambda: [0.0, 0.0, 0, False])
+    # (año, paloma) → [Σ peso·rendimiento, Σ peso, nº de resultados, lo mismo sin las carreras perdidas…]
+    acc = defaultdict(lambda: [0.0, 0.0, 0, 0.0, 0.0])
     results = (Result.objects.filter(pigeon_id__in=[pid for pid, (_k, w) in members.items() if w > 0])
                .exclude(race__permission=Race.Permission.NOT_ALLOWED)
                .exclude(race__source_status=Race.SourceStatus.EXCLUDED)
                .values_list("pigeon_id", "rank", "race__tier", "race__field_size", "race__date"))
     for pigeon_id, rank, tier, field_size, race_date in results.iterator(chunk_size=5000):
         perf = performance(rank, field_size, params.lost)
-        for year, weight in ((0, result_weight(tier, field_size, race_date, today, params, decay=params.pair_decay)),
+        for year, weight in ((0, pair_result_weight(tier, field_size, race_date, today, params)),
                              (race_date.year, result_weight(tier, field_size, race_date, race_date, params))):
             if weight <= 0:
                 continue
@@ -99,7 +101,9 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
             slot[0] += weight * perf
             slot[1] += weight
             slot[2] += 1
-            slot[3] = slot[3] or not rank  # sin puesto = se perdió en esa carrera
+            if rank:  # sin puesto = se perdió en esa carrera: fuera de «sin perdidas»
+                slot[3] += weight * perf
+                slot[4] += weight
 
     def blank():
         return {"w": 0.0, "delta": 0.0, "competitors": 0, "results": 0, "children": 0,
@@ -107,13 +111,15 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
                 "by": defaultdict(lambda: [0, 0.0, 0.0])}
 
     totals = defaultdict(blank)
-    for (year, pigeon_id), (weighted, result_w, n, lost) in acc.items():
+    def reliability(w):
+        return w / (w + params.pair_result_k) if params.pair_result_k > 0 else 1.0
+
+    for (year, pigeon_id), (weighted, result_w, n, weighted_ret, result_w_ret) in acc.items():
         relation, base = members[pigeon_id]
-        reliability = result_w / (result_w + params.pair_result_k) if params.pair_result_k > 0 else 1.0
-        weight = base * reliability
+        weight = base * reliability(result_w)
         if weight <= 0:
             continue
-        member_perf = weighted / result_w
+        member_perf = weighted / result_w  # media de todas sus carreras, también la que se perdió
         is_child = relation == "child"
         t = totals[year]
         t["w"] += weight
@@ -121,9 +127,10 @@ def compute_pair(sire_id: int, dam_id: int, today: date | None = None, params=No
         t["competitors"] += 1
         t["results"] += n
         t["children"] += is_child
-        if not lost:  # «sin perdidas»: el pariente entero queda fuera si se perdió en alguna carrera
-            t["w_ret"] += weight
-            t["delta_ret"] += weight * (member_perf - 50)
+        if result_w_ret > 0:  # «sin perdidas»: la media de las carreras en que no se perdió
+            weight_ret = base * reliability(result_w_ret)
+            t["w_ret"] += weight_ret
+            t["delta_ret"] += weight_ret * (weighted_ret / result_w_ret - 50)
             t["returned"] += 1
             t["children_ret"] += is_child
         group = t["by"][relation]

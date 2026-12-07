@@ -134,7 +134,8 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
             ("w_uncle", "w_nephew", "w_cousin"))}),
         ("Tipo de carrera", {"fields": (("tier_final", "tier_national", "tier_hotspot", "tier_club"),)}),
         ("Tiempo, lote y verificación", {"fields": (
-            "yearly_decay", ("field_size_adjust", "field_size_full", "field_size_cap"), "lost_performance",
+            "yearly_decay", ("field_size_adjust", "field_size_full", "field_size_cap"), "min_field_size",
+            "lost_performance",
             "verify_pending", "smoothing_k")}),
         ("Distancias (cortes de la AU)", {
             "description": "Velocidad: por debajo del medio fondo. Cada paloma tiene una puntuación general y otra "
@@ -147,7 +148,8 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
                        ("pair_w_grandchild", "pair_w_nephew", "pair_w_half_sibling"),
                        ("pair_w_grandparent", "pair_w_uncle", "pair_w_cousin"))}),
         ("Ranking de parejas: reglas", {"fields": (
-            ("pair_result_k", "pair_smoothing_k"), "pair_yearly_decay", "pair_min_children", "ranking_home_size")}),
+            ("pair_result_k", "pair_smoothing_k"), ("pair_yearly_decay", "pair_max_years"), "pair_min_children",
+            "ranking_home_size")}),
         ("Ajustes manuales", {"fields": ("manual_adjust_limit",)}),
         ("Cambio", {"fields": ("change_note", "updated_at", "updated_by", "pending_now"),
                     "description": "Explica el motivo: queda en el registro encadenado. Las palomas se "
