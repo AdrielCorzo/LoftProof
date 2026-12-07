@@ -5,7 +5,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.utils import translation
 
-from pigeons.models import PairScore, Pigeon
+from pigeons.models import PairScore, Pigeon, Region
 from races.models import Race, Result
 from web import home
 
@@ -18,8 +18,10 @@ class HomeTests(TestCase):
 
         cls.be_m, cls.be_h = bird("BE-24-1", "BE", "M"), bird("BE-24-2", "BE", "H")
         cls.cu_m, cls.cu_h = bird("CU-24-1", "CU", "M"), bird("CU-24-2", "CU", "H")
-        PairScore.objects.create(sire=cls.be_m, dam=cls.be_h, score=91.5, children_competed=3)
-        PairScore.objects.create(sire=cls.cu_m, dam=cls.cu_h, score=88.25, children_competed=2)
+        us = Region.objects.get(code="us")
+        PairScore.objects.create(sire=cls.be_m, dam=cls.be_h, region=us, score=91.5, children_competed=3, complete=True)
+        PairScore.objects.create(sire=cls.cu_m, dam=cls.cu_h, region=us, score=88.25, children_competed=2,
+                                 complete=True)
         race = Race.objects.create(name="Derby", date=datetime.date(2026, 10, 1), country="ZA", field_size=500)
         cls.young_top = bird("ZA-26-10", "ZA", "M", year=2026, score=95.0, name="Relámpago")
         cls.young_low = bird("ZA-26-11", "ZA", "H", year=2026, score=70.0)

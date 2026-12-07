@@ -55,11 +55,18 @@ class PairForm(AttestMixin):
     number = forms.IntegerField(label=_("Número"), min_value=1, max_value=9999)
     sire = forms.CharField(label=_("Macho (padre)"), max_length=40)
     dam = forms.CharField(label=_("Hembra (madre)"), max_length=40)
+    region = forms.ChoiceField(label=_("Región donde vuelan sus pichones"), required=False)
 
     def __init__(self, *args, **kwargs):
+        from pigeons.models import Region
+
         super().__init__(*args, **kwargs)
         ring_input(self.fields["sire"])
         ring_input(self.fields["dam"])
+        self.regions = list(Region.available())
+        self.fields["region"].choices = [(r.code, r.name) for r in self.regions]
+        if self.regions and not self.initial.get("region"):
+            self.initial["region"] = self.regions[0].code
 
     def clean_sire(self):
         return checked_ring(self.cleaned_data.get("sire"))
@@ -71,6 +78,26 @@ class PairForm(AttestMixin):
         data = super().clean()
         if data.get("sire") and data.get("sire") == data.get("dam"):
             self.add_error("dam", _("El macho y la hembra no pueden ser la misma paloma."))
+        return data
+
+
+class RingSeriesForm(AttestMixin):
+    prefix = forms.CharField(label=_("Principio de la anilla"), max_length=30,
+                             help_text=_("Como va impreso, sin el número final. Por ejemplo: AU 2027 ARPU."))
+    first = forms.IntegerField(label=_("Desde el número"), min_value=0, max_value=99999999)
+    last = forms.IntegerField(label=_("Hasta el número"), min_value=0, max_value=99999999)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["prefix"].widget.attrs.update({"autocomplete": "off", "autocapitalize": "characters",
+                                                   "spellcheck": "false", "placeholder": "AU 2027 ARPU"})
+        for name in ("first", "last"):
+            self.fields[name].widget.attrs.update({"inputmode": "numeric"})
+
+    def clean(self):
+        data = super().clean()
+        if data.get("first") is not None and data.get("last") is not None and data["last"] < data["first"]:
+            self.add_error("last", _("El último número tiene que ser igual o mayor que el primero."))
         return data
 
 

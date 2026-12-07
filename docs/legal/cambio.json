@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 4,
-    "privacy": 6,
-    "sources": 10
+    "terms": 5,
+    "privacy": 7,
+    "sources": 11
   },
-  "importante": false,
-  "nota_es": "Fuentes de datos: solo puntúan carreras de al menos 100 palomas; un pichón perdido en la final aporta sus carreras anteriores; el ranking actual de parejas cuenta las últimas 3 temporadas (−10 % por temporada).",
-  "nota_en": "Data sources: only races with at least 100 pigeons score; a youngster lost in the final contributes its earlier races; the current pair ranking counts the last 3 seasons (−10 % per season)."
+  "importante": true,
+  "nota_es": "Ranking de parejas por región (por ahora, EE. UU.): solo cuentan los pichones declarados antes de la temporada de pichones y las adultas declaradas a tiempo de pichones; pichones marcados como perdidos; series de anillas y «palomar completo»; revisión de coherencia.",
+  "nota_en": "Pair ranking by region (for now, the US): only youngsters declared before the young bird season and old birds declared on time as youngsters count; youngsters marked as lost; ring series and \"complete loft\"; consistency review."
 }

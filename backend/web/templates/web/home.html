@@ -125,19 +125,21 @@
           <h3>{% translate "Ranking de parejas reproductoras" %}</h3>
           <a href="{% url 'web:faq' %}#q3" class="small">{% translate "¿Cómo se calcula?" %}</a>
         </div>
+        <p class="mut small" style="margin:0 0 8px">{% if top_region %}{% blocktranslate with r=top_region.name %}{{ r }}: las mejores parejas por los resultados de los pichones y parientes declarados antes de la temporada de vuelos. Cambia sola con cada resultado nuevo.{% endblocktranslate %}{% else %}{% translate "Las mejores parejas por los resultados de los pichones y parientes declarados antes de la temporada de vuelos." %}{% endif %}</p>
+        {% if top_open and top %}<p class="small mut" style="margin:0 0 8px">{% translate "Todavía no hay parejas de palomares completos: te mostramos el ranking abierto." %}</p>{% endif %}
         {% if top %}
           <div class="ztabs">
             <input class="sr-only" type="radio" name="zona" id="z0" checked>
             {% for z in zones %}<input class="sr-only" type="radio" name="zona" id="z{{ forloop.counter }}">{% endfor %}
             {% if zones %}<div class="zlabels" aria-label="{% translate 'Zona' %}">
-              <label for="z0">{% translate "Mundial" %}</label>
+              <label for="z0">{% if top_region %}{{ top_region.name }}{% else %}{% translate "Mundial" %}{% endif %}</label>
               {% for z in zones %}<label for="z{{ forloop.counter }}">{{ z.name }}</label>{% endfor %}
             </div>{% endif %}
             <div class="zpanes">
               <div class="zp">{% include "web/_ranking_rows.html" with rows=top %}
-                <p class="more"><a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver 100 más" %}</a></p></div>
+                <p class="more"><a class="btn ghost" href="{% url 'web:ranking' %}{% if top_open %}?lista=abierto{% endif %}">{% translate "Ver 100 más" %}</a></p></div>
               {% for z in zones %}<div class="zp">{% include "web/_ranking_rows.html" with rows=z.rows %}
-                <p class="more"><a class="btn ghost" href="{% url 'web:ranking' %}?pais={{ z.code }}">{% blocktranslate with c=z.name %}Ranking completo de {{ c }}{% endblocktranslate %}</a></p></div>{% endfor %}
+                <p class="more"><a class="btn ghost" href="{% url 'web:ranking' %}?pais={{ z.code }}{% if top_open %}&lista=abierto{% endif %}">{% blocktranslate with c=z.name %}Ranking completo de {{ c }}{% endblocktranslate %}</a></p></div>{% endfor %}
             </div>
           </div>
         {% else %}

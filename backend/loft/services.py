@@ -9,6 +9,9 @@ Qué es público y qué es privado:
 
 Protecciones:
 - Una pareja solo cuenta como prueba (declaración de pichones) si la cuenta es dueña de los dos.
+- Cada pareja se declara para una región (donde vuelan sus pichones). Para el ranking de esa región solo
+  cuentan los pichones puestos en la pareja antes de que empiece allí la temporada de pichones: la fecha
+  queda en SeasonBird.declared_at y cambia si el pichón pasa a otra pareja.
 - Nadie cambia los padres de una paloma que ya los tiene ni de una paloma de otra cuenta.
 - Una paloma importada de resultados (sin dueño) se reclama sola si el palomar coincide con el
   de la cuenta; si no coincide, queda un pedido para que lo decida un administrador.
@@ -29,11 +32,11 @@ from django.utils.translation import gettext_lazy
 
 from ledger.services import append
 from legal.models import PolicyVersion
-from pigeons.models import BreedingDeclaration, DeclaredYoungster, Pigeon
+from pigeons.models import BreedingDeclaration, DeclaredYoungster, PairScore, Pigeon, Region
 from pigeons.rings import is_ring, ring_key, tidy_ring
 from pigeons.scoring import refresh_family
 
-from .models import LoftBird, OwnershipClaim, Pair, PigeonNote, Season, SeasonBird
+from .models import LoftBird, OwnershipClaim, Pair, PigeonNote, RingSeries, Season, SeasonBird
 
 MIN_YEAR = 1950
 
@@ -196,8 +199,10 @@ def request_claim(user, pigeon) -> OwnershipClaim | None:
 
 
 def _put_in_season(season, pigeon, category, pair=None) -> SeasonBird:
-    entry, created = SeasonBird.objects.get_or_create(season=season, pigeon=pigeon,
-                                                      defaults={"category": category, "pair": pair})
+    now = timezone.now()
+    entry, created = SeasonBird.objects.get_or_create(
+        season=season, pigeon=pigeon, defaults={"category": category, "pair": pair,
+                                                "declared_at": now if pair else None})
     if not created:
         changed = []
         if category == SeasonBird.Category.YOUNG or entry.category != SeasonBird.Category.YOUNG:
@@ -205,8 +210,9 @@ def _put_in_season(season, pigeon, category, pair=None) -> SeasonBird:
                 entry.category = category
                 changed.append("category")
         if pair and entry.pair_id != pair.pk:
-            entry.pair = pair
-            changed.append("pair")
+            # Pasar a otra pareja es una declaración nueva: la fecha que cuenta es la de hoy.
+            entry.pair, entry.declared_at = pair, now
+            changed += ["pair", "declared_at"]
         if changed:
             entry.save(update_fields=changed)
     return entry
@@ -226,9 +232,23 @@ def next_pair_number(season: Season) -> int:
     return (season.pairs.aggregate(m=Max("number"))["m"] or 0) + 1
 
 
+def pick_region(region=None) -> Region:
+    """La región elegida (tiene que estar disponible) o la primera disponible."""
+    if region is not None and not isinstance(region, Region):
+        region = Region.available().filter(code=str(region)).first()
+    if region is None:
+        region = Region.default()
+    if region is None or not region.active:
+        raise LoftError(_("Elige una región disponible para esta pareja."))
+    return region
+
+
 @transaction.atomic
-def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str) -> tuple[Pair, dict]:
-    """Crea la pareja (o devuelve la que ya existe con esos dos). Devuelve (pareja, resultados por paloma)."""
+def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str, region=None) -> tuple[Pair, dict]:
+    """Crea la pareja (o devuelve la que ya existe con esos dos). Devuelve (pareja, resultados por paloma).
+
+    region: dónde vuelan sus pichones (código o Region); por defecto, la primera disponible."""
+    region = pick_region(region)
     user = season.user
     if ring_key(clean_ring(sire_ring)) == ring_key(clean_ring(dam_ring)):
         raise LoftError(_("El macho y la hembra no pueden ser la misma paloma."))
@@ -245,7 +265,7 @@ def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str) 
     for bird in (sire, dam):
         track(user, bird)
         _put_in_season(season, bird, SeasonBird.Category.LOFT)
-    pair = Pair.objects.create(season=season, number=number, sire=sire, dam=dam)
+    pair = Pair.objects.create(season=season, number=number, sire=sire, dam=dam, region=region)
     if sire.owner_id == user.pk and dam.owner_id == user.pk:
         declaration, _created = BreedingDeclaration.objects.get_or_create(
             breeder=user, season=season.year, sire=sire, dam=dam)
@@ -253,8 +273,16 @@ def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str) 
             pair.declaration = declaration
             pair.save(update_fields=["declaration"])
         append(action="loft.pair", actor=user, object_type=pair._meta.label, object_id=str(pair.pk),
-               summary=f"{user.display_name} declaró la pareja {number} de {season.year}: {sire.ring} × {dam.ring}")
+               summary=f"{user.display_name} declaró la pareja {number} de {season.year}: {sire.ring} × {dam.ring} "
+               f"(región {region.code})")
+    _refresh_pair_later(sire.pk, dam.pk)
     return pair, {"sire": sire_outcome, "dam": dam_outcome}
+
+
+def _refresh_pair_later(sire_id, dam_id):
+    from pigeons.pairs import touch_pair
+
+    transaction.on_commit(lambda: touch_pair(sire_id, dam_id))
 
 
 def split_rings(text: str) -> list[str]:
@@ -289,6 +317,7 @@ def add_youngster(pair: Pair, ring: str, *, name="", sex="") -> tuple[SeasonBird
         DeclaredYoungster.objects.get_or_create(declaration=pair.declaration, ring=pigeon.ring)
     track(user, pigeon)
     entry = _put_in_season(season, pigeon, SeasonBird.Category.YOUNG, pair=pair)
+    update_coverage(season)
     transaction.on_commit(lambda: refresh_family(pigeon))
     return entry, outcome
 
@@ -299,12 +328,14 @@ def remove_pair(pair: Pair):
     declaration = pair.declaration
     SeasonBird.objects.filter(pair=pair).update(pair=None)
     summary = f"{user.display_name} borró la pareja {pair.number} de {pair.season.year}: {pair.sire.ring} × {pair.dam.ring}"
-    pair_id = pair.pk
+    pair_id, season = pair.pk, pair.season
     pair.delete()
     if declaration:
         declaration.delete()
         append(action="loft.pair_removed", actor=user, object_type=Pair._meta.label, object_id=str(pair_id),
                summary=summary + " (y su declaración de pichones)")
+    update_coverage(season)
+    _refresh_pair_later(pair.sire_id, pair.dam_id)
 
 
 @transaction.atomic
@@ -314,9 +345,14 @@ def remove_entry(entry: SeasonBird):
         models.Q(sire=entry.pigeon) | models.Q(dam=entry.pigeon)).exists()
     if in_pair:
         raise LoftError(_("Esta paloma está en una pareja de este año. Borra antes la pareja."))
-    if entry.pair_id and entry.pair.declaration_id:
-        DeclaredYoungster.objects.filter(declaration=entry.pair.declaration, ring=entry.pigeon.ring).delete()
+    pair = entry.pair
+    if pair and pair.declaration_id:
+        DeclaredYoungster.objects.filter(declaration=pair.declaration, ring=entry.pigeon.ring).delete()
+    season = entry.season
     entry.delete()
+    if pair:
+        update_coverage(season)
+        _refresh_pair_later(pair.sire_id, pair.dam_id)
 
 
 # ---------------------------------------------------------------- notas
@@ -335,11 +371,113 @@ def add_note(user, pigeon, category: str, body: str = "", happened_on=None) -> P
         record.status = status
         record.status_at = happened_on or timezone.localdate()
         record.save(update_fields=["status", "status_at"])
+        _refresh_parents_later(pigeon)  # perdida o muerta cuenta en el ranking si no tiene resultados
     return note
 
 
 def set_active(user, pigeon):
     LoftBird.objects.filter(user=user, pigeon=pigeon).update(status=LoftBird.Status.ACTIVE, status_at=timezone.localdate())
+    _refresh_parents_later(pigeon)
+
+
+def _refresh_parents_later(pigeon):
+    if pigeon.sire_id and pigeon.dam_id:
+        _refresh_pair_later(pigeon.sire_id, pigeon.dam_id)
+
+
+# ---------------------------------------------------------------- series de anillas y palomar completo
+_TRAILING_NUMBER = re.compile(r"^(.*?)(\d+)$")
+
+
+def _split_ring(key: str):
+    """«US-27-AU-ARPU-00123» → («US-27-AU-ARPU-», 123). None si no termina en número."""
+    match = _TRAILING_NUMBER.match(key or "")
+    return (match.group(1), int(match.group(2))) if match else None
+
+
+def series_base(prefix: str) -> str:
+    """La parte fija de las anillas de una serie, con la misma clave interna que usan las palomas."""
+    split = _split_ring(ring_key(f"{prefix} 1"))
+    return split[0] if split else ""
+
+
+def clean_series(prefix: str, first, last) -> tuple[str, int, int]:
+    prefix = " ".join(str(prefix or "").split())[:30]
+    if not prefix or not series_base(prefix):
+        raise LoftError(_("Escribe el principio de la anilla tal como va impreso, por ejemplo «AU 2027 ARPU»."))
+    try:
+        first, last = int(first), int(last)
+    except (TypeError, ValueError):
+        raise LoftError(_("Los números de la serie tienen que ser números enteros."))
+    if first < 0 or last < first:
+        raise LoftError(_("El último número tiene que ser igual o mayor que el primero."))
+    if last - first + 1 > RingSeries.MAX_SIZE:
+        raise LoftError(_("Una serie puede tener como máximo %(n)s anillas. Divídela en varias.") % {
+            "n": RingSeries.MAX_SIZE})
+    return prefix, first, last
+
+
+MAX_SERIES_PER_SEASON = 30
+
+
+def complete_threshold() -> float:
+    from pigeons.scoring import get_params
+
+    return get_params().complete_coverage
+
+
+@transaction.atomic
+def add_ring_series(season: Season, prefix: str, first, last) -> RingSeries:
+    prefix, first, last = clean_series(prefix, first, last)
+    if season.ring_series.count() >= MAX_SERIES_PER_SEASON:
+        raise LoftError(_("Como máximo %(n)s series por año.") % {"n": MAX_SERIES_PER_SEASON})
+    base = series_base(prefix)
+    for other in season.ring_series.all():
+        if series_base(other.prefix) == base and first <= other.last and other.first <= last:
+            raise LoftError(_("Esa serie se cruza con otra que ya diste: %(s)s.") % {"s": str(other)})
+    series = RingSeries.objects.create(season=season, prefix=prefix, first=first, last=last)
+    append(action="loft.ring_series", actor=season.user, object_type=RingSeries._meta.label, object_id=str(series.pk),
+           summary=f"{season.user.display_name} declaró la serie de anillas {series} de {season.year}")
+    update_coverage(season)
+    return series
+
+
+@transaction.atomic
+def remove_ring_series(series: RingSeries) -> None:
+    season = series.season
+    append(action="loft.ring_series_removed", actor=season.user, object_type=RingSeries._meta.label,
+           object_id=str(series.pk), summary=f"{season.user.display_name} borró la serie {series} de {season.year}")
+    series.delete()
+    update_coverage(season)
+
+
+def update_coverage(season: Season) -> None:
+    """Cuántas anillas compradas declaró como pichones de sus parejas. Si cambia, sus parejas se recalculan."""
+    wanted = set()
+    for series in season.ring_series.all():
+        base = series_base(series.prefix)
+        wanted.update((base, n) for n in range(series.first, series.last + 1))
+    declared = 0
+    if wanted:
+        found = set()
+        for ring in (SeasonBird.objects.filter(season=season, category=SeasonBird.Category.YOUNG, pair__isnull=False)
+                     .values_list("pigeon__ring", flat=True)):
+            split = _split_ring(ring)
+            if split in wanted:
+                found.add(split)
+        declared = len(found)
+    total = len(wanted)
+    coverage = round(declared / total, 4) if total else None
+    if (season.ring_total, season.ring_declared, season.ring_coverage) == (total, declared, coverage):
+        return
+    season.ring_total, season.ring_declared, season.ring_coverage = total, declared, coverage
+    season.save(update_fields=["ring_total", "ring_declared", "ring_coverage"])
+    pairs = list(season.pairs.values_list("sire_id", "dam_id"))
+    if pairs:
+        condition = models.Q()
+        for sire_id, dam_id in pairs:
+            condition |= models.Q(sire_id=sire_id, dam_id=dam_id)
+        PairScore.objects.filter(condition).update(stale=True)  # el temporizador las recalcula
 
 
 # ---------------------------------------------------------------- resumen

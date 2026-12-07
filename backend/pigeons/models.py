@@ -1,3 +1,6 @@
+import calendar
+from datetime import date
+
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.exceptions import ValidationError
@@ -142,6 +145,122 @@ class Pigeon(models.Model):
         super().save(*args, **kwargs)
 
 
+class Region(models.Model):
+    """Zona donde vuelan los pichones de una pareja, con sus épocas de cría y de carreras.
+
+    Las fechas se guardan como día y mes porque se repiten cada año. El «año del palomar» es el año de
+    las anillas de los pichones; los desfases dicen en qué año cae cada época respecto a ese año
+    (−1 = el año anterior, 0 = el mismo, 1 = el siguiente). Si el final cae antes que el principio en
+    el calendario, termina al año siguiente.
+
+    Cierre de declaraciones de la cosecha de un año = primer día de la temporada de pichones."""
+
+    code = models.SlugField("código", max_length=20, unique=True, help_text="Sale en la dirección: ?region=us.")
+    name_es = models.CharField("nombre en español", max_length=80)
+    name_en = models.CharField("nombre en inglés", max_length=80)
+    countries = models.CharField("países (orientativo)", max_length=200, blank=True,
+                                 help_text="Códigos de 2 letras separados por comas. Solo informativo.")
+    active = models.BooleanField("disponible", default=False,
+                                 help_text="Solo las disponibles se pueden elegir al declarar parejas y en el ranking.")
+    position = models.PositiveSmallIntegerField("orden", default=0)
+    breeding_start_month = models.PositiveSmallIntegerField("cría: mes de inicio", default=12)
+    breeding_start_day = models.PositiveSmallIntegerField("cría: día de inicio", default=1)
+    breeding_start_offset = models.SmallIntegerField(
+        "cría: año de inicio", default=-1, help_text="−1 = empieza el año anterior al de las anillas.")
+    breeding_end_month = models.PositiveSmallIntegerField("cría: mes final", default=5)
+    breeding_end_day = models.PositiveSmallIntegerField("cría: día final", default=31)
+    young_start_month = models.PositiveSmallIntegerField("pichones: mes de inicio", default=8)
+    young_start_day = models.PositiveSmallIntegerField("pichones: día de inicio", default=1)
+    young_start_offset = models.SmallIntegerField(
+        "pichones: año de inicio", default=0,
+        help_text="0 = vuelan el mismo año de sus anillas; 1 = el año siguiente (hemisferio sur, por ejemplo).")
+    young_end_month = models.PositiveSmallIntegerField("pichones: mes final", default=12)
+    young_end_day = models.PositiveSmallIntegerField("pichones: día final", default=31)
+    old_start_month = models.PositiveSmallIntegerField("adultas: mes de inicio", default=2)
+    old_start_day = models.PositiveSmallIntegerField("adultas: día de inicio", default=1)
+    old_end_month = models.PositiveSmallIntegerField("adultas: mes final", default=7)
+    old_end_day = models.PositiveSmallIntegerField("adultas: día final", default=31)
+    notes = models.TextField("notas internas", blank=True)
+    updated_at = models.DateTimeField("modificada", auto_now=True)
+
+    class Meta:
+        verbose_name = "región"
+        verbose_name_plural = "regiones y temporadas"
+        ordering = ["position", "code"]
+
+    def __str__(self):
+        return self.name_es
+
+    @property
+    def name(self):
+        from django.utils.translation import get_language
+
+        return self.name_en if (get_language() or "").startswith("en") else self.name_es
+
+    def clean(self):
+        errors = {}
+        for prefix in ("breeding_start", "breeding_end", "young_start", "young_end", "old_start", "old_end"):
+            month, day = getattr(self, f"{prefix}_month"), getattr(self, f"{prefix}_day")
+            if not 1 <= month <= 12:
+                errors[f"{prefix}_month"] = "Entre 1 y 12."
+            elif not 1 <= day <= calendar.monthrange(2000, month)[1]:
+                errors[f"{prefix}_day"] = "Ese mes no tiene ese día."
+        if self.breeding_start_offset not in (-1, 0):
+            errors["breeding_start_offset"] = "−1 (año anterior) o 0 (mismo año)."
+        if self.young_start_offset not in (0, 1):
+            errors["young_start_offset"] = "0 (mismo año) o 1 (año siguiente)."
+        if errors:
+            raise ValidationError(errors)
+
+    # ------------------------------------------------------------ fechas de una cosecha
+    @staticmethod
+    def _date(year, month, day):
+        return date(year, month, min(day, calendar.monthrange(year, month)[1]))
+
+    def _period(self, prefix, start_year):
+        start = self._date(start_year, getattr(self, f"{prefix}_start_month"), getattr(self, f"{prefix}_start_day"))
+        end_md = (getattr(self, f"{prefix}_end_month"), getattr(self, f"{prefix}_end_day"))
+        end_year = start_year + (1 if end_md < (start.month, start.day) else 0)
+        return start, self._date(end_year, *end_md)
+
+    def breeding(self, season_year):
+        """(inicio, final) de la cría de los pichones con anilla de ese año."""
+        return self._period("breeding", season_year + self.breeding_start_offset)
+
+    def young_season(self, season_year):
+        """(inicio, final) de la temporada en que vuelan como pichones las palomas con anilla de ese año."""
+        return self._period("young", season_year + self.young_start_offset)
+
+    def old_season(self, race_year):
+        """(inicio, final) de la temporada de adultas que empieza ese año."""
+        return self._period("old", race_year)
+
+    def deadline(self, season_year):
+        """Primer día de la temporada de pichones: la pareja y sus pichones tienen que estar declarados antes."""
+        return self.young_season(season_year)[0]
+
+    def open_season(self, today):
+        """El año de anillas cuyo plazo de declaración sigue abierto (el más próximo)."""
+        year = today.year - self.young_start_offset
+        while self.deadline(year) <= today:
+            year += 1
+        return year
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from django.core.cache import cache
+
+        cache.delete("loftproof:ranking-regions")
+
+    @classmethod
+    def available(cls):
+        return cls.objects.filter(active=True).order_by("position", "code")
+
+    @classmethod
+    def default(cls):
+        return cls.available().first()
+
+
 class BreedingDeclaration(models.Model):
     """Lo que declara el dueño de una pareja: «esta temporada estos padres tuvieron estos pichones».
 
@@ -262,6 +381,14 @@ class ScoringConfig(models.Model):
         "temporadas atrás que cuentan (ranking actual de parejas)", default=2,
         help_text="2 = cuentan esta temporada y las 2 anteriores; los pichones de hace 3 o más ya no aportan.")
     ranking_home_size = models.PositiveSmallIntegerField("parejas del ranking en la portada", default=10)
+    # Palomar completo y revisión de coherencia.
+    complete_coverage = models.FloatField(
+        "palomar completo desde (fracción de anillas declaradas)", default=0.90,
+        help_text="0,90 = el criador declaró al menos el 90 % de las anillas que compró ese año. "
+                  "Sus parejas salen en el ranking principal.")
+    max_young_per_pair = models.PositiveSmallIntegerField(
+        "pichones por pareja y año: avisar desde", default=14,
+        help_text="Más que esto sale en «Revisión de coherencia».")
     change_note = models.CharField("motivo del último cambio", max_length=300, blank=True)
     updated_at = models.DateTimeField("modificado", auto_now=True)
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
@@ -314,6 +441,10 @@ class ScoringConfig(models.Model):
             errors["field_size_full"] = "Al menos 10."
         if not 1 <= self.ranking_home_size <= 100:
             errors["ranking_home_size"] = "Entre 1 y 100."
+        if not 0 < self.complete_coverage <= 1:
+            errors["complete_coverage"] = "Entre 0 (sin incluir) y 1."
+        if not 2 <= self.max_young_per_pair <= 200:
+            errors["max_young_per_pair"] = "Entre 2 y 200."
         if errors:
             raise ValidationError(errors)
 
@@ -329,14 +460,23 @@ SCORING_CACHE_KEY = "loftproof:scoring-config"
 
 
 class PairScore(models.Model):
-    """Puntuación de una pareja reproductora (macho × hembra) según los resultados de todos sus parientes.
+    """Puntuación de una pareja reproductora (macho × hembra) en una región.
 
-    Se calcula sola (pigeons/pairs.py). year = 0 es el ranking actual (últimas temporadas); si no, el año de las carreras.
+    Solo cuentan las palomas declaradas a tiempo en esa región (pigeons/pairs.py). year = 0 es el ranking actual
+    (últimas temporadas); si no, el año de las carreras. age: todas las carreras, solo como pichones o solo como
+    adultas.
     El ajuste manual y «fuera del ranking» los pone el equipo y no se pierden al recalcular."""
+
+    class Age(models.TextChoices):
+        ALL = "all", _("Pichones y adultas")
+        YOUNG = "young", _("Pichones")
+        OLD = "old", _("Adultas")
 
     sire = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_sire", verbose_name="macho")
     dam = models.ForeignKey(Pigeon, on_delete=models.CASCADE, related_name="pair_scores_as_dam", verbose_name="hembra")
+    region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="pair_scores", verbose_name="región")
     year = models.PositiveSmallIntegerField("año de las carreras", default=0, help_text="0 = ranking actual (últimas temporadas).")
+    age = models.CharField("carreras", max_length=5, choices=Age.choices, default=Age.ALL)
     score = models.FloatField("puntuación (todos los hijos)", default=50.0,
                               help_text="Cuenta todos los resultados, también las palomas perdidas.")
     score_delta = models.FloatField("variación en el último cálculo", default=0.0)
@@ -351,6 +491,12 @@ class PairScore(models.Model):
     children_returned = models.PositiveIntegerField(
         "pichones de la pareja con resultados sin perderse", default=0,
         help_text="Pichones con al menos una carrera en la que no se perdieron.")
+    children_declared = models.PositiveIntegerField(
+        "pichones declarados a tiempo", default=0, help_text="En esta región, antes de su temporada de pichones.")
+    seasons = models.PositiveSmallIntegerField("temporadas con pichones que cuentan", default=0)
+    complete = models.BooleanField(
+        "palomar completo", default=False, db_index=True,
+        help_text="Los años de sus pichones tienen declaradas casi todas las anillas compradas: ranking principal.")
     results = models.PositiveIntegerField("resultados", default=0)
     breakdown = models.JSONField("de dónde sale", default=dict, blank=True,
                                  help_text="Por parentesco: cuántos compitieron y su rendimiento medio.")
@@ -363,17 +509,21 @@ class PairScore(models.Model):
     class Meta:
         verbose_name = "pareja reproductora (ranking)"
         verbose_name_plural = "parejas reproductoras (ranking)"
-        ordering = ["year", "-score"]
-        constraints = [models.UniqueConstraint(fields=["sire", "dam", "year"], name="unique_pair_score")]
+        ordering = ["region", "year", "age", "-score"]
+        constraints = [models.UniqueConstraint(fields=["sire", "dam", "region", "year", "age"],
+                                               name="unique_pair_score_region")]
         indexes = [
-            models.Index(fields=["year", "-score", "-confidence", "id"], name="pairscore_ranking"),
-            models.Index(fields=["year", "-score_returned", "-confidence_returned", "id"],
-                         name="pairscore_ranking_returned"),
+            models.Index(fields=["region", "age", "year", "-score", "-confidence", "id"],
+                         name="pairscore_region_ranking"),
+            models.Index(fields=["region", "age", "year", "-score_returned", "-confidence_returned", "id"],
+                         name="pairscore_region_returned"),
+            models.Index(fields=["year", "age", "stale"], name="pairscore_head_stale"),
         ]
 
     def __str__(self):
-        label = f" ({self.year})" if self.year else ""
-        return f"{self.sire.ring} × {self.dam.ring}{label}"
+        label = f" {self.year}" if self.year else ""
+        age = "" if self.age == self.Age.ALL else f" · {self.get_age_display()}"
+        return f"{self.sire.ring} × {self.dam.ring} ({self.region.code}{label}{age})"
 
     def clean(self):
         if self.manual_adjust and not (self.manual_reason or "").strip():

@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Panel</a> › Revisión de coherencia</div>{% endblock %}
+{% block content %}
+<div id="content-main">
+  <p>Señales para revisar lo que declaran los criadores. Ninguna prueba un fraude por sí sola. Se muestran los primeros 100 casos de cada una.</p>
+  {% for c in checks %}
+    <div class="module" style="margin-bottom:20px">
+      <h2 id="{{ c.key }}">{{ c.title }} · {{ c.count }}</h2>
+      <p style="padding:8px 10px;margin:0">{{ c.help }}</p>
+      {% if c.rows %}<table style="width:100%"><tbody>{% for text, url in c.rows %}<tr><td><a href="{{ url }}">{{ text }}</a></td></tr>{% endfor %}</tbody></table>
+      {% else %}<p style="padding:0 10px 10px;margin:0">Nada que revisar.</p>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

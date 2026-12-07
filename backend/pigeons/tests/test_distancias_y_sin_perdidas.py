@@ -12,6 +12,8 @@ from pigeons.scoring import Params, distance_band, lot_factor, update_score
 from races.models import Race, Result
 from web import ranking
 
+from .declare import declare, us
+
 TODAY = date(2026, 12, 7)
 KM = 1.609344
 
@@ -78,6 +80,9 @@ class TwoPairScoresTests(TestCase):
         self.b_sire, self.b_dam = mk(ring="US-22-3000", sex="M"), mk(ring="US-22-3001", sex="H")
         lucky = mk(ring="US-26-3002", year=2026, sire=self.b_sire, dam=self.b_dam, link_status="verified")
         Result.objects.create(race=final, pigeon=lucky, rank=1)
+        declare(self.sire, self.dam, kids, 2026)
+        declare(self.b_sire, self.b_dam, [lucky], 2026)
+        self.region = us()
         save_pair(self.sire.pk, self.dam.pk, TODAY)
         save_pair(self.b_sire.pk, self.b_dam.pk, TODAY)
 
@@ -85,52 +90,57 @@ class TwoPairScoresTests(TestCase):
         cache.clear()
 
     def test_two_general_scores(self):
-        row = PairScore.objects.get(sire=self.sire, dam=self.dam, year=0)
+        row = PairScore.objects.get(sire=self.sire, dam=self.dam, year=0, age="all")
         self.assertEqual((row.children_competed, row.children_returned), (4, 3))
         self.assertIsNotNone(row.score_returned)
         self.assertGreater(row.score_returned, row.score)  # sin el pichón perdido, la pareja sale mejor
         self.assertEqual(round(row.score_returned, 4), row.score_returned)
-        year = PairScore.objects.get(sire=self.sire, dam=self.dam, year=2026)
+        year = PairScore.objects.get(sire=self.sire, dam=self.dam, year=2026, age="all")
         self.assertEqual((year.children_competed, year.children_returned), (4, 3))
 
     def test_minimum_two_youngsters_and_both_rankings(self):
-        self.assertEqual([r.sire_id for r in ranking.ranked()], [self.sire.pk])
-        self.assertEqual([r.sire_id for r in ranking.ranked(order=ranking.RETURNED)], [self.sire.pk])
-        row = PairScore.objects.get(sire=self.sire, dam=self.dam, year=0)
-        self.assertEqual((ranking.position(row), ranking.position(row, ranking.RETURNED)), (1, 1))
-        lucky = PairScore.objects.get(sire=self.b_sire, year=0)
-        self.assertIsNone(ranking.position(lucky))
-        page = self.client.get(reverse("web:ranking"), {"orden": ranking.RETURNED})
+        self.assertEqual([r.sire_id for r in ranking.ranked(self.region, listing=ranking.OPEN)], [self.sire.pk])
+        self.assertEqual([r.sire_id for r in ranking.ranked(self.region, order=ranking.RETURNED,
+                                                            listing=ranking.OPEN)], [self.sire.pk])
+        row = PairScore.objects.get(sire=self.sire, dam=self.dam, year=0, age="all")
+        self.assertEqual((ranking.position(row, listing=ranking.OPEN),
+                          ranking.position(row, ranking.RETURNED, listing=ranking.OPEN)), (1, 1))
+        lucky = PairScore.objects.get(sire=self.b_sire, year=0, age="all")
+        self.assertIsNone(ranking.position(lucky, listing=ranking.OPEN))
+        page = self.client.get(reverse("web:ranking"), {"orden": ranking.RETURNED, "lista": "abierto"})
         self.assertContains(page, "Sin perdidas")
         self.assertEqual(page.context["result"]["rows"][0].shown_score, row.score_returned)
 
     def test_returned_score_needs_two_youngsters_that_came_back(self):
         Result.objects.filter(pigeon__ring__in=["US-26-202", "US-26-203"]).update(rank=None)
         save_pair(self.sire.pk, self.dam.pk, TODAY)
-        row = PairScore.objects.get(sire=self.sire, dam=self.dam, year=0)
+        row = PairScore.objects.get(sire=self.sire, dam=self.dam, year=0, age="all")
         self.assertEqual(row.children_returned, 1)
-        self.assertIn(row.pk, [r.pk for r in ranking.ranked()])
-        self.assertNotIn(row.pk, [r.pk for r in ranking.ranked(order=ranking.RETURNED)])
+        self.assertIn(row.pk, [r.pk for r in ranking.ranked(self.region, listing=ranking.OPEN)])
+        self.assertNotIn(row.pk, [r.pk for r in ranking.ranked(self.region, order=ranking.RETURNED,
+                                                               listing=ranking.OPEN)])
 
     def test_current_ranking_counts_last_three_seasons_only(self):
         from dataclasses import replace
 
         base = Params.defaults()
-        before = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)[0]["score"]
+        before = compute_pair(self.sire.pk, self.dam.pk, self.region, TODAY, base)[(0, "all")]["score"]
         # Hace 3 temporadas (2023): ya no aporta al ranking actual, pero sí al ranking de 2023.
         old_kid = Pigeon.objects.create(ring="US-23-4000", year=2023, sire=self.sire, dam=self.dam,
                                         link_status="verified")
         Result.objects.create(race=race("Final 2023", "final", 5000, 400, day=date(2023, 9, 1)), pigeon=old_kid,
                               rank=1)
-        data = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)
-        self.assertAlmostEqual(data[0]["score"], before, places=6)
-        self.assertEqual(data[2023]["children_competed"], 1)
+        declare(self.sire, self.dam, [old_kid], 2023)
+        data = compute_pair(self.sire.pk, self.dam.pk, self.region, TODAY, base)
+        self.assertAlmostEqual(data[(0, "all")]["score"], before, places=6)
+        self.assertEqual(data[(2023, "all")]["children_competed"], 1)
         # Hace 2 temporadas (2024): cuenta, con −10 % por temporada (0,9² = 0,81).
         kid = Pigeon.objects.create(ring="US-24-4001", year=2024, sire=self.sire, dam=self.dam,
                                     link_status="verified")
         Result.objects.create(race=race("Final 2024", "final", 5000, 400, day=date(2024, 9, 1)), pigeon=kid, rank=1)
-        slow = compute_pair(self.sire.pk, self.dam.pk, TODAY, base)[0]
-        fast = compute_pair(self.sire.pk, self.dam.pk, TODAY, replace(base, pair_decay=0.5))[0]
+        declare(self.sire, self.dam, [kid], 2024)
+        slow = compute_pair(self.sire.pk, self.dam.pk, self.region, TODAY, base)[(0, "all")]
+        fast = compute_pair(self.sire.pk, self.dam.pk, self.region, TODAY, replace(base, pair_decay=0.5))[(0, "all")]
         self.assertGreater(slow["score"], before)
         self.assertGreater(slow["score"], fast["score"])  # con menos descuento, el ganador de 2024 pesa más
         self.assertEqual(slow["children_competed"], 5)
@@ -146,7 +156,7 @@ class TwoPairScoresTests(TestCase):
         hotspot = race("Hot spot", "hotspot", 5000, 300, day=date(2026, 8, 1))
         kid = Pigeon.objects.get(ring="US-26-201")  # el que se perdió en la final
         Result.objects.create(race=hotspot, pigeon=kid, rank=300)
-        data = compute_pair(self.sire.pk, self.dam.pk, TODAY)[2026]  # por año: sin antigüedad
+        data = compute_pair(self.sire.pk, self.dam.pk, self.region, TODAY)[(2026, "all")]  # por año: sin antigüedad
         self.assertEqual((data["children_competed"], data["children_returned"]), (4, 4))
         # Solo ese pichón: media ponderada de hot spot (peso 1) y final perdida (peso 1,5), mismo lote.
         expected = (performance(300, 5000) * 1.0 + 15 * 1.5) / 2.5
@@ -157,7 +167,8 @@ class TwoPairScoresTests(TestCase):
         solo = Pigeon.objects.create(ring="US-26-5002", sire=sire, dam=dam, link_status="verified")
         Result.objects.create(race=hotspot, pigeon=solo, rank=300)
         Result.objects.create(race=Race.objects.get(name="Final"), pigeon=solo, rank=None)
-        solo_data = compute_pair(sire.pk, dam.pk, TODAY)[2026]
+        declare(sire, dam, [solo], 2026)
+        solo_data = compute_pair(sire.pk, dam.pk, self.region, TODAY)[(2026, "all")]
         self.assertAlmostEqual(solo_data["breakdown"]["child"]["avg"], round(expected, 2), places=2)
         self.assertEqual(solo_data["children_returned"], 1)  # cuenta en «sin perdidas» con su hot spot
         self.assertGreater(solo_data["score_returned"], solo_data["score"])

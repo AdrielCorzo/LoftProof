@@ -36,7 +36,7 @@ Comandos útiles (dentro de `backend/`). En el servidor, como root, se escriben 
 
 - `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar. Con `--pendientes` solo las que tocan (lo hace solo un temporizador cada hora).
 - `python manage.py verificar_registro`: comprueba que nadie alteró el registro encadenado. También hay un botón «Verificar la cadena» en el panel.
-- `python manage.py recalcular_parejas [--todas]`: recalcula el ranking de parejas reproductoras (lo hace solo un temporizador cada 10 minutos).
+- `python manage.py recalcular_parejas [--todas]`: recalcula el ranking de parejas reproductoras por región (lo hace solo un temporizador cada 10 minutos). Solo entran las parejas declaradas en el palomar de un criador para una región, con los pichones declarados antes de que empiece allí la temporada de pichones.
 - `python manage.py procesar_lecturas`: lector de fotos con IA en segundo plano (servicio `loftproof-reader`, siempre en marcha).
 - `python manage.py procesar_importaciones`: importa las páginas de resultados en cola (lo hace solo un temporizador cada 5 minutos).
 - `python manage.py importar_resultados --fuente ID --url … --carrera … --fecha AAAA-MM-DD --pais XX`: importa una página ahora mismo.
