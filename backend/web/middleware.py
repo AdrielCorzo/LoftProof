@@ -1,8 +1,10 @@
-"""Idioma: el del navegador la primera vez; después, el que elija la persona."""
+"""Idioma: el del navegador mientras no elija; después, el que elija la persona."""
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
 from django.shortcuts import redirect
+from django.urls import translate_url
+from django.utils import translation
 from django.utils.translation.trans_real import parse_accept_lang_header
 
 from . import botblock, seo
@@ -11,32 +13,44 @@ from . import botblock, seo
 class BrowserLanguageMiddleware:
     """El español vive en la raíz (/ranking/) y el inglés bajo /en/ (/en/ranking/).
 
-    Solo la portada "/" manda a /en/ a quien no ha elegido idioma (o eligió inglés) y llega con el navegador en
-    otro idioma que no sea español. Los buscadores y demás robots no se redirigen: ven siempre el español."""
+    Mientras la persona no haya elegido idioma con el selector, manda la lengua principal de su navegador: español
+    → español; inglés o cualquier otra lengua → inglés. Vale para todas las páginas, no solo la portada (quien llega
+    a /ranking/ desde un enlace con el navegador en alemán ve /en/ranking/). Si ya eligió, se respeta su elección.
+    Los buscadores y demás robots no se redirigen: ven siempre la dirección que piden."""
+
+    BOT_WORDS = ("bot", "crawl", "spider", "preview", "facebookexternalhit")
 
     def __init__(self, get_response):
         self.get_response = get_response
 
-    @staticmethod
-    def _wants_english(request):
+    @classmethod
+    def _wants_english(cls, request):
         cookie = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
         if cookie:
             return cookie == "en"
         agent = request.META.get("HTTP_USER_AGENT", "").lower()
-        if any(word in agent for word in ("bot", "crawl", "spider", "preview", "facebookexternalhit")):
+        if any(word in agent for word in cls.BOT_WORDS):
             return False
-        header = request.META.get("HTTP_ACCEPT_LANGUAGE")
-        if not header:
-            return False
-        for code, _q in parse_accept_lang_header(header):
-            base = code.split("-")[0]
-            if base in ("es", "en"):
-                return base == "en"
-        return True  # cualquier otro idioma: inglés
+        header = request.META.get("HTTP_ACCEPT_LANGUAGE", "")
+        languages = parse_accept_lang_header(header) if header else ()
+        if not languages or languages[0][0] == "*":
+            return False  # el navegador no dice nada: español, el idioma por defecto
+        return languages[0][0].split("-")[0] != "es"
+
+    @staticmethod
+    def _english_url(request):
+        """La misma página bajo /en/, o None si la dirección no es una página con versión en inglés."""
+        if translation.get_language_from_path(request.path_info):
+            return None  # ya lleva prefijo de idioma (/en/…)
+        with translation.override(settings.LANGUAGE_CODE):
+            english = translate_url(request.get_full_path(), "en")
+        return english if english.startswith("/en/") else None
 
     def __call__(self, request):
-        if request.path == "/" and request.method == "GET" and self._wants_english(request):
-            return redirect("/en/")
+        if request.method in ("GET", "HEAD") and self._wants_english(request):
+            english = self._english_url(request)
+            if english:
+                return redirect(english)
         return self.get_response(request)
 
 

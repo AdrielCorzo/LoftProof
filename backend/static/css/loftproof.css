@@ -51,10 +51,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lang button[aria-pressed=true]{background:#33c7a8;color:#0c1b17}
 .menu .lang{border-color:var(--line)}.menu .lang button{color:var(--ink);min-height:40px;padding:6px 12px;width:auto}
 .menu .lang button[aria-pressed=true]{color:#0c1b17}
-/* Idioma sin sesión: en la barra desde 480 px; en pantallas más estrechas pasa al pie para que el menú quepa en una fila */
-.hlang{display:none}.flang{flex-basis:100%}
-@media(min-width:480px){.hlang{display:block}.flang{display:none}}
-.foot .lang{border-color:var(--line)}.foot .lang button{color:var(--ink);min-height:40px;padding:6px 12px}.foot .lang button[aria-pressed=true]{color:#0c1b17}
+/* Idioma sin sesión: siempre arriba, en la barra. En el móvil no caben marca, idioma, Entrar y Crear cuenta en una fila
+   (menos aún en inglés): el idioma queda junto a la marca y Entrar / Crear cuenta bajan a una segunda fila a lo ancho. */
+.brk{display:none}
+@media(max-width:479px){
+  .tools:has(>.hlang){display:contents}
+  .tools:has(>.hlang) .hlang{margin-left:auto}
+  .tools:has(>.hlang) .brk{display:block;flex-basis:100%;height:0}
+  .tools:has(>.hlang) :is(.entrar,.btn.cta.show){flex:1;justify-content:center;min-height:40px}
+  .tools:has(>.hlang) .entrar{border:1px solid #3a4a5a;border-radius:10px;font-size:14px}
+}
 .tabbar{display:none}
 @media(min-width:760px){
   .nav{display:flex;gap:2px}

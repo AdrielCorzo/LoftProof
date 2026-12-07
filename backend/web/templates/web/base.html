@@ -74,6 +74,7 @@
       </nav>
       <div class="tools">
         <div class="hlang">{% include "web/_lang.html" %}</div>
+        <span class="brk" aria-hidden="true"></span>
         <a class="entrar" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
         <a class="btn cta show" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
       </div>
@@ -112,7 +113,6 @@
       <a href="{% url 'web:verify_form' %}">{% translate "Comprobar un pedigrí" %}</a>
       <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>
     </nav>
-    {% if not user.is_authenticated %}<div class="flang">{% include "web/_lang.html" %}</div>{% endif %}
     <p>© 2026 LoftProof</p>
   </div>
 </footer>
