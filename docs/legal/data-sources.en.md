@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 8 · December 8, 2026
+Version 8 · December 7, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
