@@ -79,7 +79,7 @@ class AccessTests(TestCase):
     def test_anonymous_cannot_open_private_pages(self):
         for url in (reverse("web:dashboard"), reverse("web:seasons"), reverse("web:season", args=[2025]),
                     reverse("web:season_export", args=[2025]), reverse("web:loft_export"), reverse("web:search"),
-                    reverse("web:record_photo", args=[self.record.public_id]),
+                    reverse("web:pairing"), reverse("web:record_photo", args=[self.record.public_id]),
                     reverse("web:upload_photo", args=[self.pedigree.public_id]), reverse("web:notifications"),
                     reverse("web:case", args=[self.dispute.pk])):
             response = self.client.get(url)

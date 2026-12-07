@@ -1,0 +1,10 @@
+{% load i18n %}{% if h.mates %}
+<h3>{{ title }}</h3>
+<p class="small mut" style="margin:0 0 6px">{% blocktranslate trimmed count n=h.mates with k=h.children %}{{ n }} pareja más, {{ k }} hijos registrados.{% plural %}{{ n }} parejas más, {{ k }} hijos registrados.{% endblocktranslate %} {% translate "Las mejores por la puntuación media de sus hijos:" %}</p>
+<div class="sres" style="margin-top:0">{% for row in h.rows %}
+  <a class="sr" href="{{ row.url }}">
+    <span class="t"><b class="mono">{{ row.mate.ring_display }}</b>{% if row.mate.name %} {{ row.mate.name }}{% endif %}</span>
+    <span class="m">{% blocktranslate count n=row.n %}{{ n }} hijo{% plural %}{{ n }} hijos{% endblocktranslate %}{% if row.scored %} · {% blocktranslate with k=row.scored %}{{ k }} con datos{% endblocktranslate %}{% endif %}</span>
+    <span class="r">{% if row.mean is not None %}<span class="pill">{{ row.mean|floatformat:2 }}</span>{% else %}<span class="mut small">—</span>{% endif %}</span>
+  </a>{% endfor %}
+</div>{% endif %}

@@ -26,7 +26,7 @@ class NavTests(TestCase):
     def test_logged_in_menu_is_ordered_by_priority(self):
         self.login()
         html = self.client.get(reverse("web:dashboard")).content.decode()
-        self.assertEqual(links(html, "nav"), ["Mi palomar", "Buscar", "Ranking"])
+        self.assertEqual(links(html, "nav"), ["Mi palomar", "Buscar", "Ranking", "Emparejar"])
         # La acción principal va primero entre las herramientas; la cuenta (con Salir) al final.
         tools = html[html.index('<div class="tools">'):html.index("</header>")]
         self.assertLess(tools.index('class="btn cta"'), tools.index('class="bell"'))
@@ -69,6 +69,7 @@ class NavTests(TestCase):
         self.assertIn("Palomar Ana", menu)
         self.assertIn("criador@example.com", menu)
         self.assertIn(reverse("web:credits"), menu)
+        self.assertIn(reverse("web:pairing"), menu)  # en el móvil, «Emparejar» está en el menú de la cuenta
         self.assertIn('name="language" value="en"', menu)
         self.assertIn('<summary aria-label="Cuenta: Palomar Ana">', html)
 

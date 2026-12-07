@@ -76,6 +76,58 @@ def region_rows():
     return rows
 
 
+def pairing_answer():
+    """La página «Emparejar»: qué es el coeficiente, cómo se calcula y cómo leerlo (pigeons/kinship.py)."""
+    generations = settings.PAIRING_GENERATIONS + 1
+    bands = format_html_join("", "<tr><td>{}</td><td>{}</td><td class='mono'>{}</td></tr>", [
+        (_("Baja"), _("Cruce abierto"), _("menos de %(a)s %%") % {"a": _num(6.25)}),
+        (_("Moderada"), _("Cría en línea; primos hermanos dan %(a)s %%") % {"a": _num(6.25)},
+         _("de %(a)s a %(b)s %%") % {"a": _num(6.25), "b": _num(12.5)}),
+        (_("Alta"), _("Medios hermanos, abuelo con nieta o tío con sobrina dan %(a)s %%") % {"a": _num(12.5)},
+         _("de %(a)s a %(b)s %%") % {"a": _num(12.5), "b": _num(25)}),
+        (_("Muy alta"), _("Padre con hija o hermanos completos dan %(a)s %%") % {"a": _num(25)},
+         _("%(a)s %% o más") % {"a": _num(25)}),
+    ])
+    return format_html(
+        "<p>{intro}</p><ol><li><b>{s1}</b> {s1b}</li><li><b>{s2}</b> {s2b}</li><li><b>{s3}</b> {s3b}</li></ol>"
+        "<p class='formula'>{formula}</p><p>{legend}</p>"
+        "<h3>{bt}</h3><table class='ftable'><tbody>{bands}</tbody></table><p>{reading}</p>"
+        "<h3>{mt}</h3><ul><li>{m1}</li><li>{m2}</li><li>{m3}</li><li>{m4}</li><li>{m5}</li></ul>"
+        "<p>{limits}</p><p>{who}</p>",
+        intro=_("En «Emparejar» escribes un macho y una hembra y LoftProof calcula la consanguinidad (COI) del "
+                "pichón que saldría de los dos: la probabilidad de que reciba de sus dos padres la misma copia de un "
+                "gen porque los dos la heredaron del mismo antepasado. Es el coeficiente de Wright, el que usan los "
+                "libros genealógicos de otras especies."),
+        s1=_("Se cargan los dos pedigríes."),
+        s1b=_("Hasta %(g)s generaciones del pichón, con los padres que figuran en LoftProof. Los vínculos "
+              "rechazados no cuentan.") % {"g": generations},
+        s2=_("Se buscan los antepasados que comparten."),
+        s2b=_("Y, para cada uno, todos los caminos que llegan a él desde el macho y desde la hembra sin pasar dos "
+              "veces por la misma paloma."),
+        s3=_("Cada par de caminos suma."),
+        s3b=_("Cuanto más cerca está el antepasado, más suma. Si ese antepasado ya era consanguíneo, suma más."),
+        formula=_("COI = Σ (½)^(n1 + n2 + 1) × (1 + F del antepasado)"),
+        legend=_("n1 y n2 son las generaciones que hay del macho y de la hembra al antepasado común, y F es la "
+                 "consanguinidad de ese antepasado."),
+        bt=_("Cómo leer el resultado"), bands=bands,
+        reading=_("Cuanto más alta, más se parecen los hijos a los antepasados que comparten: se fijan sus virtudes "
+                  "y también pueden salir sus defectos. No hay un número bueno o malo para todos: depende de lo "
+                  "que busques con esa pareja."),
+        mt=_("Qué más enseña la página"),
+        m1=_("De qué antepasado viene cada parte de la consanguinidad y en qué generación está por cada lado."),
+        m2=_("Cuánto pedigrí conocemos en cada generación. Un antepasado que falta cuenta como si no fuera "
+             "pariente de nadie, así que con el pedigrí incompleto el número real puede ser mayor."),
+        m3=_("El mismo cálculo solo con vínculos verificados, cuando da un resultado distinto."),
+        m4=_("La puntuación familiar del macho y de la hembra por distancia y lo que cada uno crió ya, juntos o "
+             "con otras parejas."),
+        m5=_("Con una sola paloma, las de tu palomar con las que podrías emparejarla, cada una con su "
+             "consanguinidad."),
+        limits=_("Es una estimación con los datos que hay en LoftProof. No garantiza la ascendencia, la salud ni "
+                 "el rendimiento de ningún pichón."),
+        who=_("Es gratis y funciona con tus palomas, las de tu palomar y las que tengas desbloqueadas."),
+    )
+
+
 def items(params):
     w, t = params.weights, params.tiers
     pending = params.verify.get(Pigeon.LinkStatus.PENDING, 0.5)
@@ -262,6 +314,7 @@ def items(params):
             "temporalmente mientras revisa un posible error o fraude. En el ranking principal, además, el criador "
             "tiene que tener «palomar completo». En «sin perdidas» hacen falta al menos %(n)s pichones que no se "
             "hayan perdido.") % {"n": params.pair_min_children})),
+        (_("¿Cómo se calcula la consanguinidad de una pareja?"), pairing_answer()),
         (_("Falta un resultado de mi paloma, ¿qué hago?"), format_html("<p>{}</p>", _(
             "Los resultados solo los importa LoftProof. Si falta un resultado de una paloma o de un pichón (por "
             "ejemplo, porque la web de la carrera no permite importarlo o todavía no la hemos dado de alta), "

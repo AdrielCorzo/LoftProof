@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 6,
+    "terms": 7,
     "privacy": 8,
-    "sources": 11
+    "sources": 12
   },
   "importante": true,
-  "nota_es": "Ranking de parejas por región (EE. UU.): cuentan los pichones declarados antes de su temporada; perdidos, series de anillas y «palomar completo». Nuevo: importación asistida del palomar (entra sin verificar) y reconocimiento de las distintas formas de escribir una anilla.",
-  "nota_en": "Pair ranking by region (US): youngsters declared before their season count; lost birds, ring series and \"complete loft\". New: assisted loft import (loaded as unverified) and recognition of the different ways a ring is written."
+  "nota_es": "Nuevo: «Emparejar» estima la consanguinidad del pichón de una pareja antes de juntarla (es una estimación, no una garantía). Sigue vigente lo anterior: ranking de parejas por región con pichones declarados a tiempo, importación asistida del palomar y distintas formas de escribir una anilla.",
+  "nota_en": "New: “Pairing” estimates the inbreeding of a pair's youngster before you put the pair together (an estimate, not a guarantee). Still in force: pair ranking by region with youngsters declared on time, assisted loft import and the different ways a ring is written."
 }

@@ -13,6 +13,7 @@ NAV_SECTIONS = {
     "loft": {"dashboard", "seasons", "season", "season_add_bird", "season_add_pair", "pair_add_young", "pair_remove",
              "season_remove_bird", "record_upload", "record_review", "record_wait", "record_photo", "record_discard"},
     "search": {"search", "pigeon", "pedigree"},
+    "pairing": {"pairing"},
     "upload": {"upload_start", "upload_wait", "upload_review", "upload_result", "upload_photo"},
     "ranking": {"ranking", "pair"},
     "notifications": {"notifications"},

@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 11 · 7 de diciembre de 2026
+Versión 12 · 7 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -56,6 +56,13 @@ La puntuación de 0 a 100 se calcula con un método publicado en la plataforma (
 
 ### Ajustes manuales
 El equipo puede sumar o restar un número limitado de puntos para corregir un error de datos comprobado (por ejemplo, un resultado duplicado en la fuente) y puede sacar una paloma o una pareja del ranking mientras revisa un posible error o fraude. El ajuste y su motivo se muestran en la ficha y quedan en el registro encadenado.
+
+### Consanguinidad de una pareja («Emparejar»)
+- Quien tiene cuenta puede probar una pareja antes de juntarla. Calculamos la consanguinidad del pichón que saldría con el coeficiente de Wright: por cada antepasado que comparten el macho y la hembra, y por cada par de caminos hasta él que no repita paloma, se suma (½) elevado a las generaciones recorridas más una, multiplicado por 1 más la consanguinidad de ese antepasado.
+- Se usan los padres que figuran en LoftProof, hasta 10 generaciones del pichón. Los vínculos rechazados no cuentan; los que están sin verificar o en disputa sí, y por eso mostramos aparte el resultado solo con vínculos verificados cuando es distinto.
+- Un antepasado que falta cuenta como si no fuera pariente de nadie, así que el resultado es un mínimo. Junto al número mostramos cuánto pedigrí conocemos en cada generación.
+- Solo funciona con palomas que la cuenta puede ver completas: las suyas, las de su palomar y las que tenga desbloqueadas. No guardamos las parejas que se prueban.
+- Es una estimación, no una garantía sobre la ascendencia, la salud ni el rendimiento de ningún pichón.
 
 ## 7. Pedigrí en PDF y código de verificación
 - El pedigrí en PDF recoge lo que LoftProof tenía registrado el día de la descarga: árbol de 4 generaciones con la puntuación, el estado del vínculo y los mejores resultados de cada paloma, y después los resultados de la paloma y de sus parientes. Solo incluye resultados de fuentes que permiten importarlos.

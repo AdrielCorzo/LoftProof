@@ -1,13 +1,13 @@
 # Terms of Use
 
-Version 6 · December 7, 2026
+Version 7 · December 7, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
 
 ## 2. What LoftProof is and is not
 - LoftProof organizes information about racing pigeons: rings, pedigrees, race results, family scores and a breeding pair ranking. It also lets you keep your loft by year, with your pairs, youngsters and private notes, and download pedigrees as PDF.
-- Scores and verification statuses are estimates based on the data available. They do not guarantee the performance, health, ancestry or value of any pigeon.
+- Scores, verification statuses and the inbreeding figure calculated by “Pairing” are estimates based on the data available. They do not guarantee the performance, health, ancestry or value of any pigeon or its youngsters.
 - We are not a party to any sale, auction, bet or agreement between users. Nothing on LoftProof is purchase or investment advice.
 
 ## 3. Your account
@@ -38,6 +38,7 @@ You keep ownership of your content. You grant us a worldwide, non-exclusive, roy
 ## 7. Verification, disputes and decisions
 - The statuses "verified", "no evidence yet" and "disputed" describe the evidence available in the system. They are not a judgment on anyone's honesty.
 - The family score and the pair ranking are calculated automatically with a method published under “FAQ” and change when new results or links arrive, as time passes, or if we adjust the method. We may change its parameters to make them more reliable.
+- “Pairing” calculates the inbreeding of the youngster a pair would produce, from the pedigrees held in LoftProof and a method published under “FAQ”. If ancestors are missing or links are unverified, the real inbreeding may be higher than the figure shown. It is an aid to your decision: which birds you breed from, and what comes of it, is your decision and your responsibility.
 - We may apply a limited manual adjustment to a score to correct a data error, and remove a pigeon or a pair from the ranking while we review a possible error or fraud. The adjustment and its reason are shown on the page. Nobody is entitled to a particular place in the ranking.
 - Artificial intelligence helps us read documents and summarize cases, but disputes and final suspensions are reviewed by a person.
 - We may ask for evidence, including a DNA test, and we may correct, hide or remove links that cannot be supported.

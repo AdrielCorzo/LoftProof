@@ -94,7 +94,10 @@ def season_detail(request, year, bird_form=None, pair_form=None, young_forms=Non
         "prev_year": years[idx - 1] if idx > 0 else None,
         "next_year": years[idx + 1] if idx + 1 < len(years) else None,
         "bird_form": bird_form or BirdForm(initial={"category": SeasonBird.Category.LOFT}),
-        "pair_form": pair_form or PairForm(initial={"number": services.next_pair_number(season)}),
+        # «Emparejar» manda aquí con la pareja ya escrita (?macho=…&hembra=…).
+        "pair_form": pair_form or PairForm(initial={
+            "number": services.next_pair_number(season), "sire": request.GET.get("macho", "")[:40],
+            "dam": request.GET.get("hembra", "")[:40]}),
         "young_forms": young_forms or {},
         "counts": {
             "parejas": season.pairs.count(),

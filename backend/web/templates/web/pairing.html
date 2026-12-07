@@ -1,0 +1,155 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Emparejar" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <h1>{% translate "Emparejar" %}</h1>
+  <p class="mut" style="margin-top:6px">{% translate "Prueba una pareja antes de juntarla: la consanguinidad del pichón, los antepasados que comparten y lo que ya criaron los dos." %}</p>
+
+  <form class="card" style="margin-top:16px" method="get" action="{% url 'web:pairing' %}" novalidate>
+    {% if form.non_field_errors %}<ul class="errorlist" role="alert" style="margin:0 0 10px">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <div class="two">
+      {% include "web/_field.html" with field=form.macho %}
+      {% include "web/_field.html" with field=form.hembra %}
+    </div>
+    <datalist id="mis-machos">{% for ring, name in options.sires %}<option value="{{ ring }}"{% if name %} label="{{ name }}"{% endif %}></option>{% endfor %}</datalist>
+    <datalist id="mis-hembras">{% for ring, name in options.dams %}<option value="{{ ring }}"{% if name %} label="{{ name }}"{% endif %}></option>{% endfor %}</datalist>
+    <button class="btn" type="submit">{% translate "Calcular" %}</button>
+    <p class="shint">{% translate "Escribe solo una y te proponemos parejas de tu palomar. Valen tus palomas, las de tu palomar y las que tengas desbloqueadas." %}</p>
+  </form>
+
+  {% for p in locked %}
+    <div class="card" style="margin-top:12px;border-color:var(--amb)">
+      <b class="mono">{{ p.ring_display }}</b>{% if p.name %} {{ p.name }}{% endif %}
+      <p class="small" style="margin:6px 0 0">{% blocktranslate trimmed count n=lookup_price %}Para probarla aquí hace falta ver su árbol. Desbloquéala con {{ n }} crédito en su ficha.{% plural %}Para probarla aquí hace falta ver su árbol. Desbloquéala con {{ n }} créditos en su ficha.{% endblocktranslate %}
+        <a href="{% url 'web:pigeon' p.ring %}#desbloquear">{% translate "Abrir su ficha" %} →</a></p>
+    </div>
+  {% endfor %}
+
+  {% if limited %}
+    <p class="card" style="margin-top:12px;border-color:var(--amb)" role="alert">{% translate "Hiciste muchas pruebas seguidas. Vuelve a intentarlo dentro de una hora." %}</p>
+  {% elif too_complex %}
+    <p class="card" style="margin-top:12px;border-color:var(--amb)" role="alert">{% translate "El pedigrí de esta pareja es demasiado grande para calcularlo ahora. Escríbenos y lo revisamos." %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
+  {% endif %}
+
+  {% if report %}{% with r=report m=report.mating %}
+  <section id="resultado" aria-labelledby="res-h">
+    <h2 id="res-h" class="sr-only">{% translate "Resultado" %}</h2>
+    {% if swapped %}<p class="small mut" style="margin:14px 0 0">{% translate "Estaban al revés: pusimos al macho primero." %}</p>{% endif %}
+    <div class="mates" style="margin-top:14px">
+      <a href="{% url 'web:pigeon' r.sire.ring %}"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ r.sire.ring_display }}</b>{% if r.sire.name %}<span>{{ r.sire.name }}</span>{% endif %}<span class="mut small">{% if r.sire.year %}{{ r.sire.year }} · {% endif %}{{ r.sire.score|floatformat:2 }}</span></a>
+      <span class="x" aria-hidden="true">×</span>
+      <a href="{% url 'web:pigeon' r.dam.ring %}"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ r.dam.ring_display }}</b>{% if r.dam.name %}<span>{{ r.dam.name }}</span>{% endif %}<span class="mut small">{% if r.dam.year %}{{ r.dam.year }} · {% endif %}{{ r.dam.score|floatformat:2 }}</span></a>
+    </div>
+
+    <div class="coi">
+      <p class="gen" style="margin-top:0">{% translate "Consanguinidad del pichón" %}</p>
+      <div class="row" style="align-items:baseline;gap:12px">
+        <div class="score" data-band="{{ r.band_chip }}">{{ r.coi|floatformat:2 }}<small> %</small></div>
+        <span class="chip {{ r.band_chip }}">{{ r.band_label }}</span>
+      </div>
+      <div class="coiscale" aria-hidden="true">
+        <div class="track"><i></i><i></i><i></i><i></i><b style="left:{{ r.position|stringformat:'.1f' }}%"></b></div>
+        <div class="ticks">{% for t in ticks %}<span>{{ t }}{% if forloop.last %} %{% endif %}</span>{% endfor %}</div>
+      </div>
+      <p style="margin:10px 0 0">{{ r.band_note }}</p>
+      {% if r.verified_differs %}<p class="small" style="margin:8px 0 0">{% blocktranslate trimmed with v=r.coi_verified|floatformat:2 %}Solo con vínculos verificados: <b class="mono">{{ v }} %</b>. La diferencia viene de padres declarados que todavía no tienen prueba.{% endblocktranslate %}</p>{% endif %}
+      {% if r.sire_inbreeding or r.dam_inbreeding %}<p class="small mut" style="margin:8px 0 0">{% blocktranslate trimmed with s=r.sire_inbreeding|floatformat:2 d=r.dam_inbreeding|floatformat:2 %}Consanguinidad propia: macho {{ s }} %, hembra {{ d }} %.{% endblocktranslate %}</p>{% endif %}
+      <p class="small mut" style="margin:8px 0 0">{% blocktranslate trimmed with g=r.pedigree_generations n=m.ancestors %}Coeficiente de Wright sobre {{ n }} antepasados, hasta {{ g }} generaciones del pichón.{% endblocktranslate %}
+        {% if m.reliability == "high" %}<span class="chip ok">{% translate "Pedigrí completo" %}</span>{% elif m.reliability == "medium" %}<span class="chip pend">{% translate "Pedigrí a medias" %}</span>{% else %}<span class="chip bad">{% translate "Pedigrí incompleto" %}</span>{% endif %}</p>
+    </div>
+
+    {% if r.checks %}
+    <ul class="list checks">{% for level, text in r.checks %}<li><span class="dot {{ level }}" aria-hidden="true"></span>{{ text }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <h2>{% translate "Antepasados que comparten" %}</h2>
+    {% if r.common %}
+      <div class="tscroll"><table><thead><tr><th>{% translate "Antepasado" %}</th><th>{% translate "Dónde está" %}</th><th style="text-align:right">{% translate "Aporta" %}</th></tr></thead>
+        <tbody>{% for c in r.common %}<tr>
+          <td><a class="mono" href="{% url 'web:pigeon' c.pigeon.ring %}" style="white-space:normal;overflow-wrap:anywhere">{{ c.pigeon.ring_display }}</a>{% if c.pigeon.name %}<br><span class="small">{{ c.pigeon.name }}</span>{% endif %}{% if c.inbreeding %}<br><span class="small mut">{% blocktranslate with f=c.inbreeding|floatformat:2 %}consanguinidad propia {{ f }} %{% endblocktranslate %}</span>{% endif %}</td>
+          <td class="small">{% if c.sire_generation == 1 %}{% translate "Es el macho" %}{% else %}{% blocktranslate with g=c.sire_generation %}Macho: gen. {{ g }}{% endblocktranslate %}{% if c.sire_paths > 1 %} ×{{ c.sire_paths }}{% endif %}{% endif %}<br>{% if c.dam_generation == 1 %}{% translate "Es la hembra" %}{% else %}{% blocktranslate with g=c.dam_generation %}Hembra: gen. {{ g }}{% endblocktranslate %}{% if c.dam_paths > 1 %} ×{{ c.dam_paths }}{% endif %}{% endif %}</td>
+          <td class="mono" style="text-align:right">{{ c.share|floatformat:0 }} %<br><span class="small mut" style="font-weight:400">{{ c.contribution|floatformat:2 }}</span></td>
+        </tr>{% endfor %}</tbody></table></div>
+      {% if r.common_more %}<p class="small mut" style="margin-top:8px">{% blocktranslate count n=r.common_more %}Y {{ n }} antepasado común más, con un aporte menor.{% plural %}Y {{ n }} antepasados comunes más, con un aporte menor.{% endblocktranslate %}</p>{% endif %}
+      <p class="small mut" style="margin-top:8px">{% translate "Gen. 2 son los abuelos del pichón; gen. 3, los bisabuelos. «×2» es que sale dos veces por ese lado. «Aporta» es la parte de la consanguinidad que viene de ese antepasado; debajo, en puntos." %}</p>
+    {% elif r.common_total is None %}
+      <p class="mut">{% translate "Comparten tantos antepasados que no se puede repartir el total entre ellos." %}</p>
+    {% else %}
+      <p class="mut">{% translate "Ninguno en el pedigrí que conocemos." %}{% if m.reliability != "high" %} {% translate "Con el pedigrí incompleto, eso no asegura que no sean parientes." %}{% endif %}</p>
+    {% endif %}
+
+    <h2>{% translate "Cuánto pedigrí conocemos" %}</h2>
+    <div class="bars levels"><ul style="margin-top:0">{% for l in r.levels %}
+      <li><span class="bl">{% blocktranslate with g=l.generation %}Gen. {{ g }}{% endblocktranslate %}{% if l.name %} · {{ l.name }}{% endif %}</span><span class="bt"><span class="bf" style="width:{{ l.pct }}%"></span></span><span class="bv">{{ l.pct }} %</span></li>{% endfor %}
+    </ul></div>
+    <p class="small mut" style="margin-top:8px">{% translate "Antepasados del pichón que están en LoftProof, por generación. Un antepasado que falta cuenta como si no fuera pariente de nadie: cuanto más completo el pedigrí, más fiable el número de arriba." %}</p>
+
+    <h2>{% translate "Perfil por distancia" %}</h2>
+    {% if r.profile.has_data %}
+      <div class="tscroll"><table><thead><tr><th>{% translate "Puntuación familiar" %}</th><th style="text-align:right">{% translate "Macho" %}</th><th style="text-align:right">{% translate "Hembra" %}</th><th style="text-align:right">{% translate "Media" %}</th></tr></thead>
+        <tbody>{% for row in r.profile.rows %}<tr><td>{{ row.label }}</td>
+          <td class="mono" style="text-align:right">{% if row.sire is not None %}{{ row.sire|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="mono" style="text-align:right">{% if row.dam is not None %}{{ row.dam|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="mono" style="text-align:right">{% if row.mean is not None %}{{ row.mean|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="small mut" style="margin-top:8px">{% if r.profile.note %}{{ r.profile.note }} {% endif %}{% blocktranslate trimmed with s=r.profile.sire_results d=r.profile.dam_results %}Resultados de la familia detrás de cada puntuación: macho {{ s }}, hembra {{ d }}. «—» es que no hay carreras de esa distancia.{% endblocktranslate %}</p>
+    {% else %}
+      <p class="mut">{% translate "Todavía no hay resultados de ninguna de las dos familias." %}</p>
+    {% endif %}
+
+    <h2>{% translate "Lo que ya criaron" %}</h2>
+    {% with t=r.history.together %}
+      {% if t.n %}
+        <p>{% blocktranslate trimmed count n=t.n %}Juntos tienen {{ n }} hijo registrado.{% plural %}Juntos tienen {{ n }} hijos registrados.{% endblocktranslate %}
+          {% if t.mean is not None %}{% blocktranslate trimmed with k=t.scored s=t.mean|floatformat:2 %}Con datos: {{ k }}; puntuación media {{ s }}.{% endblocktranslate %}{% endif %}
+          {% if r.history.pair_url %}<a href="{{ r.history.pair_url }}">{% translate "Ver la pareja" %} →</a>{% endif %}</p>
+      {% else %}
+        <p class="mut">{% translate "No tienen hijos registrados juntos." %}{% if r.history.pair_url %} <a href="{{ r.history.pair_url }}">{% translate "Ver la pareja" %} →</a>{% endif %}</p>
+      {% endif %}
+    {% endwith %}
+    {% include "web/_pairing_mates.html" with h=r.history.sire title=_("El macho con otras hembras") %}
+    {% include "web/_pairing_mates.html" with h=r.history.dam title=_("La hembra con otros machos") %}
+
+    {% with s=r.saving %}
+    <div class="card" style="margin-top:22px">
+      {% if s.mine %}
+        <p style="margin:0">{% blocktranslate trimmed with n=s.mine.number y=s.mine.season.year %}Ya es tu pareja {{ n }} de {{ y }}.{% endblocktranslate %} <a href="{{ s.url }}">{% translate "Abrirla en mi palomar" %} →</a></p>
+      {% elif s.has_year %}
+        <a class="btn" href="{{ s.url }}">{% blocktranslate with y=s.year %}Guardar como pareja de {{ y }}{% endblocktranslate %}</a>
+      {% else %}
+        <p style="margin:0">{% blocktranslate trimmed with y=s.year %}Para guardarla, crea antes el año {{ y }} en tu palomar.{% endblocktranslate %} <a href="{{ s.url }}">{% translate "Ir a mi palomar" %} →</a></p>
+      {% endif %}
+      {% if s.deadline and not s.mine %}<p class="small mut" style="margin:10px 0 0">{% blocktranslate trimmed with region=s.deadline.region.name last=s.deadline.last_day|date:"DATE_FORMAT" %}Para que sus pichones cuenten en el ranking de {{ region }}, declara la pareja y los pichones hasta el {{ last }}.{% endblocktranslate %}</p>{% endif %}
+    </div>
+    {% endwith %}
+  </section>
+  {% endwith %}{% endif %}
+
+  {% if suggest %}{% with s=suggest %}
+  <section id="candidatas" aria-labelledby="cand-h">
+    <h2 id="cand-h">{% if s.as_sire %}{% blocktranslate with ring=s.focus.ring_display %}Hembras de tu palomar para {{ ring }}{% endblocktranslate %}{% else %}{% blocktranslate with ring=s.focus.ring_display %}Machos de tu palomar para {{ ring }}{% endblocktranslate %}{% endif %}</h2>
+    <p class="small mut" style="margin-top:-4px">{% translate "La consanguinidad del pichón con cada una y su puntuación familiar. Toca una para ver la pareja entera." %}</p>
+    {% if s.rows %}<p class="small">{% translate "Ordenar por" %}
+      <a href="{{ s.score_url }}"{% if not s.by_coi %} aria-current="true" style="font-weight:700"{% endif %}>{% translate "puntuación" %}</a> ·
+      <a href="{{ s.coi_url }}"{% if s.by_coi %} aria-current="true" style="font-weight:700"{% endif %}>{% translate "menos consanguinidad" %}</a></p>{% endif %}
+    <div class="sres">{% for row in s.rows %}
+      <a class="sr" href="{{ row.url }}">
+        <span class="t"><b>{{ row.pigeon.name|default:row.pigeon.ring_display }}</b>{% if row.pigeon.name %} <span class="mono mut">{{ row.pigeon.ring_display }}</span>{% endif %}</span>
+        <span class="m">{% if row.pigeon.year %}{{ row.pigeon.year }} · {% endif %}{% blocktranslate with n=row.pigeon.score|floatformat:2 %}puntuación {{ n }}{% endblocktranslate %}</span>
+        <span class="r">{% if row.coi is not None %}<span class="mono">{{ row.coi|floatformat:2 }} %</span><span class="chip {{ row.band_chip }}">{{ row.band_label }}</span>{% else %}<span class="mut small">{% translate "Abre la pareja" %}</span>{% endif %}</span>
+      </a>{% empty %}
+      <p class="none">{% if s.as_sire %}{% translate "No tienes hembras activas en tu palomar." %}{% else %}{% translate "No tienes machos activos en tu palomar." %}{% endif %} {% translate "Escribe arriba la anilla de la otra paloma." %}</p>{% endfor %}
+    </div>
+    {% if s.total > s.shown %}<p class="small mut" style="margin-top:8px">{% blocktranslate trimmed with n=s.shown t=s.total %}Salen las {{ n }} con más puntuación de {{ t }}. Para otra, escribe su anilla arriba.{% endblocktranslate %}</p>{% endif %}
+    {% if s.no_sex %}<p class="small mut" style="margin-top:8px">{% blocktranslate trimmed count n=s.no_sex %}{{ n }} paloma de tu palomar no tiene el sexo indicado y no sale aquí. Indícalo en su ficha.{% plural %}{{ n }} palomas de tu palomar no tienen el sexo indicado y no salen aquí. Indícalo en su ficha.{% endblocktranslate %}</p>{% endif %}
+  </section>
+  {% endwith %}{% endif %}
+
+  <details class="more" style="margin-top:22px"{% if not report and not suggest %} open{% endif %}>
+    <summary>{% translate "Cómo leer el resultado" %}</summary>
+    <p class="small">{% blocktranslate trimmed with g=generations %}La consanguinidad (COI) es la probabilidad de que el pichón reciba de sus dos padres la misma copia de un gen, por venir los dos del mismo antepasado. Se calcula con el coeficiente de Wright sobre los pedigríes que hay en LoftProof, hasta {{ g }} generaciones.{% endblocktranslate %}</p>
+    <table class="ftable small"><tbody>{% for pct, text in references %}<tr><td>{{ text }}</td><td class="mono">{{ pct }} %</td></tr>{% endfor %}</tbody></table>
+    <p class="small">{% translate "Hasta 6,25 % es baja; hasta 12,5 %, moderada (cría en línea); hasta 25 %, alta; desde 25 %, muy alta. Cuanto más alta, más se parecen los hijos a los antepasados que comparten: se fijan sus virtudes y también pueden salir sus defectos." %}</p>
+    <p class="small mut">{% translate "Es una estimación con los datos que tenemos. No garantiza la ascendencia, la salud ni el rendimiento de ningún pichón." %} <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a></p>
+  </details>
+</div>
+{% endblock %}

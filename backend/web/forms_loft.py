@@ -1,4 +1,4 @@
-"""Formularios del palomar por años, de las notas y de la revisión de fotos de registros."""
+"""Formularios del palomar por años, de las notas, de la revisión de fotos de registros y de «Emparejar»."""
 from django import forms
 from django.forms import formset_factory
 from django.utils.translation import gettext_lazy as _
@@ -211,3 +211,21 @@ class RecordConfirmForm(forms.Form):
 class EditPigeonForm(forms.Form):
     name = forms.CharField(label=_("Nombre"), max_length=120, required=False)
     sex = forms.ChoiceField(label=_("Sexo"), choices=SEX_CHOICES, required=False)
+
+
+class PairingForm(forms.Form):
+    """Las dos anillas de «Emparejar». Con una sola se proponen parejas del palomar."""
+
+    macho = forms.CharField(label=_("Macho"), max_length=MAX_RING_LENGTH, required=False)
+    hembra = forms.CharField(label=_("Hembra"), max_length=MAX_RING_LENGTH, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        ring_input(self.fields["macho"]).widget.attrs["list"] = "mis-machos"
+        ring_input(self.fields["hembra"]).widget.attrs["list"] = "mis-hembras"
+
+    def clean_macho(self):
+        return checked_ring(self.cleaned_data.get("macho"), required=False)
+
+    def clean_hembra(self):
+        return checked_ring(self.cleaned_data.get("hembra"), required=False)

@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 11 · December 7, 2026
+Version 12 · December 7, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -56,6 +56,13 @@ The 0–100 score is calculated with a method published on the platform (“FAQ�
 
 ### Manual adjustments
 The team may add or subtract a limited number of points to correct a confirmed data error (for example, a result duplicated in the source) and may remove a pigeon or a pair from the ranking while reviewing a possible error or fraud. The adjustment and its reason are shown on the page and recorded in the chained ledger.
+
+### Inbreeding of a pair (“Pairing”)
+- Anyone with an account can test a pair before putting it together. We calculate the inbreeding of the youngster it would produce with Wright's coefficient: for each ancestor the cock and the hen share, and for each pair of paths to it that does not repeat a pigeon, we add (½) raised to the generations travelled plus one, multiplied by 1 plus that ancestor's own inbreeding.
+- We use the parents recorded in LoftProof, up to 10 generations of the youngster. Rejected links do not count; unverified or disputed links do, which is why we also show the figure with verified links only when it differs.
+- A missing ancestor counts as unrelated to everyone, so the result is a minimum. Next to the figure we show how much of the pedigree we know in each generation.
+- It only works with pigeons the account can see in full: its own, those in its loft and those it has unlocked. We do not store the pairs that are tested.
+- It is an estimate, not a guarantee of the ancestry, health or performance of any youngster.
 
 ## 7. PDF pedigree and verification code
 - The PDF pedigree reflects what LoftProof had on record on the day of the download: a 4-generation tree with each pigeon's score, link status and best results, followed by the results of the pigeon and its relatives. It only includes results from sources that allow importing them.

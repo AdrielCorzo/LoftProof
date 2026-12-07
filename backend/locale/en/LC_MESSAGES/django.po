@@ -4478,3 +4478,626 @@ msgid ""
 "Todavía no hay parejas de palomares completos: te mostramos el ranking "
 "abierto."
 msgstr "No pairs from complete lofts yet: here is the open ranking."
+
+msgid "Baja"
+msgstr "Low"
+
+msgid "Cruce abierto"
+msgstr "Outcross"
+
+#, python-format
+msgid "menos de %(a)s %%"
+msgstr "under %(a)s%%"
+
+msgid "Moderada"
+msgstr "Moderate"
+
+#, python-format
+msgid "Cría en línea; primos hermanos dan %(a)s %%"
+msgstr "Linebreeding; first cousins give %(a)s%%"
+
+#, python-format
+msgid "de %(a)s a %(b)s %%"
+msgstr "%(a)s to %(b)s%%"
+
+msgid "Alta"
+msgstr "High"
+
+#, python-format
+msgid "Medios hermanos, abuelo con nieta o tío con sobrina dan %(a)s %%"
+msgstr ""
+"Half siblings, grandsire to granddaughter or uncle to niece give %(a)s%%"
+
+msgid "Muy alta"
+msgstr "Very high"
+
+#, python-format
+msgid "Padre con hija o hermanos completos dan %(a)s %%"
+msgstr "Father to daughter or full siblings give %(a)s%%"
+
+#, python-format
+msgid "%(a)s %% o más"
+msgstr "%(a)s%% or more"
+
+msgid ""
+"En «Emparejar» escribes un macho y una hembra y LoftProof calcula la "
+"consanguinidad (COI) del pichón que saldría de los dos: la probabilidad de "
+"que reciba de sus dos padres la misma copia de un gen porque los dos la "
+"heredaron del mismo antepasado. Es el coeficiente de Wright, el que usan los"
+" libros genealógicos de otras especies."
+msgstr ""
+"Under “Pairing” you enter a cock and a hen and LoftProof calculates the "
+"coefficient of inbreeding (COI) of the youngster they would produce: the "
+"chance that it gets the same copy of a gene from both parents because both "
+"inherited it from the same ancestor. It is Wright's coefficient, the one "
+"used by the stud books of other species."
+
+msgid "Se cargan los dos pedigríes."
+msgstr "Both pedigrees are loaded."
+
+#, python-format
+msgid ""
+"Hasta %(g)s generaciones del pichón, con los padres que figuran en "
+"LoftProof. Los vínculos rechazados no cuentan."
+msgstr ""
+"Up to %(g)s generations of the youngster, using the parents recorded in "
+"LoftProof. Rejected links do not count."
+
+msgid "Se buscan los antepasados que comparten."
+msgstr "The shared ancestors are found."
+
+msgid ""
+"Y, para cada uno, todos los caminos que llegan a él desde el macho y desde "
+"la hembra sin pasar dos veces por la misma paloma."
+msgstr ""
+"And, for each one, every path that reaches it from the cock and from the hen"
+" without passing twice through the same pigeon."
+
+msgid "Cada par de caminos suma."
+msgstr "Each pair of paths adds up."
+
+msgid ""
+"Cuanto más cerca está el antepasado, más suma. Si ese antepasado ya era "
+"consanguíneo, suma más."
+msgstr ""
+"The closer the ancestor, the more it adds. If that ancestor was already "
+"inbred, it adds more."
+
+msgid "COI = Σ (½)^(n1 + n2 + 1) × (1 + F del antepasado)"
+msgstr "COI = Σ (½)^(n1 + n2 + 1) × (1 + F of the ancestor)"
+
+msgid ""
+"n1 y n2 son las generaciones que hay del macho y de la hembra al antepasado "
+"común, y F es la consanguinidad de ese antepasado."
+msgstr ""
+"n1 and n2 are the generations from the cock and from the hen to the common "
+"ancestor, and F is that ancestor's own inbreeding."
+
+msgid "Cómo leer el resultado"
+msgstr "How to read the result"
+
+msgid ""
+"Cuanto más alta, más se parecen los hijos a los antepasados que comparten: "
+"se fijan sus virtudes y también pueden salir sus defectos. No hay un número "
+"bueno o malo para todos: depende de lo que busques con esa pareja."
+msgstr ""
+"The higher it is, the more the youngsters take after the shared ancestors: "
+"their strengths are fixed and their faults can surface too. No number is "
+"good or bad for everyone: it depends on what you want from that pair."
+
+msgid "Qué más enseña la página"
+msgstr "What else the page shows"
+
+msgid ""
+"De qué antepasado viene cada parte de la consanguinidad y en qué generación "
+"está por cada lado."
+msgstr ""
+"Which ancestor each part of the inbreeding comes from, and in which "
+"generation it sits on each side."
+
+msgid ""
+"Cuánto pedigrí conocemos en cada generación. Un antepasado que falta cuenta "
+"como si no fuera pariente de nadie, así que con el pedigrí incompleto el "
+"número real puede ser mayor."
+msgstr ""
+"How much of the pedigree we know in each generation. A missing ancestor "
+"counts as unrelated to everyone, so with an incomplete pedigree the real "
+"figure may be higher."
+
+msgid ""
+"El mismo cálculo solo con vínculos verificados, cuando da un resultado "
+"distinto."
+msgstr ""
+"The same calculation with verified links only, when it gives a different "
+"result."
+
+msgid ""
+"La puntuación familiar del macho y de la hembra por distancia y lo que cada "
+"uno crió ya, juntos o con otras parejas."
+msgstr ""
+"The family score of the cock and the hen by distance, and what each has "
+"already bred, together or with other mates."
+
+msgid ""
+"Con una sola paloma, las de tu palomar con las que podrías emparejarla, cada"
+" una con su consanguinidad."
+msgstr ""
+"With a single pigeon, the birds in your loft you could pair it with, each "
+"with its inbreeding."
+
+msgid ""
+"Es una estimación con los datos que hay en LoftProof. No garantiza la "
+"ascendencia, la salud ni el rendimiento de ningún pichón."
+msgstr ""
+"It is an estimate from the data held in LoftProof. It does not guarantee the"
+" ancestry, health or performance of any youngster."
+
+msgid ""
+"Es gratis y funciona con tus palomas, las de tu palomar y las que tengas "
+"desbloqueadas."
+msgstr ""
+"It is free and works with your pigeons, those in your loft and those you "
+"have unlocked."
+
+msgid "¿Cómo se calcula la consanguinidad de una pareja?"
+msgstr "How is the inbreeding of a pair calculated?"
+
+msgid "Cruce abierto: en el pedigrí conocido comparten poco o nada."
+msgstr "Outcross: in the known pedigree they share little or nothing."
+
+msgid "Cría en línea: refuerza la sangre de los antepasados que comparten."
+msgstr "Linebreeding: it concentrates the blood of the ancestors they share."
+
+msgid "Consanguinidad cerrada, como emparejar medios hermanos o más."
+msgstr "Close inbreeding, like pairing half siblings or closer."
+
+msgid "Tan cerrada como emparejar padre con hija o hermanos completos."
+msgstr "As close as pairing father to daughter or full siblings."
+
+msgid "Tatarabuelos"
+msgstr "G.G.-grandparents"
+
+msgid "Padre con hija, madre con hijo o hermanos completos"
+msgstr "Father to daughter, mother to son or full siblings"
+
+msgid "Medios hermanos, abuelo con nieta o tío con sobrina"
+msgstr "Half siblings, grandsire to granddaughter or uncle to niece"
+
+msgid "Primos hermanos"
+msgstr "First cousins"
+
+msgid "Primos segundos"
+msgstr "Second cousins"
+
+msgid "Escribe dos palomas distintas."
+msgstr "Enter two different pigeons."
+
+msgid "machos"
+msgstr "cocks"
+
+msgid "hembras"
+msgstr "hens"
+
+#, python-format
+msgid "Las dos figuran como %(sex)s. Si una está mal, corrígela en su ficha."
+msgstr ""
+"Both are recorded as %(sex)s. If one is wrong, correct it on its page."
+
+msgid "General"
+msgstr "Overall"
+
+#, python-format
+msgid "Los dos puntúan mejor en %(d)s."
+msgstr "Both score best at %(d)s."
+
+#, python-format
+msgid "El macho puntúa mejor en %(a)s y la hembra en %(b)s."
+msgstr "The cock scores best at %(a)s and the hen at %(b)s."
+
+msgid ""
+"Consanguinidad muy alta. Piénsalo dos veces: en cruces tan cerrados salen a "
+"la luz con más facilidad los defectos que la línea lleva escondidos."
+msgstr ""
+"Very high inbreeding. Think twice: in pairings this close, the faults hidden"
+" in the line surface more easily."
+
+msgid "macho"
+msgstr "cock"
+
+msgid "hembra"
+msgstr "hen"
+
+#, python-format
+msgid ""
+"No sabemos el sexo de %(ring)s; la tomamos como %(role)s. Indícalo en su "
+"ficha."
+msgstr ""
+"We do not know the sex of %(ring)s; we are treating it as the %(role)s. Set "
+"it on its page."
+
+#, python-format
+msgid "%(ring)s figura como «%(status)s» en tu palomar."
+msgstr "%(ring)s is marked “%(status)s” in your loft."
+
+msgid ""
+"Faltan muchos antepasados en estos pedigríes. La consanguinidad real puede "
+"ser mayor que la calculada: sube los pedigríes que falten."
+msgstr ""
+"Many ancestors are missing from these pedigrees. The real inbreeding may be "
+"higher than the figure shown: upload the missing pedigrees."
+
+msgid ""
+"Hay vínculos en disputa en estos pedigríes. Cuentan en el cálculo mientras "
+"no se resuelvan."
+msgstr ""
+"Some links in these pedigrees are disputed. They count in the calculation "
+"until they are resolved."
+
+#, python-format
+msgid ""
+"Hay un error en los datos: una paloma figura como antepasada de sí misma. "
+"Escríbenos a %(email)s para corregirlo."
+msgstr ""
+"There is an error in the data: a pigeon appears as its own ancestor. Write "
+"to us at %(email)s to fix it."
+
+msgid ""
+"El pedigrí es muy grande y no se cargó entero: las generaciones más lejanas "
+"pueden faltar."
+msgstr ""
+"The pedigree is very large and was not loaded in full: the most distant "
+"generations may be missing."
+
+#, python-format
+msgid "La hembra es %(rel)s del macho."
+msgstr "The hen is the cock's %(rel)s."
+
+#, python-format
+msgid "%(n)s pareja más, %(k)s hijos registrados."
+msgid_plural "%(n)s parejas más, %(k)s hijos registrados."
+msgstr[0] "%(n)s other mate, %(k)s youngsters on record."
+msgstr[1] "%(n)s other mates, %(k)s youngsters on record."
+
+msgid "Las mejores por la puntuación media de sus hijos:"
+msgstr "The best by their youngsters' average score:"
+
+#, python-format
+msgid "%(n)s hijo"
+msgid_plural "%(n)s hijos"
+msgstr[0] "%(n)s youngster"
+msgstr[1] "%(n)s youngsters"
+
+#, python-format
+msgid "%(k)s con datos"
+msgstr "%(k)s with data"
+
+msgid "Emparejar"
+msgstr "Pairing"
+
+msgid ""
+"Antes de juntar una pareja, mira la consanguinidad del pichón y los "
+"antepasados que comparten."
+msgstr ""
+"Before you put a pair together, check the youngster's inbreeding and the "
+"ancestors they share."
+
+msgid "Probar una pareja"
+msgstr "Test a pairing"
+
+msgid "Ver consanguinidad"
+msgstr "See inbreeding"
+
+msgid ""
+"Prueba una pareja antes de juntarla: la consanguinidad del pichón, los "
+"antepasados que comparten y lo que ya criaron los dos."
+msgstr ""
+"Test a pair before you put it together: the youngster's inbreeding, the "
+"ancestors they share and what both have already bred."
+
+msgid "Calcular"
+msgstr "Calculate"
+
+msgid ""
+"Escribe solo una y te proponemos parejas de tu palomar. Valen tus palomas, "
+"las de tu palomar y las que tengas desbloqueadas."
+msgstr ""
+"Enter just one and we suggest mates from your loft. It works with your "
+"pigeons, those in your loft and those you have unlocked."
+
+#, python-format
+msgid ""
+"Para probarla aquí hace falta ver su árbol. Desbloquéala con %(n)s crédito "
+"en su ficha."
+msgid_plural ""
+"Para probarla aquí hace falta ver su árbol. Desbloquéala con %(n)s créditos "
+"en su ficha."
+msgstr[0] ""
+"To test it here we need its tree. Unlock it with %(n)s credit on its page."
+msgstr[1] ""
+"To test it here we need its tree. Unlock it with %(n)s credits on its page."
+
+msgid "Abrir su ficha"
+msgstr "Open its page"
+
+msgid ""
+"Hiciste muchas pruebas seguidas. Vuelve a intentarlo dentro de una hora."
+msgstr "You ran many tests in a row. Try again in an hour."
+
+msgid ""
+"El pedigrí de esta pareja es demasiado grande para calcularlo ahora. "
+"Escríbenos y lo revisamos."
+msgstr ""
+"This pair's pedigree is too large to calculate right now. Write to us and we"
+" will look into it."
+
+msgid "Resultado"
+msgstr "Result"
+
+msgid "Estaban al revés: pusimos al macho primero."
+msgstr "They were the wrong way round: we put the cock first."
+
+msgid "Consanguinidad del pichón"
+msgstr "Inbreeding of the youngster"
+
+#, python-format
+msgid ""
+"Solo con vínculos verificados: <b class=\"mono\">%(v)s %%</b>. La diferencia"
+" viene de padres declarados que todavía no tienen prueba."
+msgstr ""
+"With verified links only: <b class=\"mono\">%(v)s%%</b>. The difference "
+"comes from declared parents that have no evidence yet."
+
+#, python-format
+msgid "Consanguinidad propia: macho %(s)s %%, hembra %(d)s %%."
+msgstr "Own inbreeding: cock %(s)s%%, hen %(d)s%%."
+
+#, python-format
+msgid ""
+"Coeficiente de Wright sobre %(n)s antepasados, hasta %(g)s generaciones del "
+"pichón."
+msgstr ""
+"Wright's coefficient over %(n)s ancestors, up to %(g)s generations of the "
+"youngster."
+
+msgid "Pedigrí completo"
+msgstr "Complete pedigree"
+
+msgid "Pedigrí a medias"
+msgstr "Partial pedigree"
+
+msgid "Pedigrí incompleto"
+msgstr "Incomplete pedigree"
+
+msgid "Antepasados que comparten"
+msgstr "Shared ancestors"
+
+msgid "Antepasado"
+msgstr "Ancestor"
+
+msgid "Dónde está"
+msgstr "Where it is"
+
+msgid "Aporta"
+msgstr "Share"
+
+#, python-format
+msgid "consanguinidad propia %(f)s %%"
+msgstr "own inbreeding %(f)s%%"
+
+msgid "Es el macho"
+msgstr "It is the cock"
+
+#, python-format
+msgid "Macho: gen. %(g)s"
+msgstr "Cock: gen. %(g)s"
+
+msgid "Es la hembra"
+msgstr "It is the hen"
+
+#, python-format
+msgid "Hembra: gen. %(g)s"
+msgstr "Hen: gen. %(g)s"
+
+#, python-format
+msgid "Y %(n)s antepasado común más, con un aporte menor."
+msgid_plural "Y %(n)s antepasados comunes más, con un aporte menor."
+msgstr[0] "And %(n)s more shared ancestor, with a smaller share."
+msgstr[1] "And %(n)s more shared ancestors, with a smaller share."
+
+msgid ""
+"Gen. 2 son los abuelos del pichón; gen. 3, los bisabuelos. «×2» es que sale "
+"dos veces por ese lado. «Aporta» es la parte de la consanguinidad que viene "
+"de ese antepasado; debajo, en puntos."
+msgstr ""
+"Gen. 2 is the youngster's grandparents; gen. 3, the great-grandparents. “×2”"
+" means it appears twice on that side. “Share” is the part of the inbreeding "
+"that comes from that ancestor; below it, in points."
+
+msgid ""
+"Comparten tantos antepasados que no se puede repartir el total entre ellos."
+msgstr ""
+"They share so many ancestors that the total cannot be split between them."
+
+msgid "Ninguno en el pedigrí que conocemos."
+msgstr "None in the pedigree we know."
+
+msgid "Con el pedigrí incompleto, eso no asegura que no sean parientes."
+msgstr "With an incomplete pedigree, that does not prove they are unrelated."
+
+msgid "Cuánto pedigrí conocemos"
+msgstr "How much of the pedigree we know"
+
+#, python-format
+msgid "Gen. %(g)s"
+msgstr "Gen. %(g)s"
+
+msgid ""
+"Antepasados del pichón que están en LoftProof, por generación. Un antepasado"
+" que falta cuenta como si no fuera pariente de nadie: cuanto más completo el"
+" pedigrí, más fiable el número de arriba."
+msgstr ""
+"The youngster's ancestors held in LoftProof, by generation. A missing "
+"ancestor counts as unrelated to everyone: the more complete the pedigree, "
+"the more reliable the figure above."
+
+msgid "Perfil por distancia"
+msgstr "Profile by distance"
+
+msgid "Media"
+msgstr "Average"
+
+#, python-format
+msgid ""
+"Resultados de la familia detrás de cada puntuación: macho %(s)s, hembra "
+"%(d)s. «—» es que no hay carreras de esa distancia."
+msgstr ""
+"Family results behind each score: cock %(s)s, hen %(d)s. “—” means there are"
+" no races at that distance."
+
+msgid "Todavía no hay resultados de ninguna de las dos familias."
+msgstr "Neither family has any results yet."
+
+msgid "Lo que ya criaron"
+msgstr "What they have already bred"
+
+#, python-format
+msgid "Juntos tienen %(n)s hijo registrado."
+msgid_plural "Juntos tienen %(n)s hijos registrados."
+msgstr[0] "Together they have %(n)s youngster on record."
+msgstr[1] "Together they have %(n)s youngsters on record."
+
+#, python-format
+msgid "Con datos: %(k)s; puntuación media %(s)s."
+msgstr "With data: %(k)s; average score %(s)s."
+
+msgid "Ver la pareja"
+msgstr "See the pair"
+
+msgid "No tienen hijos registrados juntos."
+msgstr "They have no youngsters on record together."
+
+msgid "El macho con otras hembras"
+msgstr "The cock with other hens"
+
+msgid "La hembra con otros machos"
+msgstr "The hen with other cocks"
+
+#, python-format
+msgid "Ya es tu pareja %(n)s de %(y)s."
+msgstr "It is already your pair %(n)s of %(y)s."
+
+msgid "Abrirla en mi palomar"
+msgstr "Open it in my loft"
+
+#, python-format
+msgid "Guardar como pareja de %(y)s"
+msgstr "Save as a %(y)s pair"
+
+#, python-format
+msgid "Para guardarla, crea antes el año %(y)s en tu palomar."
+msgstr "To save it, first create the year %(y)s in your loft."
+
+#, python-format
+msgid ""
+"Para que sus pichones cuenten en el ranking de %(region)s, declara la pareja"
+" y los pichones hasta el %(last)s."
+msgstr ""
+"For their youngsters to count in the %(region)s ranking, declare the pair "
+"and the youngsters by %(last)s."
+
+#, python-format
+msgid "Hembras de tu palomar para %(ring)s"
+msgstr "Hens in your loft for %(ring)s"
+
+#, python-format
+msgid "Machos de tu palomar para %(ring)s"
+msgstr "Cocks in your loft for %(ring)s"
+
+msgid ""
+"La consanguinidad del pichón con cada una y su puntuación familiar. Toca una"
+" para ver la pareja entera."
+msgstr ""
+"The youngster's inbreeding with each one, and its family score. Tap one to "
+"see the whole pairing."
+
+msgid "puntuación"
+msgstr "score"
+
+msgid "menos consanguinidad"
+msgstr "least inbreeding"
+
+#, python-format
+msgid "puntuación %(n)s"
+msgstr "score %(n)s"
+
+msgid "Abre la pareja"
+msgstr "Open the pairing"
+
+msgid "No tienes hembras activas en tu palomar."
+msgstr "You have no active hens in your loft."
+
+msgid "No tienes machos activos en tu palomar."
+msgstr "You have no active cocks in your loft."
+
+msgid "Escribe arriba la anilla de la otra paloma."
+msgstr "Enter the other pigeon's ring above."
+
+#, python-format
+msgid ""
+"Salen las %(n)s con más puntuación de %(t)s. Para otra, escribe su anilla "
+"arriba."
+msgstr ""
+"Showing the %(n)s highest-scoring of %(t)s. For another, enter its ring "
+"above."
+
+#, python-format
+msgid ""
+"%(n)s paloma de tu palomar no tiene el sexo indicado y no sale aquí. "
+"Indícalo en su ficha."
+msgid_plural ""
+"%(n)s palomas de tu palomar no tienen el sexo indicado y no salen aquí. "
+"Indícalo en su ficha."
+msgstr[0] ""
+"%(n)s pigeon in your loft has no sex set and is not listed here. Set it on "
+"its page."
+msgstr[1] ""
+"%(n)s pigeons in your loft have no sex set and are not listed here. Set it "
+"on their pages."
+
+#, python-format
+msgid ""
+"La consanguinidad (COI) es la probabilidad de que el pichón reciba de sus "
+"dos padres la misma copia de un gen, por venir los dos del mismo antepasado."
+" Se calcula con el coeficiente de Wright sobre los pedigríes que hay en "
+"LoftProof, hasta %(g)s generaciones."
+msgstr ""
+"The coefficient of inbreeding (COI) is the chance that the youngster gets "
+"the same copy of a gene from both parents because both descend from the same"
+" ancestor. It is calculated with Wright's coefficient over the pedigrees "
+"held in LoftProof, up to %(g)s generations."
+
+#, python-format
+msgid ""
+"Hasta 6,25 %% es baja; hasta 12,5 %%, moderada (cría en línea); hasta 25 %%,"
+" alta; desde 25 %%, muy alta. Cuanto más alta, más se parecen los hijos a "
+"los antepasados que comparten: se fijan sus virtudes y también pueden salir "
+"sus defectos."
+msgstr ""
+"Under 6.25%% is low; under 12.5%%, moderate (linebreeding); under 25%%, "
+"high; 25%% or more, very high. The higher it is, the more the youngsters "
+"take after the shared ancestors: their strengths are fixed and their faults "
+"can surface too."
+
+msgid ""
+"Es una estimación con los datos que tenemos. No garantiza la ascendencia, la"
+" salud ni el rendimiento de ningún pichón."
+msgstr ""
+"It is an estimate from the data we hold. It does not guarantee the ancestry,"
+" health or performance of any youngster."
+
+msgid "No tenemos esa paloma. Añádela a tu palomar o sube su pedigrí."
+msgstr ""
+"We do not have that pigeon. Add it to your loft or upload its pedigree."
+
+msgid "No es tuya ni la tienes desbloqueada."
+msgstr "It is not yours and you have not unlocked it."
