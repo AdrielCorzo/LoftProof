@@ -37,6 +37,7 @@ LOG="/var/log/loftproof-deploy.log"
 # Huella publicada por GitHub de su clave ed25519 de SSH.
 GITHUB_ED25519_FP="SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
 
+ORIG_ARGS=("$@")
 ARG_DOMAIN=""
 ARG_EMAIL=""
 while [ $# -gt 0 ]; do
@@ -49,7 +50,8 @@ done
 
 if [ "$(id -u)" -ne 0 ]; then echo "Ejecuta este script como root." >&2; exit 1; fi
 if [ ! -f "$ENV_FILE" ]; then echo "Falta $ENV_FILE: ejecuta primero setup-server.sh." >&2; exit 1; fi
-exec > >(tee -a "$LOG") 2>&1
+# (Si este script se relanzó a sí mismo con la versión nueva, la salida ya se está guardando.)
+[ "${LOFTPROOF_DEPLOY_FRESH:-}" = "1" ] || exec > >(tee -a "$LOG") 2>&1
 step() { printf '\n==> %s\n' "$*"; }
 fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 as_app() { sudo -u "$APP_USER" -H "$@"; }
@@ -115,6 +117,15 @@ else
 fi
 REV="$(as_app git -C "$APP_DIR" rev-parse --short HEAD)"
 echo "Versión del código: $REV"
+
+# Si el código nuevo trae un deploy.sh distinto, se sigue con ese: así un solo despliegue instala
+# también los servicios y temporizadores nuevos.
+if [ "${LOFTPROOF_DEPLOY_FRESH:-}" != "1" ] && ! cmp -s "$APP_DIR/deploy/deploy.sh" "$0"; then
+  echo "El script de despliegue cambió: continúo con la versión nueva."
+  FRESH="$(mktemp /tmp/loftproof-deploy.XXXXXX)"
+  cp "$APP_DIR/deploy/deploy.sh" "$FRESH"
+  LOFTPROOF_DEPLOY_COPY=1 LOFTPROOF_DEPLOY_FRESH=1 exec bash "$FRESH" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}
+fi
 
 # ---------------------------------------------------------------------------
 step "Entorno de Python"
