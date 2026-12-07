@@ -4,7 +4,7 @@
   python manage.py rastrear_fuente --fuente 1 --temporada 15      # qué se importaría (no guarda nada)
   python manage.py rastrear_fuente --fuente 1 --todas --encolar   # todas las temporadas, a la cola
 
-Solo carreras de más de 150 millas (RACE_MIN_DISTANCE_KM): final, hot spots y las demás carreras. Los
+Solo carreras de más de 100 millas (RACE_MIN_DISTANCE_KM): final, hot spots y las demás carreras. Los
 entrenamientos y las carreras más cortas no se importan. Lo que no se sabe clasificar se enseña con «?»,
 y lo que no tiene fecha o distancia legible con «!»: no se importa. Sin --encolar es una simulación. Las
 páginas en cola las importa el temporizador (5 cada 5 minutos) o, en el momento,
@@ -21,7 +21,7 @@ STATES = {"queued": "ya en cola", "imported": "ya importada"}
 
 
 class Command(BaseCommand):
-    help = "Encuentra las carreras de más de 150 millas de una fuente por temporadas y las pone en cola."
+    help = "Encuentra las carreras de más de 100 millas de una fuente por temporadas y las pone en cola."
 
     def add_arguments(self, parser):
         parser.add_argument("--fuente", type=int, required=True, help="Número (id) de la fuente en el panel.")

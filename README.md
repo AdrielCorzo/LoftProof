@@ -32,7 +32,7 @@ Guías rápidas: [`docs/ESTRUCTURA.md`](docs/ESTRUCTURA.md) (dónde está cada c
 
 El panel de administración se organiza por categorías en `backend/core/admin_categories.py`: para añadir un modelo nuevo al panel basta una línea ahí (si se olvida, aparece en «Otros»). La portada (pendientes y cifras) sale de `core/admin_dashboard.py` y el tema de `static/admin_loftproof/`.
 
-Comandos útiles (dentro de `backend/`):
+Comandos útiles (dentro de `backend/`). En el servidor, como root, se escriben con `loftproof` delante en vez de `python manage.py` (por ejemplo `loftproof rastrear_fuente --fuente 1`); esa orden la instala `deploy.sh`:
 
 - `python manage.py recalcular_puntuaciones [ANILLAS…]`: recalcula la puntuación familiar. Con `--pendientes` solo las que tocan (lo hace solo un temporizador cada hora).
 - `python manage.py verificar_registro`: comprueba que nadie alteró el registro encadenado. También hay un botón «Verificar la cadena» en el panel.
@@ -41,7 +41,8 @@ Comandos útiles (dentro de `backend/`):
 - `python manage.py procesar_importaciones`: importa las páginas de resultados en cola (lo hace solo un temporizador cada 5 minutos).
 - `python manage.py importar_resultados --fuente ID --url … --carrera … --fecha AAAA-MM-DD --pais XX`: importa una página ahora mismo.
 - `python manage.py inspeccionar_fuente --fuente ID --url … [--elegir seasonId=15] [--abrir N] [--breve]`: enseña las tablas y enlaces de una página antes de importarla; no guarda nada.
-- `python manage.py rastrear_fuente --fuente ID [--temporada VALOR | --todas] [--encolar]`: encuentra las carreras de más de 150 millas (final, hot spots y demás carreras; nunca entrenamientos) de una fuente por temporadas. La distancia mínima se cambia con `RACE_MIN_DISTANCE_KM` en `/etc/loftproof/loftproof.env`. Sin `--encolar` solo enseña lo que haría.
+- `python manage.py revisar_web URL`: primera revisión de una web de resultados nueva: qué dice su robots.txt, dónde están sus términos y si sus tablas traen anillas. No guarda nada.
+- `python manage.py rastrear_fuente --fuente ID [--temporada VALOR | --todas] [--encolar]`: encuentra las carreras de más de 100 millas (final, hot spots y demás carreras; nunca entrenamientos) de una fuente por temporadas. La distancia mínima se cambia con `RACE_MIN_DISTANCE_KM` en `/etc/loftproof/loftproof.env`. Sin `--encolar` solo enseña lo que haría.
 - `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
 
 ### Dependencias

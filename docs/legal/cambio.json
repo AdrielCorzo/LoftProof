@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 3,
     "privacy": 3,
-    "sources": 5
+    "sources": 6
   },
   "importante": false,
-  "nota_es": "Fuentes de datos: de los derbies importamos solo carreras de más de 150 millas (241,4 km). Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan.",
-  "nota_en": "Data sources: from derbies we only import races longer than 150 miles (241.4 km). Training flights and shorter races are not imported and do not count."
+  "nota_es": "Fuentes de datos: el mínimo de las carreras importadas baja a 100 millas (160,9 km). Los vuelos de entrenamiento siguen sin importarse.",
+  "nota_en": "Data sources: the minimum distance of imported races is now 100 miles (160.9 km). Training flights are still not imported."
 }

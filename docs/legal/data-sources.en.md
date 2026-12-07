@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 5 · December 7, 2026
+Version 6 · December 7, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -12,7 +12,7 @@ LoftProof combines two kinds of information:
 - We only access public pages: never password-protected areas, and we do not circumvent blocks or technical limits.
 - Our importer identifies itself as “LoftProofBot”, limits how often it visits (at least 3 seconds between pages of the same site, or longer if its robots.txt asks), only reads pages of the registered site and stops if the owner asks or if robots.txt forbids it.
 - When a site keeps the chosen season in a session cookie, we use it only while reading those pages and do not keep it. We never log in to the site.
-- From derbies we only import races longer than 150 miles (241.4 km): the final, the hot spots and any other race of that distance. Training flights and shorter races are not imported and count toward no score. The number of pigeons in each race is the number basketed that the source publishes, and the distance is the one the source publishes.
+- From derbies we only import races longer than 100 miles (160.9 km): the final, the hot spots and any other race of that distance. Training flights and shorter races are not imported and count toward no score. The number of pigeons in each race is the number basketed that the source publishes, and the distance is the one the source publishes.
 - Results are added only by LoftProof. Breeders cannot upload or modify results.
 - If a pigeon in the results was not on LoftProof, it is created as “unclaimed”, with the loft named in the source, until its breeder claims it. If the loft in the source does not match the claiming account's, an administrator reviews it.
 - We also receive results through data agreements or because the organizers upload them.

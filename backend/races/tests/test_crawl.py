@@ -31,7 +31,7 @@ def row(event, day, ident, km="320km"):
 SEASON = {
     "15": [row("Training Flight 11", "2026-05-20", 1118, "81km"), row("ACTIVATION RACE", "2026-04-07", 1093, "100km"),
            row("Race 8 - HOTSPOT 5", "2026-09-12", 1130), row("Race 9", "26 September 2026", 1135, "250 miles"),
-           row("Race 7", "2026-09-05", 1127, "241km"), row("Pre-Final", "2026-10-31", 1140),
+           row("Race 7", "2026-09-05", 1127, "160km"), row("Pre-Final", "2026-10-31", 1140),
            row("Race 12 - FINAL", "2026-11-21", 1145, "517 km"), row("Race 10 - HOTSPOT 6", "TBA", 1138),
            row("Race 11", "2026-10-10", 1139, "TBA")],
     "14": [row("Final Race", "22/11/2025", 1001)],
@@ -118,7 +118,7 @@ class DiscoverTests(TestCase):
             ("ACTIVATION RACE", "club", date(2026, 4, 7), Decimal("100.0"), "short"),
             ("Race 8 - HOTSPOT 5", "hotspot", date(2026, 9, 12), Decimal("320.0"), "new"),
             ("Race 9", "club", date(2026, 9, 26), Decimal("402.3"), "new"),
-            ("Race 7", "club", date(2026, 9, 5), Decimal("241.0"), "short"),   # 150 millas = 241,4 km
+            ("Race 7", "club", date(2026, 9, 5), Decimal("160.0"), "short"),   # 100 millas = 160,9 km
             ("Pre-Final", None, date(2026, 10, 31), Decimal("320.0"), "unknown"),
             ("Race 12 - FINAL", "final", date(2026, 11, 21), Decimal("517.0"), "new"),
             ("Race 10 - HOTSPOT 6", "hotspot", None, Decimal("320.0"), "no_date"),
@@ -201,7 +201,7 @@ class RastrearFuenteTests(TestCase):
 
     def test_simulation_saves_nothing(self):
         text = self.run_command(temporada=["15"])
-        self.assertIn("Temporada 2026: 9 eventos con resultados · 3 nuevas · 1 entrenamientos y 2 de 150 millas "
+        self.assertIn("Temporada 2026: 9 eventos con resultados · 3 nuevas · 1 entrenamientos y 2 de 100 millas "
                       "o menos (no se importan)", text)
         self.assertIn("+ 2026-09-12  Race 8 - HOTSPOT 5  [Hot spot · 320 km]", text)
         self.assertIn("+ 2026-09-26  Race 9  [Club · 402,3 km]", text)

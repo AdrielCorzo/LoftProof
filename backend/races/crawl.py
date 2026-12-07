@@ -10,7 +10,7 @@ de la fuente, clave "crawl":
                "country": "ZW",                             # país donde se vuela la carrera
                "race_prefix": "Victoria Falls"}}            # comienzo del nombre de cada carrera
 
-Solo se importan carreras de más de RACE_MIN_DISTANCE_KM (150 millas): final, hot spots y las demás
+Solo se importan carreras de más de RACE_MIN_DISTANCE_KM (100 millas): final, hot spots y las demás
 carreras («Race 7»), que cuentan como carrera normal. Los vuelos de entrenamiento no se importan nunca.
 Un evento que no se sabe clasificar, o del que no se lee la fecha o la distancia, se deja fuera y se
 avisa, para que una persona decida.
