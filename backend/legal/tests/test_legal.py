@@ -129,8 +129,8 @@ class PlannedChangeTests(TestCase):
         self.assertIn("Credits and payments", PolicyVersion.current("terms").body_en)
         self.assertIn("Stripe", PolicyVersion.current("privacy").body_es)
         self.assertIn("código de verificación", sources.body_es)
-        self.assertIn("vuelos de entrenamiento no se importan", sources.body_es)
-        self.assertIn("Training flights are not imported", sources.body_en)
+        self.assertIn("más de 150 millas", sources.body_es)
+        self.assertIn("Training flights and shorter races are not imported", sources.body_en)
         shutil.rmtree(old, ignore_errors=True)
 
     def test_a_server_on_version_2_also_gets_the_planned_note(self):

@@ -37,6 +37,8 @@ def items(params):
     w, t = params.weights, params.tiers
     pending = params.verify.get(Pigeon.LinkStatus.PENDING, 0.5)
     decay_pct = round((1 - params.decay) * 100, 1)
+    min_km = _num(settings.RACE_MIN_DISTANCE_KM)
+    min_miles = _num(round(settings.RACE_MIN_DISTANCE_KM / 1.609344))
     weights_rows = format_html_join("", "<tr><td>{}</td><td class='mono'>{}</td></tr>", [
         (_("La propia paloma"), _num(w["self"])),
         (_("Padre, madre, hijos y hermanos"), " / ".join(_num(w[k]) for k in ("parent", "child", "sibling"))),
@@ -125,9 +127,10 @@ def items(params):
             "un pedigrí ya verificado o lo confirmaron los criadores en una disputa. Los vínculos sin prueba "
             "cuentan menos y los que están en disputa no cuentan."))),
         (_("¿De dónde salen los resultados?"), format_html("<p>{}</p>", _(
-            "Los importa LoftProof de carreras y derbies cuyas webs lo permiten. Los criadores no suben "
-            "resultados. Si una paloma de los resultados no estaba en LoftProof, se crea sin dueño hasta que su "
-            "criador la reclame."))),
+            "Los importa LoftProof de carreras y derbies cuyas webs lo permiten. Solo cuentan las carreras de "
+            "más de %(miles)s millas (%(km)s km): los vuelos de entrenamiento y las carreras más cortas no se "
+            "importan. Los criadores no suben resultados. Si una paloma de los resultados no estaba en LoftProof, "
+            "se crea sin dueño hasta que su criador la reclame.") % {"miles": min_miles, "km": min_km})),
         (_("¿Cómo reclamo una paloma que aparece sin dueño?"), format_html("<p>{}</p>", _(
             "Añádela a tu palomar o sube su pedigrí. Si el palomar que figura en los resultados coincide con el "
             "de tu cuenta, pasa a tu nombre al momento; si no, un administrador lo revisa."))),

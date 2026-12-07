@@ -29,6 +29,7 @@ class Race(models.Model):
     country = models.CharField("país", max_length=2, db_index=True)
     tier = models.CharField("tipo", max_length=10, choices=Tier.choices, default=Tier.CLUB)
     field_size = models.PositiveIntegerField("palomas en la carrera")
+    distance_km = models.DecimalField("distancia (km)", max_digits=7, decimal_places=1, null=True, blank=True)
     permission = models.CharField(
         "permiso de la fuente", max_length=12, choices=Permission.choices, default=Permission.ORGANIZER, db_index=True
     )
@@ -138,6 +139,7 @@ class ImportJob(models.Model):
     race_date = models.DateField("fecha de la carrera")
     tier = models.CharField("tipo", max_length=10, choices=Race.Tier.choices, default=Race.Tier.CLUB)
     country = models.CharField("país", max_length=2)
+    distance_km = models.DecimalField("distancia (km)", max_digits=7, decimal_places=1, null=True, blank=True)
     field_size = models.PositiveIntegerField("palomas en la carrera", null=True, blank=True,
                                              help_text="Vacío: el número de filas leídas.")
     organizer = models.CharField("organizador", max_length=160, blank=True)

@@ -4,21 +4,24 @@
   python manage.py rastrear_fuente --fuente 1 --temporada 15      # qué se importaría (no guarda nada)
   python manage.py rastrear_fuente --fuente 1 --todas --encolar   # todas las temporadas, a la cola
 
-Solo carreras (final y hot spots). Los vuelos de entrenamiento no se importan. Lo que no se sabe
-clasificar se enseña con «?» y no se importa. Sin --encolar es una simulación. Las páginas en cola las
-importa el temporizador (5 cada 5 minutos) o, en el momento, «procesar_importaciones --max N».
+Solo carreras de más de 150 millas (RACE_MIN_DISTANCE_KM): final, hot spots y las demás carreras. Los
+entrenamientos y las carreras más cortas no se importan. Lo que no se sabe clasificar se enseña con «?»,
+y lo que no tiene fecha o distancia legible con «!»: no se importa. Sin --encolar es una simulación. Las
+páginas en cola las importa el temporizador (5 cada 5 minutos) o, en el momento,
+«procesar_importaciones --max N».
 """
 from django.core.management.base import BaseCommand, CommandError
 
 from races import crawl, fetch
 from races.models import Race, ResultSource
 
-SYMBOLS = {"new": "+", "queued": "=", "imported": "=", "unknown": "?", "no_date": "!"}
+SYMBOLS = {"new": "+", "queued": "=", "imported": "=", "unknown": "?", "no_date": "!", "no_distance": "!"}
+SKIPPED = ("training", "short")
 STATES = {"queued": "ya en cola", "imported": "ya importada"}
 
 
 class Command(BaseCommand):
-    help = "Encuentra las carreras (final y hot spots) de una fuente por temporadas y las pone en cola."
+    help = "Encuentra las carreras de más de 150 millas de una fuente por temporadas y las pone en cola."
 
     def add_arguments(self, parser):
         parser.add_argument("--fuente", type=int, required=True, help="Número (id) de la fuente en el panel.")
@@ -48,20 +51,24 @@ class Command(BaseCommand):
         except (ValueError, fetch.FetchError) as exc:
             raise CommandError(str(exc))
 
+        miles = crawl.min_distance_km() / crawl.KM_PER_MILE
         by_season: dict[str, list] = {}
         for event in events:
             by_season.setdefault(event.season, []).append(event)
         for season, items in by_season.items():
-            counts = {state: sum(1 for e in items if e.state == state) for state in SYMBOLS | {"training": ""}}
+            counts = {state: sum(1 for e in items if e.state == state) for state in [*SYMBOLS, *SKIPPED]}
             out(f"\nTemporada {season}: {len(items)} eventos con resultados · {counts['new']} nuevas · "
-                f"{counts['training']} entrenamientos (no se importan)")
+                f"{counts['training']} entrenamientos y {counts['short']} de {miles:.0f} millas o menos "
+                f"(no se importan)")
             for event in items:
-                if event.state == "training":
+                if event.state in SKIPPED:
                     continue
                 day = event.day.isoformat() if event.day else "sin fecha  "
                 tier = dict(Race.Tier.choices).get(event.tier, "") if event.tier else ""
+                km = f"{event.distance_km.normalize():f}".replace(".", ",") + " km" if event.distance_km else "¿km?"
                 note = event.detail or STATES.get(event.state, "")
-                out(f"  {SYMBOLS[event.state]} {day}  {event.name}  [{tier or '—'}]{'  · ' + note if note else ''}")
+                out(f"  {SYMBOLS[event.state]} {day}  {event.name}  [{tier or '—'} · {km}]"
+                    f"{'  · ' + note if note else ''}")
                 out(f"      {event.url}")
 
         new = [e for e in events if e.state == "new"]
