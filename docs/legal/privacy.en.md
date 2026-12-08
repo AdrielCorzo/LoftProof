@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 8 · December 7, 2026
+Version 9 · December 8, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
@@ -38,6 +38,7 @@ Some information comes from public sources (race results, rankings, auction cata
 
 ## 6. Who we share data with
 - Other users and the public: each pigeon's basic page (ring, name, loft, link status and score) and the breeding pair ranking are visible on the platform, also without an account. Its tree, relatives and results are seen by accounts that unlock the pigeon with a credit or download its pedigree, as well as its owner and whoever has it in their loft. Your email and contact details are not shown.
+- Search engines and AI assistants: the home page, the ranking and each pigeon's basic page may appear in Google, Bing and other search engines. AI assistants that cite the source with a link (for example ChatGPT, Claude or Perplexity search) may only read the home page, the ranking and the FAQ; pigeon pages are off limits to them. We block robots that collect data to train AI.
 - The public verification page of a pedigree shows the pigeon, its ancestors and the download date, but not who downloaded it.
 - Only you can see your loft by year, your pairs that do not count as a declaration, each pigeon's status and your private notes. The LoftProof team may access them only to give you support, resolve a dispute or comply with the law.
 - Providers who serve us (hosting, email, artificial intelligence, card payments through Stripe and the DNA labs you choose), under contract and only for that purpose. Stripe receives your email and the purchase amount and processes card data under its own privacy policy.

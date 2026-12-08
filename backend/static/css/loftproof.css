@@ -465,3 +465,12 @@ details.how .steps{padding:4px 0 20px}
 .pw-toggle:hover{color:var(--ink)}
 .pw-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .pw-input::-ms-reveal,.pw-input::-ms-clear{display:none}
+/* SEO-GEO: respuesta bajo el H1, ideas clave, preguntas, bloque de confianza y ruta de navegación */
+.answer{font-size:18px;line-height:1.55;max-width:680px;margin:10px 0 0}.hero .answer{color:#e6eef4;font-weight:500}
+.keys{list-style:none;padding:0;margin:14px 0 6px;display:flex;flex-wrap:wrap;gap:8px}
+.keys li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.qa{margin-top:40px}.qa summary h3{font-size:17px;margin:0;display:inline}
+.trust{margin-top:28px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}
+.trust p{margin:4px 0}
+.crumbs{font-size:13px;color:var(--mut);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumbs a{color:var(--mut)}

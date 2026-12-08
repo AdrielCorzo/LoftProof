@@ -5131,3 +5131,133 @@ msgid ""
 msgstr ""
 "Tick only the pigeons from this pedigree that are in your loft. The rest are "
 "saved in the pedigree but not added to your loft."
+
+# SEO-GEO: inicio, ranking, preguntas en las páginas indexadas y bloque de confianza
+msgid "Pedigrí de palomas mensajeras: palomar digital gratis (%(year)s)"
+msgstr "Racing pigeon pedigrees: free digital loft app (%(year)s)"
+
+msgid ""
+"LoftProof es un palomar digital para colombófilos: guarda pichones y parejas"
+" por años, verifica el pedigrí con otros criadores y puntúa de 0 a 100."
+msgstr ""
+"LoftProof is a digital loft for pigeon fanciers: keep youngsters and pairs "
+"by year, verify pedigrees with other breeders and score families 0 to 100."
+
+msgid "Ranking de parejas reproductoras de palomas (%(year)s)"
+msgstr "Racing pigeon breeding pair rankings (%(year)s)"
+
+msgid ""
+"Las mejores parejas reproductoras de palomas mensajeras, con puntuación de 0"
+" a 100 según los resultados de sus pichones en derbies one loft y carreras."
+msgstr ""
+"The best racing pigeon breeding pairs, scored from 0 to 100 on the results "
+"of their youngsters in one loft races and club races."
+
+msgid "Ruta de navegación"
+msgstr "Breadcrumb"
+
+msgid "Ver todas las preguntas frecuentes"
+msgstr "See all frequently asked questions"
+
+msgid "Sobre esta página"
+msgstr "About this page"
+
+msgid "Equipo LoftProof · Actualizado el %(d)s"
+msgstr "LoftProof team · Updated %(d)s"
+
+msgid "Fuentes:"
+msgstr "Sources:"
+
+msgid ""
+"resultados publicados por derbies one loft y clubes que permiten importarlos"
+msgstr ""
+"results published by one loft races and clubs that allow them to be imported"
+
+msgid "Cómo se calcula la puntuación"
+msgstr "How the score is calculated"
+
+msgid "Sigue en:"
+msgstr "Continue to:"
+
+msgid "Pedigrí de palomas mensajeras y palomar digital"
+msgstr "Racing pigeon pedigrees and digital loft"
+
+msgid ""
+"LoftProof es un palomar digital para colombófilos: guarda pichones, parejas "
+"y pedigríes por años, verifica cada padre y madre con lo que declararon "
+"otros criadores y puntúa cada pareja de 0 a 100 con los resultados de su "
+"familia en carreras de al menos %(n)s palomas."
+msgstr ""
+"LoftProof is a digital loft for pigeon fanciers: it keeps your youngsters, "
+"pairs and pedigrees by year, checks every sire and dam against what other "
+"breeders declared and scores each pair from 0 to 100 on the results of its "
+"family in races of at least %(n)s birds."
+
+msgid "Ideas clave"
+msgstr "Key points"
+
+msgid "Pedigrí de 4 generaciones en PDF"
+msgstr "4-generation PDF pedigree"
+
+msgid "¿Cómo paso la libreta del palomar a digital?"
+msgstr "How do I turn my loft book into a digital record?"
+
+msgid ""
+"Haz una foto a tus apuntes y la IA los pasa a limpio en tu palomar, "
+"organizado por años con sus parejas numeradas y sus pichones. Lo que no se "
+"lee bien queda en blanco para que lo confirmes tú."
+msgstr ""
+"Take a photo of your notes and the AI types them into your loft, organized "
+"by year with numbered pairs and their youngsters. Anything it cannot read "
+"clearly is left blank for you to confirm."
+
+msgid "¿Qué puedes hacer con LoftProof?"
+msgstr "What can you do with LoftProof?"
+
+msgid "¿Cuáles son las mejores parejas reproductoras de palomas?"
+msgstr "Which are the best racing pigeon breeding pairs?"
+
+msgid ""
+"Las que más puntúan por los resultados de sus pichones y parientes en "
+"carreras y derbies one loft. Aquí tienes las mejores de cada zona y los "
+"mejores pichones de la temporada; se actualizan solos con cada resultado "
+"nuevo."
+msgstr ""
+"The ones that score highest on the results of their youngsters and relatives"
+" in club races and one loft races. Here are the best in each region and the "
+"top young birds of the season; they update with every new result."
+
+msgid "¿Cómo se calcula la puntuación familiar?"
+msgstr "How is the family score calculated?"
+
+msgid "¿Cómo se verifica el pedigrí de una paloma?"
+msgstr "How is a pigeon's pedigree verified?"
+
+msgid "Ranking de parejas reproductoras de palomas mensajeras"
+msgstr "Racing pigeon breeding pair rankings"
+
+msgid ""
+"El ranking de parejas reproductoras ordena cada pareja (macho × hembra) con "
+"una puntuación de 0 a 100 que sale de los resultados de sus pichones y "
+"parientes en carreras de al menos %(f)s palomas. Entran las parejas con al "
+"menos %(n)s pichones declarados antes de la temporada de vuelos y se "
+"actualiza solo con cada resultado nuevo."
+msgstr ""
+"The breeding pair ranking orders every pair (cock × hen) by a 0–100 score "
+"that comes from the results of its youngsters and relatives in races of at "
+"least %(f)s birds. Pairs need at least %(n)s youngsters declared before the "
+"racing season, and the ranking updates itself with every new result."
+
+msgid "Carreras de %(f)s palomas o más"
+msgstr "Races of %(f)s birds or more"
+
+msgid "Cada temporada atrás pesa un %(p)s %% menos"
+msgstr "Each older season weighs %(p)s%% less"
+
+msgid "100 parejas por página"
+msgstr "100 pairs per page"
+
+msgid "Mínimo %(n)s pichón con resultados"
+msgid_plural "Mínimo %(n)s pichones con resultados"
+msgstr[0] "At least %(n)s youngster with results"
+msgstr[1] "At least %(n)s youngsters with results"

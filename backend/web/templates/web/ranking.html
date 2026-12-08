@@ -1,9 +1,17 @@
 {% extends "web/base.html" %}{% load i18n %}
 {% block title %}{% translate "Ranking de parejas reproductoras" %}{% if region %} · {{ region.name }}{% endif %}{% endblock %}
+{% block head %}{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
 {% block main %}
 <div class="wrap mid">
-  <h1>{% translate "Ranking de parejas reproductoras" %}</h1>
-  <p class="mut" style="margin-top:8px">{% translate "Parejas (macho × hembra) ordenadas por los resultados de los pichones y parientes que sus criadores declararon antes de la temporada de vuelos de la región. Se actualiza solo con cada resultado nuevo." %} <a href="{% url 'web:faq' %}#q3">{% translate "Cómo se calcula" %}</a></p>
+  {% include "web/_crumbs.html" with here=_("Ranking") %}
+  <h1>{% translate "Ranking de parejas reproductoras de palomas mensajeras" %}</h1>
+  <p class="answer">{% blocktranslate trimmed with f=min_field n=min_children %}El ranking de parejas reproductoras ordena cada pareja (macho × hembra) con una puntuación de 0 a 100 que sale de los resultados de sus pichones y parientes en carreras de al menos {{ f }} palomas. Entran las parejas con al menos {{ n }} pichones declarados antes de la temporada de vuelos y se actualiza solo con cada resultado nuevo.{% endblocktranslate %} <a href="{% url 'web:faq' %}#q3">{% translate "Cómo se calcula" %}</a></p>
+  <ul class="keys" aria-label="{% translate 'Ideas clave' %}">
+    <li>{% blocktranslate with f=min_field %}Carreras de {{ f }} palomas o más{% endblocktranslate %}</li>
+    <li>{% blocktranslate count n=min_children %}Mínimo {{ n }} pichón con resultados{% plural %}Mínimo {{ n }} pichones con resultados{% endblocktranslate %}</li>
+    <li>{% blocktranslate with p=decay_pct %}Cada temporada atrás pesa un {{ p }} % menos{% endblocktranslate %}</li>
+    <li>{% translate "100 parejas por página" %}</li>
+  </ul>
   {% if region %}
   <nav class="tabs" aria-label="{% translate 'Lista del ranking' %}">
     <a href="?{% for k, v in active.items %}{% if k != 'lista' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}"{% if not active.lista %} aria-current="page"{% endif %}>{% translate "Principal" %}</a>
@@ -38,6 +46,8 @@
   {% else %}
     <p class="mut" style="margin-top:16px">{% translate "Todavía no hay ninguna región disponible." %}</p>
   {% endif %}
+  {% if questions %}{% include "web/_faq_block.html" %}{% endif %}
+  {% if modified %}{% include "web/_trust.html" %}{% endif %}
   <p class="small mut" style="margin-top:20px">{% blocktranslate trimmed count n=min_children %}Solo entran parejas con al menos {{ n }} pichón declarado a tiempo y con resultados.{% plural %}Solo entran parejas con al menos {{ n }} pichones declarados a tiempo y con resultados.{% endblocktranslate %} {% translate "La puntuación es una estimación basada en los datos disponibles y no garantiza el rendimiento de ninguna paloma." %}</p>
 </div>
 {% endblock %}

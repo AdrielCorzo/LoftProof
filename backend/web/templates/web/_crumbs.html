@@ -1,0 +1,6 @@
+{% load i18n %}{# Ruta de navegación visible; la misma que el BreadcrumbList del JSON-LD. #}
+<nav class="crumbs" aria-label="{% translate 'Ruta de navegación' %}">
+  <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a>
+  {% if ranking %}<span aria-hidden="true">›</span> <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a>{% endif %}
+  <span aria-hidden="true">›</span> <span aria-current="page">{{ here }}</span>
+</nav>

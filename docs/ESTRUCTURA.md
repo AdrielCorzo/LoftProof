@@ -8,8 +8,11 @@
 | Las direcciones (URLs) de la web | `backend/web/urls.py` |
 | Una página de la web | `backend/web/templates/web/` y su vista en `backend/web/views.py` |
 | Colores y diseño de la web | `backend/static/css/loftproof.css` |
-| Qué páginas salen en Google (solo inicio, ranking y ficha de paloma), y sus títulos y descripciones | `backend/web/seo.py` (todo lo demás sale con `noindex`); `robots.txt` y `sitemap.xml` en `backend/web/views_seo.py` |
-| Bloqueo de robots de IA y de extracción de datos (robots.txt y 403) | lista en `backend/web/botblock.py`, aplicada en `backend/web/middleware.py` |
+| Qué páginas salen en Google (solo inicio, ranking y ficha de paloma), sus títulos, descripciones y JSON-LD | `backend/web/seo.py` (todo lo demás sale con `noindex`); guía en `docs/seo/ESTRATEGIA_SEO_GEO.md` |
+| `sitemap.xml` (índice) y sus secciones: páginas y fichas de paloma con resultados, en los dos idiomas | `backend/web/sitemaps.py` (publicado en `backend/config/urls.py`) |
+| `robots.txt` y `llms.txt` (resumen para asistentes de IA) | `backend/web/views_seo.py` |
+| Robots de IA: entrenamiento y extracción bloqueados (robots.txt y 403); buscadores con IA solo en inicio, ranking y preguntas | listas en `backend/web/botblock.py`, aplicadas en `backend/web/middleware.py` |
+| Buscadores verificados por DNS (no los corta el límite de fichas por hora) | `backend/web/crawlers.py` |
 | Idioma en la dirección: español en `/`, inglés en `/en/` | `backend/config/urls.py` (`i18n_patterns`); cambio de idioma en `switch_language` (`backend/web/views.py`) |
 | Logo, favicon e imagen para compartir en redes | `backend/static/img/` (`logo.svg`, `favicon.svg`, `favicon.ico`, `og-image.png`) |
 | Textos en inglés | `backend/locale/en/LC_MESSAGES/django.po` (luego `compilemessages`) |

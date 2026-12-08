@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 8 · 7 de diciembre de 2026
+Versión 9 · 8 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
@@ -38,6 +38,7 @@ Parte de la información procede de fuentes públicas (resultados de carreras, c
 
 ## 6. Con quién compartimos datos
 - Con otros usuarios y con el público: la ficha básica de cada paloma (anilla, nombre, palomar, estado del vínculo y puntuación) y el ranking de parejas reproductoras son visibles en la plataforma, también sin cuenta. Su árbol, sus parientes y sus resultados los ven las cuentas que desbloquean la paloma con un crédito o descargan su pedigrí, además de su dueño y quien la tiene en su palomar. Tu email y tus datos de contacto no se muestran.
+- Buscadores y asistentes de IA: el inicio, el ranking y la ficha básica de cada paloma pueden aparecer en Google, Bing y otros buscadores. Los asistentes de IA que citan la fuente con un enlace (por ejemplo, la búsqueda de ChatGPT, Claude o Perplexity) solo pueden leer el inicio, el ranking y las preguntas frecuentes; las fichas de las palomas no. Bloqueamos a los robots que recogen datos para entrenar IA.
 - La página pública de verificación de un pedigrí muestra la paloma, sus ascendientes y la fecha de la descarga, pero no quién lo descargó.
 - Solo tú ves tu palomar por años, tus parejas que no cuentan como declaración, la situación de cada paloma y tus notas privadas. El equipo de LoftProof puede acceder a ellos únicamente para darte soporte, resolver una disputa o cumplir la ley.
 - Con proveedores que nos prestan servicios (alojamiento, email, inteligencia artificial, pagos con tarjeta mediante Stripe y los laboratorios de ADN que tú elijas), bajo contrato y solo para ese fin. Stripe recibe tu email y el importe de la compra y trata los datos de la tarjeta conforme a su propia política de privacidad.

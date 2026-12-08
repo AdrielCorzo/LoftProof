@@ -1,10 +1,10 @@
 {
   "versiones": {
     "terms": 8,
-    "privacy": 8,
+    "privacy": 9,
     "sources": 12
   },
   "importante": false,
-  "nota_es": "Nuevo: al guardar un pedigrí eliges cuáles de sus palomas tienes en tu palomar; solo esas se añaden.",
-  "nota_en": "New: when you save a pedigree you choose which of its pigeons are in your loft; only those are added."
+  "nota_es": "Nuevo: qué páginas pueden leer los buscadores y los asistentes de IA que citan la fuente; las fichas de las palomas siguen fuera de su alcance.",
+  "nota_en": "New: which pages search engines and AI assistants that cite the source may read; pigeon pages remain off limits to them."
 }

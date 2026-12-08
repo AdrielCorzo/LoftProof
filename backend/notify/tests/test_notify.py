@@ -178,29 +178,29 @@ class LanguageTests(TestCase):
     def test_spanish_at_root_and_english_under_en(self):
         self.addCleanup(translation.activate, "es")
         call_command("cargar_politicas", verbosity=0)
-        self.assertContains(self.client.get("/"), "Cómo funciona")
-        self.assertContains(self.client.get("/en/"), "How it works")
+        self.assertContains(self.client.get("/"), "¿Cómo se verifica el pedigrí de una paloma?")
+        self.assertContains(self.client.get("/en/"), "Racing pigeon pedigrees and digital loft")
         self.assertContains(self.client.get("/en/ranking/"), "Ranking")
 
     def test_home_sends_foreign_browsers_to_english(self):
         self.addCleanup(translation.activate, "es")
         call_command("cargar_politicas", verbosity=0)
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es-MX,es;q=0.9,en;q=0.8"), "Cómo funciona")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es-MX,es;q=0.9,en;q=0.8"), "¿Cómo se verifica el pedigrí de una paloma?")
         for header in ("en-US,en;q=0.9", "nl-BE,nl;q=0.9"):
             response = self.client.get("/", HTTP_ACCEPT_LANGUAGE=header)
             self.assertRedirects(response, "/en/", fetch_redirect_response=False)
         # Manda la lengua principal: un navegador en polaco va al inglés aunque acepte también español.
         self.assertRedirects(self.client.get("/", HTTP_ACCEPT_LANGUAGE="pl,es;q=0.5"), "/en/",
                              fetch_redirect_response=False)
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es,en;q=0.8"), "Cómo funciona")
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="*"), "Cómo funciona")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="es,en;q=0.8"), "¿Cómo se verifica el pedigrí de una paloma?")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="*"), "¿Cómo se verifica el pedigrí de una paloma?")
         # Sin cabecera de idioma y los robots ven siempre el español.
-        self.assertContains(self.client.get("/"), "Cómo funciona")
+        self.assertContains(self.client.get("/"), "¿Cómo se verifica el pedigrí de una paloma?")
         self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en", HTTP_USER_AGENT="Googlebot/2.1"),
-                            "Cómo funciona")
+                            "¿Cómo se verifica el pedigrí de una paloma?")
         # Quien elige español no vuelve a ser redirigido.
         self.client.post(reverse("set_language"), {"language": "es", "next": "/"})
-        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US"), "Cómo funciona")
+        self.assertContains(self.client.get("/", HTTP_ACCEPT_LANGUAGE="en-US"), "¿Cómo se verifica el pedigrí de una paloma?")
 
     def test_every_page_follows_the_browser_language(self):
         self.addCleanup(translation.activate, "es")
