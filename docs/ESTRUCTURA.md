@@ -6,6 +6,7 @@
 | El correo saliente | `backend/config/email.py` |
 | Qué apps y ajustes generales hay | `backend/config/settings.py` |
 | Las direcciones (URLs) de la web | `backend/web/urls.py` |
+| La API JSON para aplicaciones (`/api/v1/`): sesión, palomar, pedigríes, créditos, disputas y emparejar | `backend/api/` (rutas en `backend/api/urls.py`, CORS en `backend/api/cors.py`); contrato en `docs/API.md` |
 | Una página de la web | `backend/web/templates/web/` y su vista en `backend/web/views.py` |
 | Colores y diseño de la web | `backend/static/css/loftproof.css` |
 | Qué páginas salen en Google (solo inicio, ranking y ficha de paloma), sus títulos, descripciones y JSON-LD | `backend/web/seo.py` (todo lo demás sale con `noindex`); guía en `docs/seo/ESTRATEGIA_SEO_GEO.md` |

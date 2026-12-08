@@ -89,6 +89,10 @@ def bad_request(request, exception=None):
 
 
 def csrf_failure(request, reason=""):
+    if request.path.startswith("/api/"):
+        from api.http import error
+
+        return error(403, "csrf_failed", _("Falta el token CSRF o caducó. Pide uno nuevo en /api/v1/auth/csrf/."))
     return render(request, "web/error.html", {"code": "csrf"}, status=403)
 
 
@@ -355,30 +359,8 @@ def signup(request):
         if throttle.is_blocked("signup", ip, settings.SIGNUPS_PER_IP_PER_HOUR):
             messages.error(request, _("Demasiados registros desde esta conexión. Prueba más tarde."))
         elif form.is_valid():
-            data = form.cleaned_data
-            welcome = None
-            with transaction.atomic():
-                user = User.objects.create_user(
-                    data["email"], data["password1"], name=data["name"], loft_name=data["loft_name"],
-                    country=data["country"] if data["country"] != "OT" else "", role=data["role"],
-                    language=request.LANGUAGE_CODE[:2], marketing_opt_in=data.get("marketing", False),
-                    email_verified=not settings.EMAIL_VERIFICATION_REQUIRED, referred_by=form.referrer,
-                )
-                invited = f" (invitado por {form.referrer.display_name})" if form.referrer else ""
-                append(action="user.signup", actor=user, object_type=user._meta.label, object_id=str(user.pk),
-                       summary=f"Nuevo palomar registrado: {user.display_name}{invited}")
-                if user.email_verified:
-                    welcome = credits_services.grant_welcome(user)
-                    credits_services.grant_referral(user)
-                ip_addr, agent = _client_meta(request)
-                for kind in PolicyVersion.Kind.values:
-                    policy = PolicyVersion.current(kind)
-                    if policy:
-                        accept(user, policy, ip=ip_addr, user_agent=agent)
-            throttle.hit("signup", ip, 3600)
-            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            user, welcome = create_account(request, form)
             if settings.EMAIL_VERIFICATION_REQUIRED:
-                send_activation(user)
                 messages.success(request, _("Cuenta creada. Te enviamos un email para activarla."))
             else:
                 messages.success(request, _("Cuenta creada. Ya puedes subir el pedigrí de tus palomas."))
@@ -387,6 +369,37 @@ def signup(request):
                         "n": welcome.amount})
             return redirect("web:dashboard")
     return render(request, "web/signup.html", {"form": form})
+
+
+def create_account(request, form):
+    """Crea la cuenta de un SignupForm válido, registra la aceptación de las políticas y abre la sesión.
+
+    Lo usan el formulario web y la API. Devuelve (cuenta, créditos de bienvenida o None)."""
+    data = form.cleaned_data
+    welcome = None
+    with transaction.atomic():
+        user = User.objects.create_user(
+            data["email"], data["password1"], name=data["name"], loft_name=data["loft_name"],
+            country=data["country"] if data["country"] != "OT" else "", role=data["role"],
+            language=request.LANGUAGE_CODE[:2], marketing_opt_in=data.get("marketing", False),
+            email_verified=not settings.EMAIL_VERIFICATION_REQUIRED, referred_by=form.referrer,
+        )
+        invited = f" (invitado por {form.referrer.display_name})" if form.referrer else ""
+        append(action="user.signup", actor=user, object_type=user._meta.label, object_id=str(user.pk),
+               summary=f"Nuevo palomar registrado: {user.display_name}{invited}")
+        if user.email_verified:
+            welcome = credits_services.grant_welcome(user)
+            credits_services.grant_referral(user)
+        ip_addr, agent = _client_meta(request)
+        for kind in PolicyVersion.Kind.values:
+            policy = PolicyVersion.current(kind)
+            if policy:
+                accept(user, policy, ip=ip_addr, user_agent=agent)
+    throttle.hit("signup", throttle.client_ip(request), 3600)
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    if settings.EMAIL_VERIFICATION_REQUIRED:
+        send_activation(user)
+    return user, welcome
 
 
 class ThrottledLoginView(LoginView):
@@ -470,13 +483,13 @@ def send_activation(user):
                     url=reverse("web:activate", args=[token]), button=_("Activar mi cuenta"))
 
 
-def activate(request, token):
-    try:
-        data = signing.loads(token, salt=ACTIVATE_SALT, max_age=settings.ACTIVATION_LINK_DAYS * 86400)
-    except signing.BadSignature:
-        messages.error(request, _("El enlace de activación no es válido o caducó. Entra en tu cuenta y pide uno nuevo."))
-        return redirect("web:login")
+def confirm_activation(token):
+    """Confirma el email del enlace de activación. Devuelve (cuenta, créditos de bienvenida o None).
+
+    signing.BadSignature si el enlace no es válido o caducó. Lo usan la web y la API."""
+    data = signing.loads(token, salt=ACTIVATE_SALT, max_age=settings.ACTIVATION_LINK_DAYS * 86400)
     user = User.objects.filter(pk=data.get("u"), email=data.get("e")).first()
+    welcome = None
     if user and not user.email_verified:
         user.email_verified = True
         user.save(update_fields=["email_verified"])
@@ -484,8 +497,17 @@ def activate(request, token):
                summary=f"Email confirmado: {user.display_name}")
         welcome = credits_services.grant_welcome(user)
         credits_services.grant_referral(user)
-        if welcome:
-            messages.info(request, _("Te regalamos %(n)s créditos para que pruebes LoftProof.") % {"n": welcome.amount})
+    return user, welcome
+
+
+def activate(request, token):
+    try:
+        _user, welcome = confirm_activation(token)
+    except signing.BadSignature:
+        messages.error(request, _("El enlace de activación no es válido o caducó. Entra en tu cuenta y pide uno nuevo."))
+        return redirect("web:login")
+    if welcome:
+        messages.info(request, _("Te regalamos %(n)s créditos para que pruebes LoftProof.") % {"n": welcome.amount})
     messages.success(request, _("Cuenta activada. Ya puedes subir el pedigrí de tus palomas."))
     return redirect("web:dashboard" if request.user.is_authenticated else "web:login")
 
@@ -706,41 +728,50 @@ def upload_review(request, public_id):
     low = [p for p, n in nodes.items() if n.get("ring") and float(n.get("conf", 1)) < 0.8]
     form = ReviewForm(request.POST or None, initial=initial, low_confidence=low)
     if request.method == "POST" and not blocked and form.is_valid():
-        data = form.cleaned_data
-        ring = canonical(data["ring"])
-        problem = root_ring_problem(ring, request.user)
+        problem = review_upload(upload, form.cleaned_data, request.user)
         if problem:
             form.add_error("ring", problem)
         else:
-            new_nodes = {}
-            for pos in POSITIONS:
-                raw = (data.get(f"ring_{pos}") or "").strip()
-                if not raw:
-                    continue
-                previous = nodes.get(pos, {})
-                new_nodes[pos] = {
-                    "ring": canonical(raw),
-                    "raw": previous.get("raw") or raw,
-                    "text": raw,
-                    "name": (data.get(f"name_{pos}") or "").strip(),
-                    "conf": 1 if previous.get("ring") != raw else previous.get("conf", 1),
-                }
-            year = data.get("year")
-            if not year:
-                parsed = ring_country_year(ring)
-                year = parsed[1] if parsed else None
-            upload.root = {"ring": ring, "raw": root.get("raw", ""), "text": data["ring"].strip(),
-                           "name": data.get("name", "").strip(),
-                           "sex": data.get("sex", ""), "year": str(year) if year else ""}
-            upload.nodes = new_nodes
-            upload.verification = verify_tree(upload.root, new_nodes, request.user)
-            upload.attested_at = timezone.now()
-            terms = PolicyVersion.current(PolicyVersion.Kind.TERMS)
-            upload.terms_version = terms.version if terms else None
-            upload.status = PedigreeUpload.Status.VERIFIED
-            upload.save()
             return redirect("web:upload_result", public_id=upload.public_id)
     return render(request, "web/upload_review.html", {"upload": upload, "form": form, "blocked": blocked})
+
+
+def review_upload(upload, data, user):
+    """Guarda lo que el criador revisó (cleaned_data de ReviewForm), verifica el árbol y deja la subida lista
+    para guardar. Devuelve el problema de la anilla principal (y no cambia nada) o None. Web y API."""
+    root, nodes = upload.root or {}, upload.nodes or {}
+    ring = canonical(data["ring"])
+    problem = root_ring_problem(ring, user)
+    if problem:
+        return problem
+    new_nodes = {}
+    for pos in POSITIONS:
+        raw = (data.get(f"ring_{pos}") or "").strip()
+        if not raw:
+            continue
+        previous = nodes.get(pos, {})
+        new_nodes[pos] = {
+            "ring": canonical(raw),
+            "raw": previous.get("raw") or raw,
+            "text": raw,
+            "name": (data.get(f"name_{pos}") or "").strip(),
+            "conf": 1 if previous.get("ring") != raw else previous.get("conf", 1),
+        }
+    year = data.get("year")
+    if not year:
+        parsed = ring_country_year(ring)
+        year = parsed[1] if parsed else None
+    upload.root = {"ring": ring, "raw": root.get("raw", ""), "text": data["ring"].strip(),
+                   "name": data.get("name", "").strip(),
+                   "sex": data.get("sex", ""), "year": str(year) if year else ""}
+    upload.nodes = new_nodes
+    upload.verification = verify_tree(upload.root, new_nodes, user)
+    upload.attested_at = timezone.now()
+    terms = PolicyVersion.current(PolicyVersion.Kind.TERMS)
+    upload.terms_version = terms.version if terms else None
+    upload.status = PedigreeUpload.Status.VERIFIED
+    upload.save()
+    return None
 
 
 @login_required
@@ -770,8 +801,16 @@ def upload_result(request, public_id):
                 messages.warning(request, _("No se añadieron a tu palomar (en disputa o de otro palomar): %(rings)s.") % {
                     "rings": ", ".join(upload.loft_skipped)})
             return redirect("web:pigeon", ring=pigeon.ring)
+    rows = verification_rows(upload)
+    counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("auto", "pend", "new", "ring", "disp")}
+    return render(request, "web/upload_result.html", {"upload": upload, "rows": rows, "counts": counts,
+                                                      "loft_rows": loft_rows, "strike_limit": User.STRIKE_LIMIT})
+
+
+def verification_rows(upload):
+    """Resultado de la verificación por posición del árbol, con los textos ya traducidos (web y API)."""
     rows = []
-    for pos in sorted(upload.verification, key=lambda p: (len(p), p.replace("S", "0").replace("D", "1"))):
+    for pos in sorted(upload.verification or {}, key=lambda p: (len(p), p.replace("S", "0").replace("D", "1"))):
         res = upload.verification[pos]
         rows.append({
             "pos": pos,
@@ -785,9 +824,7 @@ def upload_result(request, public_id):
             "info": [describe(code, args) for code, args in res["info"]],
             "notified": bool(res["notify"]),
         })
-    counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("auto", "pend", "new", "ring", "disp")}
-    return render(request, "web/upload_result.html", {"upload": upload, "rows": rows, "counts": counts,
-                                                      "loft_rows": loft_rows, "strike_limit": User.STRIKE_LIMIT})
+    return rows
 
 
 def _loft_choices(upload, user):

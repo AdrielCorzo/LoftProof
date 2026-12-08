@@ -15,8 +15,8 @@ from . import botblock
 PRIVATE = ["/cuenta/", "/pedigri/", "/avisos/", "/caso/", "/pareja/", "/buscar/", "/pagos/",
            "/paloma/*/pedigri", "/paloma/*/desbloquear", "/paloma/*/foto", "/paloma/*/nota", "/paloma/*/editar",
            "/paloma/*/en-mi-palomar"]
-# Las rutas del inglés llevan /en/ delante.
-PRIVATE_ALL = PRIVATE + ["/en" + path for path in PRIVATE]
+# Las rutas del inglés llevan /en/ delante. La API (/api/) es para la aplicación propia: nunca se rastrea.
+PRIVATE_ALL = PRIVATE + ["/en" + path for path in PRIVATE] + ["/api/"]
 
 
 @require_GET

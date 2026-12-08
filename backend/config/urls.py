@@ -24,6 +24,7 @@ urlpatterns = [
     path("favicon.ico", views_seo.favicon, name="favicon"),
     path("pagos/stripe/webhook/", views_credits.stripe_webhook, name="stripe_webhook"),
     path("i18n/setlang/", web_views.switch_language, name="set_language"),
+    path("api/v1/", include("api.urls")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]
 
