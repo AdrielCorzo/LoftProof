@@ -16,6 +16,7 @@ from accounts.models import User
 from ledger.models import LedgerEntry
 from legal.models import PolicyAcceptance, PolicyVersion
 from legal.services import new_draft_from, publish
+from loft.models import LoftBird
 from pedigrees.models import PedigreeUpload
 from pigeons.models import Pigeon
 
@@ -126,13 +127,20 @@ class WebFlowTests(TestCase):
         result = self.client.get(reverse("web:upload_result", args=[upload.public_id]))
         self.assertContains(result, "Sin prueba todavía")
         self.assertContains(result, "Anilla nueva")
+        self.assertContains(result, "¿Cuáles tienes en tu palomar?")
+        self.assertContains(result, 'name="loft" value="root" checked')
+        self.assertContains(result, 'name="loft" value="D"')
+        self.assertContains(result, "Registrada por otro palomar.")  # el padre es de Van Roy: sin casilla
 
-        response = self.client.post(reverse("web:upload_result", args=[upload.public_id]))
+        response = self.client.post(reverse("web:upload_result", args=[upload.public_id]),
+                                    {"loft_choice": "1", "loft": ["root", "D"]})
         self.assertRedirects(response, reverse("web:pigeon", args=["BE-25-6100101"]))
         page = self.client.get(reverse("web:pigeon", args=["BE-25-6100101"]))
         self.assertContains(page, "Storm Jr")
         self.assertContains(page, "Loft Ana")
         self.assertContains(self.client.get(reverse("web:dashboard")), "BE-25-6100101")
+        self.assertEqual(set(LoftBird.objects.filter(user__email="ana@example.com").values_list("pigeon__ring", flat=True)),
+                         {"BE-25-6100101", "BE-21-6040055"})
 
         # Otra cuenta no puede ver la foto ni la subida.
         self.client.logout()

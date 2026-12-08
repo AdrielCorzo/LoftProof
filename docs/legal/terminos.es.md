@@ -1,6 +1,6 @@
 # Términos de uso
 
-Versión 7 · 7 de diciembre de 2026
+Versión 8 · 7 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
@@ -33,6 +33,7 @@ Conservas la propiedad de tu contenido. Nos concedes una licencia mundial, no ex
 - Los resultados de carreras y derbies provienen de fuentes públicas cuyo sitio permite importarlos, de acuerdos con organizadores o de datos que suben los propios organizadores. El detalle está en la Política de fuentes de datos y verificación.
 - Los resultados de carreras solo los añade LoftProof: los criadores no pueden subirlos ni modificarlos.
 - Si una paloma de los resultados no está registrada, la creamos «sin reclamar», con el palomar que figura en la fuente. Puedes reclamarla añadiéndola a tu palomar o subiendo su pedigrí: pasa a tu nombre si el palomar de los resultados coincide con el de tu cuenta; si no coincide, un administrador revisa el pedido y puede pedirte evidencia. Reclamar una paloma que no es tuya es un uso prohibido.
+- Al guardar un pedigrí eliges cuáles de sus palomas tienes en tu palomar; las demás quedan solo en el pedigrí. Marcar una es declarar que está en tu palomar: si no tiene dueño pasa a tu nombre (o se reclama como se explica arriba). No puedes marcar las que son de otra cuenta ni las que están en disputa o tienen la anilla dudosa.
 - Mostramos esa información tal como la publica su fuente y no garantizamos que sea exacta ni completa. Si detectas un error, o eres titular de una fuente y quieres que retiremos datos, escríbenos.
 
 ## 7. Verificación, disputas y decisiones
