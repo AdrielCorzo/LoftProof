@@ -458,3 +458,10 @@ details.how .steps{padding:4px 0 20px}
 .levels li{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.8em}.levels .bv{white-space:nowrap}
 .tool{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
 .tool p{margin:4px 0 0}
+/* Botón «Mostrar contraseña» (static/js/password.js) */
+.pw{position:relative;display:block}
+.field input.pw-input{padding-right:54px}
+.pw-toggle{position:absolute;top:50%;right:4px;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer}
+.pw-toggle:hover{color:var(--ink)}
+.pw-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.pw-input::-ms-reveal,.pw-input::-ms-clear{display:none}
