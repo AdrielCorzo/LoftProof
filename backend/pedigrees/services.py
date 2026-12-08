@@ -8,15 +8,19 @@ from django.utils.translation import gettext as _
 from accounts.models import User
 from ledger.services import append
 from loft.models import LoftBird
-from loft.services import request_claim, same_loft
+from loft.services import request_claim, same_loft, take_ownership, track
 from legal.models import PolicyVersion
 from pigeons.lookup import find_pigeon
 from pigeons.models import Pigeon
 from pigeons.rings import ring_key, tidy_ring
 from pigeons.scoring import refresh_family
 
-from .models import Dispute, PedigreeUpload
+from .models import POSITIONS, Dispute, PedigreeUpload
 from .verify import AUTO, DISP, NEW, PEND, RING, canonical, verify_tree
+
+
+ROOT = "root"  # la paloma principal en la lista «¿cuáles tienes en tu palomar?»
+LOFT_STATUSES = (AUTO, PEND, NEW)  # las que se guardan como paloma; las dudosas y en disputa no
 
 
 class SaveError(Exception):
@@ -47,9 +51,16 @@ def root_ring_problem(ring: str, user) -> str | None:
     return None  # existe sin dueño ni padres (p. ej. importada de resultados): se puede reclamar
 
 
-def save_upload(upload: PedigreeUpload) -> Pigeon:
+def save_upload(upload: PedigreeUpload, loft_positions=None) -> Pigeon:
+    """Guarda el pedigrí revisado.
+
+    loft_positions: las palomas que el criador marcó como suyas, en su palomar ("root" = la principal,
+    "S", "D", "SS"…). Solo esas se añaden al palomar. Sin lista (None) se añade solo la principal.
+    Deja en upload.loft_added / upload.loft_skipped las anillas añadidas y las que no se pudieron añadir."""
+    upload.loft_added, upload.loft_skipped = [], []
     if upload.status == PedigreeUpload.Status.SAVED:
         return upload.saved_pigeon
+    chosen = {ROOT} if loft_positions is None else {p for p in loft_positions if p == ROOT or p in POSITIONS}
     with transaction.atomic():
         user = User.objects.select_for_update().get(pk=upload.user_id)
         if not user.can_upload:
@@ -66,7 +77,7 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
 
         def pigeon_for(pos):
             res = results.get(pos)
-            if not res or res["status"] not in (AUTO, PEND, NEW):
+            if not res or res["status"] not in LOFT_STATUSES:
                 return None
             if res["rec"]:
                 return Pigeon.objects.get(pk=res["rec"]["id"])
@@ -103,7 +114,25 @@ def save_upload(upload: PedigreeUpload) -> Pigeon:
         main.attested_at = upload.attested_at or now
         main.attested_terms_version = terms.version if terms else None
         main.save()
-        LoftBird.objects.get_or_create(user=user, pigeon=main)
+        if ROOT in chosen:
+            LoftBird.objects.get_or_create(user=user, pigeon=main)
+            upload.loft_added.append(main.ring_display)
+
+        # Los antepasados que el criador tiene en su palomar. La misma paloma puede salir dos veces.
+        seen = {main.pk}
+        for pos in sorted(chosen - {ROOT}, key=lambda p: (len(p), p)):
+            pigeon = pigeon_for(pos)
+            if pigeon is None:  # anilla dudosa o en disputa: no se guardó
+                upload.loft_skipped.append(results[pos]["ring"] if pos in results else pos)
+                continue
+            if pigeon.pk in seen:
+                continue
+            seen.add(pigeon.pk)
+            if take_ownership(user, pigeon) == "other":  # es de otra cuenta: no entra en tu palomar
+                upload.loft_skipped.append(pigeon.ring_display)
+                continue
+            track(user, pigeon)
+            upload.loft_added.append(pigeon.ring_display)
 
         disputes = 0
         for pos, res in results.items():

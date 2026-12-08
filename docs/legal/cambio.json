@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 7,
+    "terms": 8,
     "privacy": 8,
     "sources": 12
   },
-  "importante": true,
-  "nota_es": "Nuevo: «Emparejar» estima la consanguinidad del pichón de una pareja antes de juntarla (es una estimación, no una garantía). Sigue vigente lo anterior: ranking de parejas por región con pichones declarados a tiempo, importación asistida del palomar y distintas formas de escribir una anilla.",
-  "nota_en": "New: “Pairing” estimates the inbreeding of a pair's youngster before you put the pair together (an estimate, not a guarantee). Still in force: pair ranking by region with youngsters declared on time, assisted loft import and the different ways a ring is written."
+  "importante": false,
+  "nota_es": "Nuevo: al guardar un pedigrí eliges cuáles de sus palomas tienes en tu palomar; solo esas se añaden.",
+  "nota_en": "New: when you save a pedigree you choose which of its pigeons are in your loft; only those are added."
 }

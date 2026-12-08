@@ -147,6 +147,11 @@ main{padding:24px 0 48px}
 .res li{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .res .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .res p{margin:6px 0 0;font-size:14px}.res .issue{color:var(--red)}
+/* Pedigrí: «¿Cuáles tienes en tu palomar?» */
+.loft-pick{margin:0;padding:14px 16px}.loft-pick legend{padding:0 4px}
+.pick{list-style:none;margin:0;padding:0}.pick li{border-top:1px solid var(--line)}.pick li:first-child{border-top:0}
+.pick label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;min-height:44px}
+.pick input{width:20px;height:20px;margin-top:2px;flex:none}.pick label.off{cursor:default;opacity:.6}
 .counts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
 
 /* Ficha de paloma */

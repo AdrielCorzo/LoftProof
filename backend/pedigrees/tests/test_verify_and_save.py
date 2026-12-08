@@ -12,6 +12,7 @@ from pedigrees import images
 from pedigrees.models import Dispute, PedigreeUpload
 from pedigrees.services import SaveError, save_upload
 from pedigrees.verify import near, verify_tree
+from loft.models import LoftBird, OwnershipClaim
 from pigeons.models import BreedingDeclaration, DeclaredYoungster, Pigeon
 
 V, P = Pigeon.LinkStatus.VERIFIED, Pigeon.LinkStatus.PENDING
@@ -154,6 +155,57 @@ class VerifyTreeTests(TestCase):
         self.assertEqual(pigeon.owner, self.me)
         self.assertEqual(Pigeon.objects.filter(ring="US-25-AU-2290").count(), 1)
 
+
+    # ------------------------------------------------ «¿Cuáles tienes en tu palomar?»
+    def mine(self):
+        return set(LoftBird.objects.filter(user=self.me).values_list("pigeon__ring", flat=True))
+
+    def test_without_a_list_only_the_main_pigeon_goes_to_the_loft(self):
+        save_upload(self.upload("PL-25-0510021", {"S": "PL-21-0450077", "D": "PL-21-0450078"}))
+        self.assertEqual(self.mine(), {"PL-25-0510021"})
+
+    def test_only_the_chosen_pigeons_go_to_the_loft(self):
+        upload = self.upload("PL-25-0510021", {"S": "PL-21-0450077", "D": "PL-21-0450078", "SS": "PL-18-0233118"})
+        pigeon = save_upload(upload, loft_positions=["root", "S", "SS"])
+        self.assertEqual(self.mine(), {"PL-25-0510021", "PL-21-0450077", "PL-18-0233118"})
+        self.assertEqual(pigeon.sire.owner, self.me)  # anilla nueva marcada: pasa a ser de la cuenta
+        self.assertIsNone(pigeon.dam.owner_id)  # la no marcada queda en el pedigrí, sin dueño
+        self.assertEqual(sorted(upload.loft_added), ["PL-18-0233118", "PL-21-0450077", "PL-25-0510021"])
+        self.assertEqual(upload.loft_skipped, [])
+        self.assertTrue(LedgerEntry.objects.filter(action="loft.claim", object_id=str(pigeon.sire_id)).exists())
+        self.assertTrue(verify_chain().ok)
+
+    def test_main_pigeon_can_stay_out_of_the_loft(self):
+        pigeon = save_upload(self.upload("PL-25-0510021", {"S": "PL-21-0450077"}), loft_positions=["S"])
+        self.assertEqual(self.mine(), {"PL-21-0450077"})
+        self.assertEqual(pigeon.owner, self.me)  # sigue siendo quien declaró el pedigrí
+
+    def test_nothing_chosen_adds_nothing(self):
+        save_upload(self.upload("PL-25-0510021", {"S": "PL-21-0450077"}), loft_positions=[])
+        self.assertEqual(self.mine(), set())
+
+    def test_pigeons_of_another_account_or_in_dispute_are_not_added(self):
+        # Padre de Van Roy; el «abuelo» es un macho declarado como madre del padre → disputa.
+        upload = self.upload("BE-25-6100199", {"S": "BE-21-6040011", "SD": "BE-18-6011245", "D": "NL-17-1543210"})
+        save_upload(upload, loft_positions=["root", "S", "SD", "D", "XX", "../"])
+        self.assertEqual(self.mine(), {"BE-25-6100199", "NL-17-1543210"})
+        self.sire.refresh_from_db()
+        self.assertEqual(self.sire.owner, self.vanroy)  # no se le quita a su dueño
+        self.assertIn("BE-21-6040011", upload.loft_skipped)
+        self.assertEqual(len(upload.loft_skipped), 2)
+
+    def test_ancestor_from_results_of_another_loft_becomes_a_claim(self):
+        imported = Pigeon.objects.create(ring="US-21-AU-1180", sex="M", owner_label="Otro Loft Lejano")
+        save_upload(self.upload("US-25-AU-2290", {"S": "US-21-AU-1180"}), loft_positions=["root", "S"])
+        imported.refresh_from_db()
+        self.assertIsNone(imported.owner_id)  # lo decide un administrador
+        self.assertTrue(OwnershipClaim.objects.filter(user=self.me, pigeon=imported).exists())
+        self.assertIn("US-21-AU-1180", self.mine())
+
+    def test_same_pigeon_twice_in_the_pedigree_is_added_once(self):
+        save_upload(self.upload("PL-25-0510021", {"S": "PL-21-0450077", "SS": "PL-18-0233118",
+                                                  "DS": "PL-18-0233118"}), loft_positions=["SS", "DS"])
+        self.assertEqual(LoftBird.objects.filter(user=self.me, pigeon__ring="PL-18-0233118").count(), 1)
 
 class ImageTests(TestCase):
     def _jpeg_with_gps(self, size=(3000, 2000)):

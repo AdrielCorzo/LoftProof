@@ -164,24 +164,9 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
         raise LoftError(_("La paloma %(r)s está registrada como %(s)s.") % {
             "r": pigeon.ring_display, "s": pigeon.get_sex_display().lower()})
 
-    if pigeon.owner_id == user.pk:
-        outcome = "mine"
-    elif pigeon.owner_id:
-        return pigeon, "other"
-    elif not pigeon.owner_label or same_loft(pigeon.owner_label, user):
-        previous = pigeon.owner_label
-        pigeon.owner = user
-        pigeon.owner_label = user.display_name
-        pigeon.attested_by, pigeon.attested_at = user, now
-        pigeon.attested_terms_version = _terms_version()
-        pigeon.save(update_fields=["owner", "owner_label", "attested_by", "attested_at", "attested_terms_version"])
-        append(action="loft.claim", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
-               summary=f"{user.display_name} reclamó la paloma {pigeon.ring}"
-               + (f" (en los resultados figuraba «{previous}»)" if previous else ""))
-        outcome = "claimed"
-    else:
-        request_claim(user, pigeon)
-        return pigeon, "request"
+    outcome = take_ownership(user, pigeon)
+    if outcome in ("other", "request"):
+        return pigeon, outcome
 
     fields = []
     if sex and not pigeon.sex:
@@ -193,6 +178,31 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
     if fields:
         pigeon.save(update_fields=fields)
     return pigeon, outcome
+
+
+def take_ownership(user, pigeon) -> str:
+    """Decide si la cuenta figura como dueña de una paloma que ya existe.
+
+    «mine» (ya era suya), «claimed» (sin dueño y el palomar de los resultados coincide o no hay ninguno:
+    pasa a ser suya), «request» (figura a nombre de otro palomar en los resultados: pedido para el
+    administrador) u «other» (es de otra cuenta: no se toca)."""
+    if pigeon.owner_id == user.pk:
+        return "mine"
+    if pigeon.owner_id:
+        return "other"
+    if pigeon.owner_label and not same_loft(pigeon.owner_label, user):
+        request_claim(user, pigeon)
+        return "request"
+    previous = pigeon.owner_label
+    pigeon.owner = user
+    pigeon.owner_label = user.display_name
+    pigeon.attested_by, pigeon.attested_at = user, timezone.now()
+    pigeon.attested_terms_version = _terms_version()
+    pigeon.save(update_fields=["owner", "owner_label", "attested_by", "attested_at", "attested_terms_version"])
+    append(action="loft.claim", actor=user, object_type=pigeon._meta.label, object_id=str(pigeon.pk),
+           summary=f"{user.display_name} reclamó la paloma {pigeon.ring}"
+           + (f" (en los resultados figuraba «{previous}»)" if previous else ""))
+    return "claimed"
 
 
 def request_claim(user, pigeon) -> OwnershipClaim | None:

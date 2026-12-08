@@ -712,9 +712,12 @@ def upload_result(request, public_id):
         return redirect("web:pigeon", ring=upload.saved_pigeon.ring)
     if upload.status != PedigreeUpload.Status.VERIFIED:
         return redirect("web:upload_review", public_id=upload.public_id)
+    loft_rows = _loft_choices(upload, request.user)
     if request.method == "POST":
+        # Sin la lista (formularios antiguos) se añade solo la paloma principal, como antes.
+        chosen = request.POST.getlist("loft") if "loft_choice" in request.POST else None
         try:
-            pigeon = save_upload(upload)
+            pigeon = save_upload(upload, loft_positions=chosen)
         except SaveError as exc:
             messages.error(request, str(exc))
         else:
@@ -722,6 +725,11 @@ def upload_result(request, public_id):
                 messages.warning(request, _("Pedigrí guardado. Los vínculos en disputa no cuentan hasta que se resuelvan."))
             else:
                 messages.success(request, _("Pedigrí guardado y sellado en el registro."))
+            if upload.loft_added:
+                messages.info(request, _("Añadidas a tu palomar: %(rings)s.") % {"rings": ", ".join(upload.loft_added)})
+            if upload.loft_skipped:
+                messages.warning(request, _("No se añadieron a tu palomar (en disputa o de otro palomar): %(rings)s.") % {
+                    "rings": ", ".join(upload.loft_skipped)})
             return redirect("web:pigeon", ring=pigeon.ring)
     rows = []
     for pos in sorted(upload.verification, key=lambda p: (len(p), p.replace("S", "0").replace("D", "1"))):
@@ -740,7 +748,44 @@ def upload_result(request, public_id):
         })
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("auto", "pend", "new", "ring", "disp")}
     return render(request, "web/upload_result.html", {"upload": upload, "rows": rows, "counts": counts,
-                                                      "strike_limit": User.STRIKE_LIMIT})
+                                                      "loft_rows": loft_rows, "strike_limit": User.STRIKE_LIMIT})
+
+
+def _loft_choices(upload, user):
+    """La lista «¿cuáles tienes en tu palomar?»: la principal y cada antepasado que se va a guardar.
+
+    Cada anilla sale una vez aunque aparezca en dos sitios del pedigrí. Las dudosas, en disputa o
+    registradas por otra cuenta se muestran sin casilla y con el motivo."""
+    from pedigrees.services import LOFT_STATUSES, ROOT
+
+    root = upload.root or {}
+    rows = [{"pos": ROOT, "label": _("Paloma principal"), "ring": root.get("text") or root.get("ring", ""),
+             "name": root.get("name", ""), "checked": True, "reason": ""}]
+    results = upload.verification or {}
+    ordered = sorted(results, key=lambda p: (len(p), p.replace("S", "0").replace("D", "1")))
+    owners = dict(Pigeon.objects.filter(pk__in=[r["rec"]["id"] for r in results.values() if r.get("rec")])
+                  .values_list("pk", "owner_id"))
+    by_ring = {}
+    for pos in ordered:
+        res = results[pos]
+        rec = res.get("rec")
+        reason = ""
+        if res["status"] not in LOFT_STATUSES:
+            reason = _("En disputa o anilla dudosa: no se puede añadir hasta que se resuelva.")
+        elif rec and owners.get(rec["id"]) not in (None, user.pk):
+            reason = _("Registrada por otro palomar.")
+        row = by_ring.get(res["ring"])
+        if row is None:
+            row = by_ring[res["ring"]] = {"pos": pos, "labels": [], "ring": res["ring"],
+                                          "name": res["label"] if res["label"] != res["ring"] else "",
+                                          "checked": False, "reason": reason}
+            rows.append(row)
+        elif row["reason"] and not reason:  # la misma anilla en otro sitio sí se puede añadir
+            row["pos"], row["reason"] = pos, ""
+        row["labels"].append(position_label(pos))
+    for row in rows[1:]:
+        row["label"] = " · ".join(row.pop("labels"))
+    return rows
 
 
 @login_required

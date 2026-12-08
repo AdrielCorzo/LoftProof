@@ -5101,3 +5101,33 @@ msgstr ""
 
 msgid "No es tuya ni la tienes desbloqueada."
 msgstr "It is not yours and you have not unlocked it."
+
+#: web/views.py
+#, python-format
+msgid "Añadidas a tu palomar: %(rings)s."
+msgstr "Added to your loft: %(rings)s."
+
+#: web/views.py
+#, python-format
+msgid "No se añadieron a tu palomar (en disputa o de otro palomar): %(rings)s."
+msgstr "Not added to your loft (in dispute or from another loft): %(rings)s."
+
+#: web/views.py
+msgid "En disputa o anilla dudosa: no se puede añadir hasta que se resuelva."
+msgstr "In dispute or doubtful ring: it can't be added until it's resolved."
+
+#: web/views.py
+msgid "Registrada por otro palomar."
+msgstr "Registered by another loft."
+
+#: web/templates/web/upload_result.html
+msgid "¿Cuáles tienes en tu palomar?"
+msgstr "Which ones are in your loft?"
+
+#: web/templates/web/upload_result.html
+msgid ""
+"Marca solo las palomas de este pedigrí que están en tu palomar. Las demás se "
+"guardan en el pedigrí, pero no se añaden a tu palomar."
+msgstr ""
+"Tick only the pigeons from this pedigree that are in your loft. The rest are "
+"saved in the pedigree but not added to your loft."

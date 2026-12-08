@@ -29,10 +29,29 @@
       {% endblocktranslate %}</p>
     </div>
   {% endif %}
-  <form method="post" class="row" style="margin-top:18px">
+  <form method="post" style="margin-top:18px">
     {% csrf_token %}
-    <button class="btn" type="submit">{% translate "Guardar en LoftProof" %}</button>
-    <a class="btn ghost" href="{% url 'web:upload_review' upload.public_id %}">{% translate "Volver a revisar" %}</a>
+    <input type="hidden" name="loft_choice" value="1">
+    <fieldset class="card loft-pick">
+      <legend><b>{% translate "¿Cuáles tienes en tu palomar?" %}</b></legend>
+      <p class="mut" style="margin:4px 0 10px">{% blocktranslate trimmed %}
+        Marca solo las palomas de este pedigrí que están en tu palomar. Las demás se guardan en el pedigrí,
+        pero no se añaden a tu palomar.
+      {% endblocktranslate %}</p>
+      <ul class="pick">{% for r in loft_rows %}
+        <li>
+          <label{% if r.reason %} class="off"{% endif %}>
+            <input type="checkbox" name="loft" value="{{ r.pos }}"{% if r.checked and not r.reason %} checked{% endif %}{% if r.reason %} disabled{% endif %}>
+            <span><b>{{ r.label }}</b> · <span class="mono">{{ r.ring }}</span>{% if r.name %} · {{ r.name }}{% endif %}
+              {% if r.reason %}<br><small class="mut">{{ r.reason }}</small>{% endif %}</span>
+          </label>
+        </li>
+      {% endfor %}</ul>
+    </fieldset>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" type="submit">{% translate "Guardar en LoftProof" %}</button>
+      <a class="btn ghost" href="{% url 'web:upload_review' upload.public_id %}">{% translate "Volver a revisar" %}</a>
+    </div>
   </form>
 </div>
 {% endblock %}
