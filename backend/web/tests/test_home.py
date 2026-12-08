@@ -38,10 +38,10 @@ class HomeTests(TestCase):
 
     def test_home_shows_benefits_and_folded_how_it_works(self):
         page = self.client.get("/")
-        self.assertContains(page, "Tu palomar digital")
+        self.assertContains(page, "Pedigrí de palomas mensajeras y palomar digital")
         self.assertContains(page, "Tus años anteriores con una foto.")
         self.assertContains(page, '<details class="how">')  # plegado: se abre con un clic
-        self.assertContains(page, "Cómo funciona")
+        self.assertContains(page, "¿Cómo se verifica el pedigrí de una paloma?")
         self.assertContains(page, "5 créditos de regalo")
         self.assertContains(page, "×0,5")  # pesos reales del panel en la gráfica
 
@@ -68,6 +68,6 @@ class HomeTests(TestCase):
 
     def test_english(self):
         page = self.client.get("/en/")
-        self.assertContains(page, "Your digital loft")
-        self.assertContains(page, "How it works")
+        self.assertContains(page, "Racing pigeon pedigrees and digital loft")
+        self.assertContains(page, "pedigree verified?</h2>")
         self.assertContains(page, "Top young birds of 2026")

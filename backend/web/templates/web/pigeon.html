@@ -1,7 +1,9 @@
 {% extends "web/base.html" %}{% load i18n %}
 {% block title %}{{ pigeon.ring_display }}{% endblock %}
+{% block head %}{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
 {% block main %}
 <div class="wrap">
+  {% include "web/_crumbs.html" with here=pigeon.ring_display ranking=True %}
   <div class="pig-head">
     <div>
       <p class="mono mut" style="margin:0 0 4px">{{ pigeon.ring_display }}</p>

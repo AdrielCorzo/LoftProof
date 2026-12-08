@@ -1,0 +1,6 @@
+{% load i18n %}{# Bloque de confianza (SEO-GEO, punto 10): quién, cuándo, de dónde salen los datos y adónde seguir. #}
+<aside class="trust" aria-label="{% translate 'Sobre esta página' %}">
+  <p>{% blocktranslate trimmed with d=modified|date:"DATE_FORMAT" %}Equipo LoftProof · Actualizado el {{ d }}{% endblocktranslate %}</p>
+  <p>{% translate "Fuentes:" %} {% translate "resultados publicados por derbies one loft y clubes que permiten importarlos" %} · <a href="{% url 'web:policy' 'sources' %}">{% translate "Fuentes de datos y verificación" %}</a> · <a href="{% url 'web:faq' %}#q2">{% translate "Cómo se calcula la puntuación" %}</a></p>
+  <p>{% translate "Sigue en:" %} <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a> · <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a> · <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a> · <a href="{% url 'web:verify_form' %}">{% translate "Comprobar un pedigrí" %}</a></p>
+</aside>

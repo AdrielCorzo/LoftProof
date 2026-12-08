@@ -1,4 +1,3 @@
-import json
 from functools import wraps
 
 from urllib.parse import urlsplit
@@ -100,10 +99,17 @@ def server_error(request):
     return HttpResponseServerError(loader.get_template("500.html").render())
 
 
-def _throttled(request, scope, limit, ident=None):
-    """Cuenta una consulta y dice si se pasó del límite por hora."""
+def _throttled(request, scope, limit, ident=None, crawlers_ok=False):
+    """Cuenta una consulta y dice si se pasó del límite por hora.
+
+    Con crawlers_ok, Googlebot, Bingbot y Applebot verificados por DNS no se cortan (recorren el sitemap desde
+    pocas IP). Solo para páginas públicas que se indexan: ranking y fichas sin cuenta."""
     ident = ident or (str(request.user.pk) if request.user.is_authenticated else throttle.client_ip(request))
     if throttle.is_blocked(scope, ident, limit):
+        if crawlers_ok and not request.user.is_authenticated:
+            from .crawlers import is_verified_search_crawler
+
+            return not is_verified_search_crawler(request)
         return True
     throttle.hit(scope, ident, 3600)
     return False
@@ -123,30 +129,30 @@ def _pairs_of(pigeon):
 
 # ---------------------------------------------------------------- páginas públicas
 def home(request):
-    from . import home as home_data
-    from . import ranking
-
-    young_season, young = home_data.youngsters()
     from django.utils.safestring import mark_safe
 
-    from . import seo
+    from pigeons.scoring import get_params
 
-    site = request.build_absolute_uri("/")
-    description = seo.PAGES["home"][1]
-    data = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebSite", "@id": site + "#web", "url": site, "name": "LoftProof", "description": str(description),
-         "inLanguage": request.LANGUAGE_CODE},
-        {"@type": "Organization", "@id": site + "#org", "name": "LoftProof", "url": site,
-         "logo": seo.absolute_static(request, "img/logo-512.png")},
-    ]}
-    # "<" escapado para que ningún texto pueda cerrar la etiqueta <script>
-    json_ld = mark_safe(json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
+    from . import faq as faq_data
+    from . import home as home_data
+    from . import ranking, seo
+
+    young_season, young = home_data.youngsters()
+    params = get_params()
+    title, description = seo.page_meta(request)
+    modified = seo.modified_date("pigeons")
+    questions = faq_data.subset(faq_data.items(params), faq_data.HOME_QUESTIONS)
+    json_ld = mark_safe(seo.graph(
+        seo.website(request, description), seo.organization(request),
+        seo.webpage(request, title, description, modified), seo.faq_page(questions)))
     top_region, top_rows, top_listing = ranking.top()
     return render(request, "web/home.html", {
         "stats": home_data.stats(), "top": top_rows, "top_region": top_region,
         "top_open": top_listing == ranking.OPEN, "zones": home_data.zones(),
         "young": young, "young_season": young_season, "weights": home_data.kinship_weights(),
-        "welcome_credits": settings.CREDITS_WELCOME, "json_ld": json_ld,
+        "welcome_credits": settings.CREDITS_WELCOME, "json_ld": json_ld, "questions": questions,
+        "modified": modified, "min_field": params.min_field, "min_children": params.pair_min_children,
+        "lookup_credits": settings.CREDITS_LOOKUP, "pedigree_credits": settings.CREDITS_PEDIGREE,
     })
 
 
@@ -154,7 +160,8 @@ def ranking_view(request):
     from . import ranking
     from .search import country_name
 
-    if not request.user.is_authenticated and _throttled(request, "ranking", settings.PIGEON_PAGES_PER_IP_PER_HOUR):
+    if not request.user.is_authenticated and _throttled(request, "ranking", settings.PIGEON_PAGES_PER_IP_PER_HOUR,
+                                                         crawlers_ok=True):
         return render(request, "web/error.html", {"code": 429}, status=429)
     qs, active, region = ranking.filtered(request.GET)
     try:
@@ -175,8 +182,28 @@ def ranking_view(request):
         "country_label": country_name(active["pais"]) if "pais" in active else "",
         "min_children": params_.pair_min_children, "returned_order": ranking.RETURNED,
         "open_listing": ranking.OPEN, "coverage_pct": round(params_.complete_coverage * 100),
-        "seasons": params_.pair_max_years + 1,
+        "seasons": params_.pair_max_years + 1, "min_field": params_.min_field,
+        "decay_pct": round((1 - params_.pair_decay) * 100), **_ranking_seo(request, params_),
     })
+
+
+def _ranking_seo(request, params):
+    """Preguntas, fecha y JSON-LD del ranking. Solo en la versión que se indexa (sin filtros ni páginas)."""
+    from django.utils.safestring import mark_safe
+
+    from . import faq as faq_data
+    from . import seo
+
+    if not seo.is_indexable(request):
+        return {"questions": [], "json_ld": "", "modified": None}
+    title, description = seo.page_meta(request)
+    modified = seo.modified_date("pairs")
+    questions = faq_data.subset(faq_data.items(params), faq_data.RANKING_QUESTIONS)
+    crumbs = seo.breadcrumb_list(request, [(_("Inicio"), request.build_absolute_uri(reverse("web:home"))),
+                                           (_("Ranking"), request.build_absolute_uri(request.path))])
+    json_ld = mark_safe(seo.graph(seo.webpage(request, title, description, modified, breadcrumb=True), crumbs,
+                                  seo.faq_page(questions)))
+    return {"questions": questions, "json_ld": json_ld, "modified": modified}
 
 
 def pair_detail(request, sire, dam):
@@ -264,7 +291,7 @@ def _page_limit_reached(request):
     """Fichas abiertas por hora: por IP sin cuenta y por usuario con cuenta (frena a quien las copie en bloque)."""
     if request.user.is_authenticated:
         return _throttled(request, "pigeon_page_user", settings.SEARCHES_PER_USER_PER_HOUR)
-    return _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR)
+    return _throttled(request, "pigeon_page", settings.PIGEON_PAGES_PER_IP_PER_HOUR, crawlers_ok=True)
 
 
 def pigeon_detail(request, ring):
@@ -286,9 +313,21 @@ def pigeon_detail(request, ring):
 
     panel = profile.build(pigeon, request.user)
     seo_title, seo_description = seo.pigeon_meta(pigeon)
+    json_ld = ""
+    if seo.is_indexable(request):
+        from django.utils.safestring import mark_safe
+
+        crumbs = seo.breadcrumb_list(request, [
+            (_("Inicio"), request.build_absolute_uri(reverse("web:home"))),
+            (_("Ranking"), request.build_absolute_uri(reverse("web:ranking"))),
+            (pigeon.ring_display, request.build_absolute_uri(request.path))])
+        json_ld = mark_safe(seo.graph(
+            seo.webpage(request, seo_title, seo_description,
+                        timezone.localdate(pigeon.score_updated_at or pigeon.updated_at), breadcrumb=True), crumbs))
     return render(request, "web/pigeon.html", {
         "seo_title": seo_title,
         "seo_description": seo_description,
+        "json_ld": json_ld,
         "pigeon": pigeon,
         "p": pigeon,
         "parents": parents,

@@ -1,0 +1,11 @@
+{% load i18n %}{# Preguntas frecuentes de una página que se indexa. Mismo texto que /preguntas/ y que su JSON-LD FAQPage. #}
+<section class="faq qa" aria-labelledby="qa-h">
+  <h2 id="qa-h">{% translate "Preguntas frecuentes" %}</h2>
+  {% for n, q, a in questions %}
+    <details>
+      <summary><h3>{{ q }}</h3></summary>
+      <div class="ans">{{ a }}</div>
+    </details>
+  {% endfor %}
+  <p class="small" style="margin-top:12px"><a href="{% url 'web:faq' %}">{% translate "Ver todas las preguntas frecuentes" %} →</a></p>
+</section>

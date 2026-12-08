@@ -171,7 +171,7 @@ class WebFlowTests(TestCase):
     def test_english(self):
         self.addCleanup(translation.activate, "es")
         page = self.client.get("/en/")
-        self.assertContains(page, "How it works")
+        self.assertContains(page, "Racing pigeon pedigrees and digital loft")
         self.assertContains(page, 'lang="en"')
         self.assertContains(self.client.get("/en/politicas/terms/"), "Terms of Use")
 

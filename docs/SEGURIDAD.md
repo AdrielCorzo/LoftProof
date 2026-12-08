@@ -87,7 +87,8 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Política de contenido (CSP) | El navegador solo ejecuta scripts del propio sitio y no deja meter la web dentro de otra | `CONTENT_SECURITY_POLICY` | `web/middleware.py` |
 | Permisos del navegador | Cámara, micrófono, ubicación y pagos desactivados para la página | `PERMISSIONS_POLICY` | `web/middleware.py` |
 | Límite de búsquedas | Frena que una cuenta se lleve la base de datos a base de búsquedas | `SEARCHES_PER_USER_PER_HOUR` = 300 | `web/views.py` (search_view) |
-| Fichas públicas | Sin cuenta, máximo de fichas de paloma por conexión y hora | `PIGEON_PAGES_PER_IP_PER_HOUR` = 300 | `web/views.py` (pigeon_detail) |
+| Fichas públicas | Sin cuenta, máximo de fichas de paloma por conexión y hora. Googlebot, Bingbot y Applebot verificados por DNS (inverso y directo) no se cortan, para que puedan recorrer el sitemap; quien solo copia su nombre sí | `PIGEON_PAGES_PER_IP_PER_HOUR` = 300 | `web/views.py` (pigeon_detail), `web/crawlers.py` |
+| Robots de IA y de extracción | Los de entrenamiento de IA y las herramientas SEO reciben 403 en todo (y el robots.txt se lo prohíbe). Los buscadores con IA que citan con enlace (ChatGPT, Claude, Perplexity…) solo leen inicio, ranking, preguntas y /llms.txt; las fichas de paloma, las parejas y lo demás les dan 403. Las fichas llevan además `noai, noimageai` | — | `web/botblock.py`, `web/middleware.py`, `web/views_seo.py` |
 | Emparejar solo con palomas visibles | La página «Emparejar» solo calcula con palomas que la cuenta ve completas (suyas, de su palomar o desbloqueadas): no sirve para leer gratis el árbol de una paloma ajena. Las candidatas salen solo del palomar de la cuenta. No guarda nada | — | `web/pairing.py` (find, candidates), `web/tests/test_pairing.py` |
 | Límite de parejas probadas | Parejas y listas de candidatas por cuenta y hora; el cálculo carga como mucho 10 generaciones y 4.000 antepasados, y se corta si el pedigrí es demasiado enrevesado | `PAIRINGS_PER_USER_PER_HOUR` = 120, `PAIRING_GENERATIONS` = 9, `PAIRING_MAX_ANCESTORS` = 4000, `PAIRING_CANDIDATES` = 60 | `web/views_pairing.py`, `pigeons/kinship.py` |
 | Páginas de error propias | 404, 403, 400, 500 y formulario caducado, sin mostrar detalles técnicos | — | `web/views.py`, `templates/500.html` |
@@ -112,7 +113,7 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Fuera del ranking | El equipo puede sacar una pareja (o una paloma) mientras investiga | `ranking_hidden` | `web/ranking.py`, `pigeons/admin.py` |
 | Datos mínimos | Solo entran parejas con un mínimo de parientes que compitieron; un pariente con un solo resultado pesa menos | `pair_min_competitors` = 2, `pair_result_k` = 1 | `pigeons/pairs.py` |
 | Parejas afectadas | Tras un resultado se recalculan al momento las más cercanas; el resto, cada 10 minutos (una paloma famosa toca a miles) | `loftproof-pairs.timer` | `pigeons/pairs.py` |
-| Ranking sin cuenta | Mismo límite por conexión que las fichas públicas | `PIGEON_PAGES_PER_IP_PER_HOUR` | `web/views.py` (ranking_view) |
+| Ranking sin cuenta | Mismo límite por conexión que las fichas públicas, con la misma excepción para buscadores verificados | `PIGEON_PAGES_PER_IP_PER_HOUR` | `web/views.py` (ranking_view) |
 | Recálculo continuo | Cada hora, por lotes de 20.000, las palomas con datos que no se recalcularon desde el último cambio de parámetros o desde hace 7 días | `loftproof-scores.timer` | `pigeons/management/commands/recalcular_puntuaciones.py` |
 | Avisos de errores | Con `ERROR_ALERT_EMAILS` y el correo configurado, cada error 500 llega por email, sin los datos de formularios | `ERROR_ALERT_EMAILS` | `config/settings.py`, `core/errors.py` |
 

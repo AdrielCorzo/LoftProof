@@ -79,7 +79,12 @@ class SecurityHeadersMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.path != "/robots.txt" and botblock.is_blocked_agent(request.META.get("HTTP_USER_AGENT", "")):
+        agent = request.META.get("HTTP_USER_AGENT", "")
+        if request.path != "/robots.txt" and botblock.is_blocked_agent(agent):
+            return HttpResponse("Forbidden", status=403, content_type="text/plain",
+                                headers={"X-Robots-Tag": "noindex, nofollow"})
+        if botblock.is_ai_search_agent(agent) and not botblock.ai_search_may_read(request):
+            # Buscadores con IA: solo inicio, ranking y preguntas. Las fichas de paloma no salen de LoftProof.
             return HttpResponse("Forbidden", status=403, content_type="text/plain",
                                 headers={"X-Robots-Tag": "noindex, nofollow"})
         response = self.get_response(request)

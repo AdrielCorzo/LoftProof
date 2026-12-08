@@ -21,7 +21,9 @@
   <div class="wrap hgrid">
     <div class="htext">
       <p class="eyebrow">{% translate "Para colombófilos" %} · {% translate "Gratis para empezar" %}</p>
-      <h1>{% translate "Tu palomar digital: pichones, reproductoras y pedigríes, siempre en orden" %}</h1>
+      {# SEO-GEO: el H1 es la búsqueda exacta y debajo va la respuesta, en 40-60 palabras y con cifras #}
+      <h1>{% translate "Pedigrí de palomas mensajeras y palomar digital" %}</h1>
+      <p class="answer">{% blocktranslate trimmed with n=min_field %}LoftProof es un palomar digital para colombófilos: guarda pichones, parejas y pedigríes por años, verifica cada padre y madre con lo que declararon otros criadores y puntúa cada pareja de 0 a 100 con los resultados de su familia en carreras de al menos {{ n }} palomas.{% endblocktranslate %}</p>
       <p>{% translate "Guarda cada temporada organizada por años y no pierdas nunca más un apunte. ¿Tienes libretas de años anteriores? Hazles una foto y la IA las pasa a limpio." %}</p>
       <div class="row" style="margin-top:22px">
         {% if user.is_authenticated %}
@@ -32,8 +34,10 @@
           <a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver el ranking" %}</a>
         {% endif %}
       </div>
-      <ul class="ticks">
+      <ul class="ticks" aria-label="{% translate 'Ideas clave' %}">
         <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Subir tus palomas es gratis" %}</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Puntuación familiar de 0 a 100" %}</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Pedigrí de 4 generaciones en PDF" %}</li>
         {% if welcome_credits %}<li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% blocktranslate count n=welcome_credits %}{{ n }} crédito de regalo al activar la cuenta{% plural %}{{ n }} créditos de regalo al activar la cuenta{% endblocktranslate %}</li>{% endif %}
         <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "En el móvil y en el ordenador" %}</li>
       </ul>
@@ -90,7 +94,8 @@
     </figure>
     <div>
       <p class="eyebrow dark">{% translate "Tu libreta, ahora digital" %}</p>
-      <h2 id="digi-h">{% translate "Todo tu palomar organizado, en un solo lugar y sin perder nada" %}</h2>
+      <h2 id="digi-h">{% translate "¿Cómo paso la libreta del palomar a digital?" %}</h2>
+      <p>{% translate "Haz una foto a tus apuntes y la IA los pasa a limpio en tu palomar, organizado por años con sus parejas numeradas y sus pichones. Lo que no se lee bien queda en blanco para que lo confirmes tú." %}</p>
       <ul class="benefits">
         <li><svg class="ico" aria-hidden="true"><use href="#h-book"/></svg><span><b>{% translate "Organizado por años." %}</b> {% translate "Cada temporada con sus parejas numeradas, sus pichones y el resto de tus palomas." %}</span></li>
         <li><svg class="ico" aria-hidden="true"><use href="#h-cam"/></svg><span><b>{% translate "Tus años anteriores con una foto." %}</b> {% translate "Fotografía tus apuntes y la IA los pasa a limpio. Lo que no se lee bien queda en blanco: nada se inventa y tú lo confirmas." %}</span></li>
@@ -103,7 +108,7 @@
 
   {# 4. Las demás funciones #}
   <section aria-labelledby="feat-h">
-    <h2 id="feat-h" class="center">{% translate "Todo lo que tu palomar necesita" %}</h2>
+    <h2 id="feat-h" class="center">{% translate "¿Qué puedes hacer con LoftProof?" %}</h2>
     <p class="mut center lead">{% translate "Desde el primer pichón hasta el pedigrí que entregas al vender." %}</p>
     <ul class="feats">
       <li><span class="fi"><svg class="ico"><use href="#h-shield"/></svg></span><h3>{% translate "Pedigrí verificado" %}</h3><p>{% translate "Cada padre y madre se cruza con lo que declararon otros criadores. Si algo no cuadra, se abre una disputa y se avisa a los dueños." %}</p></li>
@@ -117,8 +122,8 @@
 
   {# 5. Rankings: parejas por zona y pichones de la temporada #}
   <section class="hrank" aria-labelledby="rank-h">
-    <h2 id="rank-h" class="center">{% translate "Los mejores, a la vista" %}</h2>
-    <p class="mut center lead">{% translate "Se actualizan solos con cada resultado nuevo." %}</p>
+    <h2 id="rank-h" class="center">{% translate "¿Cuáles son las mejores parejas reproductoras de palomas?" %}</h2>
+    <p class="mut center lead">{% translate "Las que más puntúan por los resultados de sus pichones y parientes en carreras y derbies one loft. Aquí tienes las mejores de cada zona y los mejores pichones de la temporada; se actualizan solos con cada resultado nuevo." %}</p>
     <div class="rgrid">
       <div class="rbox">
         <div class="row" style="justify-content:space-between;align-items:baseline">
@@ -170,7 +175,7 @@
   <section class="split why" aria-labelledby="why-h">
     <div>
       <p class="eyebrow dark">{% translate "Transparente" %}</p>
-      <h2 id="why-h">{% translate "La familia entera suma puntos" %}</h2>
+      <h2 id="why-h">{% translate "¿Cómo se calcula la puntuación familiar?" %}</h2>
       <p class="mut">{% translate "La puntuación de una pareja sale de los resultados de toda su familia en carreras de al menos 100 palomas. Los hijos de la pareja pesan más que los parientes lejanos, y cuenta el puesto y cuántas palomas compitieron." %}</p>
       <a href="{% url 'web:faq' %}#q3">{% translate "Ver la fórmula completa" %}</a>
     </div>
@@ -185,7 +190,7 @@
 
   {# 7. Cómo funciona: plegado; quien quiera leerlo lo abre #}
   <details class="how">
-    <summary><h2>{% translate "Cómo funciona" %}</h2><span class="hint">{% translate "4 pasos" %}</span></summary>
+    <summary><h2>{% translate "¿Cómo se verifica el pedigrí de una paloma?" %}</h2><span class="hint">{% translate "4 pasos" %}</span></summary>
     <ol class="steps">
       <li><b>{% translate "Sube la foto del pedigrí." %}</b> {% translate "La IA copia las anillas tal como están impresas, sin abreviarlas." %}</li>
       <li><b>{% translate "Revisa y confirma." %}</b> {% translate "Compara cada anilla con la foto, corrige lo que haga falta y declara que la información es verdadera." %}</li>
@@ -193,9 +198,13 @@
       <li><b>{% translate "La familia suma puntos." %}</b> {% translate "La puntuación de 0 a 100 sale de los resultados de la paloma y de sus parientes en carreras y derbies." %}</li>
     </ol>
   </details>
+
+  {# 8. Preguntas frecuentes (las mismas de /preguntas/, con su schema FAQPage) y bloque de confianza #}
+  {% include "web/_faq_block.html" %}
+  {% include "web/_trust.html" %}
 </div>
 
-{# 8. Cierre #}
+{# 9. Cierre #}
 <section class="hero cta-end">
   <div class="wrap center">
     <h2>{% translate "Empieza hoy con la temporada que tienes en la libreta" %}</h2>

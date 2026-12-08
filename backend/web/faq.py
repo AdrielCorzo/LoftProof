@@ -8,6 +8,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from pigeons.models import Pigeon
 
@@ -386,3 +387,29 @@ def json_ld(faq_items):
                        for q, a in faq_items],
     }
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+# Preguntas que se repiten en las páginas que se indexan (estructura SEO-GEO, punto 9): 5-7 respuestas cortas con su
+# schema FAQPage. Son las mismas de /preguntas/, así que siempre dicen lo mismo y ya están traducidas.
+HOME_QUESTIONS = (
+    gettext_noop("¿Qué es LoftProof?"),
+    gettext_noop("¿Qué significa que un vínculo esté verificado?"),
+    gettext_noop("¿De dónde salen los resultados?"),
+    gettext_noop("¿Qué cuesta usar LoftProof?"),
+    gettext_noop("¿Qué trae el pedigrí en PDF?"),
+    gettext_noop("¿La puntuación garantiza algo?"),
+)
+RANKING_QUESTIONS = (
+    gettext_noop("¿Qué es el ranking principal y el palomar completo?"),
+    gettext_noop("¿Por qué una pareja no sale en el ranking?"),
+    gettext_noop("¿Qué pasa con los pichones que se pierden?"),
+    gettext_noop("¿Por qué sube o baja la puntuación de una paloma?"),
+    gettext_noop("¿La puntuación garantiza algo?"),
+)
+
+
+def subset(faq_items, questions):
+    """[(número en /preguntas/, pregunta, respuesta), …] en el orden pedido. El número sirve para enlazar #qN."""
+    numbered = {str(q): (n, q, a) for n, (q, a) in enumerate(faq_items, start=1)}
+    return [numbered[_(q)] for q in questions if _(q) in numbered]
+
