@@ -313,8 +313,12 @@ def signup(request):
     # Enlace de invitación: /cuenta/registro/?ref=CÓDIGO deja el código ya escrito.
     form = SignupForm(request.POST or None, initial={"invite_code": request.GET.get("ref", "").strip()[:12]})
     if request.method == "POST":
-        if throttle.is_blocked("signup", ip, settings.SIGNUPS_PER_IP_PER_HOUR):
+        # Cada envío cuenta, válido o no: sin esto se podría probar sin límite qué emails tienen cuenta.
+        too_many_tries = throttle.is_blocked("signup_try", ip, settings.SIGNUP_ATTEMPTS_PER_IP_PER_HOUR)
+        throttle.hit("signup_try", ip, 3600)
+        if too_many_tries or throttle.is_blocked("signup", ip, settings.SIGNUPS_PER_IP_PER_HOUR):
             messages.error(request, _("Demasiados registros desde esta conexión. Prueba más tarde."))
+            form = SignupForm()  # sin validar: no dice si el email ya tiene cuenta
         elif form.is_valid():
             data = form.cleaned_data
             welcome = None
@@ -360,13 +364,17 @@ class ThrottledLoginView(LoginView):
         return f"{email}|{throttle.client_ip(self.request)}"
 
     def post(self, request, *args, **kwargs):
-        if throttle.is_blocked("login", self._ident(), settings.LOGIN_ATTEMPTS_LIMIT):
+        # Dos límites: 5 fallos con el mismo email desde la misma conexión, y 30 fallos desde una conexión
+        # aunque vaya cambiando de email (quien prueba una contraseña común con muchas cuentas).
+        if (throttle.is_blocked("login", self._ident(), settings.LOGIN_ATTEMPTS_LIMIT)
+                or throttle.is_blocked("login_ip", throttle.client_ip(request), settings.LOGIN_FAILURES_PER_IP)):
             messages.error(request, _("Demasiados intentos. Espera 15 minutos y vuelve a probar."))
             return self.render_to_response(self.get_context_data(form=self.form_class(request)))
         return super().post(request, *args, **kwargs)
 
     def form_invalid(self, form):
         throttle.hit("login", self._ident(), 15 * 60)
+        throttle.hit("login_ip", throttle.client_ip(self.request), 15 * 60)
         return super().form_invalid(form)
 
     def form_valid(self, form):

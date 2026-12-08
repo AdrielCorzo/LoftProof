@@ -155,6 +155,9 @@ set_env DJANGO_STATIC_ROOT "$STATIC_DIR"
 set_env DJANGO_MEDIA_ROOT "$HOME_DIR/media"
 set_env LEGAL_DOCS_DIR "$APP_DIR/docs/legal"
 if [ -n "$DOMAIN" ]; then set_env SITE_URL "https://$DOMAIN"; else set_env SITE_URL "https://$PUBLIC_IP"; fi
+# HSTS: con dominio propio, el navegador recuerda durante 1 año que la web va siempre por HTTPS.
+# Sin dominio (solo IP y certificado propio) se deja apagado. Se puede cambiar en el .env.
+if [ -n "$DOMAIN" ]; then set_default DJANGO_HSTS_SECONDS 31536000; fi
 set_default DJANGO_ADMIN_URL "panel-$(openssl rand -hex 8)/"
 set_default SIGNUP_INVITE_CODE "lp-$(openssl rand -hex 4)"
 set_default CONTACT_EMAIL "contact@loftproof.cloud"

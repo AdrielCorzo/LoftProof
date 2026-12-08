@@ -32,7 +32,7 @@ def sharpness(gray: Image.Image) -> float:
 
 def check(jpeg_bytes: bytes) -> str:
     """Devuelve el problema («small», «dark», «blurry») o "" si la foto se puede enviar a leer."""
-    with Image.open(BytesIO(jpeg_bytes)) as img:
+    with Image.open(BytesIO(jpeg_bytes), formats=("JPEG",)) as img:
         if max(img.size) < settings.LOFT_PHOTO_MIN_SIDE:
             return "small"
         gray = img.convert("L")

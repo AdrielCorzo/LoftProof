@@ -2,6 +2,9 @@
 
 Todas las protecciones del sitio, qué hacen y dónde están. Los **números** se cambian en un solo archivo, `backend/config/security.py`, o con una variable del mismo nombre en `/etc/loftproof/loftproof.env` del servidor (y luego `systemctl restart loftproof`).
 
+
+**Comprobar el servidor:** `bash /srv/loftproof/app/deploy/auditoria.sh` revisa en un minuto la web en vivo (HTTPS, cabeceras, archivos que no deben leerse), la configuración, los servicios, los puertos, el firewall y las copias. Solo lee: no cambia nada.
+
 ## 1. Cuentas y acceso
 
 | Protección | Qué hace | Regla | Código |
@@ -10,8 +13,8 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 | Datos de cada cuenta | Nadie ve ni cambia el palomar, las fotos, las notas ni las subidas de otra cuenta (comprobado con pruebas en cada página) | — | `web/tests/test_access.py` |
 | Registro abierto con invitación opcional | Cualquiera crea cuenta; con `SIGNUP_OPEN=0` solo quien traiga el código general o el de un palomero activo | `SIGNUP_OPEN` = 1, `SIGNUP_INVITE_CODE` | `web/forms.py`, `web/views.py` (signup) |
 | Premio por invitar | 3 créditos para quien invita, cuando el invitado activa su cuenta; una vez por cuenta invitada, como mucho 20 cada 30 días y nunca a cuentas suspendidas | `CREDITS_REFERRAL` = 3, `REFERRALS_PER_MONTH` = 20 | `credits/services.py` (grant_referral) |
-| Límite de registros | Frena altas masivas desde una conexión | `SIGNUPS_PER_IP_PER_HOUR` = 5 | `web/throttle.py` |
-| Intentos de contraseña | Tras 5 fallos, 15 minutos de espera | `LOGIN_ATTEMPTS_LIMIT` = 5 | `web/views.py` (ThrottledLoginView) |
+| Límite de registros | Frena altas masivas desde una conexión. Además cuenta cada envío del formulario, también los que fallan: así nadie averigua en bloque qué emails tienen cuenta | `SIGNUPS_PER_IP_PER_HOUR` = 5, `SIGNUP_ATTEMPTS_PER_IP_PER_HOUR` = 30 | `web/throttle.py`, `web/views.py` (signup) |
+| Intentos de contraseña | Tras 5 fallos con el mismo email, 15 minutos de espera. Y tras 30 fallos desde una conexión aunque cambie de email (quien prueba una contraseña común con muchas cuentas). Igual en el panel | `LOGIN_ATTEMPTS_LIMIT` = 5, `LOGIN_FAILURES_PER_IP` = 30 | `web/views.py` (ThrottledLoginView), `core/admin_site.py` |
 | Contraseñas | 10 caracteres o más, no comunes, no parecidas al email | `PASSWORD_MIN_LENGTH` | `config/settings.py` |
 | Activar la cuenta | Hay que confirmar el email antes de subir pedigríes | `ACTIVATION_LINK_DAYS` = 3 | `web/views.py` (activate) |
 | Restablecer contraseña | Enlace de un solo uso que caduca en 2 horas; no revela si el email existe | `PASSWORD_RESETS_PER_IP_PER_HOUR` = 5 | `web/views.py`, `web/forms.py` (ResetForm) |
@@ -21,7 +24,7 @@ Todas las protecciones del sitio, qué hacen y dónde están. Los **números** s
 
 | Protección | Qué hace | Regla | Código |
 |---|---|---|---|
-| Foto segura | Solo JPG/PNG/WebP; se reduce y se le quitan los metadatos (ubicación GPS) | `PEDIGREE_MAX_UPLOAD_MB` = 12 | `pedigrees/images.py` |
+| Foto segura | Solo JPG/PNG/WebP: la foto se abre únicamente con esos tres lectores, así un TIFF, BMP o GIF disfrazado nunca llega a su lector. Se reduce y se le quitan los metadatos (ubicación GPS). Pillow 13 o posterior | `PEDIGREE_MAX_UPLOAD_MB` = 12 | `pedigrees/images.py` |
 | Fotos privadas | La foto solo la ven quien la subió y el equipo | — | `web/views.py` (upload_photo) |
 | Foto de la paloma en el pedigrí | Solo si la paloma está en tu palomar; se reduce a 900 px y pierde los metadatos (GPS); solo la ve tu cuenta; una foto inválida se rechaza antes de cobrar y la nueva reemplaza (y borra) la anterior | `PIGEON_PHOTO_MAX_SIDE` = 900, `PEDIGREE_MAX_UPLOAD_MB` = 12 | `web/views_credits.py` (pedigree_download, pigeon_photo), `loft/services.py` |
 | Gasto de IA | Máximo de lecturas con IA por cuenta y día | `AI_READS_PER_USER_PER_DAY` = 10 | `web/views.py` (upload_start) |
@@ -84,6 +87,7 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 
 | Protección | Qué hace | Regla | Código |
 |---|---|---|---|
+| HTTPS obligatorio (HSTS) | Con dominio propio, el navegador recuerda 1 año que la web va solo por HTTPS (no se aplica a otros subdominios) | `DJANGO_HSTS_SECONDS` = 31536000 | `deploy/deploy.sh`, `config/security.py` |
 | Política de contenido (CSP) | El navegador solo ejecuta scripts del propio sitio y no deja meter la web dentro de otra | `CONTENT_SECURITY_POLICY` | `web/middleware.py` |
 | Permisos del navegador | Cámara, micrófono, ubicación y pagos desactivados para la página | `PERMISSIONS_POLICY` | `web/middleware.py` |
 | Límite de búsquedas | Frena que una cuenta se lleve la base de datos a base de búsquedas | `SEARCHES_PER_USER_PER_HOUR` = 300 | `web/views.py` (search_view) |

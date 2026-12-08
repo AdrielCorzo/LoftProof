@@ -8,7 +8,9 @@ from .env import env, env_bool, env_int
 
 # --- Acceso y cuentas -------------------------------------------------- web/views.py, web/throttle.py
 LOGIN_ATTEMPTS_LIMIT = env_int("LOGIN_ATTEMPTS_LIMIT", 5)            # fallos por email+IP cada 15 min
+LOGIN_FAILURES_PER_IP = env_int("LOGIN_FAILURES_PER_IP", 30)         # fallos por IP con cualquier email, cada 15 min
 SIGNUPS_PER_IP_PER_HOUR = env_int("SIGNUPS_PER_IP_PER_HOUR", 5)
+SIGNUP_ATTEMPTS_PER_IP_PER_HOUR = env_int("SIGNUP_ATTEMPTS_PER_IP_PER_HOUR", 30)  # envíos del formulario, válidos o no
 PASSWORD_RESETS_PER_IP_PER_HOUR = env_int("PASSWORD_RESETS_PER_IP_PER_HOUR", 5)
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2                                 # el enlace de contraseña caduca en 2 h
 ACTIVATION_LINK_DAYS = env_int("ACTIVATION_LINK_DAYS", 3)            # el enlace de activación caduca en 3 días
@@ -85,4 +87,5 @@ SESSION_COOKIE_AGE = 60 * 60 * 12
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
-SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 0)               # activar solo con dominio y certificado válidos
+SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 0)               # deploy.sh lo pone a 1 año cuando hay dominio
+# Sin includeSubDomains ni preload: así no afecta a otros subdominios (correo, pruebas) que quizá no tengan HTTPS.

@@ -15,6 +15,9 @@ from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "MPO"}
+# Solo se prueban estos lectores: un archivo TIFF, BMP, GIF, EPS… disfrazado de foto nunca llega a su lector
+# (por ahí entran la mayoría de los fallos de seguridad de Pillow). MPO (foto de algunos móviles) lo abre el de JPEG.
+OPEN_FORMATS = ("JPEG", "PNG", "WEBP")
 Image.MAX_IMAGE_PIXELS = 60_000_000  # frena imágenes gigantes o maliciosas
 
 
@@ -28,15 +31,15 @@ def prepare(file_obj, max_side: int | None = None) -> bytes:
     if getattr(file_obj, "size", 0) > max_bytes:
         raise ImageError(_("La foto pesa más de %(mb)s MB.") % {"mb": settings.PEDIGREE_MAX_UPLOAD_MB})
     try:
-        with Image.open(file_obj) as probe:
+        with Image.open(file_obj, formats=OPEN_FORMATS) as probe:
             fmt = probe.format
             probe.verify()
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
         raise ImageError(_("No se pudo abrir la imagen. Usa una foto JPG o PNG."))
     if fmt not in ALLOWED_FORMATS:
         raise ImageError(_("Formato no admitido. Usa una foto JPG, PNG o WebP."))
     file_obj.seek(0)
-    with Image.open(file_obj) as img:
+    with Image.open(file_obj, formats=OPEN_FORMATS) as img:
         img = ImageOps.exif_transpose(img)
         img = img.convert("RGB")
         img.thumbnail((max_side, max_side))

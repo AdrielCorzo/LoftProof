@@ -57,8 +57,10 @@ class LoftProofAdminSite(AdminSite):
 
         if request.method == "POST":
             email = (request.POST.get("username") or "").strip().lower()
-            ident = f"admin|{email}|{throttle.client_ip(request)}"
-            if throttle.is_blocked("admin_login", ident, settings.LOGIN_ATTEMPTS_LIMIT):
+            ip = throttle.client_ip(request)
+            ident = f"admin|{email}|{ip}"
+            if (throttle.is_blocked("admin_login", ident, settings.LOGIN_ATTEMPTS_LIMIT)
+                    or throttle.is_blocked("admin_login_ip", ip, settings.LOGIN_FAILURES_PER_IP)):
                 messages.error(request, "Demasiados intentos. Espera 15 minutos.")
                 request.method = "GET"
                 return super().login(request, extra_context)
@@ -67,6 +69,7 @@ class LoftProofAdminSite(AdminSite):
                 throttle.reset("admin_login", ident)
             else:
                 throttle.hit("admin_login", ident, 15 * 60)
+                throttle.hit("admin_login_ip", ip, 15 * 60)
             return response
         return super().login(request, extra_context)
 
