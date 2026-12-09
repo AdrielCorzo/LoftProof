@@ -13,7 +13,7 @@ from loft import deadlines
 from pedigrees.models import Dispute
 from pigeons import tiebreak
 from pigeons.lookup import find_pigeon
-from pigeons.models import RANKING_ORDER, PairScore, Pigeon
+from pigeons.models import RANKING_FIELDS, RANKING_ORDER, PairScore, Pigeon
 from web import home as home_data
 from web import ranking
 from web.markdown import render_policy
@@ -135,8 +135,7 @@ def pair_detail(request, sire, dam):
                 breakdown.append({"relation": key, "label": str(label), **item})
     children_qs = Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results")).order_by(
         *RANKING_ORDER)
-    children = tiebreak.rank_rows(children_qs, children_qs[:200], 0, 200, "score", "score_confidence",
-                                  tiebreak.pigeon_results)
+    children = tiebreak.rank_rows(children_qs, children_qs[:200], 0, 200, RANKING_FIELDS, tiebreak.pigeon_results)
     return ok({
         "sire": s.pigeon_mini(sire_p), "dam": s.pigeon_mini(dam_p), "regions": codes, "region": code,
         "overall": s.pair_score(overall, ranking.position(overall)) if overall else None,

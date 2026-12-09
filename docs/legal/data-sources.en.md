@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 12 · December 7, 2026
+Version 13 · December 9, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -12,7 +12,9 @@ LoftProof combines two kinds of information:
 - We only access public pages: never password-protected areas, and we do not circumvent blocks or technical limits.
 - Our importer identifies itself as “LoftProofBot”, limits how often it visits (at least 3 seconds between pages of the same site, or longer if its robots.txt asks), only reads pages of the registered site and stops if the owner asks or if robots.txt forbids it.
 - When a site keeps the chosen season in a session cookie, we use it only while reading those pages and do not keep it. We never log in to the site.
-- From one loft races we only import races longer than 100 miles (160.9 km): the final, the hot spots and any other race of that distance. Training flights and shorter races are not imported and count toward no score. The number of pigeons in each race is the number basketed that the source publishes, and the distance is the one the source publishes.
+- From one loft races we only import races longer than 100 miles (160.9 km): the final, the hot spots and any other race of that distance. Training flights and shorter races are not imported and count toward no score. The number of pigeons in each race is the number basketed that the source publishes; if it does not publish it, the number of pigeons in its results. The distance is the one the source publishes.
+- Race results are read again for up to 5 days after the race date, because sources correct them; after that they are closed and only our team can import them again.
+- If the same race appears on two sites (for example, the one loft race website and a results aggregator), we recognize it by the date, name, distance, number of pigeons and, above all, because the pigeons and their placings match. It is stored once for scoring; the copy is marked as a duplicate.
 - Results are added only by LoftProof. Breeders cannot upload or modify results. If a result of a pigeon or a youngster is missing, the breeder can write to contact@loftproof.cloud with the ring, the race, the date and a link to the published results; the team checks it and, if it is correct, adds it manually. That result counts the same as an imported one and is recorded in the chained ledger.
 - If a pigeon in the results was not on LoftProof, it is created as “unclaimed”, with the loft named in the source, until its breeder claims it. If the loft in the source does not match the claiming account's, an administrator reviews it.
 - We also receive results through data agreements or because the organizers upload them.
@@ -39,6 +41,9 @@ A result being public does not release us from protecting the personal data it c
 ## 6. Family score
 The 0–100 score is calculated with a method published on the platform (“FAQ”), from the pigeon's own results and its relatives' results (parents, offspring, siblings, half-siblings, grandparents, grandchildren, uncles and aunts, nephews and nieces, and cousins), weighted by kinship, race type, field size, age and verification. It is stored with 4 decimals and shown with 2. It is a statistical estimate, not a guarantee of performance.
 - Only races with at least 100 pigeons count toward scores. Smaller races are shown in the results but do not score.
+- A race in which the pigeon was lost counts in its average with a low performance (below the last bird to arrive): with 4 races and one lost, all 4 are averaged. If a one loft race website only publishes the birds that arrived, a pigeon that flew a race of that one loft race and does not appear in any later one is counted as lost in the next one; if the website publishes its lost birds, we use those.
+- A pigeon gets a score if it flew at least 2 races that count (being lost also counts) or if at least 2 of its youngsters raced. Otherwise it shows “no score” and is left out of the rankings.
+- If two pigeons or two pairs tie on score and confidence, race results decide: if they raced together, the one that placed better in the last race both flew; if not, the one with the better result in its last race, taking into account how many pigeons competed. The ring number never breaks a tie.
 - Field size has no cap: a race with more pigeons counts more (for example, 10,000 pigeons count more than 1,000). The value grows more and more slowly with the number of pigeons.
 - Each pigeon has an overall score, with all its races, and one for each distance: sprint, middle distance and long distance. The cut-offs follow the AU (American Racing Pigeon Union): middle distance from 250 miles, long distance from 350 miles, and sprint below 250 miles. The distance is the one the source publishes; races without a published distance only count in the overall score.
 

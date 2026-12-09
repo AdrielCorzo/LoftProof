@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n loftproof %}
 {% block title %}{{ sire.ring_display }} × {{ dam.ring_display }}{% endblock %}
 {% block main %}
 <div class="wrap mid">
@@ -56,7 +56,7 @@
     <a class="sr" href="{% url 'web:pigeon' p.ring %}">
       <span class="t"><b>{{ p.name|default:p.ring_display }}</b>{% if p.name %} <span class="mono mut">{{ p.ring_display }}</span>{% endif %}</span>
       <span class="m">{% if p.year %}{{ p.year }} · {% endif %}{% if p.sex %}{{ p.get_sex_display }} · {% endif %}{% blocktranslate count n=p.n_results %}{{ n }} resultado{% plural %}{{ n }} resultados{% endblocktranslate %}</span>
-      <span class="r"><span class="pill">{{ p.score|floatformat:2 }}</span><span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span></span>
+      <span class="r"><span class="pill">{{ p|puntos }}</span><span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span></span>
     </a>{% empty %}<p class="none">{% translate "Sin hijos registrados." %}</p>{% endfor %}
   </div>
 </div>

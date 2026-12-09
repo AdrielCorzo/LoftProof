@@ -80,7 +80,7 @@ def search(params, user=None):
         active.append(("estado", str(Pigeon.LinkStatus(status).label)))
     minimum = params.get("min")
     if minimum in MIN_SCORES:
-        qs = qs.filter(score__gte=int(minimum))
+        qs = qs.filter(scored=True, score__gte=int(minimum))
         active.append(("min", _("Puntuación ≥ %(v)s") % {"v": minimum}))
     if params.get("res") == "1":
         counted = Result.objects.filter(pigeon=OuterRef("pk")).exclude(race__permission=Race.Permission.NOT_ALLOWED)

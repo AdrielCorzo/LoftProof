@@ -74,12 +74,18 @@ def _shown(node: dict) -> str:
     return node.get("ring_display") or node["ring"]
 
 
+def _score_text(value, suffix=" / 100") -> str:
+    """Puntuación con 2 decimales, o «sin puntuación» (None: menos de 2 carreras propias o hijos que corrieron)."""
+    return _("sin puntuación") if value is None else f"{value:.2f}{suffix}"
+
+
 def _node(p: Pigeon | None, best: list) -> dict | None:
     if p is None:
         return None
     return {
         "ring": p.ring, "ring_display": p.ring_display, "name": p.name, "sex": p.sex, "year": p.year,
-        "owner": p.owner_display, "link_status": p.link_status, "score": round(p.score, 2),
+        "owner": p.owner_display, "link_status": p.link_status,
+        "score": round(p.score, 2) if p.scored else None,  # None = sin puntuación
         "best": best[:BEST_PER_ANCESTOR],
     }
 
@@ -133,7 +139,7 @@ def snapshot(pigeon: Pigeon, photo: bytes | None = None) -> dict:
     relations = family(pigeon)
     with_results = set(allowed_results(Result.objects.filter(pigeon_id__in=list(relations)))
                        .values_list("pigeon_id", flat=True).distinct()[:5000])
-    rel_pigeons = Pigeon.objects.filter(pk__in=with_results).only("id", "ring", "name", "sex", "year", "score",
+    rel_pigeons = Pigeon.objects.filter(pk__in=with_results).only("id", "ring", "name", "sex", "year", "score", "scored",
                                                                   "link_status")
     order = {key: i for i, key in enumerate(ORDER)}
     rel_list = sorted(rel_pigeons, key=lambda p: (order.get(relations[p.pk], 99), -p.score, p.ring))
@@ -146,7 +152,7 @@ def snapshot(pigeon: Pigeon, photo: bytes | None = None) -> dict:
         relatives.append({
             "relation": relations[p.pk], "ring": p.ring, "ring_display": p.ring_display, "name": p.name,
             "sex": p.sex, "year": p.year,
-            "score": round(p.score, 2), "link_status": p.link_status,
+            "score": round(p.score, 2) if p.scored else None, "link_status": p.link_status,
             "n_results": len(rows), "results": rows[:RESULTS_PER_RELATIVE],
         })
 
@@ -361,7 +367,7 @@ def _render(data, code, verify_url, photo=None):
             return
         small = col == 3
         canvas.setFont("Helvetica", 6.5)
-        canvas.drawRightString(x + w - pad, ty, f"{node['score']:.2f} / 100")
+        canvas.drawRightString(x + w - pad, ty, _score_text(node.get("score")))
         ty -= 10 if small else 11
         canvas.setFillColor(ink)
         canvas.setFont("Helvetica-Bold", 8 if small else 9.5)
@@ -432,7 +438,7 @@ def _render(data, code, verify_url, photo=None):
     story.append(Paragraph(escape(_(
         "Puntuación familiar %(score)s / 100 · resultados usados: %(r)s · parientes con resultados: %(k)s. "
         "Solo se incluyen resultados de fuentes que permiten importarlos.") % {
-        "score": f"{subject['score']:.2f}", "r": data["score_results"], "k": data["score_relatives"]}), body))
+        "score": _score_text(subject.get("score"), suffix=""), "r": data["score_results"], "k": data["score_relatives"]}), body))
 
     story.append(Paragraph(escape(_("Resultados de la paloma (%(n)s)") % {"n": data["n_results"]}), h2))
     if data["results"]:
@@ -447,7 +453,7 @@ def _render(data, code, verify_url, photo=None):
         for rel in data["relatives"]:
             head = " · ".join(v for v in (
                 str(relation_label(rel["relation"], rel["sex"])), _shown(rel), rel["name"],
-                _("puntuación %(s)s") % {"s": f"{rel['score']:.2f}"}, _link(rel["link_status"])) if v)
+                _("puntuación %(s)s") % {"s": _score_text(rel.get("score"), suffix="")}, _link(rel["link_status"])) if v)
             rows = [[_("Carrera"), _("Tipo"), _("Fecha"), _("Puesto")]]
             rows += [[p(r["race"]), p(_tier(r["tier"])), _date(r["date"]), _place(r)] for r in rel["results"]]
             more = rel["n_results"] - len(rel["results"])

@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 8,
     "privacy": 9,
-    "sources": 12
+    "sources": 13
   },
   "importante": false,
-  "nota_es": "Nuevo: qué páginas pueden leer los buscadores y los asistentes de IA que citan la fuente; las fichas de las palomas siguen fuera de su alcance.",
-  "nota_en": "New: which pages search engines and AI assistants that cite the source may read; pigeon pages remain off limits to them."
+  "nota_es": "Nuevo: carreras duplicadas, perdidas que la web no publica, 5 días para corregir resultados, mínimo de carreras para tener puntuación y desempate por resultados.",
+  "nota_en": "New: duplicate races, lost birds the website does not publish, 5 days to correct results, minimum races to get a score, and ties broken by race results."
 }

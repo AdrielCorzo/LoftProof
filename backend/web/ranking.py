@@ -107,7 +107,7 @@ def _fields(order):
 def _decorate(rows, start, order=ALL, qs=None, limit=None):
     """Ordena los empates por resultados (pigeons/tiebreak.py) y numera las filas sin puestos compartidos."""
     score_f, conf_f = _fields(order)
-    rows = tiebreak.rank_rows(qs, rows, start - 1, limit or len(rows), score_f, conf_f, tiebreak.pair_results)
+    rows = tiebreak.rank_rows(qs, rows, start - 1, limit or len(rows), (score_f, conf_f), tiebreak.pair_results)
     for row in rows:
         row.shown_score = row.score_returned if order == RETURNED else row.score
         row.shown_children = row.children_returned if order == RETURNED else row.children_competed
@@ -161,6 +161,6 @@ def position(pair_score, order=ALL, listing=MAIN):
     pos = cache.get(key)
     if pos is None:
         qs = ranked(pair_score.region, pair_score.year, params, order, pair_score.age, listing)
-        pos = tiebreak.position_of(qs.select_related("region"), pair_score, score_f, conf_f, tiebreak.pair_results)
+        pos = tiebreak.position_of(qs.select_related("region"), pair_score, (score_f, conf_f), tiebreak.pair_results)
         cache.set(key, pos, 3600)
     return pos

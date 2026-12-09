@@ -12,7 +12,9 @@ from .rings import MAX_RING_LENGTH, ring_country_year, ring_key, tidy_ring
 
 # Orden de los rankings de palomas: puntuación (4 decimales) y confianza. Los empates los ordena después
 # pigeons/tiebreak.py, solo con resultados de carreras (nunca la anilla); «id» solo deja la consulta fija.
-RANKING_ORDER = ("-score", "-score_confidence", "id")
+# Primero las que tienen puntuación (scored): las demás salen «sin puntuación» y siempre detrás.
+RANKING_ORDER = ("-scored", "-score", "-score_confidence", "id")
+RANKING_FIELDS = ("scored", "score", "score_confidence")  # los que ordenan, de mayor a menor
 
 
 def ranking_order(prefix: str = "") -> list:
@@ -25,7 +27,7 @@ def ranking_order(prefix: str = "") -> list:
         if key.startswith("-"):
             order.append(F(name).desc())
         else:
-            order.append(F(name).asc(nulls_last=True))  # sin final (o perdida en ella) va detrás
+            order.append(F(name).asc(nulls_last=True))
     return order
 
 
@@ -81,6 +83,10 @@ class Pigeon(models.Model):
     score_sprint = models.FloatField("puntuación de velocidad", null=True, blank=True)
     score_middle = models.FloatField("puntuación de medio fondo", null=True, blank=True)
     score_long = models.FloatField("puntuación de fondo", null=True, blank=True)
+    scored = models.BooleanField(
+        "tiene puntuación", default=False, db_index=True,
+        help_text="Corrió al menos 2 carreras que cuentan, o tiene al menos 2 hijos que corrieron (panel). Si no, "
+                  "se muestra «sin puntuación» y no entra en los rankings.")
     manual_adjust = models.FloatField(
         "ajuste manual (puntos)", default=0.0,
         help_text="Se suma a la puntuación calculada. Solo para corregir errores de datos; se muestra en la ficha.")
@@ -143,6 +149,11 @@ class Pigeon(models.Model):
     def ring_display(self):
         """La anilla tal como apareció la primera vez (resultados, pedigrí o palomar), sin abreviar."""
         return self.ring_raw or self.ring
+
+    @property
+    def shown_score(self):
+        """La puntuación que se enseña: None si no tiene datos suficientes («sin puntuación»)."""
+        return self.score if self.scored else None
 
     def save(self, *args, **kwargs):
         if self.ring:
@@ -405,6 +416,12 @@ class ScoringConfig(models.Model):
     field_size_cap = models.FloatField(
         "tope del factor de lote", default=0.0,
         help_text="0 = sin tope: un derby de 10.000 o más palomas cuenta más que uno de 1.000.")
+    min_own_races = models.PositiveSmallIntegerField(
+        "carreras propias para tener puntuación", default=2,
+        help_text="Con menos, la paloma sale «sin puntuación» (salvo por sus hijos, abajo). Perderse cuenta como carrera.")
+    min_children_raced = models.PositiveSmallIntegerField(
+        "o hijos que corrieron", default=2,
+        help_text="Reproductoras que nunca corrieron: tienen puntuación si al menos tantos hijos corrieron carreras.")
     lost_performance = models.FloatField("rendimiento de una paloma perdida", default=15.0,
                                          help_text="De 0 a 100. Ganar = 100; mitad de tabla ≈ 51.")
     verify_pending = models.FloatField("peso de un vínculo sin prueba", default=0.5,
@@ -499,6 +516,10 @@ class ScoringConfig(models.Model):
             errors["pair_result_k"] = "Entre 0 y 50."
         if not 0 < self.pair_smoothing_k <= 50:
             errors["pair_smoothing_k"] = "Entre 0 (sin incluir) y 50."
+        if not 1 <= self.min_own_races <= 50:
+            errors["min_own_races"] = "Entre 1 y 50."
+        if not 1 <= self.min_children_raced <= 50:
+            errors["min_children_raced"] = "Entre 1 y 50."
         if not 1 <= self.pair_min_children <= 100:
             errors["pair_min_children"] = "Entre 1 y 100."
         if self.field_size_full < 10:

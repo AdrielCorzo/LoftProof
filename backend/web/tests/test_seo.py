@@ -26,7 +26,7 @@ class IndexingTests(TestCase):
         call_command("cargar_politicas", verbosity=0)
         cls.user = User.objects.create_user(email="criador@example.com", password="x-clave-larga-123", name="Ana")
         cls.pigeon = Pigeon.objects.create(ring="BE-25-6100101", name="Rayo", sex="M", link_status="verified",
-                                           score_results=3)
+                                           score_results=3, scored=True)
 
     def test_home_ranking_and_pigeon_pages_are_indexable_with_canonical_and_social_tags(self):
         for url in [reverse("web:home"), reverse("web:ranking"), reverse("web:pigeon", args=[self.pigeon.ring])]:

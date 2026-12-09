@@ -174,7 +174,8 @@ def items(params):
         "<h3>{wt}</h3><table class='ftable'><tbody>{weights}</tbody></table>"
         "<h3>{tt}</h3><table class='ftable'><tbody>{tiers}</tbody></table>"
         "<h3>{dt}</h3><p>{dintro}</p><table class='ftable'><tbody>{distances}</tbody></table>"
-        "<p>{precision}</p>",
+        "<p>{precision}</p>"
+        "<h3>{rt}</h3><p>{r1}</p><p>{r2}</p><p>{r3}</p>",
         intro=_("La puntuación va de 0 a 100 y parte de 50, que significa «sin datos» o «en la media». "
                 "Sale de los resultados de la propia paloma y de los de su familia en carreras y derbies."),
         s1=_("Cada resultado se convierte en un rendimiento."),
@@ -206,6 +207,18 @@ def items(params):
                  "Las carreras sin distancia publicada solo cuentan en la general."),
         distances=distance_rows,
         precision=_("La puntuación se guarda con 4 decimales y se muestra con 2 (por ejemplo, 97,50)."),
+        rt=_("Qué carreras cuentan y cuándo hay puntuación"),
+        r1=_("Solo cuentan carreras: los entrenamientos y los vuelos de 100 millas o menos no cuentan. Si la misma "
+             "carrera aparece en dos webs, cuenta una sola vez. Los resultados se actualizan hasta %(days)s días "
+             "después de la carrera y luego quedan cerrados. Si la web no dice cuántas palomas se enjaularon, el "
+             "lote son las que aparecen en los resultados.") % {"days": settings.RESULTS_UPDATE_DAYS},
+        r2=_("Una carrera en la que la paloma se perdió cuenta en la media con rendimiento %(lost)s: con 4 carreras "
+             "y una perdida, se promedian las 4. Si la web de un derby solo publica las palomas que llegaron, la "
+             "que corrió una carrera y no vuelve a aparecer en las siguientes se da por perdida en la "
+             "siguiente.") % {"lost": _num(params.lost)},
+        r3=_("Una paloma tiene puntuación si corrió al menos %(own)s carreras que cuentan (perderse también cuenta "
+             "como carrera) o si al menos %(kids)s de sus hijos corrieron. Si no, sale «sin puntuación» y no entra "
+             "en los rankings.") % {"own": params.min_own_races, "kids": params.min_children_raced},
     )
     return [
         (_("¿Qué es LoftProof?"), format_html("<p>{}</p>", _(

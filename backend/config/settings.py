@@ -146,6 +146,8 @@ ADMIN_URL = env("DJANGO_ADMIN_URL", "admin/").strip("/") + "/"
 
 # Carreras que se importan de los derbies: solo las de más de esta distancia (100 millas = 160,9 km).
 RACE_MIN_DISTANCE_KM = float(env("RACE_MIN_DISTANCE_KM", "160.9"))
+# Los resultados de una carrera se vuelven a leer y se actualizan hasta N días después; luego quedan cerrados.
+RESULTS_UPDATE_DAYS = int(env("RESULTS_UPDATE_DAYS", "5"))
 
 LOGGING = {
     "version": 1,

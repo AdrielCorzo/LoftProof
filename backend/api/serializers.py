@@ -24,7 +24,8 @@ def pigeon_mini(p):
         "year": p.year,
         "country": p.country,
         "loft_name": p.owner_label or "",
-        "score": score(p.score),
+        "score": score(p.shown_score),  # null = sin puntuación (menos de 2 carreras propias o hijos que corrieron)
+        "scored": p.scored,
         "link_status": p.link_status,
     }
 

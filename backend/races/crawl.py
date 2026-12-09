@@ -237,10 +237,11 @@ def mark(events: list[Event]):
 
 
 def requeue(events: list[Event]) -> int:
-    """Vuelve a poner en cola las carreras ya importadas (por ejemplo, tras mejorar la lectura de anillas)."""
+    """Vuelve a poner en cola las carreras ya importadas (por ejemplo, tras mejorar la lectura de anillas).
+    Lo pide el administrador: se reimportan aunque hayan pasado los días de actualización (force)."""
     urls = [e.url for e in events if e.state == "imported" or (e.state == "queued")]
     return ImportJob.objects.filter(url__in=urls).exclude(status=ImportJob.Status.RUNNING).exclude(
-        status=ImportJob.Status.QUEUED).update(status=ImportJob.Status.QUEUED, error="")
+        status=ImportJob.Status.QUEUED).update(status=ImportJob.Status.QUEUED, error="", force=True)
 
 
 def queue(source, events: list[Event]) -> list[ImportJob]:

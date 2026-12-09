@@ -4,11 +4,19 @@
   palomar que figura en los resultados. Su dueño la puede reclamar después desde su palomar.
 - Cada importación queda sellada en el registro encadenado.
 - Después se recalcula la puntuación de las palomas con resultados nuevos y de sus familias.
+- Solo carreras: los entrenamientos y los vuelos de 100 millas o menos no se importan nunca.
+- Una carrera se puede volver a leer (correcciones de la web) hasta RESULTS_UPDATE_DAYS días después de su
+  fecha; luego sus resultados quedan cerrados, salvo que el administrador fuerce la reimportación.
+- Al importar se comprueba si es una carrera ya guardada desde otra web (races/duplicates.py: solo cuenta una
+  vez) y se deducen las palomas perdidas que la web no publica (races/lost.py).
 """
 from __future__ import annotations
 
 import logging
 
+from datetime import timedelta
+
+from django.conf import settings
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.db.models.deletion import Collector
@@ -20,7 +28,9 @@ from pigeons.models import Pigeon
 from pigeons.rings import is_placeholder, is_ring, normalize_ring, ring_key, tidy_ring
 from pigeons.scoring import family, update_score
 
+from . import duplicates, lost
 from . import fetch as fetch_module
+from .crawl import TRAINING, min_distance_km
 from .models import ImportJob, Race, Result
 from .parse import Row, field_size_hint, parse
 
@@ -123,6 +133,12 @@ def recalc_scores(pigeon_ids, limit: int | None = None) -> int:
     return len(done)
 
 
+def is_closed(race: Race, today=None) -> bool:
+    """Pasaron más de RESULTS_UPDATE_DAYS días desde la carrera y ya tiene resultados: no se vuelve a leer."""
+    today = today or timezone.localdate()
+    return race.date + timedelta(days=settings.RESULTS_UPDATE_DAYS) < today and race.results.exists()
+
+
 def run_job(job: ImportJob, fetcher=None) -> ImportJob:
     """Procesa una página de resultados de la cola."""
     fetcher = fetcher or fetch_module.fetch
@@ -141,6 +157,14 @@ def run_job(job: ImportJob, fetcher=None) -> ImportJob:
         return finish(ImportJob.Status.BLOCKED, "La fuente está desactivada.")
     if source.permission == Race.Permission.NOT_ALLOWED:
         return finish(ImportJob.Status.BLOCKED, "La fuente no permite importar resultados.")
+    if TRAINING.search(job.race_name or ""):
+        return finish(ImportJob.Status.BLOCKED, "Es un entrenamiento: solo cuentan las carreras.")
+    if job.distance_km is not None and job.distance_km <= min_distance_km():
+        return finish(ImportJob.Status.BLOCKED, "Carrera de 100 millas o menos: no cuenta.")
+    existing = Race.objects.filter(source_url=job.url).first() if len(job.url) <= 200 else None
+    if existing and not job.force and is_closed(existing):
+        return finish(ImportJob.Status.DONE, stats={"closed": True, "detail": "Resultados cerrados: pasaron más de "
+                                                    f"{settings.RESULTS_UPDATE_DAYS} días desde la carrera."})
     try:
         text = fetcher(job.url, source.base_url)
     except fetch_module.Blocked as exc:
@@ -177,21 +201,26 @@ def run_job(job: ImportJob, fetcher=None) -> ImportJob:
         stats, touched = import_rows(race, rows)
         # Al reimportar, la carrera queda exactamente como la publica ahora la fuente: fuera los resultados
         # que ya no salen (por ejemplo, códigos provisionales importados antes de filtrarlos).
-        stale = Result.objects.filter(race=race).exclude(pigeon_id__in=touched)
+        stale = Result.objects.filter(race=race, inferred=False).exclude(pigeon_id__in=touched)
         dropped = list(stale.values_list("pigeon_id", flat=True))
         stale.delete()
         stats["removed_results"] = len(dropped)
         stats["removed_pigeons"] = sum(1 for pid in dropped if _delete_if_unused(pid))
+        original = duplicates.check(race)
+        stats["duplicate_of"] = original.pk if original else None
+        inferred = [] if original else lost.infer_lost(race)
+        stats["inferred_lost"] = len(inferred)
         job.race = race
         append(action="race.import", actor_label="Sistema", object_type=race._meta.label, object_id=str(race.pk),
                summary=f"Resultados importados de {source.name}: {race.name} ({race.date:%Y-%m-%d}), "
                f"{stats['results']} resultados, {stats['new_pigeons']} palomas nuevas sin reclamar",
                data={"url": job.url, **stats})
     still_there = list(Pigeon.objects.filter(pk__in=dropped).values_list("pk", flat=True))
-    stats["scores_updated"] = recalc_scores([*touched, *still_there])
+    affected = list(dict.fromkeys([*touched, *still_there, *inferred]))
+    stats["scores_updated"] = recalc_scores(affected)
     from pigeons.pairs import refresh_pairs_of
 
-    stats["pairs_updated"] = refresh_pairs_of([*touched, *still_there])
+    stats["pairs_updated"] = refresh_pairs_of(affected)
     return finish(ImportJob.Status.DONE, stats=stats)
 
 

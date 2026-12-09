@@ -41,6 +41,10 @@ class Race(models.Model):
     organizer = models.CharField("organizador", max_length=160, blank=True)
     source = models.ForeignKey("ResultSource", on_delete=models.SET_NULL, null=True, blank=True, related_name="races",
                                verbose_name="fuente de resultados")
+    duplicate_of = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="duplicates",
+        verbose_name="duplicada de",
+        help_text="La misma carrera importada de otra web. Se guarda excluida: solo cuenta la original (races/duplicates.py).")
     created_at = models.DateTimeField("creada", auto_now_add=True)
     updated_at = models.DateTimeField("modificada", auto_now=True)
 
@@ -70,6 +74,10 @@ class Result(models.Model):
         "pigeons.Pigeon", on_delete=models.CASCADE, related_name="results", verbose_name="paloma"
     )
     rank = models.PositiveIntegerField("puesto", null=True, blank=True, help_text="Vacío si la paloma se perdió.")
+    inferred = models.BooleanField(
+        "perdida deducida", default=False,
+        help_text="La web solo publica las que llegaron: corrió la carrera anterior del derby y no volvió a aparecer "
+                  "(races/lost.py).")
     created_at = models.DateTimeField("creado", auto_now_add=True)
 
     class Meta:
@@ -144,6 +152,9 @@ class ImportJob(models.Model):
                                              help_text="Vacío: el número de filas leídas.")
     organizer = models.CharField("organizador", max_length=160, blank=True)
     status = models.CharField("estado", max_length=8, choices=Status.choices, default=Status.QUEUED, db_index=True)
+    force = models.BooleanField(
+        "reimportar aunque esté cerrada", default=False,
+        help_text="Los resultados se actualizan hasta 5 días después de la carrera; luego quedan cerrados salvo esto.")
     stats = models.JSONField("resumen", default=dict, blank=True)
     error = models.CharField("error", max_length=500, blank=True)
     race = models.ForeignKey(Race, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",

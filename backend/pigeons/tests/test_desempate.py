@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from pigeons import tiebreak
-from pigeons.models import RANKING_ORDER, PairScore, Pigeon
+from pigeons.models import RANKING_FIELDS, RANKING_ORDER, PairScore, Pigeon
 from races.models import Race, Result
 from web import ranking
 
@@ -22,12 +22,12 @@ def race(name, field_size, day, tier="hotspot"):
 
 
 def bird(ring, score=80.0, confidence=0.5, **extra):
+    extra.setdefault("scored", True)
     return Pigeon.objects.create(ring=ring, score=score, score_confidence=confidence, **extra)
 
 
 def ordered(qs, offset=0, limit=50):
-    return tiebreak.rank_rows(qs, qs[offset:offset + limit], offset, limit, "score", "score_confidence",
-                              tiebreak.pigeon_results)
+    return tiebreak.rank_rows(qs, qs[offset:offset + limit], offset, limit, RANKING_FIELDS, tiebreak.pigeon_results)
 
 
 class PigeonTiebreakTests(TestCase):

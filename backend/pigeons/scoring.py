@@ -10,9 +10,12 @@
 3. Puntuación = 50 + Σ(peso·(rendimiento − 50)) / (Σpeso + K). K = 3 evita que un solo
    resultado dispare la puntuación cuando hay pocos datos.
    Solo cuentan carreras de al menos 100 palomas (panel): en lotes más pequeños el puesto dice poco.
-4. Además de la general, cada paloma tiene una puntuación por distancia (velocidad, medio fondo
+4. Una paloma solo tiene puntuación si corrió al menos 2 carreras que cuentan (perderse cuenta como carrera),
+   o si es reproductora con al menos 2 hijos que corrieron (panel). Si no, sale «sin puntuación».
+   Una carrera perdida cuenta en la media: con 4 carreras y una perdida, se promedian las 4.
+5. Además de la general, cada paloma tiene una puntuación por distancia (velocidad, medio fondo
    y fondo, con los cortes de la AU) que usa solo las carreras de esa distancia.
-5. Desempate del ranking (misma puntuación y confianza): pigeons/tiebreak.py. Nunca la anilla.
+6. Desempate del ranking (misma puntuación y confianza): pigeons/tiebreak.py. Nunca la anilla.
 """
 from __future__ import annotations
 
@@ -99,6 +102,8 @@ class Params:
     ranking_home_size: int = 10
     complete_coverage: float = 0.90
     max_young_per_pair: int = 14
+    min_own_races: int = 2
+    min_children_raced: int = 2
 
     @classmethod
     def defaults(cls):
@@ -123,6 +128,7 @@ class Params:
             middle_from_miles=c.middle_from_miles, long_from_miles=c.long_from_miles,
             ranking_home_size=c.ranking_home_size, complete_coverage=c.complete_coverage,
             max_young_per_pair=c.max_young_per_pair,
+            min_own_races=c.min_own_races, min_children_raced=c.min_children_raced,
         )
 
 
@@ -148,6 +154,9 @@ class ScoreResult:
     relatives_with_results: int
     by_relation: dict = field(default_factory=dict)
     by_distance: dict = field(default_factory=dict)  # velocidad / medio fondo / fondo → puntuación o None
+    own_races: int = 0  # carreras propias que cuentan (perdidas incluidas)
+    children_raced: int = 0  # hijos con alguna carrera que cuenta
+    scored: bool = False  # con menos datos, «sin puntuación»
 
 
 def _ids(qs):
@@ -268,6 +277,7 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
     with_results = set()
     groups: dict[str, float] = {}
     bands = {band: [0.0, 0.0] for band in DISTANCES}  # distancia → [Σ peso, Σ peso·(rendimiento − 50)]
+    own_races, children_raced = 0, set()
     for res in results:
         relation = members[res.pigeon_id]
         other_factor = params.verify.get(statuses.get(res.pigeon_id), 0.0)
@@ -293,6 +303,10 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
             bands[band][1] += delta
         groups[relation] = groups.get(relation, 0.0) + delta
         used += 1
+        if relation == "self":
+            own_races += 1
+        elif relation == "child":
+            children_raced.add(res.pigeon_id)
         if relation != "self":
             with_results.add(res.pigeon_id)
     denominator = total_weight + params.k or 1.0
@@ -305,6 +319,9 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
         by_relation={k: v / denominator for k, v in groups.items()},
         by_distance={band: (max(0.0, min(100.0, 50 + d / (w + params.k))) if w > 0 else None)
                      for band, (w, d) in bands.items()},
+        own_races=own_races,
+        children_raced=len(children_raced),
+        scored=own_races >= params.min_own_races or len(children_raced) >= params.min_children_raced,
     )
 
 
@@ -322,7 +339,8 @@ def update_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
         return result
     new = round(final_score(result.score, row["manual_adjust"], params), STORE_DECIMALS)
     fields = {"score": new, "score_confidence": round(result.confidence, 4), "score_updated_at": timezone.now(),
-              "score_results": result.results_used, "score_relatives": result.relatives_with_results}
+              "score_results": result.results_used, "score_relatives": result.relatives_with_results,
+              "scored": result.scored}
     for band in DISTANCES:
         value = result.by_distance.get(band)
         fields[f"score_{band}"] = None if value is None else round(value, STORE_DECIMALS)
