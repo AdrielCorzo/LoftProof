@@ -2,6 +2,7 @@
 {% block title %}{% translate "Subir pedigrí" %}{% endblock %}
 {% block main %}
 <div class="wrap narrow">
+  <p class="small"><a href="{% url 'web:upload' %}">← {% translate "Subir" %}</a></p>
   <h1>{% translate "Subir un pedigrí" %}</h1>
   {% if blocked %}
     <div class="card" style="margin-top:16px;border-color:var(--red)"><p style="margin:0">{{ blocked }}</p></div>
@@ -23,6 +24,7 @@
     {% csrf_token %}
     <button class="btn ghost full" type="submit" name="manual" value="1">{% translate "Rellenar a mano, sin foto" %}</button>
   </form>
+  <p class="small mut" style="margin-top:18px">{% translate "¿Quieres subir tus parejas con sus pichones o las palomas de un año?" %} <a href="{% url 'web:upload' %}">{% translate "Sube tu palomar por años" %}</a></p>
   {% endif %}
 </div>
 {% endblock %}

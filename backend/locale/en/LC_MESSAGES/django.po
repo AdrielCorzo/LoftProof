@@ -5362,6 +5362,188 @@ msgstr ""
 "lost also counts as a race) or if at least %(kids)s of its youngsters raced."
 " Otherwise it shows “no score” and is left out of the rankings."
 
+msgid "Subir a tu palomar"
+msgstr "Upload to your loft"
+
+msgid "Sube tu palomar a LoftProof"
+msgstr "Upload your loft to LoftProof"
+
+msgid ""
+"Aquí pasas a digital lo que tienes en la libreta: tus palomas de cada año, "
+"las parejas con sus pichones y los pedigríes. Hazlo con una foto (la IA lo "
+"lee y tú lo revisas) o escríbelo a mano."
+msgstr ""
+"This is where you turn your loft book into digital records: your pigeons for"
+" each year, your pairs with their youngsters, and your pedigrees. Do it with"
+" a photo (the AI reads it and you check it) or type it in."
+
+msgid "¿Qué quieres subir?"
+msgstr "What do you want to upload?"
+
+msgid "Empieza por aquí"
+msgstr "Start here"
+
+msgid "Mi palomar de un año"
+msgstr "My loft for one year"
+
+msgid ""
+"Las parejas numeradas con sus pichones y el resto de tus palomas de esa "
+"temporada: compradas, regaladas o sueltas. Lo que hoy tienes en la libreta."
+msgstr ""
+"Your numbered pairs with their youngsters, and the rest of your pigeons that"
+" season: bought, gifted or on their own. Everything you keep in your loft "
+"book today."
+
+msgid "Con foto de la libreta"
+msgstr "With a photo of my book"
+
+msgid "A mano"
+msgstr "Type it in"
+
+msgid "Tus años:"
+msgstr "Your years:"
+
+msgid "Ver todos"
+msgstr "See all"
+
+msgid "Un pedigrí"
+msgstr "A pedigree"
+
+msgid ""
+"La hoja de una paloma con sus padres, abuelos y bisabuelos. Antes de guardar"
+" eliges cuáles de esas palomas tienes en tu palomar, y LoftProof comprueba "
+"los vínculos con lo que declararon otros criadores."
+msgstr ""
+"A pigeon's sheet with its parents, grandparents and great-grandparents. "
+"Before saving, you choose which of those pigeons are in your loft, and "
+"LoftProof checks the links against what other breeders declared."
+
+msgid "Con foto del pedigrí"
+msgstr "With a photo of the pedigree"
+
+msgid "¿Cómo funciona con una foto?"
+msgstr "How does it work with a photo?"
+
+msgid "Haz la foto."
+msgstr "Take the photo."
+
+msgid ""
+"La hoja entera, recta, de cerca y con buena luz. Si no se ve bien, te "
+"pedimos otra antes de leerla."
+msgstr ""
+"The whole sheet, straight, close up and in good light. If it is not clear, "
+"we ask for another one before reading it."
+
+msgid "La IA la lee."
+msgstr "The AI reads it."
+
+msgid ""
+"Copia solo lo que está escrito. Lo que no se lee claro queda en blanco: "
+"nunca inventa una anilla."
+msgstr ""
+"It only copies what is written. Anything unclear is left blank: it never "
+"makes up a ring number."
+
+msgid "Tú revisas y confirmas."
+msgstr "You check and confirm."
+
+msgid ""
+"Comparas con la foto, completas lo que falte y guardas. Nada se añade sin tu"
+" confirmación."
+msgstr ""
+"Compare it with the photo, fill in what is missing and save. Nothing is "
+"added without your confirmation."
+
+msgid ""
+"La foto se guarda reducida y sin datos de ubicación. A mano no hay límite."
+msgstr ""
+"The photo is stored resized and without location data. Typing it in has no "
+"limit."
+
+msgid "¿Por qué pasar la libreta a digital?"
+msgstr "Why move your loft book to digital?"
+
+msgid ""
+"Una libreta se moja, se rompe o se pierde, y lo que está en ella no le sirve"
+" a nadie más que a ti. En LoftProof tu información trabaja por ti:"
+msgstr ""
+"A loft book gets wet, torn or lost, and what is in it is of no use to anyone"
+" but you. On LoftProof your records work for you:"
+
+msgid "Tus parejas entran en el ranking."
+msgstr "Your pairs enter the ranking."
+
+msgid ""
+"Solo cuentan los pichones declarados en su pareja antes de que empiece la "
+"temporada de vuelos de tu región. Lo que sigue en la libreta no suma."
+msgstr ""
+"Only youngsters declared under their pair before your region's racing season"
+" starts count. What stays in the book does not."
+
+msgid "Pedigríes verificados."
+msgstr "Verified pedigrees."
+
+msgid ""
+"La pareja declarada es la prueba de que esos pichones son hijos de esos "
+"padres. Quien compre una paloma tuya puede comprobarlo."
+msgstr ""
+"The declared pair is the proof that those youngsters come from those "
+"parents. Anyone who buys one of your pigeons can check it."
+
+msgid "Los resultados llegan solos."
+msgstr "Results arrive on their own."
+
+msgid ""
+"Cuando un pichón corre un derby o una carrera, su resultado se une a su "
+"ficha y a la puntuación de sus padres sin que hagas nada."
+msgstr ""
+"When a youngster flies a one loft race or a race, its result is added to its"
+" page and to its parents' score without you doing anything."
+
+msgid "Cualquier paloma en segundos."
+msgstr "Any pigeon in seconds."
+
+msgid ""
+"Búscala por anilla, año o pareja, también las que vendiste, regalaste o "
+"perdiste, con su historia completa."
+msgstr ""
+"Find it by ring, year or pair, including the ones you sold, gave away or "
+"lost, with its full history."
+
+msgid "Pedigrí en PDF listo para vender."
+msgstr "PDF pedigree ready to sell."
+
+msgid "Con los resultados de su familia y, si quieres, la foto de la paloma."
+msgstr "With its family's results and, if you like, the pigeon's photo."
+
+msgid ""
+"Es privado: nadie más puede cambiarlo. Lo abres en el móvil o en el "
+"ordenador, y lo descargas cuando quieras."
+msgstr ""
+"It is private: nobody else can change it. Open it on your phone or computer,"
+" and download it whenever you like."
+
+msgid "¿Quieres subir tus parejas con sus pichones o las palomas de un año?"
+msgstr ""
+"Want to upload your pairs with their youngsters or your pigeons for a year?"
+
+msgid "Sube tu palomar por años"
+msgstr "Upload your loft by year"
+
+#, python-format
+msgid ""
+"<b>%(r)s: queda %(n)s día</b> para declarar los pichones de %(y)s (hasta el "
+"%(d)s). Solo los declarados a tiempo cuentan para el ranking de parejas."
+msgid_plural ""
+"<b>%(r)s: quedan %(n)s días</b> para declarar los pichones de %(y)s (hasta "
+"el %(d)s). Solo los declarados a tiempo cuentan para el ranking de parejas."
+msgstr[0] ""
+"<b>%(r)s: %(n)s day left</b> to declare your %(y)s youngsters (until %(d)s)."
+" Only youngsters declared on time count for the pair ranking."
+msgstr[1] ""
+"<b>%(r)s: %(n)s days left</b> to declare your %(y)s youngsters (until "
+"%(d)s). Only youngsters declared on time count for the pair ranking."
+
 #~ msgid "Tus palomas y las de tu palomar se ven completas sin pagar."
 #~ msgstr "Your pigeons and those in your loft are shown in full for free."
 

@@ -1,0 +1,107 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Subir a tu palomar" %}{% endblock %}
+{% block main %}
+{# Iconos de esta página (trazo, heredan el color del texto) #}
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="u-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6"/></symbol>
+  <symbol id="u-tree" viewBox="0 0 24 24"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3M12 6v12M12 6h3M12 18h3"/></symbol>
+  <symbol id="u-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="u-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="u-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="u-rank" viewBox="0 0 24 24"><path d="M7 20v-7M12 20V4M17 20v-10"/></symbol>
+  <symbol id="u-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="u-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.7-4.7"/></symbol>
+  <symbol id="u-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4"/></symbol>
+  <symbol id="u-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+</svg>
+
+<div class="wrap mid upl">
+  <h1>{% translate "Sube tu palomar a LoftProof" %}</h1>
+  <p class="answer">{% translate "Aquí pasas a digital lo que tienes en la libreta: tus palomas de cada año, las parejas con sus pichones y los pedigríes. Hazlo con una foto (la IA lo lee y tú lo revisas) o escríbelo a mano." %}</p>
+
+  {% if next_deadline %}
+  <p class="upl-alert" role="note">
+    <svg class="ico" aria-hidden="true"><use href="#u-clock"/></svg>
+    <span>{% blocktranslate trimmed with r=next_deadline.region.name y=next_deadline.year d=next_deadline.last_day|date:"j F" count n=next_deadline.days_left %}
+      <b>{{ r }}: queda {{ n }} día</b> para declarar los pichones de {{ y }} (hasta el {{ d }}). Solo los declarados a tiempo cuentan para el ranking de parejas.
+    {% plural %}
+      <b>{{ r }}: quedan {{ n }} días</b> para declarar los pichones de {{ y }} (hasta el {{ d }}). Solo los declarados a tiempo cuentan para el ranking de parejas.
+    {% endblocktranslate %}</span>
+  </p>
+  {% endif %}
+
+  <h2 class="upl-q">{% translate "¿Qué quieres subir?" %}</h2>
+  <div class="upl-opts">
+    {# 1. Lo principal: el palomar de un año #}
+    <section class="upl-opt main" aria-labelledby="opt-year">
+      <span class="upl-tag">{% translate "Empieza por aquí" %}</span>
+      <div class="upl-head">
+        <span class="upl-ic"><svg class="ico" aria-hidden="true"><use href="#u-book"/></svg></span>
+        <div>
+          <h3 id="opt-year">{% translate "Mi palomar de un año" %}</h3>
+          <p class="mut">{% translate "Las parejas numeradas con sus pichones y el resto de tus palomas de esa temporada: compradas, regaladas o sueltas. Lo que hoy tienes en la libreta." %}</p>
+        </div>
+      </div>
+      <form method="post" class="upl-form">
+        {% csrf_token %}
+        {% include "web/_field.html" with field=year_form.year %}
+        <div class="upl-acts">
+          <button class="btn" type="submit" name="modo" value="foto"><svg class="ico" aria-hidden="true"><use href="#u-cam"/></svg>{% translate "Con foto de la libreta" %}</button>
+          <button class="btn ghost" type="submit" name="modo" value="mano"><svg class="ico" aria-hidden="true"><use href="#u-pen"/></svg>{% translate "A mano" %}</button>
+        </div>
+      </form>
+      {% if years %}
+      <p class="small upl-years"><span class="mut">{% translate "Tus años:" %}</span>
+        {% for y in years %}<a href="{% url 'web:season' y %}">{{ y }}</a>{% endfor %}
+        <a href="{% url 'web:seasons' %}">{% translate "Ver todos" %}</a></p>
+      {% endif %}
+    </section>
+
+    {# 2. Un pedigrí #}
+    <section class="upl-opt" aria-labelledby="opt-ped">
+      <div class="upl-head">
+        <span class="upl-ic"><svg class="ico" aria-hidden="true"><use href="#u-tree"/></svg></span>
+        <div>
+          <h3 id="opt-ped">{% translate "Un pedigrí" %}</h3>
+          <p class="mut">{% translate "La hoja de una paloma con sus padres, abuelos y bisabuelos. Antes de guardar eliges cuáles de esas palomas tienes en tu palomar, y LoftProof comprueba los vínculos con lo que declararon otros criadores." %}</p>
+        </div>
+      </div>
+      <div class="upl-acts">
+        <a class="btn" href="{% url 'web:upload_start' %}"><svg class="ico" aria-hidden="true"><use href="#u-cam"/></svg>{% translate "Con foto del pedigrí" %}</a>
+        <form method="post" action="{% url 'web:upload_start' %}">
+          {% csrf_token %}
+          <button class="btn ghost" type="submit" name="manual" value="1"><svg class="ico" aria-hidden="true"><use href="#u-pen"/></svg>{% translate "A mano" %}</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  {# Cómo funciona la foto #}
+  <section class="upl-how" aria-labelledby="how-h">
+    <h2 id="how-h">{% translate "¿Cómo funciona con una foto?" %}</h2>
+    <ol class="steps">
+      <li><b>{% translate "Haz la foto." %}</b> {% translate "La hoja entera, recta, de cerca y con buena luz. Si no se ve bien, te pedimos otra antes de leerla." %}</li>
+      <li><b>{% translate "La IA la lee." %}</b> {% translate "Copia solo lo que está escrito. Lo que no se lee claro queda en blanco: nunca inventa una anilla." %}</li>
+      <li><b>{% translate "Tú revisas y confirmas." %}</b> {% translate "Comparas con la foto, completas lo que falte y guardas. Nada se añade sin tu confirmación." %}</li>
+    </ol>
+    {% if reads_left is not None %}
+    <p class="small mut">{% blocktranslate trimmed count n=reads_left %}Te queda {{ n }} lectura con IA hoy.{% plural %}Te quedan {{ n }} lecturas con IA hoy.{% endblocktranslate %}
+      {% translate "La foto se guarda reducida y sin datos de ubicación. A mano no hay límite." %}</p>
+    {% endif %}
+  </section>
+
+  {# Por qué digital #}
+  <section class="upl-why" aria-labelledby="why-h">
+    <h2 id="why-h">{% translate "¿Por qué pasar la libreta a digital?" %}</h2>
+    <p class="mut">{% translate "Una libreta se moja, se rompe o se pierde, y lo que está en ella no le sirve a nadie más que a ti. En LoftProof tu información trabaja por ti:" %}</p>
+    <ul class="benefits">
+      <li><svg class="ico" aria-hidden="true"><use href="#u-rank"/></svg><span><b>{% translate "Tus parejas entran en el ranking." %}</b> {% translate "Solo cuentan los pichones declarados en su pareja antes de que empiece la temporada de vuelos de tu región. Lo que sigue en la libreta no suma." %}</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#u-shield"/></svg><span><b>{% translate "Pedigríes verificados." %}</b> {% translate "La pareja declarada es la prueba de que esos pichones son hijos de esos padres. Quien compre una paloma tuya puede comprobarlo." %}</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#u-flag"/></svg><span><b>{% translate "Los resultados llegan solos." %}</b> {% translate "Cuando un pichón corre un derby o una carrera, su resultado se une a su ficha y a la puntuación de sus padres sin que hagas nada." %}</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#u-search"/></svg><span><b>{% translate "Cualquier paloma en segundos." %}</b> {% translate "Búscala por anilla, año o pareja, también las que vendiste, regalaste o perdiste, con su historia completa." %}</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#u-file"/></svg><span><b>{% translate "Pedigrí en PDF listo para vender." %}</b> {% translate "Con los resultados de su familia y, si quieres, la foto de la paloma." %}</span></li>
+      <li><svg class="ico" aria-hidden="true"><use href="#u-book"/></svg><span><b>{% translate "Seguro y siempre contigo." %}</b> {% translate "Es privado: nadie más puede cambiarlo. Lo abres en el móvil o en el ordenador, y lo descargas cuando quieras." %}</span></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

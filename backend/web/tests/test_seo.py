@@ -304,5 +304,6 @@ class IndexingTests(TestCase):
         html = self.client.get(reverse("web:dashboard")).content.decode()
         self.assertLess(html.index("atencion-h"), html.index("anios-h"))
         self.assertLess(html.index("anios-h"), html.index("buscar-h"))
-        # Solo el botón del menú y la barra inferior; la página ya no repite «Subir un pedigrí».
-        self.assertEqual(html.count(reverse("web:upload_start")), 2)
+        # Solo el botón «Subir» del menú y el de la barra inferior; la página ya no repite «Subir un pedigrí».
+        self.assertEqual(html.count(f'href="{reverse("web:upload")}"'), 2)
+        self.assertNotIn(reverse("web:upload_start"), html)

@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, PasswordResetView
+from django.contrib.auth.views import LoginView, PasswordResetView, redirect_to_login
 from django.core import signing
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
@@ -647,6 +647,41 @@ def _blocked_reason(user):
         return _("Tu cuenta está en revisión. No puedes subir pedigríes hasta que un administrador la revise. "
                  "Te contactaremos y podrás dar tu versión y aportar pruebas; la revisión no tiene coste.")
     return None
+
+
+def upload_hub(request):
+    """«Subir»: elegir qué se sube (el palomar de un año, con parejas y pichones, o un pedigrí) y cómo
+    (foto que lee la IA o a mano), con el porqué de pasar la libreta a digital."""
+    from loft import deadlines
+    from loft import services as loft_services
+    from loft.models import Season
+    from loft.services import LoftError
+
+    from .forms_loft import YearForm
+
+    this_year = timezone.localdate().year
+    form = YearForm(request.POST or None, initial={"year": this_year})
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if form.is_valid():
+            try:
+                season = loft_services.season_for(request.user, form.cleaned_data["year"])
+            except LoftError as exc:
+                form.add_error("year", str(exc))
+            else:
+                if request.POST.get("modo") == "foto":
+                    return redirect("web:record_upload", year=season.year)
+                return redirect("web:season", year=season.year)
+    years, reads_left = [], None
+    if request.user.is_authenticated:
+        years = list(Season.objects.filter(user=request.user).order_by("-year").values_list("year", flat=True)[:8])
+        reads_left = ai_reads_left(request.user)
+    open_dates = [d for d in deadlines.for_dashboard() if d.is_open]
+    return render(request, "web/upload_hub.html", {
+        "year_form": form, "years": years, "reads_left": reads_left, "this_year": this_year,
+        "next_deadline": min(open_dates, key=lambda d: d.deadline) if open_dates else None,
+    })
 
 
 @login_required
