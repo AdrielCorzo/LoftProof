@@ -11,6 +11,7 @@ from credits.models import PedigreeDownload
 from legal.models import PolicyVersion
 from loft import deadlines
 from pedigrees.models import Dispute
+from pigeons import tiebreak
 from pigeons.lookup import find_pigeon
 from pigeons.models import RANKING_ORDER, PairScore, Pigeon
 from web import home as home_data
@@ -100,9 +101,8 @@ def ranking_pairs(request):
                   "seasons": params.pair_max_years + 1, "min_field": params.min_field},
     })
     offset = (page_number(request) - 1) * size
-    ranking.numbered(shown, offset + 1, order, qs)  # las que empatan en todo comparten puesto
-    for item, row in zip(body["results"], shown):
-        item["position"] = row.position
+    shown = ranking._decorate(shown, offset + 1, order, qs, size)  # empates por resultados, sin puestos compartidos
+    body["results"] = [{**s.pair_score(row), "position": row.position} for row in shown]
     return ok(body)
 
 
@@ -133,8 +133,10 @@ def pair_detail(request, sire, dam):
             item = (overall.breakdown or {}).get(key)
             if item:
                 breakdown.append({"relation": key, "label": str(label), **item})
-    children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results"))
-                .order_by(*RANKING_ORDER)[:200])
+    children_qs = Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results")).order_by(
+        *RANKING_ORDER)
+    children = tiebreak.rank_rows(children_qs, children_qs[:200], 0, 200, "score", "score_confidence",
+                                  tiebreak.pigeon_results)
     return ok({
         "sire": s.pigeon_mini(sire_p), "dam": s.pigeon_mini(dam_p), "regions": codes, "region": code,
         "overall": s.pair_score(overall, ranking.position(overall)) if overall else None,

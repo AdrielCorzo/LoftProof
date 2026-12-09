@@ -36,6 +36,7 @@ from pedigrees.messages import describe, position_label, status_label
 from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
 from pedigrees.services import SaveError, root_ring_problem, save_upload
 from pedigrees.verify import canonical, verify_tree
+from pigeons import tiebreak
 from pigeons.lookup import find_pigeon
 from pigeons.models import RANKING_ORDER, Pigeon
 from pigeons.rings import ring_country_year
@@ -236,8 +237,10 @@ def pair_detail(request, sire, dam):
         row.position = ranking.position(row)
         row.position_open = ranking.position(row, listing=ranking.OPEN)
         row.position_returned = ranking.position(row, ranking.RETURNED, listing=ranking.OPEN)
-    children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p)
-                .annotate(n_results=Count("results")).order_by(*RANKING_ORDER)[:200])
+    children_qs = Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results")).order_by(
+        *RANKING_ORDER)
+    children = tiebreak.rank_rows(children_qs, children_qs[:200], 0, 200, "score", "score_confidence",
+                                  tiebreak.pigeon_results)
     from .faq import pair_relation_labels
 
     labels = pair_relation_labels()
@@ -451,6 +454,9 @@ def search_view(request):
         context.update({"page": None, "searched": False, "panel": None, "limited": True})
         return render(request, "web/search.html", context, status=429)
     page = Paginator(qs, 20).get_page(request.GET.get("p")) if searched else None
+    if page and context.get("sort") == "score":  # empates de puntuación: por resultados, nunca por anilla
+        page.object_list = tiebreak.rank_rows(qs, list(page.object_list), (page.number - 1) * 20, 20, "score",
+                                              "score_confidence", tiebreak.pigeon_results)
     params = request.GET.copy()
     params.pop("p", None)
     selected = None

@@ -10,23 +10,9 @@ from django.utils.translation import gettext_lazy as _
 
 from .rings import MAX_RING_LENGTH, ring_country_year, ring_key, tidy_ring
 
-# Orden de los rankings de palomas, solo por resultados. Con la misma puntuación (4 decimales) decide la
-# confianza; si sigue el empate, la paloma que compitió en la carrera con más palomas; si fue la misma
-# competencia, la que quedó mejor en la final. La anilla no desempata nunca. Si empatan en todo
-# comparten puesto (RANKING_KEYS); «id» solo fija en qué orden salen en pantalla y entre páginas.
-RANKING_KEYS = ("score", "score_confidence", "tie_field", "tie_final_rank")
-RANKING_ORDER = ("-score", "-score_confidence", "-tie_field", "tie_final_rank", "id")
-
-
-def shared_positions(rows, start: int = 1, keys=RANKING_KEYS) -> None:
-    """Pone row.position: las que empatan en todos los criterios de resultados comparten puesto (1, 2, 2, 4…).
-    Las filas deben venir ya ordenadas con RANKING_ORDER."""
-    previous, position = object(), start
-    for index, row in enumerate(rows, start=start):
-        key = tuple(getattr(row, k) for k in keys)
-        if key != previous:
-            previous, position = key, index
-        row.position = position
+# Orden de los rankings de palomas: puntuación (4 decimales) y confianza. Los empates los ordena después
+# pigeons/tiebreak.py, solo con resultados de carreras (nunca la anilla); «id» solo deja la consulta fija.
+RANKING_ORDER = ("-score", "-score_confidence", "id")
 
 
 def ranking_order(prefix: str = "") -> list:
@@ -95,13 +81,6 @@ class Pigeon(models.Model):
     score_sprint = models.FloatField("puntuación de velocidad", null=True, blank=True)
     score_middle = models.FloatField("puntuación de medio fondo", null=True, blank=True)
     score_long = models.FloatField("puntuación de fondo", null=True, blank=True)
-    # Desempate del ranking (ver RANKING_ORDER). Solo con resultados propios en carreras que cuentan.
-    tie_field = models.PositiveIntegerField(
-        "palomas en su carrera más grande", default=0,
-        help_text="Desempate: gana la que compitió contra más palomas.")
-    tie_final_rank = models.PositiveIntegerField(
-        "puesto en la final de derby", null=True, blank=True,
-        help_text="Desempate dentro de la misma competencia: mejor puesto en la final. Vacío si no llegó o se perdió.")
     manual_adjust = models.FloatField(
         "ajuste manual (puntos)", default=0.0,
         help_text="Se suma a la puntuación calculada. Solo para corregir errores de datos; se muestra en la ficha.")
