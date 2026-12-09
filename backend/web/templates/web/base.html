@@ -52,7 +52,7 @@
         <a href="{% url 'web:pairing' %}"{% if nav_active == 'pairing' %} aria-current="page"{% endif %}>{% translate "Emparejar" %}</a>
       </nav>
       <div class="tools">
-        <a class="btn cta" href="{% url 'web:upload_start' %}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>{% translate "Subir pedigrí" %}</a>
+        <a class="btn cta" href="{% url 'web:upload' %}"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>{% translate "Subir" %}</a>
         <a class="bell" href="{% url 'web:notifications' %}"{% if nav_active == 'notifications' %} aria-current="page"{% endif %}>
           <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="sr-only">{% translate "Avisos" %}</span>
           {% if unread_notifications %}<b class="badge">{{ unread_notifications }}</b>{% endif %}
@@ -124,7 +124,7 @@
 <nav class="tabbar" aria-label="{% translate 'Principal' %}">
   <a href="{% url 'web:dashboard' %}"{% if nav_active == 'loft' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-loft"/></svg><span>{% translate "Mi palomar" %}</span></a>
   <a href="{% url 'web:search' %}"{% if nav_active == 'search' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>{% translate "Buscar" %}</span></a>
-  <a class="go" href="{% url 'web:upload_start' %}"{% if nav_active == 'upload' %} aria-current="page"{% endif %}><span class="fab"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span><span>{% translate "Subir" %}</span></a>
+  <a class="go" href="{% url 'web:upload' %}"{% if nav_active == 'upload' %} aria-current="page"{% endif %}><span class="fab"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span><span>{% translate "Subir" %}</span></a>
   <a href="{% url 'web:ranking' %}"{% if nav_active == 'ranking' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span>{% translate "Ranking" %}</span></a>
   <a href="{% url 'web:notifications' %}"{% if nav_active == 'notifications' %} aria-current="page"{% endif %}><span class="tabico"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>{% if unread_notifications %}<b class="badge">{{ unread_notifications }}</b>{% endif %}</span><span>{% translate "Avisos" %}</span></a>
 </nav>

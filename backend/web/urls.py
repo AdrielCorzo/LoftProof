@@ -32,6 +32,7 @@ urlpatterns = [
     path("politicas/aceptar/", views.accept_policies, name="accept_policies"),
     path("politicas/<str:kind>/", views.policy_detail, name="policy"),
     path("politicas/<str:kind>/v<int:version>/", views.policy_detail, name="policy_version"),
+    path("subir/", views.upload_hub, name="upload"),
     path("pedigri/subir/", views.upload_start, name="upload_start"),
     path("pedigri/<uuid:public_id>/leyendo/", views.upload_wait, name="upload_wait"),
     path("pedigri/<uuid:public_id>/revisar/", views.upload_review, name="upload_review"),

@@ -474,3 +474,25 @@ details.how .steps{padding:4px 0 20px}
 .trust p{margin:4px 0}
 .crumbs{font-size:13px;color:var(--mut);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .crumbs a{color:var(--mut)}
+/* «Subir»: qué se sube (palomar de un año o pedigrí) y cómo (foto o a mano) */
+.upl h1{margin-bottom:6px}
+.upl h2{font-size:clamp(20px,2.6vw,24px)}
+.upl-alert{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--amb) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--amb) 9%,var(--bg));font-size:15px}
+.upl-alert .ico{color:var(--amb);margin-top:1px}
+.upl-q{margin:28px 0 12px}
+.upl-opts{display:grid;gap:14px}
+@media(min-width:760px){.upl-opts{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.upl-opt{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.upl-opt.main{border:2px solid var(--teal);background:color-mix(in srgb,var(--teal) 5%,var(--card))}
+.upl-tag{position:absolute;top:-11px;left:16px;background:var(--teal);color:var(--on-teal);font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:99px;padding:3px 10px}
+.upl-head{display:flex;gap:12px;align-items:flex-start}
+.upl-head h3{margin:2px 0 4px;font-size:19px}
+.upl-head p{margin:0 0 12px;font-size:15px}
+.upl-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.upl-form .field{max-width:180px;margin-bottom:12px}
+.upl-acts{display:grid;gap:10px}
+.upl-acts form{margin:0}.upl-acts .btn{width:100%;white-space:nowrap}
+.upl-years{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 0}
+.upl-how,.upl-why{margin-top:34px}
+.upl-how .steps{margin-top:12px}
+.upl-why .benefits .ico{color:var(--teal);margin-top:2px}
