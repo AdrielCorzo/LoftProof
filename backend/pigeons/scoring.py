@@ -12,6 +12,8 @@
    Solo cuentan carreras de al menos 100 palomas (panel): en lotes más pequeños el puesto dice poco.
 4. Además de la general, cada paloma tiene una puntuación por distancia (velocidad, medio fondo
    y fondo, con los cortes de la AU) que usa solo las carreras de esa distancia.
+5. Desempate del ranking (misma puntuación y confianza): la paloma que compitió en la carrera con más
+   palomas; si fue la misma competencia, la que quedó mejor en la final. Nunca la anilla.
 """
 from __future__ import annotations
 
@@ -147,6 +149,8 @@ class ScoreResult:
     relatives_with_results: int
     by_relation: dict = field(default_factory=dict)
     by_distance: dict = field(default_factory=dict)  # velocidad / medio fondo / fondo → puntuación o None
+    tie_field: int = 0  # palomas de la carrera más grande en la que compitió (resultados propios)
+    tie_final_rank: int | None = None  # mejor puesto propio en una final de derby; None si no llegó o se perdió
 
 
 def _ids(qs):
@@ -267,6 +271,7 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
     with_results = set()
     groups: dict[str, float] = {}
     bands = {band: [0.0, 0.0] for band in DISTANCES}  # distancia → [Σ peso, Σ peso·(rendimiento − 50)]
+    tie_field, tie_final_rank = 0, None
     for res in results:
         relation = members[res.pigeon_id]
         other_factor = params.verify.get(statuses.get(res.pigeon_id), 0.0)
@@ -283,6 +288,10 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
                   * result_weight(race.tier, race.field_size, race.date, today, params) * factor)
         if weight <= 0:
             continue
+        if relation == "self":  # desempate: solo cuenta lo que voló la propia paloma (perdida incluida)
+            tie_field = max(tie_field, race.field_size)
+            if race.tier == Race.Tier.FINAL and res.rank:
+                tie_final_rank = res.rank if tie_final_rank is None else min(tie_final_rank, res.rank)
         delta = (performance(res.rank, race.field_size, params.lost) - 50) * weight
         total_weight += weight
         total_delta += delta
@@ -304,6 +313,8 @@ def compute_score(pigeon: Pigeon, today: date | None = None, params: Params | No
         by_relation={k: v / denominator for k, v in groups.items()},
         by_distance={band: (max(0.0, min(100.0, 50 + d / (w + params.k))) if w > 0 else None)
                      for band, (w, d) in bands.items()},
+        tie_field=tie_field,
+        tie_final_rank=tie_final_rank,
     )
 
 
@@ -321,7 +332,8 @@ def update_score(pigeon: Pigeon, today: date | None = None) -> ScoreResult:
         return result
     new = round(final_score(result.score, row["manual_adjust"], params), STORE_DECIMALS)
     fields = {"score": new, "score_confidence": round(result.confidence, 4), "score_updated_at": timezone.now(),
-              "score_results": result.results_used, "score_relatives": result.relatives_with_results}
+              "score_results": result.results_used, "score_relatives": result.relatives_with_results,
+              "tie_field": result.tie_field, "tie_final_rank": result.tie_final_rank}
     for band in DISTANCES:
         value = result.by_distance.get(band)
         fields[f"score_{band}"] = None if value is None else round(value, STORE_DECIMALS)

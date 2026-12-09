@@ -12,7 +12,7 @@ from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
-from pigeons.models import Pigeon
+from pigeons.models import RANKING_ORDER, Pigeon
 from pigeons.scoring import get_params
 from races.models import Race, Result
 
@@ -87,7 +87,7 @@ def youngsters():
         season = with_results.aggregate(y=Max("year"))["y"]
         rows = []
         if season:
-            rows = list(with_results.filter(year=season).order_by("-score", "-score_confidence", "ring")[:YOUNG_SIZE])
+            rows = list(with_results.filter(year=season).order_by(*RANKING_ORDER)[:YOUNG_SIZE])
             for i, pigeon in enumerate(rows, start=1):
                 pigeon.position = i
         data = (season, rows)

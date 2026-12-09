@@ -10,6 +10,25 @@ from django.utils.translation import gettext_lazy as _
 
 from .rings import MAX_RING_LENGTH, ring_country_year, ring_key, tidy_ring
 
+# Orden de los rankings de palomas. Con la misma puntuación (4 decimales) decide la confianza; si sigue
+# el empate, la paloma que compitió en la carrera con más palomas; si fue la misma competencia, la que
+# quedó mejor en la final. La anilla no desempata nunca: «id» solo deja el orden fijo entre páginas.
+RANKING_ORDER = ("-score", "-score_confidence", "-tie_field", "tie_final_rank", "id")
+
+
+def ranking_order(prefix: str = "") -> list:
+    """RANKING_ORDER para consultas que llegan a la paloma por una relación (p. ej. prefix="pigeon__")."""
+    from django.db.models import F
+
+    order = []
+    for key in RANKING_ORDER:
+        name = prefix + key.lstrip("-")
+        if key.startswith("-"):
+            order.append(F(name).desc())
+        else:
+            order.append(F(name).asc(nulls_last=True))  # sin final (o perdida en ella) va detrás
+    return order
+
 
 class Pigeon(models.Model):
     class Sex(models.TextChoices):
@@ -63,6 +82,13 @@ class Pigeon(models.Model):
     score_sprint = models.FloatField("puntuación de velocidad", null=True, blank=True)
     score_middle = models.FloatField("puntuación de medio fondo", null=True, blank=True)
     score_long = models.FloatField("puntuación de fondo", null=True, blank=True)
+    # Desempate del ranking (ver RANKING_ORDER). Solo con resultados propios en carreras que cuentan.
+    tie_field = models.PositiveIntegerField(
+        "palomas en su carrera más grande", default=0,
+        help_text="Desempate: gana la que compitió contra más palomas.")
+    tie_final_rank = models.PositiveIntegerField(
+        "puesto en la final de derby", null=True, blank=True,
+        help_text="Desempate dentro de la misma competencia: mejor puesto en la final. Vacío si no llegó o se perdió.")
     manual_adjust = models.FloatField(
         "ajuste manual (puntos)", default=0.0,
         help_text="Se suma a la puntuación calculada. Solo para corregir errores de datos; se muestra en la ficha.")
@@ -84,7 +110,7 @@ class Pigeon(models.Model):
         ordering = ["ring"]
         indexes = [
             # Ranking: ordenar millones de palomas por puntuación sin recorrer la tabla.
-            models.Index(fields=["-score", "-score_confidence", "ring"], name="pigeon_ranking"),
+            models.Index(fields=list(RANKING_ORDER), name="pigeon_ranking"),
             # Búsquedas «contiene» rápidas por anilla y nombre con millones de filas.
             GinIndex(OpClass(Upper("ring"), name="gin_trgm_ops"), name="pigeon_ring_trgm"),
             GinIndex(OpClass(Upper("name"), name="gin_trgm_ops"), name="pigeon_name_trgm"),

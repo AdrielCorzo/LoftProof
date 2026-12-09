@@ -37,7 +37,7 @@ from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
 from pedigrees.services import SaveError, root_ring_problem, save_upload
 from pedigrees.verify import canonical, verify_tree
 from pigeons.lookup import find_pigeon
-from pigeons.models import Pigeon
+from pigeons.models import RANKING_ORDER, Pigeon
 from pigeons.rings import ring_country_year
 
 from . import seo, throttle
@@ -237,7 +237,7 @@ def pair_detail(request, sire, dam):
         row.position_open = ranking.position(row, listing=ranking.OPEN)
         row.position_returned = ranking.position(row, ranking.RETURNED, listing=ranking.OPEN)
     children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p)
-                .annotate(n_results=Count("results")).order_by("-score", "ring")[:200])
+                .annotate(n_results=Count("results")).order_by(*RANKING_ORDER)[:200])
     from .faq import pair_relation_labels
 
     labels = pair_relation_labels()
