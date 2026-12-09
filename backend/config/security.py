@@ -4,7 +4,7 @@ Cada número se puede cambiar sin tocar código, con una variable del mismo nomb
 /etc/loftproof/loftproof.env. La explicación en lenguaje llano está en docs/SEGURIDAD.md.
 El código que aplica cada regla se indica a la derecha.
 """
-from .env import env, env_bool, env_int
+from .env import env, env_bool, env_int, env_list
 
 # --- Acceso y cuentas -------------------------------------------------- web/views.py, web/throttle.py
 LOGIN_ATTEMPTS_LIMIT = env_int("LOGIN_ATTEMPTS_LIMIT", 5)            # fallos por email+IP cada 15 min
@@ -64,6 +64,12 @@ PAIRINGS_PER_USER_PER_HOUR = env_int("PAIRINGS_PER_USER_PER_HOUR", 120)         
 PAIRING_GENERATIONS = env_int("PAIRING_GENERATIONS", 9)                          # por encima de cada padre: 10 del pichón
 PAIRING_MAX_ANCESTORS = env_int("PAIRING_MAX_ANCESTORS", 4000)                   # antepasados que se cargan como mucho
 PAIRING_CANDIDATES = env_int("PAIRING_CANDIDATES", 60)                           # palomas del palomar que se comparan de una vez
+
+# --- API para aplicaciones (/api/v1/) ---------------------------------- api/
+# Orígenes que pueden llamar a la API desde el navegador, con la sesión (CORS con credenciales). Solo subdominios
+# propios con HTTPS, p. ej. https://app.loftproof.cloud: la cookie de sesión es SameSite=Lax y no viaja a otros sitios.
+# Vacío = la API solo la usa la propia web.
+API_CORS_ORIGINS = env_list("API_CORS_ORIGINS", "")
 
 # --- Navegador, cookies y HTTPS ---------------------------------------- Django, web/middleware.py
 # Solo se cargan scripts, estilos e imágenes del propio sitio. Los estilos en línea (style="…") se permiten.

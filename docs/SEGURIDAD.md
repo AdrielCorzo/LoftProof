@@ -133,6 +133,23 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Pedigrí comprobable | Cada PDF guarda una copia de lo impreso y su huella SHA-256; la página pública /verificar/CÓDIGO dice si coincide y no muestra quién lo descargó | — | `credits/pedigree.py` |
 | Ajustes del administrador | Solo un superusuario; motivo obligatorio; cada ajuste queda en el registro encadenado | — | `accounts/admin.py` (credits_view) |
 
+## 2 nonies. API para aplicaciones (/api/v1/)
+
+La API la usa la aplicación propia de LoftProof (p. ej. un frontend en `https://app.loftproof.cloud`). Aplica las mismas reglas que la web porque llama a los mismos servicios. Contrato completo en `docs/API.md`.
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Misma sesión que la web | Cookie HttpOnly, Secure y SameSite=Lax; sin tokens en el navegador. Nunca SameSite=None | — | `config/security.py`, `api/views_auth.py` |
+| CSRF en cada escritura | POST, PATCH y DELETE llevan `X-CSRFToken` (de `GET /api/v1/auth/csrf/`); sin él, 403 en JSON | — | `api/views_auth.py`, `web/views.py` (csrf_failure) |
+| CORS solo para orígenes propios | Solo responde con credenciales a los orígenes de la lista, y solo en `/api/`; esos orígenes pasan a ser de confianza para CSRF | `API_CORS_ORIGINS` (vacío = nadie) | `api/cors.py`, `config/settings.py` |
+| Cada cuenta, lo suyo | Palomar, fotos, subidas, notas, avisos, créditos y casos se buscan siempre filtrando por la cuenta de la sesión; lo ajeno responde 404 | — | `api/views_*.py`, `api/tests/test_api.py` (AccessTests) |
+| Campos explícitos | Solo se aceptan los campos de cada formulario (no se puede enviar `credits`, `is_staff`, `role=admin`…); las respuestas no llevan emails de otros, IDs de cuenta ni ajustes internos | — | `api/serializers.py` |
+| Precios en el servidor | El cliente elige un paquete; el importe lo calcula el servidor y el cobro sigue las reglas de créditos | `CREDIT_PACKS` | `api/views_account.py`, `credits/` |
+| Mismos límites | Intentos de entrada, registros, búsquedas, fichas, emparejar, lecturas con IA, PDF y mensajes: los mismos contadores que la web | ver secciones anteriores | `api/http.py` (throttled) |
+| Sin volcado de datos | Paginación de 20–100 filas, máximo 100 páginas; el buscador exige sesión y algún filtro | `MAX_PAGES` = 100 | `api/http.py` |
+| Disputas | Por la API solo actúan las partes; lo que decide LoftProof se hace en el panel | — | `api/views_account.py` |
+| Fuera de buscadores | `/api/` está bloqueada en robots.txt y sus respuestas llevan `noindex` | — | `web/views_seo.py` |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |

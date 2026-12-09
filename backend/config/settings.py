@@ -28,6 +28,8 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
+# La aplicación de /api/ (otro subdominio) envía formularios con su propio origen: también tiene que ser de confianza.
+CSRF_TRUSTED_ORIGINS += [o for o in API_CORS_ORIGINS if o not in CSRF_TRUSTED_ORIGINS]  # noqa: F405
 
 INSTALLED_APPS = [
     "core.admin_config.LoftProofAdminConfig",
@@ -49,10 +51,12 @@ INSTALLED_APPS = [
     "credits",
     "notify",
     "web",
+    "api",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "api.cors.ApiCorsMiddleware",
     "web.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "web.middleware.BrowserLanguageMiddleware",
