@@ -1,5 +1,5 @@
-{% load i18n %}{% if node %}<a class="node" href="{% url 'web:pigeon' node.ring %}">
+{% load i18n loftproof %}{% if node %}<a class="node" href="{% url 'web:pigeon' node.ring %}">
   <span class="r">{% if gen == 1 %}{% if role == 0 %}{% translate "Padre" %}{% else %}{% translate "Madre" %}{% endif %}{% elif gen == 2 %}{% if role == 0 %}{% translate "Abuelo paterno" %}{% elif role == 1 %}{% translate "Abuela paterna" %}{% elif role == 2 %}{% translate "Abuelo materno" %}{% else %}{% translate "Abuela materna" %}{% endif %}{% endif %}</span>
-  <b>{{ node.name|default:node.ring_display }}</b><span class="r mono">{{ node.ring_display }} · {{ node.score|floatformat:2 }}</span>
+  <b>{{ node.name|default:node.ring_display }}</b><span class="r mono">{{ node.ring_display }} · {{ node|puntos }}</span>
   <span class="chip {{ node.link_status }}">{{ node.get_link_status_display }}</span>
 </a>{% else %}<div class="node empty"><span class="r">{% if gen == 1 %}{% if role == 0 %}{% translate "Padre" %}{% else %}{% translate "Madre" %}{% endif %}{% elif role == 0 %}{% translate "Abuelo paterno" %}{% elif role == 1 %}{% translate "Abuela paterna" %}{% elif role == 2 %}{% translate "Abuelo materno" %}{% else %}{% translate "Abuela materna" %}{% endif %}</span><b>{% translate "Sin declarar" %}</b></div>{% endif %}

@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 12 · 7 de diciembre de 2026
+Versión 13 · 9 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -12,7 +12,9 @@ LoftProof combina dos tipos de información:
 - Solo accedemos a páginas públicas: nunca a áreas protegidas con contraseña, y no eludimos bloqueos ni límites técnicos.
 - Nuestro importador se identifica como «LoftProofBot», limita la frecuencia de sus visitas (al menos 3 segundos entre páginas de un mismo sitio, o más si su robots.txt lo pide), solo lee páginas del sitio dado de alta y deja de acceder si el titular lo pide o si el robots.txt lo prohíbe.
 - Cuando un sitio guarda la temporada elegida en una cookie de sesión, la usamos solo mientras leemos esas páginas y no la conservamos. Nunca iniciamos sesión en el sitio.
-- De los derbies importamos solo carreras de más de 100 millas (160,9 km): la final, los hot spots y las demás carreras de esa distancia. Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente, y la distancia, la que publica la fuente.
+- De los derbies importamos solo carreras de más de 100 millas (160,9 km): la final, los hot spots y las demás carreras de esa distancia. Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente; si no lo publica, el de las palomas que aparecen en sus resultados. La distancia es la que publica la fuente.
+- Los resultados de una carrera se vuelven a leer hasta 5 días después de su fecha, porque las fuentes los corrigen; después quedan cerrados y solo el equipo puede volver a importarlos.
+- Si la misma carrera aparece en dos sitios (por ejemplo, la web del derby y un agregador de resultados), la reconocemos por la fecha, el nombre, la distancia, el número de palomas y, sobre todo, porque coinciden las palomas y sus puestos. Se guarda una sola vez para las puntuaciones; la copia queda marcada como duplicada.
 - Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados. Si falta un resultado de una paloma o de un pichón, el criador puede escribir a contact@loftproof.cloud con la anilla, la carrera, la fecha y un enlace a los resultados publicados; el equipo lo comprueba y, si es correcto, lo añade a mano. Ese resultado cuenta igual que uno importado y queda en el registro encadenado.
 - Si una paloma de los resultados no estaba en LoftProof, se crea «sin reclamar», con el palomar que figura en la fuente, hasta que su criador la reclame. Si el palomar de la fuente no coincide con el de la cuenta que la reclama, lo revisa un administrador.
 - También recibimos resultados mediante acuerdos de datos o porque los propios organizadores los suben.
@@ -39,6 +41,9 @@ Que un resultado sea público no nos libera de proteger los datos personales que
 ## 6. Puntuación familiar
 La puntuación de 0 a 100 se calcula con un método publicado en la plataforma («Preguntas frecuentes»), a partir de los resultados propios y de los parientes (padres, hijos, hermanos, medios hermanos, abuelos, nietos, tíos, sobrinos y primos), ponderados por parentesco, tipo de carrera, tamaño del lote, antigüedad y verificación. Se guarda con 4 decimales y se muestra con 2. Es una estimación estadística, no una garantía de rendimiento.
 - Solo cuentan para las puntuaciones las carreras con al menos 100 palomas. Las carreras más pequeñas se muestran en los resultados, pero no puntúan.
+- Una carrera en la que la paloma se perdió cuenta en su media con un rendimiento bajo (por debajo del último en llegar): con 4 carreras y una perdida, se promedian las 4. Si la web de un derby solo publica las palomas que llegaron, una paloma que corrió una carrera del derby y no aparece en ninguna de las siguientes se da por perdida en la siguiente; si la web publica sus perdidas, usamos las que publica.
+- Una paloma tiene puntuación si corrió al menos 2 carreras que cuentan (perderse también cuenta) o si al menos 2 de sus hijos corrieron. Si no, se muestra «sin puntuación» y no entra en los rankings.
+- Si dos palomas o dos parejas empatan en puntuación y confianza, decide el resultado de carrera: si compitieron juntas, la que quedó mejor en la última carrera que corrieron las dos; si no, la de mejor resultado en su última carrera según las palomas que compitieron. La anilla nunca desempata.
 - El tamaño del lote no tiene tope: un derby con más palomas cuenta más (por ejemplo, 10.000 palomas cuentan más que 1.000). El valor crece cada vez más despacio según el número de palomas.
 - Cada paloma tiene una puntuación general, con todas sus carreras, y otra para cada distancia: velocidad, medio fondo y fondo. Los cortes siguen a la AU (American Racing Pigeon Union): medio fondo desde 250 millas, fondo desde 350 millas y velocidad por debajo de 250 millas. La distancia es la que publica la fuente; las carreras sin distancia publicada solo cuentan en la general.
 

@@ -138,7 +138,10 @@ class IngestTests(TestCase):
         services.add_bird(services.season_for(self.user, 2026), "KW021")  # está en el palomar de alguien
         Result.objects.create(race=race, pigeon=old, rank=2)
         Result.objects.create(race=race, pigeon=kept, rank=4)
-        job = run_job(self.job(), fetcher=lambda u, b: page)
+        again = self.job()
+        again.force = True  # la carrera ya pasó sus 5 días: la reimportación la pide el administrador
+        again.save(update_fields=["force"])
+        job = run_job(again, fetcher=lambda u, b: page)
         self.assertEqual((job.stats["removed_results"], job.stats["removed_pigeons"]), (2, 1))
         self.assertEqual(set(Result.objects.filter(race=race).values_list("pigeon__ring", flat=True)),
                          {"BE-25-6100101", "QA-25-777"})

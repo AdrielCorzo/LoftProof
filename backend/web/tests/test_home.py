@@ -14,6 +14,7 @@ class HomeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         def bird(ring, country, sex, year=2025, score=60.0, **kw):
+            kw.setdefault("scored", True)
             return Pigeon.objects.create(ring=ring, country=country, sex=sex, year=year, score=score, **kw)
 
         cls.be_m, cls.be_h = bird("BE-24-1", "BE", "M"), bird("BE-24-2", "BE", "H")

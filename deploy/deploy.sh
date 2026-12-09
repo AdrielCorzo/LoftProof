@@ -201,6 +201,7 @@ manage migrate --noinput
 manage collectstatic --noinput --verbosity 0
 manage cargar_politicas
 manage recalcular_parejas --primera-vez
+manage revisar_carreras   # entrenamientos, duplicadas y perdidas deducidas (se puede repetir)
 
 # ---------------------------------------------------------------------------
 step "Servicio de la aplicación (Gunicorn)"
@@ -370,6 +371,8 @@ User=$APP_USER
 EnvironmentFile=$ENV_FILE
 WorkingDirectory=$BACKEND
 ExecStart=$VENV/bin/python manage.py rastrear_activas --encolar
+# Volver a leer las carreras de los últimos 5 días (las webs corrigen resultados); después quedan cerradas.
+ExecStart=$VENV/bin/python manage.py actualizar_recientes
 TimeoutStartSec=30min
 Nice=10
 EOF

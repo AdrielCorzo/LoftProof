@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n loftproof %}
 {% block title %}{{ pigeon.ring_display }}{% endblock %}
 {% block head %}{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
 {% block main %}
@@ -13,15 +13,20 @@
       {% if open_disputes %}<span class="chip disp">{% blocktranslate count n=open_disputes %}{{ n }} disputa abierta{% plural %}{{ n }} disputas abiertas{% endblocktranslate %}</span>{% endif %}
     </div>
     <div style="min-width:220px">
+      {% if pigeon.scored %}
       <div class="score">{{ pigeon.score|floatformat:2 }}<small> / 100</small></div>
       {% include "web/_delta.html" with d=pigeon.score_delta %}
+      {% else %}
+      <div class="score">—</div>
+      <p class="small mut" style="margin:4px 0 0">{% translate "Sin puntuación: aún no tiene suficientes carreras propias ni hijos que hayan corrido." %}</p>
+      {% endif %}
       {% if pigeon.manual_adjust %}<p class="small" style="margin:4px 0 0"><span class="chip pend">{% blocktranslate with n=pigeon.manual_adjust|floatformat:2 %}Ajuste manual: {{ n }}{% endblocktranslate %}</span> <span class="mut">{{ pigeon.manual_reason }}</span></p>{% endif %}
-      <div class="meter"><i style="width:{{ pigeon.score|floatformat:0 }}%"></i></div>
+      {% if pigeon.scored %}<div class="meter"><i style="width:{{ pigeon.score|floatformat:0 }}%"></i></div>{% endif %}
       <p class="small mut" style="margin:0">{% translate "Puntuación familiar" %}</p>
       <table class="ftable small" style="margin-top:8px"><tbody>
-        <tr><td>{% translate "Velocidad" %}</td><td class="mono" style="text-align:right">{% if pigeon.score_sprint is not None %}{{ pigeon.score_sprint|floatformat:2 }}{% else %}—{% endif %}</td></tr>
-        <tr><td>{% translate "Medio fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.score_middle is not None %}{{ pigeon.score_middle|floatformat:2 }}{% else %}—{% endif %}</td></tr>
-        <tr><td>{% translate "Fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.score_long is not None %}{{ pigeon.score_long|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+        <tr><td>{% translate "Velocidad" %}</td><td class="mono" style="text-align:right">{% if pigeon.scored and pigeon.score_sprint is not None %}{{ pigeon.score_sprint|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+        <tr><td>{% translate "Medio fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.scored and pigeon.score_middle is not None %}{{ pigeon.score_middle|floatformat:2 }}{% else %}—{% endif %}</td></tr>
+        <tr><td>{% translate "Fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.scored and pigeon.score_long is not None %}{{ pigeon.score_long|floatformat:2 }}{% else %}—{% endif %}</td></tr>
       </tbody></table>
     </div>
   </div>

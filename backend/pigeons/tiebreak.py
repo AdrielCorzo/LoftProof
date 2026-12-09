@@ -135,8 +135,24 @@ def sort_group(rows, loader, params=None):
     return sorted(rows, key=cmp_to_key(lambda a, b: compare(a, b, results, params)))
 
 
-def rank_rows(qs, rows, offset, limit, score_f, conf_f, loader):
-    """Ordena una página (rows = qs[offset:offset + limit], qs ordenada por puntuación, confianza e id) con
+def _key(row, fields):
+    return tuple(getattr(row, f) for f in fields)
+
+
+def _ahead(qs, fields, key) -> int:
+    """Filas estrictamente por delante (todos los campos de mayor a menor)."""
+    q = Q(pk__in=[])
+    for i, name in enumerate(fields):
+        q |= Q(**{f: v for f, v in zip(fields[:i], key[:i])}, **{f"{name}__gt": key[i]})
+    return qs.filter(q).count()
+
+
+def _group(qs, fields, key):
+    return qs.filter(**dict(zip(fields, key)))
+
+
+def rank_rows(qs, rows, offset, limit, fields, loader):
+    """Ordena una página (rows = qs[offset:offset + limit], qs ordenada por `fields` de mayor a menor e id) con
     el desempate y pone row.position. Los empates que cruzan el borde de la página se ordenan completos, para
     que cada paloma o pareja salga en un solo sitio y siempre en el mismo puesto."""
     rows = list(rows)
@@ -144,18 +160,16 @@ def rank_rows(qs, rows, offset, limit, score_f, conf_f, loader):
     out = []
     i, n = 0, len(rows)
     while i < n:
-        key = (getattr(rows[i], score_f), getattr(rows[i], conf_f))
+        key = _key(rows[i], fields)
         j = i
-        while j < n and (getattr(rows[j], score_f), getattr(rows[j], conf_f)) == key:
+        while j < n and _key(rows[j], fields) == key:
             j += 1
         run = rows[i:j]
         touches_edge = (i == 0 and offset > 0) or (j == n and n >= limit)
         if touches_edge:
-            group_qs = qs.filter(**{score_f: key[0], conf_f: key[1]})
-            group = list(group_qs[:MAX_GROUP + 1])
+            group = list(_group(qs, fields, key)[:MAX_GROUP + 1])
             if 1 < len(group) <= MAX_GROUP:
-                ahead = _ahead(qs, score_f, conf_f, key)
-                start = offset + i - ahead
+                start = offset + i - _ahead(qs, fields, key)
                 run = sort_group(group, loader, params)[start:start + (j - i)]
         elif len(run) > 1:
             run = sort_group(run, loader, params)
@@ -166,16 +180,11 @@ def rank_rows(qs, rows, offset, limit, score_f, conf_f, loader):
     return out
 
 
-def _ahead(qs, score_f, conf_f, key) -> int:
-    score, confidence = key
-    return qs.filter(Q(**{f"{score_f}__gt": score}) | Q(**{score_f: score, f"{conf_f}__gt": confidence})).count()
-
-
-def position_of(qs, row, score_f, conf_f, loader) -> int:
+def position_of(qs, row, fields, loader) -> int:
     """Puesto de una fila en su ranking (ya filtrado), con el desempate."""
-    key = (getattr(row, score_f), getattr(row, conf_f))
-    ahead = _ahead(qs, score_f, conf_f, key)
-    group = list(qs.filter(**{score_f: key[0], conf_f: key[1]})[:MAX_GROUP + 1])
+    key = _key(row, fields)
+    ahead = _ahead(qs, fields, key)
+    group = list(_group(qs, fields, key)[:MAX_GROUP + 1])
     if len(group) <= 1:
         return ahead + 1
     if len(group) > MAX_GROUP:

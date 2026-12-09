@@ -190,6 +190,7 @@ class SearchTests(TestCase):
         race = Race.objects.create(name="Gran Derby", date="2025-11-22", country="PR", tier="final", field_size=2000,
                                    permission="allowed", source_status="imported")
         Result.objects.create(race=race, pigeon=cls.storm, rank=3)
+        Pigeon.objects.update(scored=True)
 
     def setUp(self):
         call_command("cargar_politicas", verbosity=0)

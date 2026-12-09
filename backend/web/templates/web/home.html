@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n static %}
+{% extends "web/base.html" %}{% load i18n static loftproof %}
 {% block title %}{% translate "Inicio" %}{% endblock %}
 {% block head %}<script type="application/ld+json">{{ json_ld }}</script>{% endblock %}
 {% block main %}
@@ -159,7 +159,7 @@
               <span class="pos">{{ p.position }}</span>
               <span class="t"><b>{{ p.name|default:p.ring_display }}</b>{% if p.name %} <span class="mono mut">{{ p.ring_display }}</span>{% endif %}
                 <span class="m">{{ p.owner_label|default:_("Sin dueño") }}{% if p.country %} · {{ p.country }}{% endif %}</span></span>
-              <span class="sc"><span class="pill">{{ p.score|floatformat:2 }}</span>{% include "web/_delta.html" with d=p.score_delta %}</span>
+              <span class="sc"><span class="pill">{{ p|puntos }}</span>{% include "web/_delta.html" with d=p.score_delta %}</span>
             </a></li>{% endfor %}
           </ol>
           <p class="more"><a class="btn ghost" href="{% url 'web:search' %}">{% translate "Buscar palomas" %}</a></p>

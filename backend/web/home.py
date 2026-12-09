@@ -13,7 +13,7 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext_lazy as _
 
 from pigeons import tiebreak
-from pigeons.models import RANKING_ORDER, Pigeon
+from pigeons.models import RANKING_FIELDS, RANKING_ORDER, Pigeon
 from pigeons.scoring import get_params
 from races.models import Race, Result
 
@@ -86,12 +86,12 @@ def youngsters():
     data = cache.get(key)
     if data is None:
         own = Result.objects.filter(pigeon=OuterRef("pk"))
-        with_results = Pigeon.objects.filter(Exists(own), ranking_hidden=False, year__isnull=False)
+        with_results = Pigeon.objects.filter(Exists(own), ranking_hidden=False, year__isnull=False, scored=True)
         season = with_results.aggregate(y=Max("year"))["y"]
         rows = []
         if season:
             qs = with_results.filter(year=season).order_by(*RANKING_ORDER)
-            rows = tiebreak.rank_rows(qs, qs[:YOUNG_SIZE], 0, YOUNG_SIZE, "score", "score_confidence",
+            rows = tiebreak.rank_rows(qs, qs[:YOUNG_SIZE], 0, YOUNG_SIZE, RANKING_FIELDS,
                                       tiebreak.pigeon_results)  # empates por resultados, sin puestos compartidos
         data = (season, rows)
         cache.set(key, data, CACHE_SECONDS)

@@ -144,7 +144,7 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
         ("Tipo de carrera", {"fields": (("tier_final", "tier_national", "tier_hotspot", "tier_club"),)}),
         ("Tiempo, lote y verificación", {"fields": (
             "yearly_decay", ("field_size_adjust", "field_size_full", "field_size_cap"), "min_field_size",
-            "lost_performance",
+            ("min_own_races", "min_children_raced"), "lost_performance",
             "verify_pending", "smoothing_k")}),
         ("Distancias (cortes de la AU)", {
             "description": "Velocidad: por debajo del medio fondo. Cada paloma tiene una puntuación general y otra "

@@ -22,7 +22,7 @@
     <div class="card">
       <p class="mono mut" style="margin:0">{{ subject.ring_display|default:subject.ring }}</p>
       <h2 style="margin:4px 0">{% firstof subject.name subject.ring_display subject.ring %}</h2>
-      <p class="small mut" style="margin:0">{{ subject.owner }} · {% blocktranslate with s=subject.score|floatformat:2 %}puntuación {{ s }} / 100 en esa fecha{% endblocktranslate %}</p>
+      <p class="small mut" style="margin:0">{{ subject.owner }} · {% if subject.score is not None %}{% blocktranslate with s=subject.score|floatformat:2 %}puntuación {{ s }} / 100 en esa fecha{% endblocktranslate %}{% else %}{% translate "sin puntuación en esa fecha" %}{% endif %}</p>
       <p class="small mut">{% blocktranslate trimmed with r=n_results k=n_relatives %}{{ r }} resultados propios y {{ k }} parientes con resultados en el PDF.{% endblocktranslate %}</p>
       <div class="tscroll"><table><thead><tr><th>{% translate "Posición" %}</th><th>{% translate "Anilla" %}</th><th>{% translate "Nombre" %}</th></tr></thead><tbody>
         {% for n in parents %}<tr><td>{% if forloop.first %}{% translate "Padre" %}{% else %}{% translate "Madre" %}{% endif %}</td><td class="mono">{% firstof n.ring_display n.ring "—" %}</td><td>{{ n.name }}</td></tr>{% endfor %}

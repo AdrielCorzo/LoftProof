@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n loftproof %}
 {% block title %}{% blocktranslate with r=pigeon.ring_display %}Pedigrí {{ r }}{% endblocktranslate %}{% endblock %}
 {% block main %}
 <div class="wrap">
@@ -11,7 +11,7 @@
     <div class="ped">{% for col in columns %}
       <div class="col">{% for item in col %}{% with n=item.node %}
         <div class="pn{% if not n %} empty{% endif %}">
-          <div class="pn-top"><span class="mut small">{{ item.role|upper }}</span>{% if n %}<span class="mono small">{{ n.score|floatformat:2 }}</span>{% endif %}</div>
+          <div class="pn-top"><span class="mut small">{{ item.role|upper }}</span>{% if n %}<span class="mono small">{{ n|puntos }}</span>{% endif %}</div>
           {% if n %}
             <a class="mono" href="{% url 'web:pigeon' n.ring %}"><b>{% firstof n.ring_display n.ring %}</b></a>
             <div class="small mut">{% if n.name %}{{ n.name }} · {% endif %}{% if n.sex == "M" %}{% translate "Macho" %}{% elif n.sex == "H" %}{% translate "Hembra" %}{% endif %}{% if n.year %} · {{ n.year }}{% endif %}</div>

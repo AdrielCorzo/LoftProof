@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n loftproof %}
 {% block title %}{% translate "Emparejar" %}{% endblock %}
 {% block main %}
 <div class="wrap mid">
@@ -36,9 +36,9 @@
     <h2 id="res-h" class="sr-only">{% translate "Resultado" %}</h2>
     {% if swapped %}<p class="small mut" style="margin:14px 0 0">{% translate "Estaban al revés: pusimos al macho primero." %}</p>{% endif %}
     <div class="mates" style="margin-top:14px">
-      <a href="{% url 'web:pigeon' r.sire.ring %}"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ r.sire.ring_display }}</b>{% if r.sire.name %}<span>{{ r.sire.name }}</span>{% endif %}<span class="mut small">{% if r.sire.year %}{{ r.sire.year }} · {% endif %}{{ r.sire.score|floatformat:2 }}</span></a>
+      <a href="{% url 'web:pigeon' r.sire.ring %}"><span class="mut small">♂ {% translate "Macho" %}</span><b class="mono">{{ r.sire.ring_display }}</b>{% if r.sire.name %}<span>{{ r.sire.name }}</span>{% endif %}<span class="mut small">{% if r.sire.year %}{{ r.sire.year }} · {% endif %}{{ r.sire|puntos }}</span></a>
       <span class="x" aria-hidden="true">×</span>
-      <a href="{% url 'web:pigeon' r.dam.ring %}"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ r.dam.ring_display }}</b>{% if r.dam.name %}<span>{{ r.dam.name }}</span>{% endif %}<span class="mut small">{% if r.dam.year %}{{ r.dam.year }} · {% endif %}{{ r.dam.score|floatformat:2 }}</span></a>
+      <a href="{% url 'web:pigeon' r.dam.ring %}"><span class="mut small">♀ {% translate "Hembra" %}</span><b class="mono">{{ r.dam.ring_display }}</b>{% if r.dam.name %}<span>{{ r.dam.name }}</span>{% endif %}<span class="mut small">{% if r.dam.year %}{{ r.dam.year }} · {% endif %}{{ r.dam|puntos }}</span></a>
     </div>
 
     <div class="coi">
@@ -134,7 +134,7 @@
     <div class="sres">{% for row in s.rows %}
       <a class="sr" href="{{ row.url }}">
         <span class="t"><b>{{ row.pigeon.name|default:row.pigeon.ring_display }}</b>{% if row.pigeon.name %} <span class="mono mut">{{ row.pigeon.ring_display }}</span>{% endif %}</span>
-        <span class="m">{% if row.pigeon.year %}{{ row.pigeon.year }} · {% endif %}{% blocktranslate with n=row.pigeon.score|floatformat:2 %}puntuación {{ n }}{% endblocktranslate %}</span>
+        <span class="m">{% if row.pigeon.year %}{{ row.pigeon.year }} · {% endif %}{% blocktranslate with n=row.pigeon|puntos %}puntuación {{ n }}{% endblocktranslate %}</span>
         <span class="r">{% if row.coi is not None %}<span class="mono">{{ row.coi|floatformat:2 }} %</span><span class="chip {{ row.band_chip }}">{{ row.band_label }}</span>{% else %}<span class="mut small">{% translate "Abre la pareja" %}</span>{% endif %}</span>
       </a>{% empty %}
       <p class="none">{% if s.as_sire %}{% translate "No tienes hembras activas en tu palomar." %}{% else %}{% translate "No tienes machos activos en tu palomar." %}{% endif %} {% translate "Escribe arriba la anilla de la otra paloma." %}</p>{% endfor %}

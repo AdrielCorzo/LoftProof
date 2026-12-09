@@ -559,7 +559,7 @@ def season_export(request, year):
                 pair_numbers = " ".join(str(n) for n, _r in mine)
                 role = mine[0][1] if mine else ""
             yield [season.year, e.get_category_display(), pair_numbers, role, p.ring, p.name, _sex(p.sex),
-                   p.year or "", round(p.score, 1), p.get_link_status_display(),
+                   p.year or "", round(p.score, 1) if p.scored else "", p.get_link_status_display(),
                    labels.get(status.get(p.pk, "active"), ""), p.sire.ring if p.sire else "",
                    p.dam.ring if p.dam else ""]
 
@@ -580,7 +580,7 @@ def loft_export(request):
         for r in records.iterator(chunk_size=1000):
             p = r.pigeon
             yield [p.ring, p.name, _sex(p.sex), p.year or "", r.get_status_display(),
-                   r.status_at.isoformat() if r.status_at else "", round(p.score, 1), p.get_link_status_display(),
+                   r.status_at.isoformat() if r.status_at else "", round(p.score, 1) if p.scored else "", p.get_link_status_display(),
                    p.sire.ring if p.sire else "", p.dam.ring if p.dam else "",
                    " ".join(str(y) for y in sorted(set(years.get(p.pk, []))))]
 
