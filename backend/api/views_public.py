@@ -12,7 +12,7 @@ from legal.models import PolicyVersion
 from loft import deadlines
 from pedigrees.models import Dispute
 from pigeons.lookup import find_pigeon
-from pigeons.models import PairScore, Pigeon
+from pigeons.models import RANKING_ORDER, PairScore, Pigeon
 from web import home as home_data
 from web import ranking
 from web.markdown import render_policy
@@ -127,7 +127,7 @@ def pair_detail(request, sire, dam):
             if item:
                 breakdown.append({"relation": key, "label": str(label), **item})
     children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results"))
-                .order_by("-score", "ring")[:200])
+                .order_by(*RANKING_ORDER)[:200])
     return ok({
         "sire": s.pigeon_mini(sire_p), "dam": s.pigeon_mini(dam_p), "regions": codes, "region": code,
         "overall": s.pair_score(overall, ranking.position(overall)) if overall else None,

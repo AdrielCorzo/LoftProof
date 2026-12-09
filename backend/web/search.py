@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy
 
 from loft.models import LoftBird
 from pigeons.lookup import alias_owner_ids
-from pigeons.models import Pigeon
+from pigeons.models import RANKING_ORDER, Pigeon
 from pigeons.rings import ring_key
 from races.models import Race, Result
 
@@ -24,7 +24,7 @@ SEARCH_IN = [("all", gettext_lazy("Todo")), ("ring", gettext_lazy("Anilla")), ("
 MIN_SCORES = ["50", "60", "70", "80"]
 SORTS = [("score", gettext_lazy("Puntuación")), ("ring", gettext_lazy("Anilla")),
          ("new", gettext_lazy("Más recientes")), ("name", gettext_lazy("Nombre"))]
-ORDERING = {"score": ("-score", "ring"), "ring": ("ring",), "new": ("-year", "ring"), "name": ("name", "ring")}
+ORDERING = {"score": RANKING_ORDER, "ring": ("ring",), "new": ("-year", "ring"), "name": ("name", "ring")}
 
 
 def _ring_like(text):

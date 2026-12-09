@@ -21,7 +21,7 @@ from loft.models import LoftBird, Pair, Season
 from loft.profile import relation_label
 from pigeons import kinship
 from pigeons.lookup import find_pigeon, own_match
-from pigeons.models import PairScore, Pigeon
+from pigeons.models import PairScore, Pigeon, ranking_order
 from pigeons.scoring import family
 
 from .faq import _num
@@ -266,7 +266,7 @@ def candidates(user, focus: Pigeon, as_sire: bool, order: str = "") -> dict:
     """Las palomas activas del palomar con las que se podría emparejar, con la consanguinidad de cada pareja."""
     wanted = FEMALE if as_sire else MALE
     mine = LoftBird.objects.filter(user=user, status=LoftBird.Status.ACTIVE).exclude(pigeon=focus)
-    records = mine.filter(pigeon__sex=wanted).select_related("pigeon").order_by("-pigeon__score", "pigeon__ring")
+    records = mine.filter(pigeon__sex=wanted).select_related("pigeon").order_by(*ranking_order("pigeon__"))
     total = records.count()
     birds = [record.pigeon for record in records[:settings.PAIRING_CANDIDATES]]
     values = kinship.coi_with_each(focus.pk, [bird.pk for bird in birds])
