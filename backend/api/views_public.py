@@ -11,6 +11,7 @@ from credits.models import PedigreeDownload
 from legal.models import PolicyVersion
 from loft import deadlines
 from pedigrees.models import Dispute
+from pigeons import tiebreak
 from pigeons.lookup import find_pigeon
 from pigeons.models import RANKING_ORDER, PairScore, Pigeon
 from web import home as home_data
@@ -84,7 +85,13 @@ def ranking_pairs(request):
     limit = get.get("limit") or ""
     size = min(ranking.PAGE_SIZE, int(limit)) if limit.isdigit() and int(limit) > 0 else ranking.PAGE_SIZE
     params = ranking.get_params()
-    body = paginate(request, qs, s.pair_score, size=size, extra={
+    shown = []  # las filas de esta página, para numerarlas por resultados
+
+    def serialize(row):
+        shown.append(row)
+        return s.pair_score(row)
+
+    body = paginate(request, qs, serialize, size=size, extra={
         "region": s.region(region) if region else None,
         "years": ranking.available_years(region),
         "filters": {"year": year, "age": next(k for k, v in AGES.items() if v == age),
@@ -94,8 +101,8 @@ def ranking_pairs(request):
                   "seasons": params.pair_max_years + 1, "min_field": params.min_field},
     })
     offset = (page_number(request) - 1) * size
-    for index, item in enumerate(body["results"], start=offset + 1):
-        item["position"] = index
+    shown = ranking._decorate(shown, offset + 1, order, qs, size)  # empates por resultados, sin puestos compartidos
+    body["results"] = [{**s.pair_score(row), "position": row.position} for row in shown]
     return ok(body)
 
 
@@ -126,8 +133,10 @@ def pair_detail(request, sire, dam):
             item = (overall.breakdown or {}).get(key)
             if item:
                 breakdown.append({"relation": key, "label": str(label), **item})
-    children = (Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results"))
-                .order_by(*RANKING_ORDER)[:200])
+    children_qs = Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results")).order_by(
+        *RANKING_ORDER)
+    children = tiebreak.rank_rows(children_qs, children_qs[:200], 0, 200, "score", "score_confidence",
+                                  tiebreak.pigeon_results)
     return ok({
         "sire": s.pigeon_mini(sire_p), "dam": s.pigeon_mini(dam_p), "regions": codes, "region": code,
         "overall": s.pair_score(overall, ranking.position(overall)) if overall else None,

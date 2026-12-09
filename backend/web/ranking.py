@@ -8,13 +8,16 @@
 - Dos órdenes: «todos los hijos» (score, cuenta las perdidas) y «sin perdidas» (score_returned).
 - Dos listas: la principal (palomar completo: el criador declaró casi todas sus anillas) y la abierta
   (todas las parejas con datos suficientes).
-- Orden: puntuación (4 decimales), después confianza y por último id: el puesto nunca empata.
+- Orden: puntuación (4 decimales) y confianza. Si empatan, decide pigeons/tiebreak.py con los resultados de
+  sus pichones (misma competencia: la última carrera común; si no, la última carrera de cada una según las
+  palomas que compitieron). Nunca comparten puesto y nunca decide la anilla.
 - Solo entran parejas con un mínimo de pichones con resultados (panel, 2 por defecto) y no ocultas.
 - 10 en la portada y 100 por página, sin COUNT(*): se pide una fila de más para saber si sigue.
 """
 from django.core.cache import cache
 from django.db.models import Q
 
+from pigeons import tiebreak
 from pigeons.models import PairScore, Region
 from pigeons.scoring import get_params
 
@@ -54,7 +57,7 @@ def ranked(region, year=0, params=None, order=ALL, age=PairScore.Age.ALL, listin
                                   **{f"{children}__gte": params.pair_min_children, f"{score}__isnull": False})
     if listing == MAIN:
         qs = qs.filter(complete=True)
-    return qs.order_by(f"-{score}", f"-{confidence}", "id")
+    return qs.order_by(f"-{score}", f"-{confidence}", "id")  # los empates los ordena tiebreak
 
 
 def available_years(region):
@@ -96,9 +99,16 @@ def filtered(get):
     return qs, active, region
 
 
-def _decorate(rows, start, order=ALL):
-    for i, row in enumerate(rows, start=start):
-        row.position = i
+def _fields(order):
+    score_f, conf_f, _children = ORDERS.get(order, ORDERS[ALL])
+    return score_f, conf_f
+
+
+def _decorate(rows, start, order=ALL, qs=None, limit=None):
+    """Ordena los empates por resultados (pigeons/tiebreak.py) y numera las filas sin puestos compartidos."""
+    score_f, conf_f = _fields(order)
+    rows = tiebreak.rank_rows(qs, rows, start - 1, limit or len(rows), score_f, conf_f, tiebreak.pair_results)
+    for row in rows:
         row.shown_score = row.score_returned if order == RETURNED else row.score
         row.shown_children = row.children_returned if order == RETURNED else row.children_competed
     return rows
@@ -107,9 +117,11 @@ def _decorate(rows, start, order=ALL):
 def page(qs, number, order=ALL):
     number = max(1, min(MAX_PAGES, number))
     offset = (number - 1) * PAGE_SIZE
-    rows = list(qs.select_related("sire", "dam", "region")[offset: offset + PAGE_SIZE + 1])
+    qs = qs.select_related("sire", "dam", "region")
+    rows = list(qs[offset: offset + PAGE_SIZE + 1])
     has_next = len(rows) > PAGE_SIZE and number < MAX_PAGES
-    return {"rows": _decorate(rows[:PAGE_SIZE], offset + 1, order), "number": number, "has_next": has_next,
+    return {"rows": _decorate(rows[:PAGE_SIZE], offset + 1, order, qs, PAGE_SIZE), "number": number,
+            "has_next": has_next,
             "has_previous": number > 1}
 
 
@@ -126,11 +138,13 @@ def top(n=None):
     cached = cache.get(key)
     if cached is None:
         listing = MAIN
-        rows = list(ranked(region, 0, params).select_related("sire", "dam", "region")[:n])
+        qs = ranked(region, 0, params).select_related("sire", "dam", "region")
+        rows = list(qs[:n])
         if not rows:
             listing = OPEN
-            rows = list(ranked(region, 0, params, listing=OPEN).select_related("sire", "dam", "region")[:n])
-        cached = (_decorate(rows, 1), listing)
+            qs = ranked(region, 0, params, listing=OPEN).select_related("sire", "dam", "region")
+            rows = list(qs[:n])
+        cached = (_decorate(rows, 1, ALL, qs, n), listing)
         cache.set(key, cached, 300)
     return region, cached[0], cached[1]
 
@@ -139,18 +153,14 @@ def position(pair_score, order=ALL, listing=MAIN):
     """Puesto de una pareja en su ranking (o None si no entra). Con caché de 1 hora."""
     params = get_params()
     score_f, conf_f, children_f = ORDERS.get(order, ORDERS[ALL])
-    score, confidence = getattr(pair_score, score_f), getattr(pair_score, conf_f)
+    score = getattr(pair_score, score_f)
     if (pair_score.ranking_hidden or score is None or getattr(pair_score, children_f) < params.pair_min_children
             or (listing == MAIN and not pair_score.complete)):
         return None
     key = f"loftproof:pair-pos:{listing}:{order}:{pair_score.pk}:{score:.4f}"
     pos = cache.get(key)
     if pos is None:
-        ahead = ranked(pair_score.region, pair_score.year, params, order, pair_score.age, listing).filter(
-            Q(**{f"{score_f}__gt": score})
-            | Q(**{score_f: score, f"{conf_f}__gt": confidence})
-            | Q(**{score_f: score, conf_f: confidence, "id__lt": pair_score.id})
-        ).count()
-        pos = ahead + 1
+        qs = ranked(pair_score.region, pair_score.year, params, order, pair_score.age, listing)
+        pos = tiebreak.position_of(qs.select_related("region"), pair_score, score_f, conf_f, tiebreak.pair_results)
         cache.set(key, pos, 3600)
     return pos
