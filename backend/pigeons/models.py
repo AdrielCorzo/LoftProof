@@ -10,10 +10,23 @@ from django.utils.translation import gettext_lazy as _
 
 from .rings import MAX_RING_LENGTH, ring_country_year, ring_key, tidy_ring
 
-# Orden de los rankings de palomas. Con la misma puntuación (4 decimales) decide la confianza; si sigue
-# el empate, la paloma que compitió en la carrera con más palomas; si fue la misma competencia, la que
-# quedó mejor en la final. La anilla no desempata nunca: «id» solo deja el orden fijo entre páginas.
+# Orden de los rankings de palomas, solo por resultados. Con la misma puntuación (4 decimales) decide la
+# confianza; si sigue el empate, la paloma que compitió en la carrera con más palomas; si fue la misma
+# competencia, la que quedó mejor en la final. La anilla no desempata nunca. Si empatan en todo
+# comparten puesto (RANKING_KEYS); «id» solo fija en qué orden salen en pantalla y entre páginas.
+RANKING_KEYS = ("score", "score_confidence", "tie_field", "tie_final_rank")
 RANKING_ORDER = ("-score", "-score_confidence", "-tie_field", "tie_final_rank", "id")
+
+
+def shared_positions(rows, start: int = 1, keys=RANKING_KEYS) -> None:
+    """Pone row.position: las que empatan en todos los criterios de resultados comparten puesto (1, 2, 2, 4…).
+    Las filas deben venir ya ordenadas con RANKING_ORDER."""
+    previous, position = object(), start
+    for index, row in enumerate(rows, start=start):
+        key = tuple(getattr(row, k) for k in keys)
+        if key != previous:
+            previous, position = key, index
+        row.position = position
 
 
 def ranking_order(prefix: str = "") -> list:

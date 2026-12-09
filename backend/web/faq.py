@@ -205,10 +205,7 @@ def items(params):
                  "350 millas y fondo desde 350. Si la familia no tiene resultados de una distancia, sale «—». "
                  "Las carreras sin distancia publicada solo cuentan en la general."),
         distances=distance_rows,
-        precision=_("La puntuación se guarda con 4 decimales y se muestra con 2 (por ejemplo, 97,50). "
-                    "Con millones de palomas, en caso de empate decide la confianza (cuántos datos hay detrás). "
-                    "Si siguen empatadas, gana la paloma que compitió en la carrera con más palomas y, si las dos "
-                    "corrieron la misma competencia, la que quedó mejor en la final. La anilla nunca desempata."),
+        precision=_("La puntuación se guarda con 4 decimales y se muestra con 2 (por ejemplo, 97,50)."),
     )
     return [
         (_("¿Qué es LoftProof?"), format_html("<p>{}</p>", _(

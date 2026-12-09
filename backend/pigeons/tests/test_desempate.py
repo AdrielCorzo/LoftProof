@@ -75,3 +75,36 @@ class RankingOrderTests(TestCase):
         fourth = self.make("AU-25-0009", 3000, 4)
         lost = self.make("AU-25-0005", 3000, None)  # se perdió en la final: detrás
         self.assertEqual(self.order(), [fourth, twenty_fifth, lost])
+
+
+class SharedPositionTests(TestCase):
+    """Si empatan en todos los criterios de resultados, comparten puesto: ni la anilla ni el id deciden."""
+
+    def test_pigeons_tied_in_everything_share_the_position(self):
+        from pigeons.models import shared_positions
+
+        for ring, score in (("AU-25-0001", 90.0), ("AU-25-0002", 80.0), ("AU-25-0003", 80.0), ("AU-25-0004", 70.0)):
+            Pigeon.objects.create(ring=ring, score=score, score_confidence=0.5, tie_field=1000, tie_final_rank=3)
+        rows = list(Pigeon.objects.order_by(*RANKING_ORDER))
+        shared_positions(rows)
+        self.assertEqual([r.position for r in rows], [1, 2, 2, 4])
+
+    def test_pairs_tied_share_the_position_also_across_pages(self):
+        from pigeons.models import PairScore, Region
+        from web import ranking
+
+        region = Region.objects.get_or_create(code="us", defaults={"name": "Estados Unidos"})[0]
+        rows = []
+        for i, (score, children) in enumerate(((90.0, 3), (80.0, 5), (80.0, 2), (80.0, 2))):
+            sire = Pigeon.objects.create(ring=f"AU-24-10{i}", sex="M")
+            dam = Pigeon.objects.create(ring=f"AU-24-20{i}", sex="H")
+            rows.append(PairScore.objects.create(sire=sire, dam=dam, region=region, year=0, age="all", score=score,
+                                                 confidence=0.5, children_competed=children, complete=True))
+        qs = ranking.ranked(region, 0, listing=ranking.OPEN)
+        ordered = list(qs)
+        ranking.numbered(ordered, 1, ranking.ALL, qs)
+        self.assertEqual([r.position for r in ordered], [1, 2, 3, 3])  # más pichones que compitieron, delante
+        second_page = ordered[3:]  # una página que empieza en la fila 4: empata con la última de la anterior
+        ranking.numbered(second_page, 4, ranking.ALL, qs)
+        self.assertEqual(second_page[0].position, 3)
+        self.assertEqual(ranking.position(ordered[3], listing=ranking.OPEN), 3)

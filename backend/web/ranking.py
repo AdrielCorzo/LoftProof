@@ -8,7 +8,8 @@
 - Dos órdenes: «todos los hijos» (score, cuenta las perdidas) y «sin perdidas» (score_returned).
 - Dos listas: la principal (palomar completo: el criador declaró casi todas sus anillas) y la abierta
   (todas las parejas con datos suficientes).
-- Orden: puntuación (4 decimales), después confianza y por último id: el puesto nunca empata.
+- Orden, solo por resultados: puntuación (4 decimales), confianza y pichones que compitieron. Las que
+  empatan en todo comparten puesto; «id» solo fija en qué orden salen en pantalla y entre páginas.
 - Solo entran parejas con un mínimo de pichones con resultados (panel, 2 por defecto) y no ocultas.
 - 10 en la portada y 100 por página, sin COUNT(*): se pide una fila de más para saber si sigue.
 """
@@ -54,7 +55,7 @@ def ranked(region, year=0, params=None, order=ALL, age=PairScore.Age.ALL, listin
                                   **{f"{children}__gte": params.pair_min_children, f"{score}__isnull": False})
     if listing == MAIN:
         qs = qs.filter(complete=True)
-    return qs.order_by(f"-{score}", f"-{confidence}", "id")
+    return qs.order_by(f"-{score}", f"-{confidence}", f"-{children}", "id")
 
 
 def available_years(region):
@@ -96,9 +97,37 @@ def filtered(get):
     return qs, active, region
 
 
-def _decorate(rows, start, order=ALL):
-    for i, row in enumerate(rows, start=start):
-        row.position = i
+def _ahead(qs, values, order=ALL) -> int:
+    """Cuántas filas de la consulta están estrictamente por delante (por resultados, nunca por id)."""
+    score_f, conf_f, children_f = ORDERS.get(order, ORDERS[ALL])
+    score, confidence, children = values
+    return qs.filter(
+        Q(**{f"{score_f}__gt": score})
+        | Q(**{score_f: score, f"{conf_f}__gt": confidence})
+        | Q(**{score_f: score, conf_f: confidence, f"{children_f}__gt": children})
+    ).count()
+
+
+def numbered(rows, start=1, order=ALL, qs=None):
+    """Puesto de cada fila (ya ordenadas): las que empatan en todo comparten puesto (1, 2, 2, 4…).
+    Si la página no empieza en el 1, el puesto de la primera se cuenta en la consulta."""
+    fields = ORDERS.get(order, ORDERS[ALL])
+    previous = position = None
+    for index, row in enumerate(rows, start=start):
+        key = tuple(getattr(row, f) for f in fields)
+        if key != previous:
+            if index == start and start > 1 and qs is not None:
+                position = _ahead(qs, key, order) + 1  # puede empatar con la última de la página anterior
+            else:
+                position = index
+            previous = key
+        row.position = position
+    return rows
+
+
+def _decorate(rows, start, order=ALL, qs=None):
+    numbered(rows, start, order, qs)
+    for row in rows:
         row.shown_score = row.score_returned if order == RETURNED else row.score
         row.shown_children = row.children_returned if order == RETURNED else row.children_competed
     return rows
@@ -109,7 +138,7 @@ def page(qs, number, order=ALL):
     offset = (number - 1) * PAGE_SIZE
     rows = list(qs.select_related("sire", "dam", "region")[offset: offset + PAGE_SIZE + 1])
     has_next = len(rows) > PAGE_SIZE and number < MAX_PAGES
-    return {"rows": _decorate(rows[:PAGE_SIZE], offset + 1, order), "number": number, "has_next": has_next,
+    return {"rows": _decorate(rows[:PAGE_SIZE], offset + 1, order, qs), "number": number, "has_next": has_next,
             "has_previous": number > 1}
 
 
@@ -146,11 +175,7 @@ def position(pair_score, order=ALL, listing=MAIN):
     key = f"loftproof:pair-pos:{listing}:{order}:{pair_score.pk}:{score:.4f}"
     pos = cache.get(key)
     if pos is None:
-        ahead = ranked(pair_score.region, pair_score.year, params, order, pair_score.age, listing).filter(
-            Q(**{f"{score_f}__gt": score})
-            | Q(**{score_f: score, f"{conf_f}__gt": confidence})
-            | Q(**{score_f: score, conf_f: confidence, "id__lt": pair_score.id})
-        ).count()
-        pos = ahead + 1
+        qs = ranked(pair_score.region, pair_score.year, params, order, pair_score.age, listing)
+        pos = _ahead(qs, (score, confidence, getattr(pair_score, children_f)), order) + 1
         cache.set(key, pos, 3600)
     return pos

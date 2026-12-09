@@ -84,7 +84,13 @@ def ranking_pairs(request):
     limit = get.get("limit") or ""
     size = min(ranking.PAGE_SIZE, int(limit)) if limit.isdigit() and int(limit) > 0 else ranking.PAGE_SIZE
     params = ranking.get_params()
-    body = paginate(request, qs, s.pair_score, size=size, extra={
+    shown = []  # las filas de esta página, para numerarlas por resultados
+
+    def serialize(row):
+        shown.append(row)
+        return s.pair_score(row)
+
+    body = paginate(request, qs, serialize, size=size, extra={
         "region": s.region(region) if region else None,
         "years": ranking.available_years(region),
         "filters": {"year": year, "age": next(k for k, v in AGES.items() if v == age),
@@ -94,8 +100,9 @@ def ranking_pairs(request):
                   "seasons": params.pair_max_years + 1, "min_field": params.min_field},
     })
     offset = (page_number(request) - 1) * size
-    for index, item in enumerate(body["results"], start=offset + 1):
-        item["position"] = index
+    ranking.numbered(shown, offset + 1, order, qs)  # las que empatan en todo comparten puesto
+    for item, row in zip(body["results"], shown):
+        item["position"] = row.position
     return ok(body)
 
 
