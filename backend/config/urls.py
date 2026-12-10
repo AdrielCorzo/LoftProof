@@ -10,7 +10,7 @@ from web import views as web_views
 from web import views_credits, views_seo
 from web.sitemaps import SITEMAPS
 
-SITEMAP_CACHE = 3600  # una hora: no se regenera en cada visita de un buscador
+SITEMAP_CACHE = 3600  # una hora: con millones de fichas no se regenera en cada visita de un buscador
 
 # Sin idioma en la dirección: no son páginas, o las lee una máquina.
 urlpatterns = [
