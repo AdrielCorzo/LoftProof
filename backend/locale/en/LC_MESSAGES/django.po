@@ -3836,26 +3836,32 @@ msgstr "Pairs in the rankings"
 msgid "Temporada 2023"
 msgstr "2023 season"
 
-msgid "Pareja 1 — Azul × Pinta"
-msgstr "Pair 1 — Blue × Pied"
+msgid "Pareja 1: Azul barrado"
+msgstr "Pair 1: Blue Bar"
+
+msgid "× Azul pinto"
+msgstr "× Blue Check"
 
 msgid "pichones: 4"
 msgstr "young birds: 4"
 
-msgid "Pareja 2 — Rojo × Gris"
-msgstr "Pair 2 — Red × Grizzle"
+msgid "Pareja 2: Rojo barrado"
+msgstr "Pair 2: Red Bar"
 
-msgid "Azul"
-msgstr "Blue"
+msgid "× Pinto oscuro"
+msgstr "× Dark Check"
 
-msgid "Pinta"
-msgstr "Pied"
+msgid "Azul barrado"
+msgstr "Blue Bar"
 
-msgid "Rojo"
-msgstr "Red"
+msgid "Azul pinto"
+msgstr "Blue Check"
 
-msgid "Gris"
-msgstr "Grizzle"
+msgid "Rojo barrado"
+msgstr "Red Bar"
+
+msgid "Pinto oscuro"
+msgstr "Dark Check"
 
 msgid "Palomas sueltas y vendidas"
 msgstr "Other birds and sold birds"
