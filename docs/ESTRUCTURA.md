@@ -9,7 +9,7 @@
 | La API JSON para aplicaciones (`/api/v1/`): sesión, palomar, pedigríes, créditos, disputas y emparejar | `backend/api/` (rutas en `backend/api/urls.py`, CORS en `backend/api/cors.py`); contrato en `docs/API.md` |
 | Una página de la web | `backend/web/templates/web/` y su vista en `backend/web/views.py` |
 | Colores y diseño de la web | `backend/static/css/loftproof.css` |
-| Qué páginas salen en Google (solo inicio, ranking y ficha de paloma), sus títulos, descripciones y JSON-LD | `backend/web/seo.py` (todo lo demás sale con `noindex`); guía en `docs/seo/ESTRATEGIA_SEO_GEO.md` |
+| Qué páginas salen en Google (solo inicio y ranking), sus títulos, descripciones y JSON-LD | `backend/web/seo.py` (todo lo demás sale con `noindex`); guía en `docs/seo/ESTRATEGIA_SEO_GEO.md` |
 | `sitemap.xml` (índice) y sus secciones: páginas y fichas de paloma con resultados, en los dos idiomas | `backend/web/sitemaps.py` (publicado en `backend/config/urls.py`) |
 | `robots.txt` y `llms.txt` (resumen para asistentes de IA) | `backend/web/views_seo.py` |
 | Robots de IA: entrenamiento y extracción bloqueados (robots.txt y 403); buscadores con IA solo en inicio, ranking y preguntas | listas en `backend/web/botblock.py`, aplicadas en `backend/web/middleware.py` |
