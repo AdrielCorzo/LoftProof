@@ -5604,3 +5604,7 @@ msgstr[1] ""
 
 #~ msgid "Puntos"
 #~ msgstr "Points"
+
+#: accounts/models.py
+msgid "Palomar sin nombre"
+msgstr "Unnamed loft"

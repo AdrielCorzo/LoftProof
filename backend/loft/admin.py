@@ -167,7 +167,7 @@ class OwnershipClaimAdmin(LedgerAdminMixin, admin.ModelAdmin):
                     skipped += 1
                     continue
                 pigeon.owner = claim.user
-                pigeon.owner_label = claim.user.display_name
+                pigeon.owner_label = claim.user.loft_name.strip()
                 pigeon.save(update_fields=["owner", "owner_label"])
                 self._close(request, claim, OwnershipClaim.Status.APPROVED)
                 append(action="loft.claim_approved", actor=request.user, object_type=pigeon._meta.label,

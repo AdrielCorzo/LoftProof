@@ -63,6 +63,24 @@ class IndexingTests(TestCase):
         self.assertRedirects(response, reverse("web:pigeon", args=[self.pigeon.ring]), status_code=301,
                              fetch_redirect_response=False)
 
+    def test_public_pages_show_only_the_loft_name_never_the_email_or_personal_name(self):
+        owner = User.objects.create_user(email="privado@example.com", password="x-clave-larga-123",
+                                         name="Juan Pérez", loft_name="")
+        pigeon = Pigeon.objects.create(ring="BE-25-6100150", owner=owner, sex="M")
+        self.assertEqual(pigeon.owner_label, "")
+        for viewer in (None, self.user):
+            if viewer:
+                self.client.force_login(viewer)
+            html = self.client.get(reverse("web:pigeon", args=[pigeon.ring])).content.decode()
+            self.assertNotIn("privado@example.com", html)
+            self.assertNotIn("Juan Pérez", html)
+            self.assertIn("Palomar sin nombre", html)
+        owner.loft_name = "Pérez Loft"
+        owner.save()
+        html = self.client.get(reverse("web:pigeon", args=[pigeon.ring])).content.decode()
+        self.assertIn("Pérez Loft", html)
+        self.assertNotIn("Juan Pérez", html)
+
     def test_pigeon_page_without_account_shows_only_the_basics(self):
         html = self.client.get(reverse("web:pigeon", args=[self.pigeon.ring])).content.decode()
         self.assertNotIn("Ver el pedigrí de 4 generaciones", html)
