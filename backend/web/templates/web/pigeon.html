@@ -9,9 +9,10 @@
       <p class="mono mut" style="margin:0 0 4px">{{ pigeon.ring_display }}</p>
       <h1>{{ pigeon.name|default:pigeon.ring_display }}</h1>
       <p class="mut" style="margin-top:6px">{% if pigeon.sex %}{{ pigeon.get_sex_display }} · {% endif %}{% if pigeon.year %}{{ pigeon.year }} · {% endif %}{{ pigeon.owner_display }}</p>
-      <span class="chip {{ pigeon.link_status }}">{{ pigeon.get_link_status_display }}</span>
-      {% if open_disputes %}<span class="chip disp">{% blocktranslate count n=open_disputes %}{{ n }} disputa abierta{% plural %}{{ n }} disputas abiertas{% endblocktranslate %}</span>{% endif %}
+      {% if panel.full %}<span class="chip {{ pigeon.link_status }}">{{ pigeon.get_link_status_display }}</span>
+      {% if open_disputes %}<span class="chip disp">{% blocktranslate count n=open_disputes %}{{ n }} disputa abierta{% plural %}{{ n }} disputas abiertas{% endblocktranslate %}</span>{% endif %}{% endif %}
     </div>
+    {% if user.is_authenticated %}
     <div style="min-width:220px">
       {% if pigeon.scored %}
       <div class="score">{{ pigeon.score|floatformat:2 }}<small> / 100</small></div>
@@ -29,6 +30,7 @@
         <tr><td>{% translate "Fondo" %}</td><td class="mono" style="text-align:right">{% if pigeon.scored and pigeon.score_long is not None %}{{ pigeon.score_long|floatformat:2 }}{% else %}—{% endif %}</td></tr>
       </tbody></table>
     </div>
+    {% endif %}
   </div>
 
   {% include "web/_pedigree_button.html" %}
@@ -36,7 +38,7 @@
 
   {% if not panel.full %}
   {% include "web/_unlock.html" %}
-  {% if pairs %}<div style="margin-top:18px">{% include "web/_pigeon_pairs.html" %}</div>{% endif %}
+  {% if pairs and user.is_authenticated %}<div style="margin-top:18px">{% include "web/_pigeon_pairs.html" %}</div>{% endif %}
   {% if is_owner %}<div style="margin-top:8px">{% include "web/_edit_pigeon.html" %}</div>{% endif %}
   {% else %}
   <h2>{% translate "Árbol" %}</h2>
@@ -75,7 +77,7 @@
     </details>
   {% endif %}
   {% endif %}
-  {% if pigeon.attested_at %}
+  {% if pigeon.attested_at and user.is_authenticated %}
     <p class="small mut" style="margin-top:24px">{% blocktranslate with who=pigeon.owner_display d=pigeon.attested_at|date:"DATE_FORMAT" %}Pedigrí declarado como verdadero por {{ who }} el {{ d }}.{% endblocktranslate %}</p>
   {% endif %}
 </div>

@@ -128,7 +128,7 @@ def grant_referral(user) -> CreditTransaction | None:
                                               created_at__gte=since).count()
     if recent >= settings.REFERRALS_PER_MONTH:
         return None
-    tx = add(inviter, amount, CreditTransaction.Kind.REFERRAL, note=f"Invitaste a {user.display_name}"[:300],
+    tx = add(inviter, amount, CreditTransaction.Kind.REFERRAL, note=f"Invitaste a {user.public_name}"[:300],
              reference=f"referral:{user.pk}")
     append(action="credits.referral", actor_label="Sistema", object_type=User._meta.label, object_id=str(inviter.pk),
            summary=f"{amount} créditos para {inviter.display_name} por invitar a {user.display_name}",
@@ -136,7 +136,7 @@ def grant_referral(user) -> CreditTransaction | None:
     from notify.services import notify
 
     notify(inviter, lambda: (_("Ganaste %(n)s créditos") % {"n": amount},
-                             _("%(name)s creó su cuenta con tu código de invitación.") % {"name": user.display_name}),
+                             _("%(name)s creó su cuenta con tu código de invitación.") % {"name": user.public_name}),
            url=reverse("web:credits"))
     return tx
 

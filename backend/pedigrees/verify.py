@@ -127,7 +127,7 @@ def verify_tree(root: dict, nodes: dict, user) -> dict:
         if (not child_pos and declared_parent_id and (not rec or declared_parent_id != rec.pk)
                 and not (root_rec and root_rec.link_status == Pigeon.LinkStatus.VERIFIED)):
             declared_parent = declaration.sire if role == "M" else declaration.dam
-            issues.append([DISP, "v_declx", [declaration.breeder.display_name, declared_parent.ring]])
+            issues.append([DISP, "v_declx", [declaration.breeder.public_name, declared_parent.ring]])
             notify.add(declaration.breeder_id)
         if rec and node.get("name") and fold(rec.name) != fold(node["name"]):
             info.append(["v_name", [rec.name]])
@@ -141,7 +141,7 @@ def verify_tree(root: dict, nodes: dict, user) -> dict:
             if root_rec and root_rec.link_status == Pigeon.LinkStatus.VERIFIED:
                 status, explain = AUTO, "v_conf"
             elif declaration and rec and declared_parent_id == rec.pk:
-                status, explain, explain_args = AUTO, "v_decl", [declaration.breeder.display_name, declaration.season]
+                status, explain, explain_args = AUTO, "v_decl", [declaration.breeder.public_name, declaration.season]
             elif rec and user and rec.owner_id == user.pk:
                 status, explain = AUTO, "v_own"
             elif rec:

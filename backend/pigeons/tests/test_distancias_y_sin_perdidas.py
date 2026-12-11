@@ -55,6 +55,8 @@ class LotAndDistanceTests(TestCase):
         self.assertGreater(bird.score_middle, 50)  # ganó la de medio fondo
         self.assertLess(bird.score_long, 50)  # quedó atrás en la de fondo
         self.assertNotEqual(round(bird.score, 4), round(bird.score_middle, 4))  # la general las junta todas
+        self.assertNotContains(self.client.get(reverse("web:pigeon", args=[bird.ring])), "Medio fondo")  # sin cuenta
+        self.client.force_login(User.objects.create_user(email="ver@example.com", password="x-clave-larga-123", name="Ver"))
         page = self.client.get(reverse("web:pigeon", args=[bird.ring]))
         self.assertContains(page, "Medio fondo")
         self.assertContains(page, "Velocidad")

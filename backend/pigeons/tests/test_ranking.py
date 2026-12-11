@@ -240,6 +240,8 @@ class PairRankingTests(TestCase):
         self.assertContains(page, "BE-25-0010")
         self.assertContains(page, "Hijos de la pareja")
         self.assertEqual(self.client.get(reverse("web:pair", args=["XX-00-1", "XX-00-2"])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("web:pigeon", args=[self.a_sire.ring])), "Como reproductora")
+        self.client.force_login(User.objects.create_user(email="ver@example.com", password="x-clave-larga-123", name="Ver"))
         self.assertContains(self.client.get(reverse("web:pigeon", args=[self.a_sire.ring])), "Como reproductora")
 
     def test_hundred_per_page(self):

@@ -102,7 +102,7 @@ def save_upload(upload: PedigreeUpload, loft_positions=None) -> Pigeon:
         if not main.ring_raw:
             main.ring_raw = _printed(root, ring)
         main.owner = user
-        main.owner_label = user.display_name
+        main.owner_label = user.loft_name.strip()
         main.name = root.get("name", "")[:120] or main.name
         main.sex = root.get("sex") or main.sex
         if str(root.get("year") or "").isdigit():
@@ -142,7 +142,7 @@ def save_upload(upload: PedigreeUpload, loft_positions=None) -> Pigeon:
             dispute = Dispute.objects.create(
                 upload=upload, pigeon=child, position=pos, declared_ring=res["ring"], kind=res["status"],
                 issues=res["issues"],
-                notify_labels=[u.display_name for u in User.objects.filter(pk__in=res["notify"])],
+                notify_labels=[u.public_name for u in User.objects.filter(pk__in=res["notify"])],
             )
             dispute.notify.set(res["notify"])
             if res["status"] == DISP:

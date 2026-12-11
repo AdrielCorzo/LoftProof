@@ -4,13 +4,19 @@
   <h3 style="margin-top:0">{% translate "No tenemos más información de esta paloma" %}</h3>
   <p class="small mut" style="margin:0">{% translate "Lo sentimos: en nuestra base de datos no tiene padres, hijos ni resultados registrados todavía, así que no hay nada más que ver y no se cobra ningún crédito. Si es tuya, sube su pedigrí y se completará." %}</p>
 </div>
+{% elif not user.is_authenticated %}
+<div class="card unlock" id="desbloquear">
+  <h3 style="margin-top:0">{% translate "Crea tu cuenta gratis para ver más" %}</h3>
+  <p class="small mut">{% translate "Con una cuenta gratuita ves la puntuación familiar de esta paloma (velocidad, medio fondo y fondo) y las parejas en las que es reproductora. Con 1 crédito ves su árbol, sus resultados, sus parientes y el estado de verificación." %}</p>
+  <p><a class="btn" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
+     <a class="btn ghost" href="{% url 'web:login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Entrar" %}</a></p>
+</div>
 {% else %}
 <div class="card unlock" id="desbloquear">
   <h3 style="margin-top:0">{% translate "Toda la información de esta paloma" %}</h3>
   <p class="small mut">{% blocktranslate trimmed with r=panel.score.results_used k=panel.score.relatives_with_results %}
     Árbol completo, todos sus parientes con su puntuación y los resultados de la paloma y de su familia.
     Ahora mismo: {{ r }} resultados usados en la puntuación y {{ k }} parientes con resultados.{% endblocktranslate %}</p>
-  {% if user.is_authenticated %}
     <form method="post" action="{% url 'web:pigeon_unlock' panel.pigeon.ring %}">
       {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
       <button class="btn" type="submit">{% blocktranslate count n=panel.lookup_price %}Ver toda la información · {{ n }} crédito{% plural %}Ver toda la información · {{ n }} créditos{% endblocktranslate %}</button>
@@ -18,10 +24,5 @@
     <p class="small mut" style="margin:8px 0 0">{% blocktranslate trimmed count n=panel.balance %}Tienes {{ n }} crédito.{% plural %}Tienes {{ n }} créditos.{% endblocktranslate %}
       {% blocktranslate with d=panel.lookup_days %}Queda desbloqueada {{ d }} días.{% endblocktranslate %}
       <a href="{% url 'web:credits' %}?next={{ request.get_full_path|urlencode }}">{% translate "Comprar créditos" %}</a></p>
-  {% else %}
-    <p><a class="btn" href="{% url 'web:signup' %}">{% translate "Crear cuenta" %}</a>
-       <a class="btn ghost" href="{% url 'web:login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Entrar" %}</a></p>
-    <p class="small mut" style="margin:0">{% blocktranslate trimmed with n=panel.lookup_price %}Con una cuenta, ver toda la información de una paloma cuesta {{ n }} crédito (1 crédito = 1 dólar). Subir tus palomas es gratis.{% endblocktranslate %}</p>
-  {% endif %}
 </div>
 {% endif %}

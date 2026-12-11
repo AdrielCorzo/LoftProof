@@ -71,7 +71,7 @@ def _pair(pair, season):
         young.append({**s.season_bird(entry), "declared_late": late})
     return {
         "id": pair.pk, "number": pair.number,
-        "sire": s.pigeon_mini(pair.sire), "dam": s.pigeon_mini(pair.dam),
+        "sire": s.pigeon_mini(pair.sire, status=True), "dam": s.pigeon_mini(pair.dam, status=True),
         "region": pair.region.code if pair.region_id else None,
         "deadline": s.iso(pair.region.deadline(season.year)) if pair.region_id else None,
         "declared": bool(pair.declaration_id),  # cuenta para el ranking (las dos palomas son de la cuenta)
@@ -240,7 +240,7 @@ def history(request):
     body = paginate(request, qs, lambda p: p, size=50)
     pigeons = body["results"]
     records = {r.pigeon_id: r for r in LoftBird.objects.filter(user=request.user, pigeon__in=[p.pk for p in pigeons])}
-    body["results"] = [{**s.pigeon_mini(p), "loft_status": records[p.pk].status if p.pk in records else None,
+    body["results"] = [{**s.pigeon_mini(p, status=True), "loft_status": records[p.pk].status if p.pk in records else None,
                         "since": s.iso(records[p.pk].status_at) if p.pk in records else None,
                         "has_photo": bool(records[p.pk].photo) if p.pk in records else False} for p in pigeons]
     return ok(body)

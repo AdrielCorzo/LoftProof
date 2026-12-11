@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, Permis
 from django.db import models
 from django.utils import timezone
 from django.utils.crypto import get_random_string
+from django.utils.translation import gettext
 
 # Sin letras ni números que se confundan al dictarlos o copiarlos (O/0, I/1, L).
 REFERRAL_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -106,7 +107,14 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     @property
     def display_name(self):
+        """Solo para el propio usuario y el panel de administración: puede ser el email."""
         return self.loft_name or self.name or self.email
+
+    @property
+    def public_name(self):
+        """Lo único de la cuenta que ven otros usuarios y el público: el nombre del palomar. Nunca el nombre
+        personal ni el email."""
+        return self.loft_name.strip() or gettext("Palomar sin nombre")
 
     @property
     def can_upload(self):

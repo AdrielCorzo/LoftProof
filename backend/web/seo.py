@@ -1,9 +1,8 @@
 """Qué páginas salen en buscadores, con qué título y descripción, y sus datos estructurados (JSON-LD).
 
-Solo se indexan las páginas principales: el inicio y el ranking. Todo lo demás (fichas de paloma, políticas,
-preguntas, registro, cuenta, subidas, parejas, buscador, errores) sale con noindex, tanto en la cabecera X-Robots-Tag
-como en la etiqueta meta, y no entra en el sitemap. Las fichas de paloma siguen abiertas en robots.txt para que Google
-lea su noindex y las saque del índice.
+Solo se indexan el inicio, el ranking y la ficha de cada paloma (que sin cuenta muestra lo básico). Todo lo demás
+(políticas, preguntas, registro, cuenta, subidas, parejas, buscador, errores) sale con noindex, tanto en la cabecera
+X-Robots-Tag como en la etiqueta meta.
 
 Estructura SEO-GEO (docs/seo/ESTRATEGIA_SEO_GEO.md): título «[búsqueda]: [lo que obtienen] (año)» de menos de 60
 caracteres, descripción que responde primero, H1 con la búsqueda exacta, respuesta de 40-60 palabras bajo el H1,
@@ -31,8 +30,11 @@ PAGES = {
                      "resultados de sus pichones en derbies one loft y carreras."),
     ),
 }
-INDEXABLE = {"home", "ranking"}
+INDEXABLE = {"home", "ranking", "pigeon"}
 INDEX_ROBOTS = "index,follow,max-image-preview:large,max-snippet:-1"
+# La ficha de paloma se indexa, pero sus datos no se ceden para entrenar IA (y los buscadores con IA no la leen:
+# web/botblock.py).
+PIGEON_ROBOTS = INDEX_ROBOTS + ",noai,noimageai"
 LAST_UPDATE_SECONDS = 600
 
 
@@ -52,11 +54,11 @@ def is_indexable(request):
 
 
 def robots_value(request):
-    """Valor de la etiqueta meta robots. El ranking con filtros o páginas no se indexa, pero sí se sigue (así los
-    buscadores recorren todo el ranking). Las fichas de paloma: noindex y nofollow."""
+    """Valor de la etiqueta meta robots. El ranking con filtros o páginas no se indexa, pero sí se sigue:
+    así los buscadores llegan a las fichas de paloma que enlaza."""
     name, _kwargs = _route(request)
     if is_indexable(request):
-        return INDEX_ROBOTS
+        return PIGEON_ROBOTS if name == "pigeon" else INDEX_ROBOTS
     return "noindex,follow" if name == "ranking" and request.method == "GET" else "noindex"
 
 
@@ -73,13 +75,8 @@ def pigeon_meta(pigeon):
     """Título y descripción de la ficha de una paloma. Solo datos que ya ve cualquiera sin cuenta."""
     label = pigeon.ring_display + (f" {pigeon.name}" if pigeon.name else "")
     title = _("%(bird)s · Pedigrí de paloma mensajera · LoftProof") % {"bird": label}
-    if pigeon.scored:
-        description = _("Pedigrí y puntuación familiar de la paloma %(bird)s: %(score)s sobre 100. Vínculos "
-                        "verificados con otros criadores en LoftProof.") % {
-            "bird": label, "score": round(pigeon.score)}
-    else:
-        description = _("Pedigrí de la paloma %(bird)s. Vínculos verificados con otros criadores en "
-                        "LoftProof.") % {"bird": label}
+    description = _("Pedigrí de la paloma %(bird)s. Vínculos verificados con otros criadores en "
+                    "LoftProof.") % {"bird": label}
     return title, description
 
 

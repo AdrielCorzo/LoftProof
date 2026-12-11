@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
 from accounts.models import User
 from pedigrees.models import PedigreeUpload
@@ -28,12 +28,14 @@ class IndexingTests(TestCase):
         cls.pigeon = Pigeon.objects.create(ring="BE-25-6100101", name="Rayo", sex="M", link_status="verified",
                                            score_results=3, scored=True)
 
-    def test_only_home_and_ranking_are_indexable_with_canonical_and_social_tags(self):
-        for url in [reverse("web:home"), reverse("web:ranking")]:
+    def test_home_ranking_and_pigeon_pages_are_indexable_with_canonical_and_social_tags(self):
+        for url in [reverse("web:home"), reverse("web:ranking"), reverse("web:pigeon", args=[self.pigeon.ring])]:
             response = self.client.get(url)
             html = response.content.decode()
             self.assertEqual(response.status_code, 200, url)
-            self.assertTrue(meta(html, "robots").startswith("index,follow"), url)
+            self.assertIn("index,follow", meta(html, "robots"), url)
+            # Las fichas no se ceden para entrenar IA; el inicio y el ranking sí pueden citarse.
+            self.assertEqual("noai" in meta(html, "robots"), "/paloma/" in url, url)
             self.assertNotIn("X-Robots-Tag", response.headers, url)
             self.assertIn(f'<link rel="canonical" href="http://testserver{url}">', html, url)
             self.assertTrue(meta(html, "description"), url)
@@ -50,18 +52,6 @@ class IndexingTests(TestCase):
             self.assertEqual(response.headers["X-Robots-Tag"], "noindex, nofollow", url)
             self.assertNotIn('rel="canonical"', response.content.decode(), url)
 
-    def test_pigeon_pages_are_noindex_in_both_languages(self):
-        self.addCleanup(translation.activate, "es")
-        for url in [reverse("web:pigeon", args=[self.pigeon.ring]), f"/en/paloma/{self.pigeon.ring}/"]:
-            response = self.client.get(url)
-            html = response.content.decode()
-            self.assertEqual(response.status_code, 200, url)
-            self.assertEqual(meta(html, "robots"), "noindex", url)
-            self.assertEqual(response.headers["X-Robots-Tag"], "noindex, nofollow", url)
-            self.assertNotIn('rel="canonical"', html, url)
-            self.assertNotIn('hreflang=', html, url)
-            self.assertNotIn("application/ld+json", html, url)
-
     def test_pigeon_page_has_its_own_title_and_description_and_one_address(self):
         html = self.client.get(reverse("web:pigeon", args=[self.pigeon.ring])).content.decode()
         title = re.search(r"<title>(.*?)</title>", html).group(1)
@@ -73,10 +63,73 @@ class IndexingTests(TestCase):
         self.assertRedirects(response, reverse("web:pigeon", args=[self.pigeon.ring]), status_code=301,
                              fetch_redirect_response=False)
 
+    def test_public_pages_show_only_the_loft_name_never_the_email_or_personal_name(self):
+        owner = User.objects.create_user(email="privado@example.com", password="x-clave-larga-123",
+                                         name="Juan Pérez", loft_name="")
+        pigeon = Pigeon.objects.create(ring="BE-25-6100150", owner=owner, sex="M")
+        self.assertEqual(pigeon.owner_label, "")
+        for viewer in (None, self.user):
+            if viewer:
+                self.client.force_login(viewer)
+            html = self.client.get(reverse("web:pigeon", args=[pigeon.ring])).content.decode()
+            self.assertNotIn("privado@example.com", html)
+            self.assertNotIn("Juan Pérez", html)
+            self.assertIn("Palomar sin nombre", html)
+        owner.loft_name = "Pérez Loft"
+        owner.save()
+        html = self.client.get(reverse("web:pigeon", args=[pigeon.ring])).content.decode()
+        self.assertIn("Pérez Loft", html)
+        self.assertNotIn("Juan Pérez", html)
+
     def test_pigeon_page_without_account_shows_only_the_basics(self):
         html = self.client.get(reverse("web:pigeon", args=[self.pigeon.ring])).content.decode()
         self.assertNotIn("Ver el pedigrí de 4 generaciones", html)
         self.assertNotIn(reverse("web:pedigree", args=[self.pigeon.ring]), html)
+
+    def test_pigeon_page_shows_three_levels_of_information(self):
+        pigeon = Pigeon.objects.create(ring="BE-25-6100160", name="Nube", sex="H", year=2025, link_status="verified",
+                                       owner_label="Nube Loft", score=81.5, score_sprint=70.25, scored=True,
+                                       score_results=3, attested_at=timezone.now())
+        Pigeon.objects.create(ring="BE-25-6100161", dam=pigeon, sex="M")  # tiene más información que desbloquear
+        url = reverse("web:pigeon", args=[pigeon.ring])
+        status = pigeon.get_link_status_display()
+
+        # Sin cuenta: anilla, nombre, sexo, año y palomar. Nada más.
+        html = self.client.get(url).content.decode()
+        for shown in ["BE-25-6100160", "Nube", "2025", "Nube Loft", "Crea tu cuenta gratis para ver más"]:
+            self.assertIn(shown, html, shown)
+        for hidden in ["81,50", "70,25", "Velocidad", "Puntuación familiar", status, "Pedigrí declarado como verdadero",
+                       "resultados usados"]:
+            self.assertNotIn(hidden, html, hidden)
+        self.assertNotIn("81", meta(html, "description"))
+
+        # Con cuenta: además la puntuación, sus 3 partes y la declaración. Sin el estado de verificación.
+        self.client.force_login(self.user)
+        html = self.client.get(url).content.decode()
+        for shown in ["81,50", "70,25", "Velocidad", "Pedigrí declarado como verdadero"]:
+            self.assertIn(shown, html, shown)
+        self.assertNotIn(f'<span class="chip verified">{status}</span>', html)
+
+        # Pagando (o si es suya): también el estado de verificación.
+        pigeon.owner = self.user
+        pigeon.save()
+        html = self.client.get(url).content.decode()
+        self.assertIn(f'<span class="chip verified">{status}</span>', html)
+
+    def test_pigeon_api_shows_the_same_three_levels(self):
+        url = f"/api/v1/pigeons/{self.pigeon.ring}/"
+        body = self.client.get(url).json()
+        data = body.get("data", body)
+        for hidden in ["score", "score_sprint", "link_status", "open_disputes", "pairs", "country"]:
+            self.assertNotIn(hidden, data, hidden)
+        self.assertEqual(data["ring"], self.pigeon.ring)
+        self.client.force_login(self.user)
+        data = self.client.get(url).json()
+        data = data.get("data", data)
+        self.assertIn("score", data)
+        self.assertIn("pairs", data)
+        self.assertNotIn("link_status", data)
+        self.assertNotIn("open_disputes", data)
 
     def test_pages_in_both_languages_point_to_each_other(self):
         self.addCleanup(translation.activate, "es")
@@ -135,7 +188,7 @@ class IndexingTests(TestCase):
         for path in ["/cuenta/", "/pedigri/", "/buscar/", "/avisos/", "/pareja/", "/paloma/*/pedigri",
                      "/paloma/*/desbloquear", "/en/cuenta/", "/en/paloma/*/pedigri"]:
             self.assertIn(f"Disallow: {path}\n", everyone, path)
-        # La ficha de paloma, el ranking y las páginas con noindex se pueden leer (Google tiene que ver el noindex).
+        # La ficha de paloma, el ranking y las páginas con noindex se pueden leer.
         for path in ["/paloma/\n", "/ranking/", "/politicas/", "/preguntas/", "/verificar/"]:
             self.assertNotIn(f"Disallow: {path}", everyone, path)
         self.assertIn("Sitemap: http://testserver/sitemap.xml", body)
@@ -162,12 +215,11 @@ class IndexingTests(TestCase):
         self.assertIn("1 credit = 1 US dollar", body)
         self.assertIn("used to train AI", body)
 
-    def test_sitemap_index_lists_only_the_main_pages_section(self):
+    def test_sitemap_index_lists_pages_and_pigeon_sections(self):
         body = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("<sitemapindex", body)
         self.assertIn("<loc>http://testserver/sitemap-paginas.xml</loc>", body)
-        self.assertNotIn("palomas", body)
-        self.assertEqual(body.count("<loc>"), 1)
+        self.assertIn("<loc>http://testserver/sitemap-palomas.xml</loc>", body)
 
     def test_pages_sitemap_lists_home_and_ranking_in_both_languages(self):
         body = self.client.get("/sitemap-paginas.xml").content.decode()
@@ -178,8 +230,31 @@ class IndexingTests(TestCase):
         for other in ["/preguntas/", "/politicas/", "/cuenta/", "/paloma/", "/verificar/"]:
             self.assertNotIn(other, body)
 
-    def test_pigeon_sitemap_no_longer_exists(self):
-        self.assertEqual(self.client.get("/sitemap-palomas.xml").status_code, 404)
+    def test_pigeon_sitemap_lists_only_pigeons_with_results_in_both_languages(self):
+        Pigeon.objects.create(ring="BE-25-6100102", name="Vacía")  # sin resultados: página escasa
+        Pigeon.objects.create(ring="BE-25-6100103", score_results=4, ranking_hidden=True)
+        body = self.client.get("/sitemap-palomas.xml").content.decode()
+        ring = self.pigeon.ring
+        self.assertIn(f"<loc>http://testserver/paloma/{ring}/</loc>", body)
+        self.assertIn(f"<loc>http://testserver/en/paloma/{ring}/</loc>", body)
+        self.assertIn(f'hreflang="en" href="http://testserver/en/paloma/{ring}/"', body)
+        self.assertIn("<lastmod>", body)
+        self.assertEqual(body.count("<loc>"), 2)
+
+    def test_pigeon_sitemap_pages_hold_every_pigeon_once(self):
+        from web import sitemaps
+
+        for i in range(4, 11):
+            Pigeon.objects.create(ring=f"BE-25-61001{i:02d}", score_results=1)
+        with mock.patch.object(sitemaps.PigeonSitemap, "limit", 4):
+            locs = []
+            for page in range(1, 6):
+                response = self.client.get(f"/sitemap-palomas.xml?p={page}")
+                if response.status_code == 404:
+                    break
+                locs += re.findall(r"<loc>(.*?)</loc>", response.content.decode())
+        self.assertEqual(len(locs), 16)  # 8 palomas × 2 idiomas, sin repetir ni saltarse ninguna
+        self.assertEqual(len(set(locs)), 16)
 
     def test_ai_training_and_scraper_agents_get_403_everywhere_but_robots_txt(self):
         for agent in ["Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)",
@@ -243,9 +318,13 @@ class IndexingTests(TestCase):
         self.assertGreaterEqual(sum(h.strip().startswith("¿") for h in h2s), 4, h2s)
         self.assertNotIn('class="trust"', self.client.get("/ranking/?p=2").content.decode())
 
-    def test_pigeon_page_keeps_visible_breadcrumbs(self):
+    def test_pigeon_page_has_breadcrumbs_visible_and_in_json_ld(self):
         html = self.client.get(reverse("web:pigeon", args=[self.pigeon.ring])).content.decode()
         self.assertIn('class="crumbs"', html)
+        data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+        crumbs = next(item for item in data["@graph"] if item["@type"] == "BreadcrumbList")
+        self.assertEqual([i["position"] for i in crumbs["itemListElement"]], [1, 2, 3])
+        self.assertEqual(crumbs["itemListElement"][-1]["item"], f"http://testserver/paloma/{self.pigeon.ring}/")
 
     def test_english_pages_are_fully_translated(self):
         self.addCleanup(translation.activate, "es")
@@ -278,7 +357,7 @@ class IndexingTests(TestCase):
                 self.assertTrue(70 <= len(description) <= 160, (lang, len(description)))
         with translation.override("en"):
             self.assertNotEqual(str(seo.PAGES["home"][0]), "Pedigrí de palomas mensajeras: palomar digital gratis (%(year)s)")
-            self.assertIn("family score", seo.pigeon_meta(self.pigeon)[1])
+            self.assertIn("Links verified", seo.pigeon_meta(self.pigeon)[1])
 
     def test_dashboard_puts_what_needs_attention_before_the_loft(self):
         self.client.force_login(self.user)

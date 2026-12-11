@@ -934,7 +934,7 @@ def case_detail(request, pk):
     rows = []
     for m in thread:
         if m.kind == "user":
-            who = _("Tú") if m.author_id == request.user.pk else (m.author.display_name if m.author else "—")
+            who = _("Tú") if m.author_id == request.user.pk else (m.author.public_name if m.author else "—")
         else:
             who = {"staff": "LoftProof", "system": _("Sistema"), "ai": _("Resumen con IA (solo equipo)")}[m.kind]
         rows.append({"m": m, "who": who, "mine": m.author_id == request.user.pk and m.kind in ("user", "staff")})
@@ -944,7 +944,7 @@ def case_detail(request, pk):
         "position": position_label(dispute.position),
         "issues": [describe(code, args) for _k, code, args in dispute.issues],
         "typo": cases.typo_suggestion(dispute),
-        "parties": [dispute.upload.user.display_name] + list(dispute.notify_labels),
+        "parties": [dispute.upload.user.public_name] + list(dispute.notify_labels),
         "staff_due": dispute.staff_due_at, "staff_can_decide": dispute.staff_can_decide,
         "i_said_no": (role == "uploader" and dispute.uploader_no_agreement_at) or (role == "notified" and dispute.notified_no_agreement_at),
     })

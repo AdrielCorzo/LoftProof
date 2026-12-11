@@ -9,7 +9,8 @@ Objetivo: que Google y Bing indexen las páginas públicas de loftproof.cloud y 
 | Inicio | `/` y `/en/` | Sí | Sí | Sí |
 | Ranking (sin filtros ni páginas) | `/ranking/` y `/en/ranking/` | Sí | Sí | Sí |
 | Ranking con filtros o `?p=` | `/ranking/?…` | No (`noindex, follow`) | No | No |
-| Ficha de paloma | `/paloma/<anilla>/` y `/en/…` | No (`noindex, nofollow`) | No | No (403) |
+| Ficha de paloma con resultados | `/paloma/<anilla>/` y `/en/…` | Sí (`noai, noimageai`) | Sí | No (403) |
+| Ficha de paloma sin resultados | igual | Sí, pero no se lista | No | No (403) |
 | Preguntas frecuentes | `/preguntas/` | No (`noindex`) | No | Sí (para citar la fórmula) |
 | Políticas, registro, cuenta, parejas, buscador… | — | No | No | No |
 
@@ -28,20 +29,32 @@ Todo está en `backend/web/seo.py` (`INDEXABLE`, `PAGES`) y `backend/web/sitemap
 9. **FAQ con schema FAQPage:** 5-7 preguntas (`web/faq.py` → `HOME_QUESTIONS`, `RANKING_QUESTIONS`). Son las mismas de /preguntas/: un solo texto, ya traducido, que nunca se desfasa del cálculo.
 10. **Bloque de confianza** (`_trust.html`): Equipo LoftProof, fecha del último cálculo, fuentes (política de fuentes y fórmula) y 3+ enlaces internos.
 
-Las fichas de paloma no se indexan (solo se indexan las páginas principales). Siguen con título propio y ruta de navegación visible para el usuario, pero sin canonical, hreflang ni JSON-LD. No se bloquean en robots.txt: Google tiene que poder leer su `noindex` para sacarlas del índice.
+Las fichas de paloma son páginas de datos: llevan título y descripción propios, ruta de navegación visible y `BreadcrumbList` en JSON-LD.
+
+Qué ve cada uno en la ficha de paloma (lo que indexa Google es lo de «sin cuenta»):
+
+| Quién | Ve |
+|---|---|
+| Sin cuenta | Anilla, nombre, sexo, año y nombre del palomar. La descripción para Google no lleva la puntuación. |
+| Con cuenta gratis | Además: puntuación y sus 3 partes, parejas en las que es reproductora y la declaración de veracidad. |
+| Pagando 1 crédito (o si es suya) | Además: estado de verificación, disputas abiertas, árbol, resultados y parientes. |
+
+La API (`/api/v1/pigeons/<anilla>/`) sigue las mismas reglas: `link_status` solo sale en lo que el usuario pagó o es suyo.
 
 ## 3. Datos estructurados (JSON-LD)
 
 - Inicio: `WebSite`, `Organization`, `WebPage` (con `dateModified`) y `FAQPage`.
 - Ranking: `WebPage`, `BreadcrumbList` y `FAQPage`.
+- Ficha de paloma: `WebPage` y `BreadcrumbList`.
 
 Sin valoraciones ni reseñas inventadas: no se usa `AggregateRating`.
 
 ## 4. Sitemaps
 
-- `/sitemap.xml` es el índice, con una sola sección: `/sitemap-paginas.xml` (inicio y ranking). Se guarda una hora en caché.
+- `/sitemap.xml` es el índice. Secciones: `/sitemap-paginas.xml` y `/sitemap-palomas.xml` (`?p=2`, `?p=3`…).
 - Cada dirección va en español y en inglés con sus `hreflang` y `x-default`, y con `lastmod` (el último cálculo de la puntuación).
-- Las fichas de paloma no van en el sitemap (`/sitemap-palomas.xml` ya no existe y responde 404).
+- 10.000 direcciones por archivo (5.000 palomas × 2 idiomas). Se generan por trozos, sin cargar millones de palomas en memoria, y se guardan una hora en caché.
+- Las fichas nuevas entran solas en cuanto tienen resultados (`score_results > 0`); las que el equipo saca del ranking, no.
 
 ## 5. Robots
 

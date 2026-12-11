@@ -56,7 +56,7 @@
     <a class="sr" href="{% url 'web:pigeon' p.ring %}">
       <span class="t"><b>{{ p.name|default:p.ring_display }}</b>{% if p.name %} <span class="mono mut">{{ p.ring_display }}</span>{% endif %}</span>
       <span class="m">{% if p.year %}{{ p.year }} · {% endif %}{% if p.sex %}{{ p.get_sex_display }} · {% endif %}{% blocktranslate count n=p.n_results %}{{ n }} resultado{% plural %}{{ n }} resultados{% endblocktranslate %}</span>
-      <span class="r"><span class="pill">{{ p|puntos }}</span><span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span></span>
+      <span class="r">{% if user.is_authenticated %}<span class="pill">{{ p|puntos }}</span>{% endif %}{% if user.is_authenticated and p.owner_id == user.pk %}<span class="chip {{ p.link_status }}">{{ p.get_link_status_display }}</span>{% endif %}</span>
     </a>{% empty %}<p class="none">{% translate "Sin hijos registrados." %}</p>{% endfor %}
   </div>
 </div>

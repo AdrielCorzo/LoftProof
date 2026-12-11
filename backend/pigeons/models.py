@@ -121,7 +121,7 @@ class Pigeon(models.Model):
     @property
     def owner_display(self):
         if self.owner_id:
-            return self.owner.display_name
+            return self.owner.public_name
         return self.owner_label or "—"
 
     def clean(self):
@@ -167,7 +167,7 @@ class Pigeon(models.Model):
                 self.country = self.country or parsed[0]
                 self.year = self.year or parsed[1]
         if self.owner_id and not self.owner_label:
-            self.owner_label = self.owner.display_name
+            self.owner_label = self.owner.loft_name.strip()
         update_fields = kwargs.get("update_fields")
         if update_fields is not None and "ring" in update_fields:
             kwargs["update_fields"] = list(set(update_fields) | {"ring_raw", "country", "year"})

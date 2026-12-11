@@ -53,7 +53,7 @@ def _case_body(request, dispute, role):
     rows = []
     for m in dispute.messages.filter(staff_only=False).select_related("author"):
         if m.kind == "user":
-            who = _("Tú") if m.author_id == request.user.pk else (m.author.display_name if m.author else "—")
+            who = _("Tú") if m.author_id == request.user.pk else (m.author.public_name if m.author else "—")
         else:
             who = {"staff": "LoftProof", "system": _("Sistema")}.get(m.kind)
             if who is None:
@@ -66,7 +66,7 @@ def _case_body(request, dispute, role):
         "position_label": str(position_label(dispute.position)),
         "issues": [str(describe(code, args)) for _k, code, args in dispute.issues],
         "typo_suggestion": cases.typo_suggestion(dispute),
-        "parties": [dispute.upload.user.display_name] + list(dispute.notify_labels),
+        "parties": [dispute.upload.user.public_name] + list(dispute.notify_labels),
         "actions": [a for a in cases.allowed_actions(dispute, role) if a in PARTY_ACTIONS],
         "escalated_at": s.iso(dispute.escalated_at),
         "dna_requested_at": s.iso(dispute.dna_requested_at),
@@ -162,10 +162,10 @@ def credits_view(request):
         "contact_email": settings.CONTACT_EMAIL,
         "prices": {"lookup": settings.CREDITS_LOOKUP, "pedigree": settings.CREDITS_PEDIGREE,
                    "lookup_days": settings.LOOKUP_ACCESS_DAYS, "redownload_days": settings.PEDIGREE_REDOWNLOAD_DAYS},
-        "unlocked": [{"pigeon": s.pigeon_mini(a.pigeon), "until": s.iso(a.expires_at)} for a in
+        "unlocked": [{"pigeon": s.pigeon_mini(a.pigeon, status=True), "until": s.iso(a.expires_at)} for a in
                      PigeonAccess.objects.filter(user=user, expires_at__gt=timezone.now())
                      .select_related("pigeon").order_by("-expires_at")[:30]],
-        "downloads": [{"pigeon": s.pigeon_mini(d.pigeon), "code": d.code, "charged": d.charged,
+        "downloads": [{"pigeon": s.pigeon_mini(d.pigeon, status=True), "code": d.code, "charged": d.charged,
                        "created_at": s.iso(d.created_at)} for d in
                       PedigreeDownload.objects.filter(user=user).select_related("pigeon")[:20]],
         "referral": {"code": user.referral_code, "credits": settings.CREDITS_REFERRAL,
