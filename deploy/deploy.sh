@@ -6,6 +6,12 @@
 # Uso:
 #   bash deploy.sh                                          # con la IP y un certificado autofirmado
 #   bash deploy.sh --domain app.ejemplo.com --email tu@ejemplo.com   # con dominio y Let's Encrypt
+#   bash deploy.sh --domain nuevo.com --email tu@ejemplo.com --redirect-from viejo.cloud
+#                                    # además, viejo.cloud (y www.viejo.cloud) redirigen con 301 a nuevo.com
+#   bash deploy.sh --redirect-from none                      # quita las redirecciones guardadas
+#
+# El dominio, el correo y las redirecciones se guardan en /etc/loftproof/deploy.conf: las siguientes veces
+# basta con «bash deploy.sh».
 #
 # Se puede ejecutar todas las veces que haga falta: cada vez trae el último código de GitHub,
 # instala dependencias, aplica migraciones y reinicia el servicio.
@@ -40,10 +46,16 @@ GITHUB_ED25519_FP="SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
 ORIG_ARGS=("$@")
 ARG_DOMAIN=""
 ARG_EMAIL=""
+ARG_REDIRECT=""
+ARG_REDIRECT_SET=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --domain) ARG_DOMAIN="${2:-}"; shift 2 ;;
     --email) ARG_EMAIL="${2:-}"; shift 2 ;;
+    --redirect-from)
+      ARG_REDIRECT_SET=1
+      if [ "${2:-}" != "none" ]; then ARG_REDIRECT="${ARG_REDIRECT:+$ARG_REDIRECT }${2:-}"; fi
+      shift 2 ;;
     *) echo "Opción desconocida: $1" >&2; exit 1 ;;
   esac
 done
@@ -58,14 +70,29 @@ as_app() { sudo -u "$APP_USER" -H "$@"; }
 
 DOMAIN=""
 EMAIL=""
+REDIRECT_FROM=""
 # shellcheck disable=SC1090
 [ -f "$CONF" ] && . "$CONF"
 DOMAIN="${ARG_DOMAIN:-$DOMAIN}"
 EMAIL="${ARG_EMAIL:-$EMAIL}"
+[ "$ARG_REDIRECT_SET" = "1" ] && REDIRECT_FROM="$ARG_REDIRECT"
 if [ -n "$DOMAIN" ] && [ -z "$EMAIL" ]; then fail "Con --domain hace falta --email (para avisos de Let's Encrypt)."; fi
-printf 'DOMAIN=%q\nEMAIL=%q\n' "$DOMAIN" "$EMAIL" > "$CONF"
-chmod 600 "$CONF"
+if [ -n "$REDIRECT_FROM" ] && [ -z "$DOMAIN" ]; then fail "--redirect-from necesita un dominio principal (--domain)."; fi
+for d in $REDIRECT_FROM; do
+  [[ "$d" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || fail "Dominio no válido en --redirect-from: $d"
+  [ "$d" = "$DOMAIN" ] && fail "--redirect-from no puede ser el dominio principal ($DOMAIN)."
+done
 PUBLIC_IP="$(hostname -I | awk '{print $1}')"
+
+# Antes de tocar nada: si el dominio principal todavía no apunta a este servidor, parar aquí.
+# (Si no, la configuración cambiaría a un dominio que aún no responde y el sitio quedaría sin servicio.)
+points_here() { getent ahostsv4 "$1" 2>/dev/null | awk '{print $1}' | grep -qx "$PUBLIC_IP"; }
+if [ -n "$DOMAIN" ] && ! points_here "$DOMAIN"; then
+  NOW="$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk '{print $1}' | sort -u | tr '\n' ' ')"
+  fail "$DOMAIN todavía no apunta a $PUBLIC_IP (ahora: ${NOW:-sin respuesta}). Cambia el DNS, espera unos minutos y vuelve a ejecutar. No se cambió nada."
+fi
+printf 'DOMAIN=%q\nEMAIL=%q\nREDIRECT_FROM=%q\n' "$DOMAIN" "$EMAIL" "$REDIRECT_FROM" > "$CONF"
+chmod 600 "$CONF"
 
 # ---------------------------------------------------------------------------
 step "Código desde GitHub"
@@ -147,6 +174,9 @@ HOSTS="$PUBLIC_IP,127.0.0.1,localhost"
 ORIGINS="https://$PUBLIC_IP"
 if [ -n "$DOMAIN" ]; then HOSTS="$DOMAIN,$HOSTS"; ORIGINS="https://$DOMAIN,$ORIGINS"; fi
 if [ -n "$WWW" ]; then HOSTS="$WWW,$HOSTS"; ORIGINS="https://$WWW,$ORIGINS"; fi
+# Los dominios que redirigen los atiende Nginx, pero se aceptan también aquí para que no den error 400
+# en los segundos entre el reinicio de la aplicación y la recarga de Nginx.
+for d in $REDIRECT_FROM; do HOSTS="$HOSTS,$d,www.$d"; done
 set_env DJANGO_DEBUG 0
 set_env DJANGO_HTTPS 1
 set_env DJANGO_ALLOWED_HOSTS "$HOSTS"
@@ -458,6 +488,7 @@ server {
 }
 "
   fi
+  local redirect_block="${REDIRECT_BLOCKS:-}"
   cat > /etc/nginx/sites-available/loftproof <<EOF
 upstream loftproof_app {
     server unix:/run/loftproof/gunicorn.sock fail_timeout=0;
@@ -523,6 +554,7 @@ server {
     }
 }
 $www_block
+$redirect_block
 EOF
   ln -sf /etc/nginx/sites-available/loftproof /etc/nginx/sites-enabled/loftproof
   rm -f /etc/nginx/sites-enabled/default
@@ -545,6 +577,50 @@ if [ -n "$DOMAIN" ]; then
   certbot certonly --webroot -w "$ACME_DIR" --cert-name "$DOMAIN" "${CERT_NAMES[@]}" -m "$EMAIL" --agree-tos -n \
     --keep-until-expiring --expand --deploy-hook "systemctl reload nginx" \
     || fail "Let's Encrypt no pudo emitir el certificado. Comprueba que $DOMAIN${WWW:+ y $WWW} apuntan a $PUBLIC_IP."
+  # Dominios antiguos: cada uno con su certificado (se reutiliza el que ya tenga) y un 301 a $DOMAIN
+  # que conserva la ruta (/verificar/…, /en/…), en HTTP y en HTTPS.
+  REDIRECT_BLOCKS=""
+  for d in $REDIRECT_FROM; do
+    names=()
+    points_here "$d" && names+=("$d")
+    points_here "www.$d" && names+=("www.$d")
+    if [ ${#names[@]} -eq 0 ]; then
+      echo "Aviso: $d no apunta a $PUBLIC_IP; no se configura su redirección."
+      continue
+    fi
+    cert_args=()
+    for n in "${names[@]}"; do cert_args+=(-d "$n"); done
+    certbot certonly --webroot -w "$ACME_DIR" --cert-name "$d" "${cert_args[@]}" -m "$EMAIL" --agree-tos -n \
+      --keep-until-expiring --expand --deploy-hook "systemctl reload nginx" \
+      || echo "Aviso: Let's Encrypt no pudo renovar o ampliar el certificado de $d; se usa el que haya."
+    if [ ! -f "/etc/letsencrypt/live/$d/fullchain.pem" ]; then
+      echo "Aviso: no hay certificado para $d; no se configura su redirección."
+      continue
+    fi
+    REDIRECT_BLOCKS+="
+# $d redirige a $DOMAIN (deploy.sh --redirect-from)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${names[*]};
+    server_tokens off;
+    location /.well-known/acme-challenge/ { root $ACME_DIR; }
+    location / { return 301 https://$DOMAIN\$request_uri; }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ${names[*]};
+    server_tokens off;
+    ssl_certificate /etc/letsencrypt/live/$d/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$d/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    return 301 https://$DOMAIN\$request_uri;
+}
+"
+    echo "$d → https://$DOMAIN (301): ${names[*]}"
+  done
   write_nginx "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" "/etc/letsencrypt/live/$DOMAIN/privkey.pem"
   BASE_URL="https://$DOMAIN"
 else

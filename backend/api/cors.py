@@ -1,6 +1,6 @@
 """CORS de la API: solo para /api/ y solo para los orígenes de API_CORS_ORIGINS (config/security.py).
 
-La aplicación web propia se sirve en un subdominio de loftproof.cloud (p. ej. https://app.loftproof.cloud).
+La aplicación web propia se sirve en un subdominio de loftproof.com (p. ej. https://app.loftproof.com).
 Al ser el mismo sitio, la cookie de sesión (SameSite=Lax) viaja con las peticiones; nunca se relaja a
 SameSite=None. Sin orígenes configurados no se añade ninguna cabecera: la API solo responde a su propio dominio.
 """

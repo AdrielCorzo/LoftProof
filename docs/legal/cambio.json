@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 8,
+    "terms": 9,
     "privacy": 9,
-    "sources": 13
+    "sources": 14
   },
   "importante": false,
-  "nota_es": "Nuevo: carreras duplicadas, perdidas que la web no publica, 5 días para corregir resultados, mínimo de carreras para tener puntuación y desempate por resultados.",
-  "nota_en": "New: duplicate races, lost birds the website does not publish, 5 days to correct results, minimum races to get a score, and ties broken by race results."
+  "nota_es": "La web pasa a loftproof.com. Los códigos de verificación de los pedigríes ya descargados siguen funcionando.",
+  "nota_en": "The website moves to loftproof.com. Verification codes on pedigrees already downloaded keep working."
 }

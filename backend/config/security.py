@@ -39,7 +39,7 @@ LOFT_PHOTO_MIN_BRIGHTNESS = env_int("LOFT_PHOTO_MIN_BRIGHTNESS", 40)  # 0 = negr
 LOFT_PHOTO_MIN_SHARPNESS = env_int("LOFT_PHOTO_MIN_SHARPNESS", 120)   # nitidez de la zona más nítida
 
 # --- Importación de resultados (scraping) ------------------------------- races/fetch.py, races/ingest.py
-SCRAPER_USER_AGENT = env("SCRAPER_USER_AGENT", "LoftProofBot/1.0 (+https://loftproof.cloud/politicas/sources/)")
+SCRAPER_USER_AGENT = env("SCRAPER_USER_AGENT", "LoftProofBot/1.0 (+https://loftproof.com/politicas/sources/)")
 SCRAPER_TIMEOUT_SECONDS = env_int("SCRAPER_TIMEOUT_SECONDS", 20)
 SCRAPER_MAX_MB = env_int("SCRAPER_MAX_MB", 5)
 SCRAPER_JOBS_PER_RUN = env_int("SCRAPER_JOBS_PER_RUN", 5)              # páginas por ejecución del temporizador
@@ -67,7 +67,7 @@ PAIRING_CANDIDATES = env_int("PAIRING_CANDIDATES", 60)                          
 
 # --- API para aplicaciones (/api/v1/) ---------------------------------- api/
 # Orígenes que pueden llamar a la API desde el navegador, con la sesión (CORS con credenciales). Solo subdominios
-# propios con HTTPS, p. ej. https://app.loftproof.cloud: la cookie de sesión es SameSite=Lax y no viaja a otros sitios.
+# propios con HTTPS, p. ej. https://app.loftproof.com: la cookie de sesión es SameSite=Lax y no viaja a otros sitios.
 # Vacío = la API solo la usa la propia web.
 API_CORS_ORIGINS = env_list("API_CORS_ORIGINS", "")
 

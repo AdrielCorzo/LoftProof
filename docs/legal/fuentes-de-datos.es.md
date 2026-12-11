@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 13 · 9 de diciembre de 2026
+Versión 14 · 10 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -72,7 +72,7 @@ El equipo puede sumar o restar un número limitado de puntos para corregir un er
 ## 7. Pedigrí en PDF y código de verificación
 - El pedigrí en PDF recoge lo que LoftProof tenía registrado el día de la descarga: árbol de 4 generaciones con la puntuación, el estado del vínculo y los mejores resultados de cada paloma, y después los resultados de la paloma y de sus parientes. Solo incluye resultados de fuentes que permiten importarlos.
 - Aparecen las palomas con vínculo verificado y las que aún no lo tienen. Cada una lleva su estado («verificada», «sin prueba todavía», «en disputa» o «vínculo rechazado») y el PDF explica en la primera página qué significa cada uno y cuánto cuenta en la puntuación.
-- Cada PDF lleva un código de verificación y un código QR. Guardamos una copia de los datos impresos y su huella digital (SHA-256). En loftproof.cloud/verificar cualquiera puede comprobar que el PDF lo generó LoftProof y que el registro no se alteró, comparando los datos con los del papel.
+- Cada PDF lleva un código de verificación y un código QR. Guardamos una copia de los datos impresos y su huella digital (SHA-256). En loftproof.com/verificar cualquiera puede comprobar que el PDF lo generó LoftProof y que el registro no se alteró, comparando los datos con los del papel.
 - Si los datos cambian después (un resultado nuevo, un vínculo verificado o una disputa), el PDF ya descargado no cambia: para ver lo último, consulta la ficha actual de la paloma.
 
 ## 8. Disputas
