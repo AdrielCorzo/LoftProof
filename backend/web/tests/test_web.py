@@ -61,7 +61,7 @@ class WebFlowTests(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 200)
         page = self.client.get(reverse("web:policy", args=["terms"]))
         self.assertNotContains(page, "<mark>")
-        self.assertContains(page, "contact@loftproof.cloud")
+        self.assertContains(page, "contact@loftproof.com")
         self.assertEqual(self.client.get(reverse("web:policy_version", args=["terms", 1])).status_code, 404)
 
     @override_settings(SIGNUP_INVITE_CODE="")

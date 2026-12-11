@@ -187,7 +187,16 @@ set_env LEGAL_DOCS_DIR "$APP_DIR/docs/legal"
 if [ -n "$DOMAIN" ]; then set_env SITE_URL "https://$DOMAIN"; else set_env SITE_URL "https://$PUBLIC_IP"; fi
 set_default DJANGO_ADMIN_URL "panel-$(openssl rand -hex 8)/"
 set_default SIGNUP_INVITE_CODE "lp-$(openssl rand -hex 4)"
-set_default CONTACT_EMAIL "contact@loftproof.cloud"
+# El contacto pasó de loftproof.cloud a loftproof.com. Se cambia solo, salvo que el correo saliente siga
+# entrando con el buzón antiguo: el remitente sale de CONTACT_EMAIL y un servidor SMTP puede rechazar
+# los envíos si no coincide con el buzón que inicia sesión. En ese caso se avisa al final y no se toca.
+OLD_CONTACT="contact@loftproof.cloud"
+CONTACT_PENDING=""
+if grep -qxF "CONTACT_EMAIL=$OLD_CONTACT" "$ENV_FILE"; then
+  if grep -qxF "EMAIL_HOST_USER=$OLD_CONTACT" "$ENV_FILE"; then CONTACT_PENDING=1
+  else set_env CONTACT_EMAIL "contact@loftproof.com"; fi
+fi
+set_default CONTACT_EMAIL "contact@loftproof.com"
 set_default AI_MODEL_FAST "claude-haiku-5-5"
 set_default AI_MODEL_STRONG "claude-sonnet-5-5"
 chown root:"$APP_USER" "$ENV_FILE"
@@ -676,6 +685,11 @@ if ! grep -q '^BACKUP_REMOTE=.\+' /etc/loftproof/backup.conf 2>/dev/null; then
 fi
 if grep -q '^EMAIL_HOST=.\+' "$ENV_FILE"; then echo "Correo saliente:     configurado"; else
   echo "Correo saliente:     SIN CONFIGURAR (no salen emails; ver docs/SEGURIDAD.md, apartado Correo)"; fi
+if [ -n "$CONTACT_PENDING" ]; then
+  echo "Correo de contacto:  sigue siendo $OLD_CONTACT porque el correo saliente usa ese buzón."
+  echo "                     Pon EMAIL_HOST_USER=contact@loftproof.com y su contraseña en $ENV_FILE"
+  echo "                     y vuelve a ejecutar este script."
+fi
 if [ -z "$DOMAIN" ]; then
   echo
   echo "Aviso: el certificado es autofirmado porque todavía no hay dominio."

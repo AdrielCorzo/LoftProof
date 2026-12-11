@@ -185,7 +185,7 @@ Sin configurar el correo saliente **no sale ningún email**: quedan en cola (pan
 ```
 EMAIL_HOST=smtp.hostinger.com
 EMAIL_PORT=465
-EMAIL_HOST_USER=contact@loftproof.cloud
+EMAIL_HOST_USER=contact@loftproof.com
 EMAIL_HOST_PASSWORD=la-contraseña-del-buzón
 ```
 

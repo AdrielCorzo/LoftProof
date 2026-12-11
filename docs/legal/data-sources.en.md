@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 14 · December 10, 2026
+Version 15 · December 11, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -15,7 +15,7 @@ LoftProof combines two kinds of information:
 - From one loft races we only import races longer than 100 miles (160.9 km): the final, the hot spots and any other race of that distance. Training flights and shorter races are not imported and count toward no score. The number of pigeons in each race is the number basketed that the source publishes; if it does not publish it, the number of pigeons in its results. The distance is the one the source publishes.
 - Race results are read again for up to 5 days after the race date, because sources correct them; after that they are closed and only our team can import them again.
 - If the same race appears on two sites (for example, the one loft race website and a results aggregator), we recognize it by the date, name, distance, number of pigeons and, above all, because the pigeons and their placings match. It is stored once for scoring; the copy is marked as a duplicate.
-- Results are added only by LoftProof. Breeders cannot upload or modify results. If a result of a pigeon or a youngster is missing, the breeder can write to contact@loftproof.cloud with the ring, the race, the date and a link to the published results; the team checks it and, if it is correct, adds it manually. That result counts the same as an imported one and is recorded in the chained ledger.
+- Results are added only by LoftProof. Breeders cannot upload or modify results. If a result of a pigeon or a youngster is missing, the breeder can write to contact@loftproof.com with the ring, the race, the date and a link to the published results; the team checks it and, if it is correct, adds it manually. That result counts the same as an imported one and is recorded in the chained ledger.
 - If a pigeon in the results was not on LoftProof, it is created as “unclaimed”, with the loft named in the source, until its breeder claims it. If the loft in the source does not match the claiming account's, an administrator reviews it.
 - We also receive results through data agreements or because the organizers upload them.
 - Each race shows its permission status: allows import, data agreement, organizer uploads or not allowed. Races that do not allow it are not imported and count toward no score.
@@ -91,4 +91,4 @@ We automatically check the consistency of what breeders declare: youngsters decl
 We limit searches and lookups per account and per connection to prevent bulk data extraction.
 
 ## 10. Corrections and removals
-If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.cloud stating the race, the ring or the specific item.
+If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.com stating the race, the ring or the specific item.
