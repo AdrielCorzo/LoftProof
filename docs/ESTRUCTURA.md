@@ -44,6 +44,8 @@
 | Cortes de distancia (velocidad, medio fondo, fondo), lote sin tope, mínimo de 100 palomas por carrera, mínimo de pichones, antigüedad y temporadas del ranking actual de parejas | Panel → Parámetros de la puntuación → «Distancias» y «Ranking de parejas: reglas» |
 | Las pruebas automáticas en GitHub | `.github/workflows/pruebas.yml` |
 | Avisos, correos y campañas | `backend/notify/services.py`; plantilla del email en `backend/notify/templates/notify/email.html` |
+| El texto de cada correo automático y en qué situación se envía | `backend/notify/emails.py`; la lista completa, en `docs/CORREOS.md` |
+| En qué idioma se escribe a cada cuenta (se guarda en `User.language`) | `backend/web/middleware.py` (RememberLanguageMiddleware, spoken_language) |
 | Las políticas | `docs/legal/*.md` (al desplegar se publican como versión nueva si cambiaron) |
 | El registro encadenado | `backend/ledger/services.py` |
 | El palomar por años (reglas de parejas, pichones, reclamar palomas, notas) | `backend/loft/services.py` |

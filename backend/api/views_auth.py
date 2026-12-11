@@ -17,7 +17,9 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 
 from accounts.models import User
 from legal.services import accept, pending_for
+from notify import emails
 from notify.models import Notification
+from notify.services import email_user
 from web import throttle
 from web.forms import LoginForm, ResetForm, SignupForm
 from web.views import _client_meta, confirm_activation, create_account, send_activation
@@ -167,6 +169,7 @@ def password_reset_confirm(request):
     if not form.is_valid():
         raise invalid(form)
     form.save()
+    email_user(user, emails.password_changed)
     return ok({"changed": True})
 
 

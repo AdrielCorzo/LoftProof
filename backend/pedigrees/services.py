@@ -61,6 +61,7 @@ def save_upload(upload: PedigreeUpload, loft_positions=None) -> Pigeon:
     if upload.status == PedigreeUpload.Status.SAVED:
         return upload.saved_pigeon
     chosen = {ROOT} if loft_positions is None else {p for p in loft_positions if p == ROOT or p in POSITIONS}
+    sent_to_review = False
     with transaction.atomic():
         user = User.objects.select_for_update().get(pk=upload.user_id)
         if not user.can_upload:
@@ -174,6 +175,7 @@ def save_upload(upload: PedigreeUpload, loft_positions=None) -> Pigeon:
             if user.strikes >= User.STRIKE_LIMIT and user.status == User.Status.ACTIVE:
                 user.status = User.Status.REVIEW
                 fields.append("status")
+                sent_to_review = True
                 append(
                     action="account.review",
                     actor_label="Sistema",
@@ -191,9 +193,14 @@ def save_upload(upload: PedigreeUpload, loft_positions=None) -> Pigeon:
         upload.saved_pigeon = main
         upload.save(update_fields=["verification", "status", "saved_pigeon"])
 
+    from notify import emails
+    from notify.services import notify
+
     from .cases import announce_new
 
     for dispute in new_disputes:
         announce_new(dispute)
+    if sent_to_review:
+        notify(user, lambda: emails.account_in_review("conflicts", user.strikes), url="/cuenta/", email=True)
     refresh_family(main)
     return main

@@ -13,6 +13,8 @@ from django.utils.dateparse import parse_datetime
 from django.utils.html import format_html
 
 from core.admin_mixins import LargeTableAdminMixin, LedgerAdminMixin
+from notify import emails
+from notify.services import notify
 
 from . import activity
 from .models import SearchLog, SecurityEvent, User, normalize_phone
@@ -150,10 +152,16 @@ class UserAdmin(LedgerAdminMixin, BaseUserAdmin):
             try:
                 if form.cleaned_data["operation"] == "add":
                     services.add(account, amount, CreditTransaction.Kind.ADMIN, note=note, by=request.user)
-                    self.message_user(request, f"{amount} créditos agregados. Saldo: {account.credits}.", messages.SUCCESS)
+                    notify(account, lambda: emails.credits_added(amount, account.credits), url="/cuenta/creditos/",
+                           email=True, button=emails.BUTTON_CREDITS)
+                    self.message_user(request, f"{amount} créditos agregados. Saldo: {account.credits}. "
+                                               "Se le avisó por email.", messages.SUCCESS)
                 else:
                     services.remove(account, amount, note=note, by=request.user)
-                    self.message_user(request, f"{amount} créditos quitados. Saldo: {account.credits}.", messages.SUCCESS)
+                    notify(account, lambda: emails.credits_removed(amount, account.credits), url="/cuenta/creditos/",
+                           email=True, button=emails.BUTTON_CREDITS)
+                    self.message_user(request, f"{amount} créditos quitados. Saldo: {account.credits}. "
+                                               "Se le avisó por email.", messages.SUCCESS)
             except services.CreditError as exc:
                 self.message_user(request, str(exc), messages.ERROR)
             return here
@@ -196,9 +204,25 @@ class UserAdmin(LedgerAdminMixin, BaseUserAdmin):
         }
         return render(request, "admin/accounts/user/activity.html", context)
 
+    @staticmethod
+    def _announce_status(user, old_status):
+        """Avisa a la cuenta (web y email) cuando el administrador le cambia el estado."""
+        if user.status == old_status:
+            return
+        make = {User.Status.ACTIVE: emails.account_reactivated, User.Status.REVIEW: emails.account_in_review,
+                User.Status.SUSPENDED: emails.account_suspended}.get(user.status)
+        if make:
+            notify(user, make, url="/cuenta/", email=True)
+
+    def save_model(self, request, obj, form, change):
+        old_status = User.objects.filter(pk=obj.pk).values_list("status", flat=True).first() if change else None
+        super().save_model(request, obj, form, change)
+        if change:
+            self._announce_status(obj, old_status)
+
     def _set_status(self, request, queryset, status, reset_strikes=False):
         for user in queryset:
-            old = user.get_status_display()
+            old_status, old = user.status, user.get_status_display()
             user.status = status
             if reset_strikes:
                 user.strikes = 0
@@ -206,6 +230,7 @@ class UserAdmin(LedgerAdminMixin, BaseUserAdmin):
                 user.upload_blocked_until = None
             user.save(update_fields=["status", "strikes", "upload_blocks", "upload_blocked_until"])
             self._ledger(request, "admin.account_status", user, f"Admin cambió la cuenta «{user}»: {old} → {user.get_status_display()}")
+            self._announce_status(user, old_status)
 
     @admin.action(description="Reactivar (y poner conflictos a 0)")
     def reactivate(self, request, queryset):

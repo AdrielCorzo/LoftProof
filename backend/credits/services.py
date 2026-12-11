@@ -17,7 +17,6 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -133,11 +132,11 @@ def grant_referral(user) -> CreditTransaction | None:
     append(action="credits.referral", actor_label="Sistema", object_type=User._meta.label, object_id=str(inviter.pk),
            summary=f"{amount} créditos para {inviter.display_name} por invitar a {user.display_name}",
            data={"amount": amount, "invited": user.pk})
+    from notify import emails
     from notify.services import notify
 
-    notify(inviter, lambda: (_("Ganaste %(n)s créditos") % {"n": amount},
-                             _("%(name)s creó su cuenta con tu código de invitación.") % {"name": user.public_name}),
-           url=reverse("web:credits"))
+    notify(inviter, lambda: emails.referral(amount, user.public_name), url="/cuenta/creditos/", email=True,
+           button=emails.BUTTON_CREDITS)
     return tx
 
 

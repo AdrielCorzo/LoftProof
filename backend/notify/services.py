@@ -5,6 +5,7 @@ from django.core.mail import EmailMultiAlternatives, get_connection
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.template.loader import render_to_string
+from django.urls import translate_url
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
@@ -23,19 +24,44 @@ def absolute(url: str) -> str:
 
 
 def unsubscribe_url(user) -> str:
-    return absolute("/avisos/baja/%s/" % signing.dumps(user.pk, salt=UNSUB_SALT))
+    path = "/avisos/baja/%s/" % signing.dumps(user.pk, salt=UNSUB_SALT)
+    return absolute(localized(path, user_language(user)))
 
 
-def render_email(subject, body, url="", button="", unsubscribe=""):
-    """Devuelve (texto, html). El HTML se adapta a móvil y a escritorio."""
+def localized(url: str, language: str) -> str:
+    """La misma página en el idioma de la cuenta: /caso/5/ ↔ /en/caso/5/. Lo que no es una página queda igual."""
+    if not url.startswith("/"):
+        return url
+    origin = translation.get_language_from_path(url) or settings.LANGUAGE_CODE
+    if origin == language:
+        return url
+    with translation.override(origin):
+        return translate_url(url, language)
+
+
+def user_language(user) -> str:
+    return "en" if user.language == "en" else "es"
+
+
+def greeting(user) -> str:
+    name = (user.loft_name or user.name or "").strip()
+    return _("Hola, %(name)s:") % {"name": name} if name else ""
+
+
+def render_email(subject, body, url="", button="", unsubscribe="", greeting=""):
+    """Devuelve (texto, html) en el idioma activo. El HTML se adapta a móvil y a escritorio."""
+    language = (translation.get_language() or "es")[:2]
     paragraphs = [p.strip() for p in str(body).replace("\r", "").split("\n\n") if p.strip()]
-    context = {"subject": subject, "paragraphs": paragraphs, "url": absolute(url),
-               "button": button or _("Abrir en LoftProof"), "unsubscribe": unsubscribe,
+    reason = (_("Recibes las novedades de LoftProof porque aceptaste recibirlas.") if unsubscribe
+              else _("Recibes este correo porque tienes una cuenta en LoftProof."))
+    context = {"subject": subject, "paragraphs": paragraphs, "url": absolute(localized(url, language)),
+               "button": str(button or _("Abrir en LoftProof")), "unsubscribe": unsubscribe, "greeting": greeting,
+               "preheader": paragraphs[0][:140] if paragraphs else "", "reason": reason, "lang": language,
                "contact": settings.CONTACT_EMAIL, "site": settings.SITE_URL}
-    text = "\n\n".join(paragraphs)
+    text = "\n\n".join(([greeting] if greeting else []) + paragraphs)
     if context["url"]:
         text += f"\n\n{context['button']}: {context['url']}"
-    text += "\n\n— LoftProof · " + settings.CONTACT_EMAIL
+    text += f"\n\nLoftProof · {settings.CONTACT_EMAIL}\n{reason}"
     if unsubscribe:
         text += "\n" + _("Para no recibir más novedades: %(url)s") % {"url": unsubscribe}
     return text, render_to_string("notify/email.html", context)
@@ -49,9 +75,9 @@ def _message(to, subject, text, html, unsubscribe="", connection=None):
     return msg
 
 
-def send_now(to, subject, body, url="", button=""):
-    """Correo inmediato (contraseña, activación). Devuelve False si el servidor de correo falla."""
-    text, html = render_email(subject, body, url, button)
+def send_now(to, subject, body, url="", button="", greeting=""):
+    """Correo inmediato, en el idioma activo. Devuelve False si el servidor de correo falla."""
+    text, html = render_email(subject, body, url, button, greeting=greeting)
     try:
         _message(to, subject, text, html).send()
         return True
@@ -59,21 +85,36 @@ def send_now(to, subject, body, url="", button=""):
         return False
 
 
-def queue_email(user, subject, body, url="", marketing=False):
+def queue_email(user, subject, body, url="", marketing=False, button=""):
+    """Prepara un correo para la cola. Se llama con el idioma de la cuenta ya activado."""
     unsub = unsubscribe_url(user) if marketing else ""
-    text, html = render_email(subject, body, url, unsubscribe=unsub)
-    return EmailJob(user=user, to_email=user.email, subject=subject[:200], text=text, html=html, unsubscribe_url=unsub)
+    subject = " ".join(str(subject).split())[:200]  # puede llevar el nombre de un palomar: nunca saltos de línea
+    text, html = render_email(subject, body, url, button, unsubscribe=unsub, greeting=greeting(user))
+    return EmailJob(user=user, to_email=user.email, subject=subject, text=text, html=html, unsubscribe_url=unsub)
 
 
-def notify(user, make, url="", email=False, kind=Notification.Kind.SERVICE):
+def notify(user, make, url="", email=False, kind=Notification.Kind.SERVICE, button=""):
     """Crea un aviso en la web (y opcionalmente un correo) en el idioma del usuario.
     `make` es una función que devuelve (título, texto); se llama con el idioma ya activado."""
-    with translation.override(user.language or "es"):
+    with translation.override(user_language(user)):
         title, body = make()
         note = Notification.objects.create(user=user, kind=kind, title=str(title)[:160], body=str(body), url=url)
         if email and user.is_active:
-            queue_email(user, str(title), str(body), url).save()
+            queue_email(user, str(title), str(body), url, button=button).save()
     return note
+
+
+def email_user(user, make, url="", button="", now=False):
+    """Solo correo, sin aviso en la web, en el idioma de la cuenta. `make` devuelve (asunto, texto).
+
+    Con now=True sale en el momento (enlaces que la persona espera: activar, contraseña) y devuelve si se
+    pudo enviar. Si no, entra en la cola como los demás."""
+    with translation.override(user_language(user)):
+        subject, body = (str(part) for part in make())
+        if now:
+            return send_now(user.email, subject, body, url, button, greeting=greeting(user))
+        queue_email(user, subject, body, url, button=button).save()
+    return True
 
 
 def send_pending(limit=200):
@@ -133,7 +174,7 @@ def send_campaign(campaign, by=None):
         total = emails = 0
         notes, jobs = [], []
         for user in campaign_recipients(campaign).iterator(chunk_size=500):
-            with translation.override(user.language or "es"):
+            with translation.override(user_language(user)):
                 subject, body = _texts(campaign, user.language)
                 if campaign.send_notification:
                     notes.append(Notification(user=user, kind=campaign.kind, title=subject[:160], body=body,

@@ -15,6 +15,9 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from notify import emails
+from notify.services import notify
+
 from .models import CreditTransaction, Purchase
 from .services import add
 
@@ -94,6 +97,9 @@ def fulfill(session) -> Purchase | None:
         purchase.status = Purchase.Status.PAID
         purchase.paid_at = timezone.now()
         purchase.save(update_fields=["status", "paid_at"])
+    buyer = purchase.user
+    notify(buyer, lambda: emails.purchase_paid(purchase.credits, f"${purchase.amount_cents / 100:.2f}", buyer.credits),
+           url="/cuenta/creditos/", email=True, button=emails.BUTTON_CREDITS)
     return purchase
 
 

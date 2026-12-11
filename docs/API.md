@@ -21,7 +21,7 @@ verificación, disputas, límites y permisos. Seguridad: `docs/SEGURIDAD.md`, se
 - Todas las peticiones con `credentials: "include"`.
 - `GET /auth/csrf/` → `{csrf_token}`. Cada POST, PATCH o DELETE lleva la cabecera `X-CSRFToken: <token>`.
 - Al entrar, salir o registrarse el token cambia: usa el `csrf_token` que devuelve esa respuesta.
-- Idioma: cabecera `Accept-Language` (`es` o `en`). Los textos de error y las etiquetas llegan traducidos.
+- Idioma: el de la cookie del selector (`lp_lang`) o, si no hay, la cabecera `Accept-Language`: español → `es`; inglés o cualquier otra lengua → `en`. Sin ninguna de las dos, el idioma guardado de la cuenta. Los textos de error y las etiquetas llegan traducidos, y ese idioma queda guardado en la cuenta para escribirle los correos.
 
 ## Errores
 

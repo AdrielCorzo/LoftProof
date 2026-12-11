@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, PasswordResetView, redirect_to_login
+from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView, redirect_to_login
 from django.core import signing
 from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
@@ -30,7 +30,8 @@ from legal.models import PolicyVersion
 from legal.services import accept, pending_for
 from loft.services import ai_reads_left
 from notify.models import Notification
-from notify.services import UNSUB_SALT, send_now
+from notify import emails
+from notify.services import UNSUB_SALT, email_user
 from pedigrees import cases, images
 from pedigrees.messages import describe, position_label, status_label
 from pedigrees.models import POSITIONS, Dispute, PedigreeUpload
@@ -401,6 +402,8 @@ def create_account(request, form):
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     if settings.EMAIL_VERIFICATION_REQUIRED:
         send_activation(user)
+    else:
+        send_welcome(user, welcome)
     return user, welcome
 
 
@@ -488,10 +491,14 @@ ACTIVATE_SALT = "loftproof.activate"
 
 def send_activation(user):
     token = signing.dumps({"u": user.pk, "e": user.email}, salt=ACTIVATE_SALT)
-    return send_now(user.email, _("Activa tu cuenta de LoftProof"),
-                    _("Confirma que este email es tuyo para poder subir pedigríes. El enlace caduca en %(days)s días.")
-                    % {"days": settings.ACTIVATION_LINK_DAYS},
-                    url=reverse("web:activate", args=[token]), button=_("Activar mi cuenta"))
+    return email_user(user, emails.activation, url=reverse("web:activate", args=[token]),
+                      button=emails.BUTTON_ACTIVATE, now=True)
+
+
+def send_welcome(user, welcome):
+    """El correo de bienvenida: al crear la cuenta o, si se exige confirmar el email, al activarla."""
+    email_user(user, lambda: emails.welcome(welcome.amount if welcome else 0), url="/cuenta/",
+               button=emails.BUTTON_LOFT)
 
 
 def confirm_activation(token):
@@ -508,6 +515,7 @@ def confirm_activation(token):
                summary=f"Email confirmado: {user.display_name}")
         welcome = credits_services.grant_welcome(user)
         credits_services.grant_referral(user)
+        send_welcome(user, welcome)
     return user, welcome
 
 
@@ -552,6 +560,17 @@ class ThrottledPasswordResetView(PasswordResetView):
             return self.render_to_response(self.get_context_data())
         throttle.hit("pwreset", ip, 3600)
         return super().post(request, *args, **kwargs)
+
+
+class PasswordChangedView(PasswordResetConfirmView):
+    """Elegir la contraseña nueva desde el enlace del correo. Al cambiarla se avisa a la cuenta."""
+    template_name = "web/password_reset_confirm.html"
+    success_url = reverse_lazy("web:password_reset_complete")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        email_user(form.user, emails.password_changed)
+        return response
 
 
 @login_required

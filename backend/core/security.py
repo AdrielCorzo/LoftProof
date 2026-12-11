@@ -9,7 +9,6 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import gettext as _
 
 from accounts.models import SecurityEvent, User
 from ledger.services import append
@@ -24,6 +23,7 @@ def upload_block_minutes_left(user) -> int:
 
 def register_bad_image(user, detail="") -> str:
     """Anota una foto que no es un pedigrí. Devuelve 'ok', 'blocked' o 'review'."""
+    from notify import emails
     from notify.services import notify
 
     with transaction.atomic():
@@ -56,11 +56,7 @@ def register_bad_image(user, detail="") -> str:
             outcome = "review"
         user.save(update_fields=fields)
     if outcome == "review":
-        notify(user, lambda: (_("Tu cuenta está en revisión"),
-                              _("Subiste varias veces fotos que no son pedigríes de palomas. Un administrador revisará tu cuenta y te contactará.")),
-               url="/cuenta/", email=True)
+        notify(user, lambda: emails.account_in_review("images"), url="/cuenta/", email=True)
     else:
-        notify(user, lambda: (_("Subidas en pausa durante 1 hora"),
-                              _("Varias fotos seguidas no eran pedigríes de palomas. Podrás volver a subir dentro de una hora.")),
-               url="/cuenta/")
+        notify(user, emails.uploads_paused, url="/cuenta/")
     return outcome
