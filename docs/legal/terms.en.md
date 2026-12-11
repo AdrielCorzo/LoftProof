@@ -1,6 +1,6 @@
 # Terms of Use
 
-Version 9 · December 10, 2026
+Version 10 · December 11, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
@@ -63,7 +63,7 @@ You may not:
 - You may close your account at any time.
 
 ## 10. Intellectual property and infringement notices
-The software, the design, the LoftProof brand and the database belong to us or our licensors. If you believe content infringes your copyright, send a notice to contact@loftproof.cloud with the protected work, the link to the infringing content and your contact details. We will remove content where appropriate and may close the accounts of repeat infringers.
+The software, the design, the LoftProof brand and the database belong to us or our licensors. If you believe content infringes your copyright, send a notice to contact@loftproof.com with the protected work, the link to the infringing content and your contact details. We will remove content where appropriate and may close the accounts of repeat infringers.
 
 ## 11. Credits and payments
 - Uploading your information, searching for pigeons, viewing their basic page (ring, name, loft, link status and score) and the ranking are free.
@@ -102,4 +102,4 @@ We comply with US sanctions and export control rules. You may not use LoftProof 
 We may change these Terms. We will publish each version with its date. If a change is material, we will ask you to accept it before you upload more information or use credits.
 
 ## 18. Contact
-For any question about these Terms, write to contact@loftproof.cloud.
+For any question about these Terms, write to contact@loftproof.com.

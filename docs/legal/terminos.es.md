@@ -1,6 +1,6 @@
 # Términos de uso
 
-Versión 9 · 10 de diciembre de 2026
+Versión 10 · 11 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
@@ -63,7 +63,7 @@ No puedes:
 - Puedes cerrar tu cuenta cuando quieras.
 
 ## 10. Propiedad intelectual y avisos de infracción
-El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a contact@loftproof.cloud con la obra protegida, el enlace al contenido que la infringe y tus datos de contacto. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
+El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a nosotros o a nuestros licenciantes. Si crees que un contenido infringe tus derechos de autor, envía un aviso a contact@loftproof.com con la obra protegida, el enlace al contenido que la infringe y tus datos de contacto. Retiraremos el contenido cuando proceda y podremos cerrar las cuentas de infractores reincidentes.
 
 ## 11. Créditos y pagos
 - Subir tu información, buscar palomas, ver su ficha básica (anilla, nombre, palomar, estado del vínculo y puntuación) y el ranking son gratis.
@@ -102,4 +102,4 @@ Cumplimos las normas de sanciones y de control de exportaciones de Estados Unido
 Podemos modificar estos Términos. Publicaremos cada versión con su fecha. Si un cambio es importante, te pediremos que lo aceptes antes de seguir subiendo información o usando créditos.
 
 ## 18. Contacto
-Para cualquier consulta sobre estos Términos, escríbenos a contact@loftproof.cloud.
+Para cualquier consulta sobre estos Términos, escríbenos a contact@loftproof.com.

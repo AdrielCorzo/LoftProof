@@ -1,9 +1,9 @@
 # Privacy Policy
 
-Version 10 · December 11, 2026
+Version 11 · December 11, 2026
 
 ## 1. Controller
-LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
+LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.com.
 
 ## 2. What data we process
 - Account data: name, loft name, email, country, main use and encrypted password.
@@ -61,10 +61,10 @@ Our servers and some providers are in the United States. When we transfer data f
 - Record photos that could not be read: not kept.
 
 ## 9. Your rights
-You can request access, rectification, erasure, restriction and portability of your data, and object to its processing, including data obtained from public sources. If you live in California, you have the right to know what data we hold, to ask us to delete or correct it, and not to be discriminated against for exercising your rights. From your account you can download your loft as a CSV file (by year or complete) and correct the name and sex of your pigeons. For anything else, write to contact@loftproof.cloud; we reply within the legal deadline. You can also complain to your data protection authority.
+You can request access, rectification, erasure, restriction and portability of your data, and object to its processing, including data obtained from public sources. If you live in California, you have the right to know what data we hold, to ask us to delete or correct it, and not to be discriminated against for exercising your rights. From your account you can download your loft as a CSV file (by year or complete) and correct the name and sex of your pigeons. For anything else, write to contact@loftproof.com; we reply within the legal deadline. You can also complain to your data protection authority.
 
 ## 10. If you appear on LoftProof without an account
-Your name or your loft's name may appear because it is in public results or because another user mentioned you. Pigeons that appear in results and that nobody has registered are shown as “unclaimed”, with the loft named in the source; they may also appear in the breeding pair ranking. You can ask us for access, correction or to object by writing to contact@loftproof.cloud, or create a free account and claim your pigeons.
+Your name or your loft's name may appear because it is in public results or because another user mentioned you. Pigeons that appear in results and that nobody has registered are shown as “unclaimed”, with the loft named in the source; they may also appear in the breeding pair ranking. You can ask us for access, correction or to object by writing to contact@loftproof.com, or create a free account and claim your pigeons.
 
 ## 11. Minors
 LoftProof is not aimed at people under 18 and we do not knowingly collect their data.

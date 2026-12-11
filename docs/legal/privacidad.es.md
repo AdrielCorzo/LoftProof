@@ -1,9 +1,9 @@
 # Política de privacidad
 
-Versión 10 · 11 de diciembre de 2026
+Versión 11 · 11 de diciembre de 2026
 
 ## 1. Responsable
-LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
+LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.com.
 
 ## 2. Qué datos tratamos
 - Datos de cuenta: nombre, nombre del palomar, email, país, uso principal y contraseña cifrada.
@@ -61,10 +61,10 @@ Nuestros servidores y algunos proveedores están en Estados Unidos. Cuando trans
 - Fotos de registros que no se pudieron leer: no se guardan.
 
 ## 9. Tus derechos
-Puedes pedir acceso, rectificación, supresión, limitación y portabilidad de tus datos, y oponerte a su tratamiento, incluido el de datos obtenidos de fuentes públicas. Si resides en California, tienes derecho a saber qué datos tenemos, a pedir que los eliminemos o corrijamos y a no ser discriminado por ejercer tus derechos. Desde tu cuenta puedes descargar tu palomar en un archivo CSV (por año o completo) y corregir el nombre y el sexo de tus palomas. Para lo demás, escríbenos a contact@loftproof.cloud; respondemos dentro del plazo legal. También puedes reclamar ante tu autoridad de protección de datos.
+Puedes pedir acceso, rectificación, supresión, limitación y portabilidad de tus datos, y oponerte a su tratamiento, incluido el de datos obtenidos de fuentes públicas. Si resides en California, tienes derecho a saber qué datos tenemos, a pedir que los eliminemos o corrijamos y a no ser discriminado por ejercer tus derechos. Desde tu cuenta puedes descargar tu palomar en un archivo CSV (por año o completo) y corregir el nombre y el sexo de tus palomas. Para lo demás, escríbenos a contact@loftproof.com; respondemos dentro del plazo legal. También puedes reclamar ante tu autoridad de protección de datos.
 
 ## 10. Si apareces en LoftProof sin tener cuenta
-Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públicos o porque otro usuario te mencionó. Las palomas que aparecen en resultados y que nadie ha registrado se muestran «sin reclamar», con el palomar que figura en la fuente; pueden aparecer también en el ranking de parejas. Puedes pedirnos acceso, corrección u oposición escribiendo a contact@loftproof.cloud, o crear una cuenta gratuita y reclamar tus palomas.
+Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públicos o porque otro usuario te mencionó. Las palomas que aparecen en resultados y que nadie ha registrado se muestran «sin reclamar», con el palomar que figura en la fuente; pueden aparecer también en el ranking de parejas. Puedes pedirnos acceso, corrección u oposición escribiendo a contact@loftproof.com, o crear una cuenta gratuita y reclamar tus palomas.
 
 ## 11. Menores
 LoftProof no está dirigido a menores de 18 años y no recogemos sus datos a sabiendas.

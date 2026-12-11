@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 14 · 10 de diciembre de 2026
+Versión 15 · 11 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -15,7 +15,7 @@ LoftProof combina dos tipos de información:
 - De los derbies importamos solo carreras de más de 100 millas (160,9 km): la final, los hot spots y las demás carreras de esa distancia. Los vuelos de entrenamiento y las carreras más cortas no se importan ni cuentan para ninguna puntuación. El número de palomas de cada carrera es el de enjauladas que publica la fuente; si no lo publica, el de las palomas que aparecen en sus resultados. La distancia es la que publica la fuente.
 - Los resultados de una carrera se vuelven a leer hasta 5 días después de su fecha, porque las fuentes los corrigen; después quedan cerrados y solo el equipo puede volver a importarlos.
 - Si la misma carrera aparece en dos sitios (por ejemplo, la web del derby y un agregador de resultados), la reconocemos por la fecha, el nombre, la distancia, el número de palomas y, sobre todo, porque coinciden las palomas y sus puestos. Se guarda una sola vez para las puntuaciones; la copia queda marcada como duplicada.
-- Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados. Si falta un resultado de una paloma o de un pichón, el criador puede escribir a contact@loftproof.cloud con la anilla, la carrera, la fecha y un enlace a los resultados publicados; el equipo lo comprueba y, si es correcto, lo añade a mano. Ese resultado cuenta igual que uno importado y queda en el registro encadenado.
+- Los resultados solo los añade LoftProof. Los criadores no pueden subir ni modificar resultados. Si falta un resultado de una paloma o de un pichón, el criador puede escribir a contact@loftproof.com con la anilla, la carrera, la fecha y un enlace a los resultados publicados; el equipo lo comprueba y, si es correcto, lo añade a mano. Ese resultado cuenta igual que uno importado y queda en el registro encadenado.
 - Si una paloma de los resultados no estaba en LoftProof, se crea «sin reclamar», con el palomar que figura en la fuente, hasta que su criador la reclame. Si el palomar de la fuente no coincide con el de la cuenta que la reclama, lo revisa un administrador.
 - También recibimos resultados mediante acuerdos de datos o porque los propios organizadores los suben.
 - Cada carrera muestra su estado de permiso: permite importar, acuerdo de datos, sube el organizador o no lo permite. Las carreras que no lo permiten no se importan ni cuentan para ninguna puntuación.
@@ -91,4 +91,4 @@ Revisamos de forma automática la coherencia de lo que declaran los criadores: p
 Limitamos las búsquedas y las consultas por cuenta y por conexión para impedir la extracción masiva de datos.
 
 ## 10. Correcciones y retiradas
-Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.cloud indicando la carrera, la anilla o el dato concreto.
+Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.com indicando la carrera, la anilla o el dato concreto.

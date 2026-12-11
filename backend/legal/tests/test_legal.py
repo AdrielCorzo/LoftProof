@@ -21,7 +21,7 @@ class LegalTests(TestCase):
         self.assertEqual(terms.title_es, "Términos de uso")
         self.assertTrue(terms.body_es.startswith("## 1."))
         self.assertEqual(terms.placeholders(), [])
-        self.assertIn("contact@loftproof.cloud", terms.body_es)
+        self.assertIn("contact@loftproof.com", terms.body_es)
         self.assertNotIn("operado por", terms.body_es)
         self.assertEqual(LedgerEntry.objects.filter(action="policy.publish").count(), 3)
 
