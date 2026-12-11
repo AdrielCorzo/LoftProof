@@ -1,19 +1,24 @@
-<!doctype html>
-<html lang="{{ LANGUAGE_CODE|default:'es' }}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>{{ subject }}</title></head>
+{% load i18n %}<!doctype html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>{{ subject }}</title>
+<style>
+@media (max-width:520px){.lp-pad{padding:20px 16px!important}.lp-h1{font-size:20px!important}.lp-btn{width:100%!important}.lp-btn a{display:block!important;text-align:center!important}}
+</style></head>
 <body style="margin:0;padding:0;background:#f3f5f7;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#121820">
+{% if preheader %}<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f3f5f7">{{ preheader }}</div>{% endif %}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f7"><tr><td align="center" style="padding:20px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden">
-    <tr><td style="background:#1c2834;padding:18px 24px;color:#eef3f7;font-size:20px;font-weight:800">LoftProof <span style="font-size:13px;font-weight:500;color:#9fb0bf">Prove your pedigree</span></td></tr>
-    <tr><td style="padding:24px">
-      <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#121820">{{ subject }}</h1>
+    <tr><td class="lp-pad" style="background:#1c2834;padding:18px 24px;color:#eef3f7;font-size:20px;font-weight:800">LoftProof <span style="font-size:13px;font-weight:500;color:#9fb0bf">Prove your pedigree</span></td></tr>
+    <tr><td class="lp-pad" style="padding:24px">
+      <h1 class="lp-h1" style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#121820">{{ subject }}</h1>
+      {% if greeting %}<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#121820">{{ greeting }}</p>{% endif %}
       {% for p in paragraphs %}<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#121820">{{ p|linebreaksbr }}</p>{% endfor %}
-      {% if url %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 6px"><tr><td style="background:#08826c;border-radius:10px"><a href="{{ url }}" style="display:inline-block;padding:13px 22px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">{{ button }}</a></td></tr></table>
+      {% if url %}<table role="presentation" class="lp-btn" cellpadding="0" cellspacing="0" style="margin:8px 0 6px"><tr><td style="background:#08826c;border-radius:10px"><a href="{{ url }}" style="display:inline-block;padding:14px 22px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">{{ button }}</a></td></tr></table>
       <p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#566270;word-break:break-all">{{ url }}</p>{% endif %}
     </td></tr>
-    <tr><td style="padding:16px 24px;border-top:1px solid #e3e8ed;font-size:13px;line-height:1.5;color:#566270">
-      LoftProof · <a href="mailto:{{ contact }}" style="color:#08705e">{{ contact }}</a>
-      {% if unsubscribe %}<br><a href="{{ unsubscribe }}" style="color:#566270">Darme de baja de las novedades · Unsubscribe</a>{% endif %}
+    <tr><td class="lp-pad" style="padding:16px 24px;border-top:1px solid #e3e8ed;font-size:13px;line-height:1.5;color:#566270">
+      LoftProof · <a href="mailto:{{ contact }}" style="color:#08705e">{{ contact }}</a><br>{{ reason }}
+      {% if unsubscribe %}<br><a href="{{ unsubscribe }}" style="color:#566270">{% translate "Darme de baja de las novedades" %}</a>{% endif %}
     </td></tr>
   </table>
 </td></tr></table>

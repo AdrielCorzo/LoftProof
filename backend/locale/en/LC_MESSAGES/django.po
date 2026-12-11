@@ -21,13 +21,6 @@ msgstr ""
 msgid "Tu cuenta está en revisión"
 msgstr "Your account is under review"
 
-msgid ""
-"Subiste varias veces fotos que no son pedigríes de palomas. Un administrador"
-" revisará tu cuenta y te contactará."
-msgstr ""
-"You repeatedly uploaded photos that are not pigeon pedigrees. An admin will "
-"review your account and contact you."
-
 msgid "Subidas en pausa durante 1 hora"
 msgstr "Uploads paused for 1 hour"
 
@@ -212,22 +205,6 @@ msgstr "You need %(n)s credits and you have %(b)s."
 
 msgid "La cantidad tiene que ser mayor que cero."
 msgstr "The amount must be greater than zero."
-
-#, python-format
-msgid "Ya figuras como dueño de %(r)s"
-msgstr "You are now listed as the owner of %(r)s"
-
-msgid "Revisamos tu pedido y la paloma ya aparece a tu nombre."
-msgstr "We reviewed your request and the pigeon is now in your name."
-
-#, python-format
-msgid "Pedido de dueño de %(r)s rechazado"
-msgstr "Ownership request for %(r)s declined"
-
-msgid ""
-"No pudimos comprobar que la paloma sea tuya. Escríbenos si tienes pruebas."
-msgstr ""
-"We could not confirm the pigeon is yours. Write to us if you have evidence."
 
 msgid "En el palomar"
 msgstr "In the loft"
@@ -462,18 +439,6 @@ msgstr "Open in LoftProof"
 #, python-format
 msgid "Para no recibir más novedades: %(url)s"
 msgstr "To stop receiving news: %(url)s"
-
-#, python-format
-msgid "Declararon un progenitor distinto para %(ring)s"
-msgstr "A different parent was declared for %(ring)s"
-
-#, python-format
-msgid ""
-"Otro palomar declaró %(declared)s como progenitor de %(ring)s y no coincide "
-"con el registro. Entra en el caso para confirmarlo o explicar tu versión."
-msgstr ""
-"Another loft declared %(declared)s as a parent of %(ring)s and it does not "
-"match the record. Open the case to confirm it or explain your side."
 
 msgid "Escribe un mensaje."
 msgstr "Write a message."
@@ -1198,15 +1163,6 @@ msgstr "This account is closed."
 
 msgid "Restablece tu contraseña de LoftProof"
 msgstr "Reset your LoftProof password"
-
-msgid ""
-"Recibimos una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en 2 horas.\n"
-"\n"
-"Si no fuiste tú, ignora este correo: tu contraseña no cambia."
-msgstr ""
-"We received a request to change your account password. The link expires in 2 hours.\n"
-"\n"
-"If it was not you, ignore this email: your password stays the same."
 
 msgid "Elegir una contraseña nueva"
 msgstr "Choose a new password"
@@ -2937,20 +2893,6 @@ msgstr "We gave you %(n)s credits to try LoftProof."
 msgid "Demasiados intentos. Espera 15 minutos y vuelve a probar."
 msgstr "Too many attempts. Wait 15 minutes and try again."
 
-msgid "Activa tu cuenta de LoftProof"
-msgstr "Activate your LoftProof account"
-
-#, python-format
-msgid ""
-"Confirma que este email es tuyo para poder subir pedigríes. El enlace caduca"
-" en %(days)s días."
-msgstr ""
-"Confirm this email is yours so you can upload pedigrees. The link expires in"
-" %(days)s days."
-
-msgid "Activar mi cuenta"
-msgstr "Activate my account"
-
 msgid ""
 "El enlace de activación no es válido o caducó. Entra en tu cuenta y pide uno"
 " nuevo."
@@ -3208,14 +3150,6 @@ msgstr "Since"
 
 msgid "Años en mi palomar"
 msgstr "Years in my loft"
-
-#, python-format
-msgid "Ganaste %(n)s créditos"
-msgstr "You earned %(n)s credits"
-
-#, python-format
-msgid "%(name)s creó su cuenta con tu código de invitación."
-msgstr "%(name)s created their account with your invitation code."
 
 msgid "¿Cómo gano créditos invitando a otros palomeros?"
 msgstr "How do I earn credits by inviting other fanciers?"
@@ -5616,3 +5550,419 @@ msgstr "With a free account you see this pigeon's family score (sprint, middle d
 #: accounts/models.py
 msgid "Palomar sin nombre"
 msgstr "Unnamed loft"
+
+msgid "Revisa los datos."
+msgstr "Check the data."
+
+msgid "El cuerpo de la petición no es JSON válido."
+msgstr "The request body is not valid JSON."
+
+msgid "El cuerpo de la petición tiene que ser un objeto JSON."
+msgstr "The request body must be a JSON object."
+
+msgid "Método no permitido."
+msgstr "Method not allowed."
+
+msgid "Inicia sesión para continuar."
+msgstr "Sign in to continue."
+
+msgid "No encontrado."
+msgstr "Not found."
+
+msgid "Activa tu cuenta con el enlace que te enviamos por email."
+msgstr "Activate your account with the link we emailed you."
+
+msgid "Acepta las políticas actualizadas para continuar."
+msgstr "Accept the updated policies to continue."
+
+msgid "Demasiadas consultas seguidas. Prueba dentro de un rato."
+msgstr "Too many requests in a row. Try again in a while."
+
+msgid "El cursor de la página no es válido."
+msgstr "The page cursor is not valid."
+
+msgid "Elige uno de los paquetes de créditos."
+msgstr "Choose one of the credit packs."
+
+msgid "Estos pedigríes son demasiado grandes para calcularlos ahora."
+msgstr "These pedigrees are too large to calculate right now."
+
+msgid "Ya tienes la sesión abierta."
+msgstr "You are already signed in."
+
+msgid "El registro está cerrado por ahora."
+msgstr "Sign-up is closed for now."
+
+msgid ""
+"El enlace para cambiar la contraseña no es válido o ya se usó. Pide uno "
+"nuevo."
+msgstr ""
+"The link to change the password is not valid or was already used. Request a "
+"new one."
+
+msgid "Sube una foto."
+msgstr "Upload a photo."
+
+msgid "Esta foto no está lista para confirmar."
+msgstr "This photo is not ready to confirm."
+
+msgid "La foto todavía se está leyendo."
+msgstr "The photo is still being read."
+
+msgid "Esta subida ya está cerrada."
+msgstr "This upload is already closed."
+
+msgid "Revisa y confirma el pedigrí antes de guardarlo."
+msgstr "Review and confirm the pedigree before saving it."
+
+msgid "Desbloquea esta paloma para ver toda su información."
+msgstr "Unlock this pigeon to see all its information."
+
+msgid "No tenemos información de esa paloma."
+msgstr "We have no information on that pigeon."
+
+msgid "No existe ningún pedigrí con ese código."
+msgstr "There is no pedigree with that code."
+
+#, python-format
+msgid "Hola, %(name)s:"
+msgstr "Hi %(name)s,"
+
+msgid "Recibes las novedades de LoftProof porque aceptaste recibirlas."
+msgstr "You receive LoftProof news because you agreed to receive it."
+
+msgid "Recibes este correo porque tienes una cuenta en LoftProof."
+msgstr "You are receiving this email because you have a LoftProof account."
+
+msgid "Falta el token CSRF o caducó. Pide uno nuevo en /api/v1/auth/csrf/."
+msgstr ""
+"The CSRF token is missing or expired. Request a new one at "
+"/api/v1/auth/csrf/."
+
+msgid "Activar mi palomar"
+msgstr "Activate my loft"
+
+msgid "Ver mis créditos"
+msgstr "See my credits"
+
+msgid "Ver la paloma"
+msgstr "See the pigeon"
+
+#, python-format
+msgid "%(n)s crédito"
+msgid_plural "%(n)s créditos"
+msgstr[0] "%(n)s credit"
+msgstr[1] "%(n)s credits"
+
+msgid "Confirma tu email para activar tu palomar"
+msgstr "Confirm your email to activate your loft"
+
+#, python-format
+msgid ""
+"Solo falta confirmar que este email es tuyo para que puedas subir los pedigríes de tus palomas.\n"
+"\n"
+"El enlace caduca en %(days)s días. Si no creaste una cuenta en LoftProof, ignora este correo."
+msgstr ""
+"One step left: confirm this email is yours so you can upload your pigeons' pedigrees.\n"
+"\n"
+"The link expires in %(days)s days. If you did not create a LoftProof account, ignore this email."
+
+msgid ""
+"Tu cuenta está lista. Guardar tus palomas es gratis: organiza por años tus "
+"parejas reproductoras y sus pichones, y sube el pedigrí de cada paloma con "
+"una foto."
+msgstr ""
+"Your account is ready. Keeping your pigeons is free: organize your breeding "
+"pairs and their youngsters by year, and upload each pigeon's pedigree from a"
+" photo."
+
+#, python-format
+msgid ""
+"Te regalamos %(gift)s para que pruebes. Ver toda la información de una "
+"paloma de otro palomar cuesta %(lookup)s y descargar su pedigrí en PDF, "
+"%(pedigree)s."
+msgstr ""
+"We gave you %(gift)s to try it out. Full information on a pigeon from "
+"another loft costs %(lookup)s, and its pedigree in PDF costs %(pedigree)s."
+
+msgid "Tu palomar ya está en LoftProof"
+msgstr "Your loft is now on LoftProof"
+
+#, python-format
+msgid ""
+"Recibimos una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en %(hours)s horas.\n"
+"\n"
+"Si no fuiste tú, ignora este correo: tu contraseña no cambia."
+msgstr ""
+"We received a request to change your account password. The link expires in %(hours)s hours.\n"
+"\n"
+"If this was not you, ignore this email: your password stays the same."
+
+msgid "Tu contraseña de LoftProof se cambió"
+msgstr "Your LoftProof password was changed"
+
+#, python-format
+msgid ""
+"La contraseña de tu cuenta se acaba de cambiar.\n"
+"\n"
+"Si no fuiste tú, pide una contraseña nueva ahora y escríbenos a %(contact)s."
+msgstr ""
+"The password for your account was just changed.\n"
+"\n"
+"If this was not you, request a new password now and write to us at %(contact)s."
+
+msgid "Subiste varias veces fotos que no son pedigríes de palomas."
+msgstr "You uploaded photos that are not pigeon pedigrees several times."
+
+#, python-format
+msgid ""
+"Subiste %(n)s pedigríes que no coinciden con vínculos ya verificados en el "
+"registro."
+msgstr ""
+"You uploaded %(n)s pedigrees that do not match links already verified in the"
+" record."
+
+msgid "Un administrador puso tu cuenta en revisión."
+msgstr "An admin put your account under review."
+
+#, python-format
+msgid ""
+"Mientras la revisamos no puedes subir pedigríes ni fotos de tus registros. "
+"Tus palomas y tus datos siguen guardados. Si crees que es un error, "
+"escríbenos a %(contact)s."
+msgstr ""
+"While we review it you cannot upload pedigrees or photos of your records. "
+"Your pigeons and your data are still saved. If you think this is a mistake, "
+"write to us at %(contact)s."
+
+msgid "Tu cuenta de LoftProof está suspendida"
+msgstr "Your LoftProof account is suspended"
+
+#, python-format
+msgid ""
+"Un administrador suspendió tu cuenta. Si crees que es un error, escríbenos a"
+" %(contact)s."
+msgstr ""
+"An admin suspended your account. If you think this is a mistake, write to us"
+" at %(contact)s."
+
+msgid "Tu cuenta vuelve a estar activa"
+msgstr "Your account is active again"
+
+msgid ""
+"Revisamos tu cuenta y ya puedes volver a subir pedigríes y fotos de tus "
+"registros."
+msgstr ""
+"We reviewed your account and you can upload pedigrees and photos of your "
+"records again."
+
+#, python-format
+msgid "Se añadieron %(credits)s a tu cuenta de LoftProof"
+msgstr "%(credits)s added to your LoftProof account"
+
+#, python-format
+msgid ""
+"Tu saldo ahora es de %(balance)s. Con ellos puedes ver toda la información "
+"de palomas de otros palomares y descargar pedigríes en PDF."
+msgstr ""
+"Your balance is now %(balance)s. Use them to see full information on pigeons"
+" from other lofts and to download pedigrees in PDF."
+
+msgid "Ajuste en tus créditos de LoftProof"
+msgstr "Adjustment to your LoftProof credits"
+
+#, python-format
+msgid ""
+"Un administrador retiró %(credits)s de tu cuenta. Tu saldo ahora es de %(balance)s.\n"
+"\n"
+"Si tienes dudas, escríbenos a %(contact)s."
+msgstr ""
+"An admin removed %(credits)s from your account. Your balance is now %(balance)s.\n"
+"\n"
+"If you have questions, write to us at %(contact)s."
+
+#, python-format
+msgid "Pago recibido: %(credits)s en tu cuenta"
+msgstr "Payment received: %(credits)s in your account"
+
+#, python-format
+msgid ""
+"Recibimos tu pago de %(dollars)s con tarjeta y los créditos ya están en tu "
+"cuenta. Tu saldo ahora es de %(balance)s."
+msgstr ""
+"We received your card payment of %(dollars)s and the credits are already in "
+"your account. Your balance is now %(balance)s."
+
+#, python-format
+msgid "Ganaste %(credits)s por invitar a %(loft)s"
+msgstr "You earned %(credits)s for inviting %(loft)s"
+
+#, python-format
+msgid ""
+"%(loft)s creó su cuenta con tu código de invitación y los créditos ya están "
+"en tu saldo."
+msgstr ""
+"%(loft)s created an account with your invitation code and the credits are "
+"already in your balance."
+
+#, python-format
+msgid "Ya figuras como dueño de %(ring)s"
+msgstr "You are now listed as the owner of %(ring)s"
+
+msgid "Revisamos tu pedido y la paloma ya aparece a nombre de tu palomar."
+msgstr ""
+"We reviewed your request and the pigeon is now listed under your loft."
+
+#, python-format
+msgid "No pudimos confirmar que %(ring)s sea tuya"
+msgstr "We could not confirm that %(ring)s is yours"
+
+#, python-format
+msgid ""
+"Revisamos tu pedido de figurar como dueño y no pudimos comprobarlo. Si "
+"tienes pruebas, escríbenos a %(contact)s."
+msgstr ""
+"We reviewed your request to be listed as the owner and could not verify it. "
+"If you have proof, write to us at %(contact)s."
+
+#, python-format
+msgid "%(ring)s: revisa una anilla dudosa en su pedigrí"
+msgstr "%(ring)s: check a doubtful ring in its pedigree"
+
+#, python-format
+msgid ""
+"Otro palomar subió un pedigrí con %(declared)s como padre de %(ring)s. La "
+"anilla se parece a una que ya está en el registro y puede ser un error al "
+"copiarla."
+msgstr ""
+"Another loft uploaded a pedigree with %(declared)s as the sire of %(ring)s. "
+"The ring looks like one already in the record and may be a copying mistake."
+
+#, python-format
+msgid ""
+"Otro palomar subió un pedigrí con %(declared)s como madre de %(ring)s. La "
+"anilla se parece a una que ya está en el registro y puede ser un error al "
+"copiarla."
+msgstr ""
+"Another loft uploaded a pedigree with %(declared)s as the dam of %(ring)s. "
+"The ring looks like one already in the record and may be a copying mistake."
+
+msgid "Entra en el caso y confirma cuál es la anilla correcta."
+msgstr "Open the case and confirm which ring is correct."
+
+#, python-format
+msgid "%(ring)s: otro palomar declaró un padre distinto"
+msgstr "%(ring)s: another loft declared a different sire"
+
+#, python-format
+msgid "%(ring)s: otro palomar declaró una madre distinta"
+msgstr "%(ring)s: another loft declared a different dam"
+
+#, python-format
+msgid ""
+"Otro palomar subió un pedigrí con %(declared)s como padre de %(ring)s, y no "
+"coincide con el registro."
+msgstr ""
+"Another loft uploaded a pedigree with %(declared)s as the sire of %(ring)s, "
+"and it does not match the record."
+
+#, python-format
+msgid ""
+"Otro palomar subió un pedigrí con %(declared)s como madre de %(ring)s, y no "
+"coincide con el registro."
+msgstr ""
+"Another loft uploaded a pedigree with %(declared)s as the dam of %(ring)s, "
+"and it does not match the record."
+
+msgid "Entra en el caso para confirmarlo o explicar tu versión."
+msgstr "Open the case to confirm it or give your side."
+
+#, python-format
+msgid ""
+"El caso lo resuelven los dos palomeros. Si pasan %(days)s días sin acuerdo, "
+"decide LoftProof."
+msgstr ""
+"The two fanciers settle the case between them. If %(days)s days pass without"
+" agreement, LoftProof decides."
+
+#, python-format
+msgid ""
+"Hay un mensaje nuevo en el caso de %(ring)s. Entra para leerlo y responder."
+msgstr ""
+"There is a new message in the case of %(ring)s. Open it to read and reply."
+
+#, python-format
+msgid "Pidieron una prueba de ADN en el caso de %(ring)s"
+msgstr "A DNA test was requested in the case of %(ring)s"
+
+#, python-format
+msgid ""
+"%(who)s solicitó una prueba de ADN para resolver el caso. El coste lo asume "
+"quien la solicita, salvo que acuerden otra cosa."
+msgstr ""
+"%(who)s requested a DNA test to settle the case. The cost is paid by whoever"
+" requests it, unless you agree otherwise."
+
+#, python-format
+msgid ""
+"%(who)s indicó que no hay acuerdo. Si tú indicas lo mismo, el caso pasa al "
+"equipo de LoftProof, que decidirá."
+msgstr ""
+"%(who)s said there is no agreement. If you say the same, the case goes to "
+"the LoftProof team, who will decide."
+
+#, python-format
+msgid "Caso de %(ring)s: decide LoftProof"
+msgstr "Case of %(ring)s: LoftProof will decide"
+
+msgid ""
+"Las dos partes indicaron que no hay acuerdo. El equipo de LoftProof revisará"
+" el caso y decidirá. Te avisaremos del resultado."
+msgstr ""
+"Both parties said there is no agreement. The LoftProof team will review the "
+"case and decide. We will let you know the outcome."
+
+#, python-format
+msgid ""
+"Quien declaró %(declared)s retiró su declaración. El registro queda como "
+"estaba."
+msgstr ""
+"The fancier who declared %(declared)s withdrew the declaration. The record "
+"stays as it was."
+
+#, python-format
+msgid ""
+"Se confirmó que %(declared)s era un error de anilla. El registro ya tenía la"
+" correcta."
+msgstr ""
+"%(declared)s was confirmed to be a ring mistake. The record already had the "
+"correct one."
+
+#, python-format
+msgid ""
+"Se aceptó el vínculo declarado: %(declared)s queda registrado como padre de "
+"%(ring)s."
+msgstr ""
+"The declared link was accepted: %(declared)s is now recorded as the sire of "
+"%(ring)s."
+
+#, python-format
+msgid ""
+"Se aceptó el vínculo declarado: %(declared)s queda registrada como madre de "
+"%(ring)s."
+msgstr ""
+"The declared link was accepted: %(declared)s is now recorded as the dam of "
+"%(ring)s."
+
+msgid "LoftProof rechazó el vínculo declarado. El registro queda como estaba."
+msgstr "LoftProof rejected the declared link. The record stays as it was."
+
+msgid "LoftProof cerró el caso sin cambios en el registro."
+msgstr "LoftProof closed the case with no changes to the record."
+
+msgid "Darme de baja de las novedades"
+msgstr "Unsubscribe from news"
+
+#, python-format
+msgid "Sin acuerdo en el caso de %(ring)s"
+msgstr "No agreement in the case of %(ring)s"

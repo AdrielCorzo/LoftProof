@@ -102,13 +102,11 @@ class ResetForm(PasswordResetForm):
 
     def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email,
                   html_email_template_name=None):
-        from notify.services import send_now
+        from notify import emails
+        from notify.services import email_user
 
         path = reverse("web:password_reset_confirm", kwargs={"uidb64": context["uid"], "token": context["token"]})
-        send_now(to_email, _("Restablece tu contraseña de LoftProof"),
-                 _("Recibimos una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en 2 horas.\n\n"
-                   "Si no fuiste tú, ignora este correo: tu contraseña no cambia."),
-                 url=path, button=_("Elegir una contraseña nueva"))
+        email_user(context["user"], emails.password_reset, url=path, button=emails.BUTTON_NEW_PASSWORD, now=True)
 
 
 class PhotoForm(forms.Form):

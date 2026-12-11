@@ -14,7 +14,8 @@ from django.utils.translation import gettext as _
 from accounts.models import User
 from core.ai import run_text
 from ledger.services import append
-from notify.services import notify
+from notify import emails
+from notify.services import email_user, notify
 from pigeons.models import Pigeon
 from pigeons.scoring import refresh_family
 
@@ -90,20 +91,36 @@ def _ledger(dispute, user, action, summary):
     append(action=action, actor=user, object_type=dispute._meta.label, object_id=str(dispute.pk), summary=summary)
 
 
+# Varios mensajes seguidos del chat de un caso llegan en un solo correo por persona en este tiempo.
+MESSAGE_EMAIL_EVERY_SECONDS = 60 * 60
+
+
 def _tell_others(dispute, actor, make, email=False):
     for person in participants(dispute):
         if actor is None or person.pk != actor.pk:
-            notify(person, make, url=f"/caso/{dispute.pk}/", email=email)
+            notify(person, make, url=f"/caso/{dispute.pk}/", email=email, button=emails.BUTTON_CASE)
 
 
 def announce_new(dispute):
     """Aviso (web y email) a los criadores implicados cuando se abre una disputa."""
-    ring, declared = dispute.pigeon.ring, dispute.declared_ring
+    ring, declared = dispute.pigeon.ring_display, dispute.declared_ring
+    is_sire, doubtful = dispute.position.endswith("S"), dispute.kind == Dispute.Kind.RING
     for person in dispute.notify.all():
-        notify(person, lambda: (_("Declararon un progenitor distinto para %(ring)s") % {"ring": ring},
-                                _("Otro palomar declaró %(declared)s como progenitor de %(ring)s y no coincide con el registro. "
-                                  "Entra en el caso para confirmarlo o explicar tu versión.") % {"declared": declared, "ring": ring}),
-               url=f"/caso/{dispute.pk}/", email=True)
+        notify(person, lambda: emails.case_opened(ring, declared, is_sire, doubtful_ring=doubtful),
+               url=f"/caso/{dispute.pk}/", email=True, button=emails.BUTTON_CASE)
+
+
+def _email_new_message(dispute, actor):
+    """El texto del mensaje no viaja en el correo: lo escribió otra persona y se lee dentro del caso."""
+    from web import throttle
+
+    ring = dispute.pigeon.ring_display
+    for person in participants(dispute):
+        ident = f"{dispute.pk}:{person.pk}"
+        if person.pk == actor.pk or not person.is_active or throttle.is_blocked("case_message_email", ident, 1):
+            continue
+        throttle.hit("case_message_email", ident, MESSAGE_EMAIL_EVERY_SECONDS)
+        email_user(person, lambda: emails.case_message(ring), url=f"/caso/{dispute.pk}/", button=emails.BUTTON_CASE)
 
 
 def post_message(dispute, user, role, body):
@@ -116,8 +133,9 @@ def post_message(dispute, user, role, body):
         raise CaseError(_("Este caso ya está cerrado."))
     kind = DisputeMessage.Kind.STAFF if role == "staff" else DisputeMessage.Kind.USER
     message = DisputeMessage.objects.create(dispute=dispute, author=user, kind=kind, body=body)
-    ring = dispute.pigeon.ring
-    _tell_others(dispute, user, lambda: (_("Nuevo mensaje en el caso de %(ring)s") % {"ring": ring}, body[:200]))
+    ring = dispute.pigeon.ring_display
+    _tell_others(dispute, user, lambda: (emails.case_message(ring)[0], body[:200]))
+    _email_new_message(dispute, user)
     return message
 
 
@@ -149,7 +167,7 @@ def do_action(dispute, user, action):
     if action not in allowed_actions(dispute, role):
         raise CaseError(_("Esa acción no está disponible en este caso."))
     name = "LoftProof" if role == "staff" else user.public_name
-    closed = False
+    closed = escalated = False
     with transaction.atomic():
         dispute = Dispute.objects.select_for_update().get(pk=dispute.pk)
         if dispute.status != Dispute.Status.OPEN:
@@ -184,6 +202,7 @@ def do_action(dispute, user, action):
             if dispute.uploader_no_agreement_at and dispute.notified_no_agreement_at and not dispute.escalated_at:
                 dispute.escalated_at = timezone.now()
                 fields.append("escalated_at")
+                escalated = True
                 _system(dispute, "Las dos partes indicaron que no hay acuerdo. El equipo de LoftProof revisará el caso y decidirá.")
                 _ledger(dispute, user, "case.no_agreement", f"Sin acuerdo entre las partes en el caso de {ring}: decide LoftProof")
             else:
@@ -205,11 +224,17 @@ def do_action(dispute, user, action):
             _system(dispute, "LoftProof cerró el caso sin cambios en el registro.")
             _ledger(dispute, user, "case.close", f"Cerró sin cambios el caso de {ring}")
             closed = True
+    shown, declared, is_sire = dispute.pigeon.ring_display, dispute.declared_ring, dispute.position.endswith("S")
     if closed:
-        outcome = dispute.get_outcome_display
-        _tell_others(dispute, user, lambda: (_("Caso cerrado: %(ring)s") % {"ring": ring}, str(outcome())), email=True)
+        _tell_others(dispute, user, lambda: emails.case_closed(shown, declared, dispute.outcome, is_sire), email=True)
+    elif action == "dna":
+        _tell_others(dispute, user, lambda: emails.case_dna(shown, name), email=True)
+    elif escalated:  # también a quien lo indicó el último: a partir de aquí decide LoftProof
+        _tell_others(dispute, None, lambda: emails.case_escalated(shown), email=True)
+    elif action == "no_agreement":
+        _tell_others(dispute, user, lambda: emails.case_no_agreement(shown, name), email=True)
     else:
-        _tell_others(dispute, user, lambda: (_("Novedad en el caso de %(ring)s") % {"ring": ring},
+        _tell_others(dispute, user, lambda: (_("Novedad en el caso de %(ring)s") % {"ring": shown},
                                               _("Entra en el caso para ver qué cambió.")))
     return dispute
 

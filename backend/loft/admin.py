@@ -1,7 +1,6 @@
 from django.contrib import admin, messages
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import gettext as _
 
 from core.admin_mixins import LargeTableAdminMixin, LedgerAdminMixin
 from ledger.services import append
@@ -157,6 +156,7 @@ class OwnershipClaimAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
     @admin.action(description="Aprobar: la cuenta pasa a figurar como dueño")
     def approve(self, request, queryset):
+        from notify import emails
         from notify.services import notify
 
         done = skipped = 0
@@ -174,15 +174,15 @@ class OwnershipClaimAdmin(LedgerAdminMixin, admin.ModelAdmin):
                        object_id=str(pigeon.pk),
                        summary=f"Admin aprobó que {claim.user.display_name} figure como dueño de {pigeon.ring} "
                        f"(en los resultados: «{claim.results_label}»)")
-            notify(claim.user, lambda c=claim: (_("Ya figuras como dueño de %(r)s") % {"r": c.pigeon.ring},
-                                                 _("Revisamos tu pedido y la paloma ya aparece a tu nombre.")),
-                   url=f"/paloma/{claim.pigeon.ring}/")
+            notify(claim.user, lambda c=claim: emails.claim_approved(c.pigeon.ring_display),
+                   url=f"/paloma/{claim.pigeon.ring}/", email=True, button=emails.BUTTON_PIGEON)
             done += 1
         self.message_user(request, f"{done} aprobados." + (f" {skipped} omitidos: la paloma ya tiene otro dueño." if skipped else ""),
                           messages.SUCCESS if not skipped else messages.WARNING)
 
     @admin.action(description="Rechazar el pedido")
     def reject(self, request, queryset):
+        from notify import emails
         from notify.services import notify
 
         n = 0
@@ -191,8 +191,7 @@ class OwnershipClaimAdmin(LedgerAdminMixin, admin.ModelAdmin):
             append(action="loft.claim_rejected", actor=request.user, object_type=claim._meta.label,
                    object_id=str(claim.pk), summary=f"Admin rechazó que {claim.user.display_name} figure como dueño de "
                    f"{claim.pigeon.ring}")
-            notify(claim.user, lambda c=claim: (_("Pedido de dueño de %(r)s rechazado") % {"r": c.pigeon.ring},
-                                                 _("No pudimos comprobar que la paloma sea tuya. Escríbenos si tienes pruebas.")),
-                   url=f"/paloma/{claim.pigeon.ring}/")
+            notify(claim.user, lambda c=claim: emails.claim_rejected(c.pigeon.ring_display),
+                   url=f"/paloma/{claim.pigeon.ring}/", email=True, button=emails.BUTTON_PIGEON)
             n += 1
         self.message_user(request, f"{n} rechazados.")

@@ -161,6 +161,7 @@ La API la usa la aplicación propia de LoftProof (p. ej. un frontend en `https:/
 | Las resuelven los palomeros | Solo las partes del caso pueden verlo y actuar; nadie cambia el árbol de otro sin su acuerdo | — | `pedigrees/cases.py` |
 | Intervención de LoftProof | Solo tras 3 meses sin acuerdo, o si las dos partes indican que no hay acuerdo | `DISPUTE_STAFF_AFTER_DAYS` = 90 | `pedigrees/cases.py`, `pedigrees/models.py` |
 | Chat | Límite de mensajes por hora; emails ocultos entre las partes | `CASE_MESSAGES_PER_HOUR` = 30 | `web/views.py` (case_detail) |
+| Correo por mensajes del chat | Como mucho uno por hora, caso y persona, y sin el texto del mensaje (lo escribió otra persona: se lee dentro del caso) | `MESSAGE_EMAIL_EVERY_SECONDS` | `pedigrees/cases.py` |
 
 ## 4. Datos y registro
 
