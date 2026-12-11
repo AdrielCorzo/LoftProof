@@ -74,7 +74,8 @@ CATEGORIES = (
         key="cuentas", title="Cuentas", icon="👤",
         description="Criadores, estado de la cuenta y permisos del equipo.",
         models=(
-            ("accounts.User", "Palomares: estado, conflictos, créditos (busca la cuenta y pulsa «Créditos») y acceso al panel."),
+            ("accounts.User", "Busca por email, teléfono o palomar. En cada cuenta: su saldo, «Créditos» para "
+                              "ponerle o quitarle, y «Actividad» con todo lo que hizo."),
             ("auth.Group", "Grupos de permisos para el equipo (moderadores, etc.)."),
         ),
     ),
@@ -82,6 +83,8 @@ CATEGORIES = (
         key="creditos", title="Créditos y pagos", icon="💳",
         description="Saldo de cada cuenta, compras con tarjeta y lo que se pagó con créditos.",
         models=(
+            ("credits.ManualAdjustment", "A quién le pusiste o quitaste créditos a mano: cuántos, cuándo, por qué "
+                                         "y quién lo hizo."),
             ("credits.CreditTransaction", "Cada movimiento: compras, ajustes tuyos, consultas y pedigríes."),
             ("credits.Purchase", "Pagos con tarjeta (Stripe). El mismo pago nunca suma dos veces."),
             ("credits.PigeonAccess", "Palomas desbloqueadas con 1 crédito y hasta cuándo."),
@@ -110,7 +113,9 @@ CATEGORIES = (
         description="El historial sellado de todo lo que pasa.",
         models=(
             ("ledger.LedgerEntry", "Registro encadenado: solo lectura, con verificación de la cadena."),
-            ("accounts.SecurityEvent", "Lo que detectan las protecciones: fotos no válidas, bloqueos, revisiones."),
+            ("accounts.SecurityEvent", "Lo que detectan las protecciones: fotos no válidas, bloqueos, revisiones y "
+                                       "contraseñas incorrectas al ajustar créditos."),
+            ("accounts.SearchLog", "Qué buscó cada cuenta en el buscador de palomas. Se borran solas al año."),
         ),
     ),
 )

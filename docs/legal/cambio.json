@@ -1,10 +1,10 @@
 {
   "versiones": {
     "terms": 9,
-    "privacy": 9,
+    "privacy": 10,
     "sources": 14
   },
   "importante": false,
-  "nota_es": "La web pasa a loftproof.com. Los códigos de verificación de los pedigríes ya descargados siguen funcionando.",
-  "nota_en": "The website moves to loftproof.com. Verification codes on pedigrees already downloaded keep working."
+  "nota_es": "Añadimos dos datos: tu teléfono, solo si nos lo das, y lo que buscas en el buscador de palomas (se borra al año). Solo los ve el equipo de LoftProof.",
+  "nota_en": "We added two kinds of data: your phone number, only if you give it to us, and what you look up in the pigeon search (deleted after a year). Only the LoftProof team can see them."
 }

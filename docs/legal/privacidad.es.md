@@ -1,12 +1,13 @@
 # Política de privacidad
 
-Versión 9 · 8 de diciembre de 2026
+Versión 10 · 11 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.cloud.
 
 ## 2. Qué datos tratamos
 - Datos de cuenta: nombre, nombre del palomar, email, país, uso principal y contraseña cifrada.
+- Tu teléfono, solo si nos lo das: por ejemplo, cuando nos escribes o nos pagas créditos por un medio distinto de la tarjeta. Lo anotamos en tu cuenta para poder encontrarla y atenderte. No se muestra a otros usuarios ni lo usamos para publicidad.
 - Tu contenido: palomas, anillas, pedigríes, fotos, declaraciones y mensajes en disputas.
 - Tu palomar por años: los años que creas, tus parejas numeradas y sus pichones, la región de cada pareja, la fecha y la hora en que declaraste cada pichón, en qué apartado está cada paloma, su situación (en el palomar, vendida, regalada, perdida o muerta), las series de anillas que compraste y las fotos de tus registros.
 - Otras formas de escribir tus anillas: cada fuente escribe la misma anilla a su manera (tu libreta, un derby, Benzing). Guardamos las variantes completas de la anilla de tus palomas (con federación, año y club) para que los resultados y las búsquedas encuentren la paloma; no se muestran como dato aparte. Las anillas cortas de tu libreta (por ejemplo, «015/26») solo se reconocen dentro de tu palomar, cuando coinciden con una sola de tus palomas.
@@ -15,6 +16,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Tus notas privadas sobre tus palomas (por ejemplo, a quién vendiste una paloma). Evita escribir en ellas datos personales de otras personas que no hagan falta.
 - Invitaciones: tu código de invitación y, si creaste la cuenta con el código de otro palomero, qué cuenta te invitó. A quien te invitó le avisamos con el nombre de tu palomar.
 - Créditos y pagos: tu saldo y cada movimiento (compras, ajustes, invitaciones, consultas y descargas), las palomas que desbloqueas y hasta cuándo, y los pedigríes que descargas con su código y una copia de los datos impresos. Si pagas con tarjeta guardamos la cantidad, el importe, la fecha, el estado y el identificador del pago en Stripe. Los datos de la tarjeta los trata Stripe: nosotros no los vemos ni los guardamos.
+- Tus búsquedas: lo que buscas en el buscador de palomas (el texto, los filtros y la ficha que abres) y cuándo. Lo usamos para darte soporte y para detectar a quien intenta copiar la base de datos. Solo lo ve el equipo de LoftProof.
 - Datos técnicos: dirección IP, dispositivo, navegador y registros de acceso y de seguridad.
 - Datos de fuentes públicas: nombres de criadores y palomares, y resultados publicados por carreras, derbies y federaciones.
 - Datos que otros usuarios aportan sobre ti: por ejemplo, cuando te indican como criador o como dueño anterior de una paloma.
@@ -54,6 +56,7 @@ Nuestros servidores y algunos proveedores están en Estados Unidos. Cuando trans
 - Pagos y movimientos de créditos: el tiempo que exijan las leyes fiscales y contables, hasta 7 años después de la compra.
 - Pedigríes descargados: conservamos la copia de los datos impresos para que su código de verificación siga funcionando, también si después se borra la paloma o la cuenta.
 - Registros técnicos y de seguridad: hasta 12 meses.
+- Tus búsquedas: hasta 12 meses; después se borran solas.
 - Copias de seguridad: hacemos una copia diaria de la base de datos y de las fotos y la conservamos hasta 8 semanas. Si borramos un dato, desaparece de las copias cuando estas caducan.
 - Fotos de registros que no se pudieron leer: no se guardan.
 
@@ -67,7 +70,7 @@ Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públi
 LoftProof no está dirigido a menores de 18 años y no recogemos sus datos a sabiendas.
 
 ## 12. Seguridad
-Ciframos las conexiones y las contraseñas, limitamos el acceso interno y registramos las acciones de los administradores. Al panel de administración solo entra el administrador. Limitamos el número de búsquedas y de consultas para impedir la extracción masiva de datos, hacemos copias de seguridad diarias y los avisos internos de errores no incluyen lo que escribes en los formularios. Ningún sistema es infalible: si ocurre una brecha que te afecte, te avisaremos según exija la ley.
+Ciframos las conexiones y las contraseñas, limitamos el acceso interno y registramos las acciones de los administradores. Al panel de administración solo entra el administrador, y para poner o quitar créditos a mano tiene que escribir su contraseña cada vez. Limitamos el número de búsquedas y de consultas para impedir la extracción masiva de datos, hacemos copias de seguridad diarias y los avisos internos de errores no incluyen lo que escribes en los formularios. Ningún sistema es infalible: si ocurre una brecha que te afecte, te avisaremos según exija la ley.
 
 ## 13. Cookies y almacenamiento local
 Solo usamos el almacenamiento técnico necesario para mantener tu sesión y recordar tu idioma. Si añadimos cookies analíticas o publicitarias, te pediremos permiso antes.

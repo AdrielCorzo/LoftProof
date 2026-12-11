@@ -26,6 +26,7 @@ from .http import (
     endpoint,
     invalid,
     ok,
+    page_number,
     paginate,
     payload,
     require_can_write,
@@ -59,6 +60,12 @@ def search_view(request):
     qs, active, sort = search(params, user=request.user)
     if not params:
         qs = qs.none()  # sin filtros no se lista la base de datos entera
+    elif page_number(request) == 1:  # las páginas siguientes son la misma búsqueda
+        from accounts.activity import log_search
+        from accounts.models import SearchLog
+
+        log_search(request.user, query=params.get("q", ""), filters=" · ".join(str(label) for _key, label in active),
+                   source=SearchLog.Source.API)
     options = filter_options()
     return ok(paginate(request, qs, s.pigeon_mini, size=20, extra={
         "order": sort,

@@ -464,6 +464,12 @@ def search_view(request):
         selected = find_pigeon(sel)
     elif page and page.object_list:
         selected = page.object_list[0]
+    if (searched or sel) and (request.GET.get("p") or "1") == "1":  # las páginas siguientes son la misma búsqueda
+        from accounts.activity import log_search
+
+        log_search(request.user, query=context["q"],
+                   filters=" · ".join(str(item["label"]) for item in context["active"]),
+                   selected=selected.ring if (sel and selected) else "")
     sel_params = request.GET.copy()
     sel_params.pop("sel", None)
     params.pop("sel", None)

@@ -68,7 +68,11 @@
 | La compra con Stripe y su aviso (webhook) | `backend/credits/payments.py` |
 | Sus páginas (desbloquear, descargar, Mis créditos, /verificar/) | `backend/web/views_credits.py` y `backend/web/templates/web/credits.html`, `_unlock.html`, `_pedigree_button.html`, `verify_pedigree.html` |
 | El código de invitación de cada cuenta y los créditos por invitar | `backend/accounts/models.py` (referral_code), `backend/credits/services.py` (grant_referral); cantidades en `backend/config/payments.py` y `config/security.py` |
-| Agregar o quitar créditos a una cuenta | Panel → Cuentas → busca la cuenta → «Agregar o quitar» (`backend/accounts/admin.py`) |
+| Buscar una cuenta por email, teléfono o palomar | Portada del panel → «Buscar una cuenta», o Panel → Cuentas (`backend/accounts/admin.py`, get_search_results) |
+| Agregar o quitar créditos a una cuenta | Panel → Cuentas → busca la cuenta → «Créditos» (`backend/accounts/admin.py`, credits_view; pide tu contraseña) |
+| La lista de créditos puestos a mano | Panel → Créditos y pagos → «Créditos puestos a mano» (`backend/credits/admin.py`, ManualAdjustmentAdmin) |
+| La actividad de una cuenta (todo lo que hizo) | Panel → Cuentas → «Actividad» (`backend/accounts/activity.py` y `backend/templates/admin/accounts/user/activity.html`) |
+| Las búsquedas guardadas y su borrado al año | `backend/accounts/activity.py` (log_search, purge_searches); plazo en `SEARCH_LOG_DAYS` |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
 | Colores del panel | `backend/static/admin_loftproof/admin.css` |

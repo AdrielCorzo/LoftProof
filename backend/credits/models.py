@@ -50,6 +50,16 @@ class CreditTransaction(models.Model):
         return f"{self.amount:+d} · {self.user_id} · {self.get_kind_display()}"
 
 
+class ManualAdjustment(CreditTransaction):
+    """Los mismos movimientos, pero solo los que hizo el administrador a mano: es la lista
+    «a quién se le pusieron créditos, cuántos, cuándo, por qué y quién lo hizo»."""
+
+    class Meta:
+        proxy = True
+        verbose_name = "crédito puesto a mano"
+        verbose_name_plural = "créditos puestos a mano"
+
+
 class PigeonAccess(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pigeon_accesses",
                              verbose_name="cuenta")

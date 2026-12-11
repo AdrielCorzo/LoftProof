@@ -16,6 +16,17 @@
     <span class="lp-role">{% if user.is_superuser %}Acceso completo{% else %}Acceso por permisos{% endif %}</span>
   </div>
 
+  {% if perms.accounts.view_user %}
+  <form class="lp-find" action="{% url 'admin:accounts_user_changelist' %}" method="get" role="search">
+    <label for="lp-account">Buscar una cuenta</label>
+    <div>
+      <input id="lp-account" name="q" type="search" required placeholder="Email, teléfono o nombre del palomar" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit" class="lp-btn">Buscar</button>
+    </div>
+    <small>Verás su saldo y, al lado, «Créditos» para ponerle o quitarle y «Actividad» con todo lo que hizo.</small>
+  </form>
+  {% endif %}
+
   {% if lp.todo %}
   <h2 class="lp-h">Pendiente</h2>
   <div class="lp-kpis">

@@ -87,6 +87,7 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Política de contenido (CSP) | El navegador solo ejecuta scripts del propio sitio y no deja meter la web dentro de otra | `CONTENT_SECURITY_POLICY` | `web/middleware.py` |
 | Permisos del navegador | Cámara, micrófono, ubicación y pagos desactivados para la página | `PERMISSIONS_POLICY` | `web/middleware.py` |
 | Límite de búsquedas | Frena que una cuenta se lleve la base de datos a base de búsquedas | `SEARCHES_PER_USER_PER_HOUR` = 300 | `web/views.py` (search_view) |
+| Búsquedas guardadas | Cada búsqueda de una cuenta (texto, filtros y ficha abierta) se guarda para ver su actividad y detectar copias en bloque. Solo las ve el administrador y se borran solas al año (cada día, con el temporizador de rastreo) | `SEARCH_LOG_DAYS` = 365 | `accounts/activity.py`, `accounts/management/commands/limpiar_busquedas.py` |
 | Fichas públicas | Sin cuenta, máximo de fichas de paloma por conexión y hora. Googlebot, Bingbot y Applebot verificados por DNS (inverso y directo) no se cortan, para que puedan recorrer el sitemap; quien solo copia su nombre sí | `PIGEON_PAGES_PER_IP_PER_HOUR` = 300 | `web/views.py` (pigeon_detail), `web/crawlers.py` |
 | Robots de IA y de extracción | Los de entrenamiento de IA y las herramientas SEO reciben 403 en todo (y el robots.txt se lo prohíbe). Los buscadores con IA que citan con enlace (ChatGPT, Claude, Perplexity…) solo leen inicio, ranking, preguntas y /llms.txt; las fichas de paloma, las parejas y lo demás les dan 403. Las fichas llevan además `noai, noimageai` | — | `web/botblock.py`, `web/middleware.py`, `web/views_seo.py` |
 | Emparejar solo con palomas visibles | La página «Emparejar» solo calcula con palomas que la cuenta ve completas (suyas, de su palomar o desbloqueadas): no sirve para leer gratis el árbol de una paloma ajena. Las candidatas salen solo del palomar de la cuenta. No guarda nada | — | `web/pairing.py` (find, candidates), `web/tests/test_pairing.py` |
@@ -131,7 +132,10 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 | Aviso de Stripe firmado | Sin firma válida no se suma nada; se comprueba el importe y la moneda; el mismo pago nunca suma dos veces | `STRIPE_WEBHOOK_SECRET` | `credits/payments.py` |
 | Límites | Descargas de pedigrí por cuenta y hora, intentos de pago por hora y comprobaciones de códigos por conexión | `PEDIGREES_PER_USER_PER_HOUR` = 30, `CREDIT_CHECKOUTS_PER_USER_PER_HOUR` = 20, `PEDIGREE_VERIFICATIONS_PER_IP_PER_HOUR` = 60 | `config/payments.py` |
 | Pedigrí comprobable | Cada PDF guarda una copia de lo impreso y su huella SHA-256; la página pública /verificar/CÓDIGO dice si coincide y no muestra quién lo descargó | — | `credits/pedigree.py` |
-| Ajustes del administrador | Solo un superusuario; motivo obligatorio; cada ajuste queda en el registro encadenado | — | `accounts/admin.py` (credits_view) |
+| Ajustes del administrador | Solo un superusuario (ni el equipo con todos los permisos, ni un criador, ni la API: no existe ninguna ruta pública que sume créditos); motivo obligatorio; cada ajuste queda en el registro encadenado, que no se puede editar ni borrar | — | `accounts/admin.py` (credits_view) |
+| Contraseña en cada ajuste | Para poner o quitar créditos hay que escribir la contraseña del administrador cada vez: una sesión abierta o un teléfono desbloqueado no bastan. Tras 5 contraseñas incorrectas, 15 minutos de espera; cada fallo queda como evento de seguridad con la cuenta afectada y la IP | `LOGIN_ATTEMPTS_LIMIT` = 5 | `accounts/admin.py` (_credit_guard) |
+| Tope de ajustes por hora | Limita el daño si alguien llegara a tener la sesión y la contraseña | `ADMIN_CREDIT_ADJUSTS_PER_HOUR` = 30 | `accounts/admin.py` (_credit_guard) |
+| Lista de créditos puestos a mano | Panel → Créditos y pagos → «Créditos puestos a mano»: a quién, cuántos, cuándo, por qué y quién lo hizo. Solo lectura | — | `credits/admin.py` (ManualAdjustmentAdmin) |
 
 ## 2 nonies. API para aplicaciones (/api/v1/)
 
@@ -165,6 +169,8 @@ La API la usa la aplicación propia de LoftProof (p. ej. un frontend en `https:/
 | Registro encadenado | Cada acción importante se sella con SHA-256; la base de datos impide editar o borrar entradas | `ledger/`, migración `0002_append_only_guard` |
 | Panel en ruta secreta | La dirección del panel es aleatoria y está solo en el servidor | `DJANGO_ADMIN_URL` |
 | Cambios del administrador | Todo cambio hecho en el panel queda en el registro | `core/admin_mixins.py` |
+| Actividad de una cuenta | Panel → Cuentas → «Actividad»: todo lo que hizo (palomas, parejas, pedigríes, búsquedas, créditos, seguridad). Solo lectura y solo para el superusuario | `accounts/admin.py` (activity_view), `accounts/activity.py` |
+| Teléfono de la cuenta | Opcional; lo anota el administrador y solo se ve en el panel. No sale en la web, en la API ni en el CSV | `accounts/models.py` (phone) |
 | Buscador con sesión | Solo busca quien tiene cuenta: evita copiar la base de datos desde fuera | `web/views.py` (search_view) |
 | Secretos fuera del código | Claves y contraseñas solo en `/etc/loftproof/loftproof.env` | `deploy/` |
 

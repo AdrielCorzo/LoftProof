@@ -12,6 +12,7 @@ CREDIT_PACKS = [int(n) for n in env_list("CREDIT_PACKS", "5,10,25,50")]
 PEDIGREES_PER_USER_PER_HOUR = env_int("PEDIGREES_PER_USER_PER_HOUR", 30)
 PEDIGREE_VERIFICATIONS_PER_IP_PER_HOUR = env_int("PEDIGREE_VERIFICATIONS_PER_IP_PER_HOUR", 60)
 CREDIT_CHECKOUTS_PER_USER_PER_HOUR = env_int("CREDIT_CHECKOUTS_PER_USER_PER_HOUR", 20)
+ADMIN_CREDIT_ADJUSTS_PER_HOUR = env_int("ADMIN_CREDIT_ADJUSTS_PER_HOUR", 30)  # ajustes a mano del administrador
 
 # Stripe (pagos con tarjeta). Sin la clave, la compra queda desactivada y se avisa en la web.
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", "")

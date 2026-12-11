@@ -1,12 +1,13 @@
 # Privacy Policy
 
-Version 9 · December 8, 2026
+Version 10 · December 11, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.cloud.
 
 ## 2. What data we process
 - Account data: name, loft name, email, country, main use and encrypted password.
+- Your phone number, only if you give it to us: for example, when you write to us or pay for credits by a method other than card. We note it on your account so we can find it and help you. It is not shown to other users and we do not use it for advertising.
 - Your content: pigeons, rings, pedigrees, photos, declarations and dispute messages.
 - Your loft by year: the years you create, your numbered pairs and their youngsters, each pair's region, the date and time you declared each youngster, which section each pigeon is in, its status (in the loft, sold, given away, lost or dead), the ring series you bought and photos of your records.
 - Other ways of writing your rings: each source writes the same ring its own way (your notebook, a derby, Benzing). We keep the complete variants of your pigeons' rings (with federation, year and club) so that results and searches find the pigeon; they are not shown as separate data. The short rings in your notebook (for example, "015/26") are only recognised within your loft, when they match exactly one of your pigeons.
@@ -15,6 +16,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Your private notes about your pigeons (for example, who you sold a pigeon to). Avoid writing unnecessary personal data about other people in them.
 - Invitations: your invitation code and, if you created your account with another fancier's code, which account invited you. We tell the person who invited you the name of your loft.
 - Credits and payments: your balance and each movement (purchases, adjustments, invitations, lookups and downloads), the pigeons you unlock and until when, and the pedigrees you download with their code and a copy of the printed data. If you pay by card we keep the quantity, amount, date, status and the Stripe payment identifier. Card details are processed by Stripe: we do not see or store them.
+- Your searches: what you look up in the pigeon search (the text, the filters and the profile you open) and when. We use it to support you and to detect anyone trying to copy the database. Only the LoftProof team can see it.
 - Technical data: IP address, device, browser, and access and security logs.
 - Data from public sources: names of breeders and lofts, and results published by races, one loft races and federations.
 - Data other users provide about you: for example, when they name you as the breeder or a previous owner of a pigeon.
@@ -54,6 +56,7 @@ Our servers and some providers are in the United States. When we transfer data f
 - Payments and credit movements: as long as tax and accounting laws require, up to 7 years after the purchase.
 - Downloaded pedigrees: we keep the copy of the printed data so its verification code keeps working, even if the pigeon or the account is later deleted.
 - Technical and security logs: up to 12 months.
+- Your searches: up to 12 months; after that they are deleted automatically.
 - Backups: we make a daily backup of the database and photos and keep it for up to 8 weeks. If we delete data, it disappears from backups when they expire.
 - Record photos that could not be read: not kept.
 
@@ -67,7 +70,7 @@ Your name or your loft's name may appear because it is in public results or beca
 LoftProof is not aimed at people under 18 and we do not knowingly collect their data.
 
 ## 12. Security
-We encrypt connections and passwords, limit internal access and log admin actions. Only the administrator can enter the admin panel. We limit the number of searches and lookups to prevent bulk data extraction, make daily backups, and internal error alerts never include what you type into forms. No system is infallible: if a breach affects you, we will notify you as the law requires.
+We encrypt connections and passwords, limit internal access and log admin actions. Only the administrator can enter the admin panel, and to add or remove credits by hand they must type their password every time. We limit the number of searches and lookups to prevent bulk data extraction, make daily backups, and internal error alerts never include what you type into forms. No system is infallible: if a breach affects you, we will notify you as the law requires.
 
 ## 13. Cookies and local storage
 We only use the technical storage needed to keep you signed in and remember your language. If we add analytics or advertising cookies, we will ask for your permission first.
