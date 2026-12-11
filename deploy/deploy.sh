@@ -400,6 +400,9 @@ Type=oneshot
 User=$APP_USER
 EnvironmentFile=$ENV_FILE
 WorkingDirectory=$BACKEND
+# Antes de nada, borrar las búsquedas guardadas de las cuentas que ya pasaron el plazo (SEARCH_LOG_DAYS).
+# El guion inicial hace que, si esto falla, el rastreo siga igualmente.
+ExecStart=-$VENV/bin/python manage.py limpiar_busquedas
 ExecStart=$VENV/bin/python manage.py rastrear_activas --encolar
 # Volver a leer las carreras de los últimos 5 días (las webs corrigen resultados); después quedan cerradas.
 ExecStart=$VENV/bin/python manage.py actualizar_recientes

@@ -100,5 +100,31 @@ a.lp-kpi:hover,a.lp-kpi:focus-visible{border-color:var(--primary);color:var(--bo
 .lp-log li::before{content:"";position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
 .lp-log li.add::before{background:#2e9e5b}.lp-log li.del::before{background:#c4321e}
 .lp-log small{color:var(--lp-mut);font-size:12px}
+/* Buscar una cuenta (portada) y páginas de créditos y actividad de una cuenta */
+.lp-find{margin:14px 0 0;padding:14px 16px;border:1px solid var(--border-color);border-radius:14px;background:var(--lp-card)}
+.lp-find label{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
+.lp-find div{display:flex;gap:8px;flex-wrap:wrap}
+.lp-find input{flex:1 1 220px;min-height:46px;padding:10px 14px;border:1px solid var(--border-color);border-radius:12px;font-size:16px;background:var(--body-bg);color:var(--body-fg);box-sizing:border-box}
+.lp-find button{border:0;min-height:46px;font-size:15px;cursor:pointer}
+.lp-find small{display:block;margin-top:8px;color:var(--lp-mut);font-size:12.5px}
+.lp-mini{display:inline-block;border:1px solid var(--border-color);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600;white-space:nowrap;text-decoration:none}
+.lp-mini:hover{border-color:var(--primary)}
+.lp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.lp-facts div{padding:12px 14px;border:1px solid var(--border-color);border-radius:12px;background:var(--lp-card)}
+.lp-facts b{display:block;font-size:18px;overflow-wrap:anywhere}.lp-facts span{color:var(--lp-mut);font-size:12.5px}
+.lp-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;margin:0 0 12px}
+.lp-tabs a{flex:none;border:1px solid var(--border-color);border-radius:99px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--body-fg);text-decoration:none;background:var(--lp-card)}
+.lp-tabs a[aria-current]{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.lp-scroll{overflow-x:auto}.lp-scroll table{width:100%;min-width:600px}
+.lp-scroll td.lp-when{white-space:nowrap}
+.lp-acts{list-style:none;margin:0;padding:0;border:1px solid var(--border-color);border-radius:12px;background:var(--lp-card);overflow:hidden}
+.lp-acts li{list-style:none;padding:11px 14px;border-bottom:1px solid var(--hairline-color);display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px}
+.lp-acts li:last-child{border-bottom:0}
+.lp-acts time{color:var(--lp-mut);font-size:13px;font-variant-numeric:tabular-nums}
+.lp-acts b{font-size:15px}.lp-acts p{margin:2px 0 0;padding:0;font-size:14px;overflow-wrap:anywhere}
+.lp-acts small{display:block;color:var(--lp-mut);font-size:12.5px;margin-top:2px}
+.lp-acts .lp-empty{display:block;color:var(--lp-mut)}
+@media (max-width:767px){.lp-acts li{grid-template-columns:minmax(0,1fr)}}
+.lp-links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 [hidden]{display:none!important}
 @media (max-width:767px){.lp-cards,.lp-two{grid-template-columns:minmax(0,1fr)}.dashboard.lp-home #content{padding:14px}}

@@ -1,4 +1,5 @@
-"""Créditos en el panel: movimientos, compras, informaciones desbloqueadas y pedigríes descargados.
+"""Créditos en el panel: movimientos, créditos puestos a mano, compras, informaciones desbloqueadas y
+pedigríes descargados.
 Todo es de solo lectura: los créditos se suman o se quitan desde la ficha de la cuenta
 (botón «Créditos»), para que cada cambio quede con su motivo y en el registro."""
 from django.contrib import admin
@@ -7,7 +8,7 @@ from django.utils.html import format_html
 
 from core.admin_mixins import LargeTableAdminMixin
 
-from .models import CreditTransaction, PedigreeDownload, PigeonAccess, Purchase
+from .models import CreditTransaction, ManualAdjustment, PedigreeDownload, PigeonAccess, Purchase
 
 
 class ReadOnlyAdmin(LargeTableAdminMixin, admin.ModelAdmin):
@@ -29,7 +30,7 @@ def _user_link(user):
 class CreditTransactionAdmin(ReadOnlyAdmin):
     list_display = ("created_at", "account", "amount", "balance_after", "kind", "note", "created_by")
     list_filter = ("kind",)
-    search_fields = ("=user__email", "user__loft_name", "=reference", "note")
+    search_fields = ("=user__email", "user__loft_name", "user__phone", "=reference", "note")
     list_select_related = ("user", "created_by")
     raw_id_fields = ("user", "pigeon", "created_by")
     date_hierarchy = "created_at"
@@ -37,6 +38,42 @@ class CreditTransactionAdmin(ReadOnlyAdmin):
     @admin.display(description="cuenta", ordering="user__email")
     def account(self, obj):
         return _user_link(obj.user)
+
+
+class DirectionFilter(admin.SimpleListFilter):
+    title = "operación"
+    parameter_name = "op"
+
+    def lookups(self, request, model_admin):
+        return (("add", "Créditos agregados"), ("remove", "Créditos quitados"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "add":
+            return queryset.filter(amount__gt=0)
+        if self.value() == "remove":
+            return queryset.filter(amount__lt=0)
+        return queryset
+
+
+@admin.register(ManualAdjustment)
+class ManualAdjustmentAdmin(ReadOnlyAdmin):
+    """El registro de los créditos que el administrador puso o quitó a mano: a quién, cuántos, cuándo,
+    por qué y quién lo hizo. No se puede editar ni borrar."""
+
+    list_display = ("created_at", "account", "amount", "balance_after", "note", "created_by")
+    list_filter = (DirectionFilter,)
+    search_fields = ("user__email", "user__loft_name", "user__name", "user__phone", "note")
+    search_help_text = "Email, palomar, nombre o teléfono de la cuenta, o el motivo."
+    list_select_related = ("user", "created_by")
+    raw_id_fields = ("user", "pigeon", "created_by")
+    date_hierarchy = "created_at"
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(kind=CreditTransaction.Kind.ADMIN)
+
+    @admin.display(description="cuenta", ordering="user__email")
+    def account(self, obj):
+        return format_html('<a href="{}">{}</a>', reverse("admin:accounts_user_credits", args=[obj.user_id]), obj.user)
 
 
 @admin.register(Purchase)

@@ -12,11 +12,11 @@ from unittest import mock
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import User
+from accounts.models import SecurityEvent, User
 from credits import pedigree, services
 from credits.models import CreditTransaction, PedigreeDownload, PigeonAccess, Purchase
 from ledger.models import LedgerEntry
@@ -261,34 +261,94 @@ class AdminCreditsTests(CreditsBase):
         self.admin = User.objects.create_superuser("admin@example.com", PASSWORD, name="Admin")
         self.url = reverse("admin:accounts_user_credits", args=[self.bob.pk])
 
+    def adjust(self, operation="add", amount="10", note="Pago por Zelle", password=PASSWORD):
+        return self.client.post(self.url, {"operation": operation, "amount": amount, "note": note,
+                                           "password": password}, follow=True)
+
+    def balance(self):
+        self.bob.refresh_from_db()
+        return self.bob.credits
+
     def test_admin_adds_and_removes_credits_with_a_reason(self):
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(self.url), "Saldo actual")
-        self.client.post(self.url, {"operation": "add", "amount": "10", "note": "Pago por Zelle"})
-        self.bob.refresh_from_db()
-        self.assertEqual(self.bob.credits, 10)
+        self.adjust()
+        self.assertEqual(self.balance(), 10)
         tx = CreditTransaction.objects.get(user=self.bob)
         self.assertEqual((tx.kind, tx.created_by, tx.note), ("admin", self.admin, "Pago por Zelle"))
         self.assertTrue(LedgerEntry.objects.filter(action="credits.add").exists())
-        self.client.post(self.url, {"operation": "remove", "amount": "50", "note": "error"})
-        self.bob.refresh_from_db()
-        self.assertEqual(self.bob.credits, 10)  # no deja quitar más de lo que hay
-        self.client.post(self.url, {"operation": "remove", "amount": "4", "note": "error al sumar"})
-        self.bob.refresh_from_db()
-        self.assertEqual(self.bob.credits, 6)
+        self.adjust("remove", "50", "error")
+        self.assertEqual(self.balance(), 10)  # no deja quitar más de lo que hay
+        self.adjust("remove", "4", "error al sumar")
+        self.assertEqual(self.balance(), 6)
 
     def test_reason_is_required(self):
         self.client.force_login(self.admin)
-        self.client.post(self.url, {"operation": "add", "amount": "10", "note": ""})
-        self.bob.refresh_from_db()
-        self.assertEqual(self.bob.credits, 0)
+        self.adjust(note="")
+        self.assertEqual(self.balance(), 0)
 
     def test_users_cannot_reach_the_credits_screen(self):
+        self.assertEqual(self.adjust().redirect_chain[0][0].split("?")[0], reverse("admin:login"))  # sin sesión
         for user in (self.bob, User.objects.create_user("mod@example.com", PASSWORD, name="Mod", is_staff=True)):
             self.client.force_login(user)
-            self.client.post(self.url, {"operation": "add", "amount": "100", "note": "yo mismo"})
-        self.bob.refresh_from_db()
-        self.assertEqual(self.bob.credits, 0)
+            self.adjust(amount="100", note="yo mismo")
+        self.assertEqual(self.balance(), 0)
+
+    @override_settings(ADMIN_SUPERUSER_ONLY=False)
+    def test_staff_with_every_permission_but_not_superuser_cannot_adjust(self):
+        from django.contrib.auth.models import Permission
+
+        mod = User.objects.create_user("mod@example.com", PASSWORD, name="Mod", is_staff=True)
+        mod.user_permissions.set(Permission.objects.all())
+        self.client.force_login(mod)
+        self.assertEqual(self.client.get(reverse("admin:accounts_user_changelist")).status_code, 200)  # entra al panel
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.adjust(amount="100").status_code, 403)
+        self.assertEqual(self.balance(), 0)
+
+    def test_password_is_asked_on_every_adjustment(self):
+        self.client.force_login(self.admin)
+        self.adjust(password="")
+        self.assertContains(self.adjust(password="no-es-esta-clave"), "La contraseña no es correcta")
+        self.assertEqual(self.balance(), 0)
+        self.assertFalse(CreditTransaction.objects.filter(user=self.bob).exists())
+        event = SecurityEvent.objects.get(kind=SecurityEvent.Kind.ADMIN_PASSWORD)
+        self.assertEqual(event.user, self.admin)
+        self.assertIn("bob@example.com", event.detail)
+
+    @override_settings(LOGIN_ATTEMPTS_LIMIT=3)
+    def test_wrong_passwords_block_adjustments_for_a_while(self):
+        self.client.force_login(self.admin)
+        for _attempt in range(3):
+            self.adjust(password="no-es-esta-clave")
+        self.assertContains(self.adjust(), "Demasiadas contraseñas incorrectas")  # ni con la buena
+        self.assertEqual(self.balance(), 0)
+
+    @override_settings(ADMIN_CREDIT_ADJUSTS_PER_HOUR=2)
+    def test_adjustments_per_hour_are_limited(self):
+        self.client.force_login(self.admin)
+        for _time in range(2):
+            self.adjust(amount="1")
+        self.assertContains(self.adjust(amount="1"), "ajustes en la última hora")
+        self.assertEqual(self.balance(), 2)
+
+    def test_get_never_changes_the_balance_and_post_needs_csrf(self):
+        self.client.force_login(self.admin)
+        self.client.get(self.url, {"operation": "add", "amount": "10", "note": "x", "password": PASSWORD})
+        self.assertEqual(self.balance(), 0)
+        strict = Client(enforce_csrf_checks=True)
+        strict.force_login(self.admin)
+        response = strict.post(self.url, {"operation": "add", "amount": "10", "note": "x", "password": PASSWORD})
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.balance(), 0)
+
+    def test_the_website_and_the_api_have_no_way_to_add_credits(self):
+        """Un criador no puede subirse el saldo: ni con campos de más en sus formularios ni por la API."""
+        self.client.force_login(self.bob)
+        self.client.post(reverse("web:credits"), {"credits": "500", "amount": "500"})
+        self.client.post("/api/v1/auth/me/", {"credits": 500}, content_type="application/json")
+        self.client.patch("/api/v1/auth/me/", {"credits": 500}, content_type="application/json")
+        self.assertEqual(self.balance(), 0)
 
     def test_admin_can_search_users_and_see_balance(self):
         self.give(self.bob, 7)
@@ -297,8 +357,38 @@ class AdminCreditsTests(CreditsBase):
         self.assertContains(response, "bob@example.com")
         response = self.client.get(reverse("admin:accounts_user_change", args=[self.bob.pk]))
         self.assertContains(response, "7 créditos")
-        for name in ("credittransaction", "purchase", "pigeonaccess", "pedigreedownload"):
+        for name in ("credittransaction", "manualadjustment", "purchase", "pigeonaccess", "pedigreedownload"):
             self.assertEqual(self.client.get(reverse(f"admin:credits_{name}_changelist")).status_code, 200, name)
+
+    def test_search_by_phone_loft_name_and_email(self):
+        self.bob.phone = "+1 (305) 555-0100"
+        self.bob.save()
+        self.assertEqual(self.bob.phone, "+13055550100")
+        self.give(self.bob, 7)
+        self.client.force_login(self.admin)
+        url = reverse("admin:accounts_user_changelist")
+        for term in ("305-555-0100", "(305) 555 0100", "+13055550100", "5550100", "Loft Bob", "bob@example.com"):
+            response = self.client.get(url, {"q": term})
+            self.assertContains(response, "bob@example.com", msg_prefix=term)
+            self.assertNotContains(response, "ana@example.com", msg_prefix=term)
+            self.assertContains(response, reverse("admin:accounts_user_credits", args=[self.bob.pk]))  # botón Créditos
+        self.assertNotContains(self.client.get(url, {"q": "999-000-1111"}), "bob@example.com")
+
+    def test_manual_credits_log_shows_only_admin_adjustments(self):
+        services.add(self.ana, 5, CreditTransaction.Kind.BONUS, note="Bienvenida de Ana")
+        self.client.force_login(self.admin)
+        self.adjust(amount="12", note="Pago por Zelle del día 12")
+        url = reverse("admin:credits_manualadjustment_changelist")
+        response = self.client.get(url)
+        self.assertContains(response, "Pago por Zelle del día 12")
+        self.assertContains(response, "bob@example.com")
+        self.assertNotContains(response, "Bienvenida de Ana")
+        self.assertContains(self.client.get(url, {"op": "add"}), "Pago por Zelle del día 12")
+        self.assertNotContains(self.client.get(url, {"op": "remove"}), "Pago por Zelle del día 12")
+        tx = CreditTransaction.objects.get(user=self.bob)
+        self.assertEqual(self.client.get(reverse("admin:credits_manualadjustment_add")).status_code, 403)
+        self.client.post(reverse("admin:credits_manualadjustment_delete", args=[tx.pk]), {"post": "yes"})
+        self.assertTrue(CreditTransaction.objects.filter(pk=tx.pk).exists())  # el registro no se borra
 
     def test_balance_cannot_be_edited_directly(self):
         self.client.force_login(self.admin)

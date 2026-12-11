@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{# Todo lo que hizo una cuenta, por fecha. Los datos salen de accounts/activity.py. Solo lectura. #}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Inicio</a> ›
+  <a href="{% url 'admin:accounts_user_changelist' %}">Cuentas</a> ›
+  <a href="{% url 'admin:accounts_user_change' account.pk %}">{{ account }}</a> › Actividad
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+  <p class="lp-links">
+    <a class="lp-mini" href="{% url 'admin:accounts_user_credits' account.pk %}">Agregar o quitar créditos</a>
+    <a class="lp-mini" href="{% url 'admin:accounts_user_change' account.pk %}">Ficha de la cuenta</a>
+  </p>
+  <div class="lp-facts">
+    {% for label, value in summary %}<div><b>{{ value }}</b><span>{{ label }}</span></div>{% endfor %}
+  </div>
+
+  <nav class="lp-tabs" aria-label="Qué ver">
+    {% for tab in tabs %}<a href="{{ tab.url }}"{% if tab.key == group %} aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
+  </nav>
+
+  <ol class="lp-acts">
+    {% for row in rows %}
+    <li>
+      <time datetime="{{ row.at|date:"c" }}">{{ row.at|date:"d/m/Y H:i" }}</time>
+      <div>
+        <b>{{ row.what }}</b>
+        {% if row.detail %}<p>{{ row.detail }}</p>{% endif %}
+        <small>{% if group == "todo" %}{{ row.group_label }} · {% endif %}{% if row.by %}Hecho por {{ row.by }}{% else %}Hecho por la cuenta{% endif %}</small>
+      </div>
+    </li>
+    {% empty %}
+    <li><span class="lp-empty">{% if first_page %}Esta cuenta todavía no tiene actividad de este tipo.{% else %}No hay nada más antiguo.{% endif %}</span></li>
+    {% endfor %}
+  </ol>
+  <p class="lp-links" style="margin-top:14px">
+    {% if not first_page %}<a class="lp-mini" href="?ver={{ group }}">Volver a lo más reciente</a>{% endif %}
+    {% if older_url %}<a class="lp-mini" href="{{ older_url }}">Ver actividad más antigua</a>{% endif %}
+  </p>
+  <p class="help">Las búsquedas se guardan desde que se activó esta página y se borran solas al año. Lo demás (palomas, parejas, pedigríes, créditos) sale del registro de siempre.</p>
+</div>
+{% endblock %}

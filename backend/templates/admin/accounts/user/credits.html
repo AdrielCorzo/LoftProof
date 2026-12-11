@@ -9,6 +9,11 @@
 {% block content %}
 <div id="content-main">
   <p style="font-size:1.2em">Saldo actual: <strong>{{ account.credits }} créditos</strong></p>
+  <p class="lp-links">
+    <a class="lp-mini" href="{% url 'admin:accounts_user_activity' account.pk %}">Ver toda su actividad</a>
+    <a class="lp-mini" href="{% url 'admin:accounts_user_change' account.pk %}">Ficha de la cuenta</a>
+    <a class="lp-mini" href="{% url 'admin:credits_manualadjustment_changelist' %}">Créditos puestos a mano (todas las cuentas)</a>
+  </p>
   <form method="post" style="max-width:560px">
     {% csrf_token %}
     <fieldset class="module aligned">
@@ -24,12 +29,13 @@
   </form>
 
   <h2>Últimos movimientos</h2>
+  <div class="lp-scroll">
   <table>
     <thead><tr><th>Fecha</th><th>Créditos</th><th>Saldo</th><th>Tipo</th><th>Motivo</th><th>Hecho por</th></tr></thead>
     <tbody>
     {% for m in movements %}
       <tr>
-        <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
+        <td class="lp-when">{{ m.created_at|date:"d/m/Y H:i" }}</td>
         <td>{% if m.amount > 0 %}+{% endif %}{{ m.amount }}</td>
         <td>{{ m.balance_after }}</td>
         <td>{{ m.get_kind_display }}</td>
@@ -41,6 +47,7 @@
     {% endfor %}
     </tbody>
   </table>
+  </div>
   <p><a href="{% url 'admin:credits_credittransaction_changelist' %}?user__id__exact={{ account.pk }}">Ver todos los movimientos</a></p>
 </div>
 {% endblock %}

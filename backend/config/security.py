@@ -58,6 +58,7 @@ CASE_MESSAGES_PER_HOUR = env_int("CASE_MESSAGES_PER_HOUR", 30)
 # --- Límites de consulta (evitan que alguien se lleve la base de datos) --- web/views.py
 SEARCHES_PER_USER_PER_HOUR = env_int("SEARCHES_PER_USER_PER_HOUR", 300)          # búsquedas y fichas abiertas
 PIGEON_PAGES_PER_IP_PER_HOUR = env_int("PIGEON_PAGES_PER_IP_PER_HOUR", 300)      # fichas públicas sin cuenta
+SEARCH_LOG_DAYS = env_int("SEARCH_LOG_DAYS", 365)   # las búsquedas guardadas de cada cuenta se borran pasado este tiempo
 
 # --- Emparejar: consanguinidad de una pareja ---------------------------- pigeons/kinship.py, web/views_pairing.py
 PAIRINGS_PER_USER_PER_HOUR = env_int("PAIRINGS_PER_USER_PER_HOUR", 120)          # parejas probadas y listas de candidatas
