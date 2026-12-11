@@ -148,7 +148,7 @@ def do_action(dispute, user, action):
     role = role_of(dispute, user)
     if action not in allowed_actions(dispute, role):
         raise CaseError(_("Esa acción no está disponible en este caso."))
-    name = "LoftProof" if role == "staff" else user.display_name
+    name = "LoftProof" if role == "staff" else user.public_name
     closed = False
     with transaction.atomic():
         dispute = Dispute.objects.select_for_update().get(pk=dispute.pk)

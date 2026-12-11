@@ -147,7 +147,7 @@ def register_pigeon(user, ring: str, *, sex: str = "", name: str = "") -> tuple[
     now = timezone.now()
     if pigeon is None:
         pigeon = Pigeon.objects.create(
-            ring=ring, name=name, sex=sex, owner=user, owner_label=user.display_name,
+            ring=ring, name=name, sex=sex, owner=user, owner_label=user.loft_name.strip(),
             link_status=Pigeon.LinkStatus.PENDING, attested_by=user, attested_at=now,
             attested_terms_version=_terms_version(),
         )
@@ -195,7 +195,7 @@ def take_ownership(user, pigeon) -> str:
         return "request"
     previous = pigeon.owner_label
     pigeon.owner = user
-    pigeon.owner_label = user.display_name
+    pigeon.owner_label = user.loft_name.strip()
     pigeon.attested_by, pigeon.attested_at = user, timezone.now()
     pigeon.attested_terms_version = _terms_version()
     pigeon.save(update_fields=["owner", "owner_label", "attested_by", "attested_at", "attested_terms_version"])

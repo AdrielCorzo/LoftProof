@@ -5612,3 +5612,7 @@ msgstr "Create a free account to see more"
 #: web/templates/web/_unlock.html
 msgid "Con una cuenta gratuita ves la puntuación familiar de esta paloma (velocidad, medio fondo y fondo) y las parejas en las que es reproductora. Con 1 crédito ves su árbol, sus resultados, sus parientes y el estado de verificación."
 msgstr "With a free account you see this pigeon's family score (sprint, middle distance and long distance) and the pairs it breeds in. With 1 credit you see its tree, its results, its relatives and its verification status."
+
+#: accounts/models.py
+msgid "Palomar sin nombre"
+msgstr "Unnamed loft"

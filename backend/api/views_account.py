@@ -53,7 +53,7 @@ def _case_body(request, dispute, role):
     rows = []
     for m in dispute.messages.filter(staff_only=False).select_related("author"):
         if m.kind == "user":
-            who = _("Tú") if m.author_id == request.user.pk else (m.author.display_name if m.author else "—")
+            who = _("Tú") if m.author_id == request.user.pk else (m.author.public_name if m.author else "—")
         else:
             who = {"staff": "LoftProof", "system": _("Sistema")}.get(m.kind)
             if who is None:
@@ -66,7 +66,7 @@ def _case_body(request, dispute, role):
         "position_label": str(position_label(dispute.position)),
         "issues": [str(describe(code, args)) for _k, code, args in dispute.issues],
         "typo_suggestion": cases.typo_suggestion(dispute),
-        "parties": [dispute.upload.user.display_name] + list(dispute.notify_labels),
+        "parties": [dispute.upload.user.public_name] + list(dispute.notify_labels),
         "actions": [a for a in cases.allowed_actions(dispute, role) if a in PARTY_ACTIONS],
         "escalated_at": s.iso(dispute.escalated_at),
         "dna_requested_at": s.iso(dispute.dna_requested_at),
