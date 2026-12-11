@@ -1,6 +1,6 @@
 # Estrategia SEO-GEO de LoftProof
 
-Objetivo: que Google y Bing indexen las páginas públicas de loftproof.cloud y que los asistentes de IA que citan la fuente (búsqueda de ChatGPT, Claude, Perplexity, AI Overviews de Google, Copilot de Bing) puedan entenderlas y enlazarlas, **sin** ceder los datos de las palomas para entrenar IA ni para copiarlos.
+Objetivo: que Google y Bing indexen las páginas públicas de loftproof.com y que los asistentes de IA que citan la fuente (búsqueda de ChatGPT, Claude, Perplexity, AI Overviews de Google, Copilot de Bing) puedan entenderlas y enlazarlas, **sin** ceder los datos de las palomas para entrenar IA ni para copiarlos.
 
 ## 1. Qué se indexa
 
@@ -70,7 +70,7 @@ Sin valoraciones ni reseñas inventadas: no se usa `AggregateRating`.
 
 ## 6. Después de cada despliegue que toque esto
 
-1. Abrir `https://loftproof.cloud/robots.txt`, `/sitemap.xml` y `/llms.txt`.
-2. Google Search Console: enviar `https://loftproof.cloud/sitemap.xml` (una sola vez) y revisar «Páginas» y «Sitemaps».
+1. Abrir `https://loftproof.com/robots.txt`, `/sitemap.xml` y `/llms.txt`.
+2. Google Search Console: enviar `https://loftproof.com/sitemap.xml` (una sola vez) y revisar «Páginas» y «Sitemaps».
 3. Bing Webmaster Tools: importar el sitio desde Search Console y enviar el mismo sitemap (Bing alimenta Copilot y parte de la búsqueda de ChatGPT).
 4. Probar el inicio y el ranking en la Prueba de resultados enriquecidos de Google (FAQ y migas de pan).

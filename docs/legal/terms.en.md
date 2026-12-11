@@ -1,6 +1,6 @@
 # Terms of Use
 
-Version 8 · December 7, 2026
+Version 9 · December 10, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
@@ -71,7 +71,7 @@ The software, the design, the LoftProof brand and the database belong to us or o
 - Viewing all the information on a pigeon (tree, relatives with their scores, results of the pigeon and its family) costs 1 credit and stays unlocked for 30 days. If we have no more information on a pigeon than its basic page, we tell you and do not charge.
 - Your pigeons and those in your loft are shown in full for free: all the information you have uploaded, organized by year, and their 4-generation pedigree on screen.
 - Downloading a pigeon's pedigree as PDF costs 3 credits; downloading it again within the next 7 days is free. The PDF includes a 4-generation tree and, on the following pages, the results of the pigeon and its relatives. It includes verified links and links that do not have proof yet, each with its status and an explanation of what it means. It reflects the data we had that day and is not a certificate of ancestry, health or performance.
-- Each downloaded pedigree carries a verification code. Anyone can check it on loftproof.cloud and see the date, the pigeon and its ancestors, but not who downloaded it.
+- Each downloaded pedigree carries a verification code. Anyone can check it on loftproof.com and see the date, the pigeon and its ancestors, but not who downloaded it.
 - When you create your account (or activate it with the email link, if we ask you to) we give you 5 welcome credits, once per person. Opening several accounts to get them is a prohibited use and we may cancel those credits.
 - Every account has an invitation code. The code is optional when signing up. If someone creates their account with your code (and activates it, if we ask them to), we give you 3 credits, for at most 20 invited accounts every 30 days. Inviting yourself or creating fake accounts to get them is a prohibited use and we may cancel those credits.
 - You buy credits by card through Stripe, our payment provider. LoftProof does not see or store your card details. We may also add credits manually, for example after a payment agreed by other means or as compensation.

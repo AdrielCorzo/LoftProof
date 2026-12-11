@@ -5,16 +5,16 @@ verificación, disputas, límites y permisos. Seguridad: `docs/SEGURIDAD.md`, se
 
 ## Puesta en marcha
 
-1. La aplicación se sirve en un subdominio de loftproof.cloud con HTTPS (p. ej. `https://app.loftproof.cloud`).
+1. La aplicación se sirve en un subdominio de loftproof.com con HTTPS (p. ej. `https://app.loftproof.com`).
    En otro dominio (`*.run.app`, `*.vercel.app`…) la cookie de sesión no viaja y no se puede iniciar sesión.
 2. En `/etc/loftproof/loftproof.env` del servidor:
 
    ```
-   API_CORS_ORIGINS=https://app.loftproof.cloud
+   API_CORS_ORIGINS=https://app.loftproof.com
    ```
 
    y `systemctl restart loftproof`. Sin esa línea la API solo responde a la propia web.
-3. Si la aplicación se sirve en el mismo dominio (p. ej. `https://loftproof.cloud/app/`), no hace falta nada.
+3. Si la aplicación se sirve en el mismo dominio (p. ej. `https://loftproof.com/app/`), no hace falta nada.
 
 ## Sesión y CSRF
 

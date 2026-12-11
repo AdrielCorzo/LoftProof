@@ -135,7 +135,7 @@ Restaurar: `bash /srv/loftproof/app/deploy/restore.sh` lista las copias; `bash �
 
 ## 2 nonies. API para aplicaciones (/api/v1/)
 
-La API la usa la aplicación propia de LoftProof (p. ej. un frontend en `https://app.loftproof.cloud`). Aplica las mismas reglas que la web porque llama a los mismos servicios. Contrato completo en `docs/API.md`.
+La API la usa la aplicación propia de LoftProof (p. ej. un frontend en `https://app.loftproof.com`). Aplica las mismas reglas que la web porque llama a los mismos servicios. Contrato completo en `docs/API.md`.
 
 | Protección | Qué hace | Regla | Código |
 |---|---|---|---|

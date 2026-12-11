@@ -381,7 +381,7 @@ def items(params):
             "significa que hay datos que lo contradicen; entonces no cuenta."))),
         (_("¿Cómo sé que un pedigrí de LoftProof es auténtico?"), format_html("<p>{}</p>", _(
             "Cada PDF lleva al pie un código de verificación y un código QR. Ábrelo o escribe el código en "
-            "loftproof.cloud/verificar: verás la fecha, la paloma y sus ascendientes tal como se imprimieron. Si no "
+            "loftproof.com/verificar: verás la fecha, la paloma y sus ascendientes tal como se imprimieron. Si no "
             "coinciden con el papel, el PDF se modificó."))),
         (_("¿La puntuación garantiza algo?"), format_html("<p>{}</p>", _(
             "No. Es una estimación basada en los datos disponibles: no garantiza la ascendencia, la salud ni el "

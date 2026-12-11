@@ -246,7 +246,7 @@ def _render(data, code, verify_url, photo=None):
         text = _("Código de verificación %(code)s · Compruébalo en %(url)s · Generado el %(date)s · Página %(n)s") % {
             "code": code, "url": verify_url, "date": generated, "n": canvas.getPageNumber()}
         canvas.drawString(margin, 7 * mm, text)
-        canvas.drawRightString(page_w - margin, 7 * mm, "LoftProof · loftproof.cloud")
+        canvas.drawRightString(page_w - margin, 7 * mm, "LoftProof · loftproof.com")
 
     # ---------- página 1: el árbol
     def draw_tree(canvas, doc):
