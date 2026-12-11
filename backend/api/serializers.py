@@ -13,7 +13,8 @@ def score(value):
     return round(value, 2) if value is not None else None
 
 
-def pigeon_mini(p):
+def pigeon_basic(p):
+    """Lo único que ve quien no tiene cuenta: anilla, nombre, sexo, año y nombre del palomar."""
     if p is None:
         return None
     return {
@@ -22,18 +23,30 @@ def pigeon_mini(p):
         "name": p.name,
         "sex": p.sex,
         "year": p.year,
-        "country": p.country,
         "loft_name": p.owner_label or "",
-        "score": score(p.shown_score),  # null = sin puntuación (menos de 2 carreras propias o hijos que corrieron)
-        "scored": p.scored,
-        "link_status": p.link_status,
     }
 
 
-def pigeon_public(p):
-    """La ficha que ve cualquiera: sin padres, parientes ni resultados (eso se desbloquea)."""
+def pigeon_mini(p, status=False):
+    """Con cuenta: lo básico más la puntuación. El estado de verificación (status=True) solo va en lo que el usuario
+    ya pagó o es suyo: palomas desbloqueadas, su palomar, sus subidas y sus disputas."""
+    if p is None:
+        return None
+    data = {
+        **pigeon_basic(p),
+        "country": p.country,
+        "score": score(p.shown_score),  # null = sin puntuación (menos de 2 carreras propias o hijos que corrieron)
+        "scored": p.scored,
+    }
+    if status:
+        data["link_status"] = p.link_status
+    return data
+
+
+def pigeon_public(p, status=False):
+    """La ficha con cuenta: sin padres, parientes ni resultados (eso se desbloquea)."""
     return {
-        **pigeon_mini(p),
+        **pigeon_mini(p, status=status),
         "score_sprint": score(p.score_sprint),
         "score_middle": score(p.score_middle),
         "score_long": score(p.score_long),
@@ -108,7 +121,7 @@ def relative_groups(groups):
         "label": str(g["label"]),
         "count": g["count"],
         "more": g["more"],
-        "pigeons": [{"label": str(row["label"]), "factor": row["factor"], **pigeon_mini(row["p"])}
+        "pigeons": [{"label": str(row["label"]), "factor": row["factor"], **pigeon_mini(row["p"], status=True)}
                     for row in g["rows"]],
     } for g in groups]
 
@@ -148,7 +161,7 @@ def season_bird(entry, loft_status=None):
         "id": entry.pk,
         "category": entry.category,
         "pair": entry.pair.number if entry.pair_id else None,
-        "pigeon": pigeon_mini(entry.pigeon),
+        "pigeon": pigeon_mini(entry.pigeon, status=True),
         "loft_status": loft_status,
     }
 
@@ -160,7 +173,7 @@ def ring_series(s):
 def dispute_summary(d, role):
     return {
         "id": d.pk,
-        "pigeon": pigeon_mini(d.pigeon),
+        "pigeon": pigeon_mini(d.pigeon, status=True),
         "position": d.position,
         "declared_ring": d.declared_ring,
         "kind": d.kind,

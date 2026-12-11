@@ -14,6 +14,7 @@ from loft import services as loft_services
 from loft.models import LoftBird, PigeonNote
 from loft.services import LoftError
 from pedigrees.images import ImageError
+from pedigrees.models import Dispute
 from pedigrees.images import prepare as prepare_image
 from web.forms_loft import EditPigeonForm, NoteForm
 from web.search import filter_options, search
@@ -100,8 +101,9 @@ def full(request, ring):
     pigeon = _full_pigeon(request, ring)
     data = profile.build(pigeon, request.user)
     body = {
-        **s.pigeon_public(pigeon),
-        "sire": s.pigeon_mini(pigeon.sire), "dam": s.pigeon_mini(pigeon.dam),
+        **s.pigeon_public(pigeon, status=True),
+        "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
+        "sire": s.pigeon_mini(pigeon.sire, status=True), "dam": s.pigeon_mini(pigeon.dam, status=True),
         "is_mine": data["is_owner"], "free": data["free"], "access_until": s.iso(data["access_until"]),
         "score_detail": {"results_used": pigeon.score_results, "relatives_with_results": pigeon.score_relatives},
         "results": [s.race_result(r) for r in data["results"]],
@@ -126,7 +128,7 @@ def pedigree(request, ring):
     """Árbol de 4 generaciones: 15 posiciones como un montón binario (0 la paloma; de i salen 2i+1 padre y 2i+2 madre)."""
     pigeon = _full_pigeon(request, ring)
     return ok({
-        "pigeon": s.pigeon_mini(pigeon),
+        "pigeon": s.pigeon_mini(pigeon, status=True),
         "tree": [s.tree_node(n) for n in pedigree_pdf.tree(pigeon)],
         "status_notes": [{"status": code, "label": str(label), "text": str(text)}
                          for code, label, text in pedigree_pdf.status_notes()],
@@ -246,4 +248,4 @@ def edit(request, ring):
     except LoftError as exc:
         raise ApiError(409, "cannot_edit", str(exc))
     pigeon.refresh_from_db()
-    return ok({"changed": changed, "pigeon": s.pigeon_mini(pigeon)})
+    return ok({"changed": changed, "pigeon": s.pigeon_mini(pigeon, status=True)})

@@ -54,7 +54,7 @@ def _upload_data(request, upload):
         "nodes": [_node(pos, (upload.nodes or {}).get(pos, {})) for pos in POSITIONS],
         "verification": None,
         "loft_choices": None,
-        "saved_pigeon": s.pigeon_mini(upload.saved_pigeon) if upload.saved_pigeon_id else None,
+        "saved_pigeon": s.pigeon_mini(upload.saved_pigeon, status=True) if upload.saved_pigeon_id else None,
     }
     if upload.status == PedigreeUpload.Status.VERIFIED:
         body["verification"] = [{**row, "label": str(row["label"]), "status_label": str(row["status_label"]),
@@ -164,7 +164,7 @@ def upload_save(request, public_id):
     palomar sin elegirlo; sin la lista se añade solo la paloma principal."""
     upload = _upload(request, public_id)
     if upload.status == PedigreeUpload.Status.SAVED and upload.saved_pigeon_id:
-        return ok({"pigeon": s.pigeon_mini(upload.saved_pigeon), "already_saved": True})
+        return ok({"pigeon": s.pigeon_mini(upload.saved_pigeon, status=True), "already_saved": True})
     if upload.status != PedigreeUpload.Status.VERIFIED:
         raise ApiError(409, "not_reviewed", _("Revisa y confirma el pedigrí antes de guardarlo."))
     require_ready(request.user)
@@ -176,7 +176,7 @@ def upload_save(request, public_id):
         pigeon = save_upload(upload, loft_positions=[str(p) for p in chosen] if chosen is not None else None)
     except SaveError as exc:
         raise ApiError(409, "not_saved", str(exc))
-    return ok({"pigeon": s.pigeon_mini(pigeon), "has_conflicts": upload.has_conflicts,
+    return ok({"pigeon": s.pigeon_mini(pigeon, status=True), "has_conflicts": upload.has_conflicts,
                "loft_added": upload.loft_added, "loft_skipped": upload.loft_skipped}, status=201)
 
 

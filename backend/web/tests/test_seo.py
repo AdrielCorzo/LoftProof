@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
 from accounts.models import User
 from pedigrees.models import PedigreeUpload
@@ -67,6 +67,51 @@ class IndexingTests(TestCase):
         html = self.client.get(reverse("web:pigeon", args=[self.pigeon.ring])).content.decode()
         self.assertNotIn("Ver el pedigrí de 4 generaciones", html)
         self.assertNotIn(reverse("web:pedigree", args=[self.pigeon.ring]), html)
+
+    def test_pigeon_page_shows_three_levels_of_information(self):
+        pigeon = Pigeon.objects.create(ring="BE-25-6100160", name="Nube", sex="H", year=2025, link_status="verified",
+                                       owner_label="Nube Loft", score=81.5, score_sprint=70.25, scored=True,
+                                       score_results=3, attested_at=timezone.now())
+        Pigeon.objects.create(ring="BE-25-6100161", dam=pigeon, sex="M")  # tiene más información que desbloquear
+        url = reverse("web:pigeon", args=[pigeon.ring])
+        status = pigeon.get_link_status_display()
+
+        # Sin cuenta: anilla, nombre, sexo, año y palomar. Nada más.
+        html = self.client.get(url).content.decode()
+        for shown in ["BE-25-6100160", "Nube", "2025", "Nube Loft", "Crea tu cuenta gratis para ver más"]:
+            self.assertIn(shown, html, shown)
+        for hidden in ["81,50", "70,25", "Velocidad", "Puntuación familiar", status, "Pedigrí declarado como verdadero",
+                       "resultados usados"]:
+            self.assertNotIn(hidden, html, hidden)
+        self.assertNotIn("81", meta(html, "description"))
+
+        # Con cuenta: además la puntuación, sus 3 partes y la declaración. Sin el estado de verificación.
+        self.client.force_login(self.user)
+        html = self.client.get(url).content.decode()
+        for shown in ["81,50", "70,25", "Velocidad", "Pedigrí declarado como verdadero"]:
+            self.assertIn(shown, html, shown)
+        self.assertNotIn(f'<span class="chip verified">{status}</span>', html)
+
+        # Pagando (o si es suya): también el estado de verificación.
+        pigeon.owner = self.user
+        pigeon.save()
+        html = self.client.get(url).content.decode()
+        self.assertIn(f'<span class="chip verified">{status}</span>', html)
+
+    def test_pigeon_api_shows_the_same_three_levels(self):
+        url = f"/api/v1/pigeons/{self.pigeon.ring}/"
+        body = self.client.get(url).json()
+        data = body.get("data", body)
+        for hidden in ["score", "score_sprint", "link_status", "open_disputes", "pairs", "country"]:
+            self.assertNotIn(hidden, data, hidden)
+        self.assertEqual(data["ring"], self.pigeon.ring)
+        self.client.force_login(self.user)
+        data = self.client.get(url).json()
+        data = data.get("data", data)
+        self.assertIn("score", data)
+        self.assertIn("pairs", data)
+        self.assertNotIn("link_status", data)
+        self.assertNotIn("open_disputes", data)
 
     def test_pages_in_both_languages_point_to_each_other(self):
         self.addCleanup(translation.activate, "es")
@@ -294,7 +339,7 @@ class IndexingTests(TestCase):
                 self.assertTrue(70 <= len(description) <= 160, (lang, len(description)))
         with translation.override("en"):
             self.assertNotEqual(str(seo.PAGES["home"][0]), "Pedigrí de palomas mensajeras: palomar digital gratis (%(year)s)")
-            self.assertIn("family score", seo.pigeon_meta(self.pigeon)[1])
+            self.assertIn("Links verified", seo.pigeon_meta(self.pigeon)[1])
 
     def test_dashboard_puts_what_needs_attention_before_the_loft(self):
         self.client.force_login(self.user)

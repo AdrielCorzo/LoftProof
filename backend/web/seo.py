@@ -75,13 +75,8 @@ def pigeon_meta(pigeon):
     """Título y descripción de la ficha de una paloma. Solo datos que ya ve cualquiera sin cuenta."""
     label = pigeon.ring_display + (f" {pigeon.name}" if pigeon.name else "")
     title = _("%(bird)s · Pedigrí de paloma mensajera · LoftProof") % {"bird": label}
-    if pigeon.scored:
-        description = _("Pedigrí y puntuación familiar de la paloma %(bird)s: %(score)s sobre 100. Vínculos "
-                        "verificados con otros criadores en LoftProof.") % {
-            "bird": label, "score": round(pigeon.score)}
-    else:
-        description = _("Pedigrí de la paloma %(bird)s. Vínculos verificados con otros criadores en "
-                        "LoftProof.") % {"bird": label}
+    description = _("Pedigrí de la paloma %(bird)s. Vínculos verificados con otros criadores en "
+                    "LoftProof.") % {"bird": label}
     return title, description
 
 

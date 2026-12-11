@@ -31,6 +31,16 @@ Todo está en `backend/web/seo.py` (`INDEXABLE`, `PAGES`) y `backend/web/sitemap
 
 Las fichas de paloma son páginas de datos: llevan título y descripción propios, ruta de navegación visible y `BreadcrumbList` en JSON-LD.
 
+Qué ve cada uno en la ficha de paloma (lo que indexa Google es lo de «sin cuenta»):
+
+| Quién | Ve |
+|---|---|
+| Sin cuenta | Anilla, nombre, sexo, año y nombre del palomar. La descripción para Google no lleva la puntuación. |
+| Con cuenta gratis | Además: puntuación y sus 3 partes, parejas en las que es reproductora y la declaración de veracidad. |
+| Pagando 1 crédito (o si es suya) | Además: estado de verificación, disputas abiertas, árbol, resultados y parientes. |
+
+La API (`/api/v1/pigeons/<anilla>/`) sigue las mismas reglas: `link_status` solo sale en lo que el usuario pagó o es suyo.
+
 ## 3. Datos estructurados (JSON-LD)
 
 - Inicio: `WebSite`, `Organization`, `WebPage` (con `dateModified`) y `FAQPage`.

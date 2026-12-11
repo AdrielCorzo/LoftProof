@@ -28,6 +28,9 @@ class ScoredTests(TestCase):
         bird.refresh_from_db()
         self.assertFalse(bird.scored)
         self.assertIsNone(bird.shown_score)
+        from accounts.models import User
+
+        self.client.force_login(User.objects.create_user(email="ver@example.com", password="x-clave-larga-123", name="Ver"))
         self.assertContains(self.client.get(f"/paloma/{bird.ring}/"), "Sin puntuación: aún no tiene")
 
     def test_two_races_give_a_score_and_a_lost_race_counts(self):

@@ -136,13 +136,14 @@ def pair_detail(request, sire, dam):
     children_qs = Pigeon.objects.filter(sire=sire_p, dam=dam_p).annotate(n_results=Count("results")).order_by(
         *RANKING_ORDER)
     children = tiebreak.rank_rows(children_qs, children_qs[:200], 0, 200, RANKING_FIELDS, tiebreak.pigeon_results)
+    mini = s.pigeon_mini if request.user.is_authenticated else s.pigeon_basic  # sin cuenta, sin puntuación
     return ok({
-        "sire": s.pigeon_mini(sire_p), "dam": s.pigeon_mini(dam_p), "regions": codes, "region": code,
+        "sire": mini(sire_p), "dam": mini(dam_p), "regions": codes, "region": code,
         "overall": s.pair_score(overall, ranking.position(overall)) if overall else None,
         "position_open": ranking.position(overall, listing=ranking.OPEN) if overall else None,
         "scores": [s.pair_score(r, ranking.position(r)) for r in rows],
         "breakdown": breakdown,
-        "children": [{**s.pigeon_mini(c), "results": c.n_results} for c in children],
+        "children": [{**mini(c), "results": c.n_results} for c in children],
     })
 
 
@@ -154,17 +155,25 @@ def pigeon_detail(request, ring):
     _page_limit(request)
     pigeon = pigeon_by_ring(ring)
     user = request.user
-    return ok({
-        **s.pigeon_public(pigeon),
+    prices = {"lookup": settings.CREDITS_LOOKUP,
+              "pedigree": credits.pedigree_price(user, pigeon) if user.is_authenticated else settings.CREDITS_PEDIGREE}
+    if not user.is_authenticated:
+        # Sin cuenta: solo anilla, nombre, sexo, año y palomar. La puntuación y las parejas piden cuenta.
+        return ok({**s.pigeon_basic(pigeon), "has_more_info": credits.has_more_info(pigeon), "unlocked": False,
+                   "is_mine": False, "access_until": None, "prices": prices})
+    unlocked = credits.can_see_full(user, pigeon)
+    body = {
+        **s.pigeon_public(pigeon, status=unlocked),
         "has_more_info": credits.has_more_info(pigeon),
-        "unlocked": credits.can_see_full(user, pigeon),
-        "is_mine": bool(user.is_authenticated and pigeon.owner_id == user.pk),
-        "access_until": s.iso(credits.access_until(user, pigeon)) if user.is_authenticated else None,
-        "open_disputes": pigeon.disputes.filter(status=Dispute.Status.OPEN).count(),
+        "unlocked": unlocked,
+        "is_mine": pigeon.owner_id == user.pk,
+        "access_until": s.iso(credits.access_until(user, pigeon)),
         "pairs": [s.pair_score(row, ranking.position(row)) for row in _pairs_of(pigeon)],
-        "prices": {"lookup": settings.CREDITS_LOOKUP,
-                   "pedigree": credits.pedigree_price(user, pigeon) if user.is_authenticated else settings.CREDITS_PEDIGREE},
-    })
+        "prices": prices,
+    }
+    if unlocked:  # el estado de verificación y las disputas solo se ven pagando (o si es suya)
+        body["open_disputes"] = pigeon.disputes.filter(status=Dispute.Status.OPEN).count()
+    return ok(body)
 
 
 @endpoint(("GET",))

@@ -162,10 +162,10 @@ def credits_view(request):
         "contact_email": settings.CONTACT_EMAIL,
         "prices": {"lookup": settings.CREDITS_LOOKUP, "pedigree": settings.CREDITS_PEDIGREE,
                    "lookup_days": settings.LOOKUP_ACCESS_DAYS, "redownload_days": settings.PEDIGREE_REDOWNLOAD_DAYS},
-        "unlocked": [{"pigeon": s.pigeon_mini(a.pigeon), "until": s.iso(a.expires_at)} for a in
+        "unlocked": [{"pigeon": s.pigeon_mini(a.pigeon, status=True), "until": s.iso(a.expires_at)} for a in
                      PigeonAccess.objects.filter(user=user, expires_at__gt=timezone.now())
                      .select_related("pigeon").order_by("-expires_at")[:30]],
-        "downloads": [{"pigeon": s.pigeon_mini(d.pigeon), "code": d.code, "charged": d.charged,
+        "downloads": [{"pigeon": s.pigeon_mini(d.pigeon, status=True), "code": d.code, "charged": d.charged,
                        "created_at": s.iso(d.created_at)} for d in
                       PedigreeDownload.objects.filter(user=user).select_related("pigeon")[:20]],
         "referral": {"code": user.referral_code, "credits": settings.CREDITS_REFERRAL,
