@@ -17,7 +17,7 @@ from notify import emails
 from notify.services import email_user
 
 from . import directory, seo, throttle
-from .forms_directory import EventFormSet, ListingForm, ResultsForm, SetupForm
+from .forms_directory import ClaimForm, EventFormSet, ListingForm, ResultsForm, SetupForm
 
 
 def _absolute(request, path):
@@ -129,9 +129,32 @@ def _from_token(token, max_age=None):
 
 
 def listing_manage(request, token):
+    """La página del organizador. Si la ficha todavía no tiene email (se le avisó por teléfono, WhatsApp o su
+    formulario de contacto), aquí escribe el suyo y le llega el enlace para crear la contraseña."""
     listing = _from_token(token)
-    return render(request, "web/listing_manage.html", {"listing": listing, "token": token,
-                                                       "removed": listing.status == Listing.Status.REMOVED})
+    removed = listing.status == Listing.Status.REMOVED
+    form = None
+    if not removed and not listing.contact_email:
+        form = ClaimForm(request.POST or None)
+        if request.method == "POST" and form.is_valid():
+            ident = f"listing-{listing.pk}"
+            if throttle.is_blocked("dirclaim", ident, settings.DIRECTORY_ACCESS_EMAILS_PER_HOUR):
+                messages.error(request, _("Demasiados intentos. Prueba dentro de una hora."))
+                return redirect("web:listing_manage", token=token)
+            throttle.hit("dirclaim", ident, 3600)
+            services.claim_email(listing, form.cleaned_data["email"])
+            user = services.ensure_account(listing)
+            sent = email_user(user, lambda: emails.organizer_access(listing.name),
+                              url=services.entry_path(listing, user), button=emails.BUTTON_PASSWORD, now=True)
+            if sent:
+                messages.success(request, _("Te enviamos un enlace a %(email)s para crear tu contraseña.")
+                                 % {"email": _masked(user.email)})
+            else:
+                messages.error(request, _("No pudimos enviar el correo. Prueba más tarde o escríbenos a %(contact)s.")
+                               % {"contact": settings.CONTACT_EMAIL})
+            return redirect("web:listing_manage", token=token)
+    return render(request, "web/listing_manage.html", {"listing": listing, "token": token, "removed": removed,
+                                                       "claim_form": form})
 
 
 def listing_password(request, token):
@@ -239,7 +262,9 @@ def listing_edit(request, slug):
         data = results_form.cleaned_data
         results.save_upload(listing, request.user, race_name=data["race_name"].strip(), race_date=data["race_date"],
                             tier=data["tier"], distance_km=data["distance"], birds_sent=data["birds_sent"],
-                            data=results_form.data_bytes, filename=data["file"].name, rows=results_form.rows)
+                            data=results_form.data_bytes, filename=data["file"].name, rows=results_form.rows,
+                            release_point=data["release_point"].strip(), temperature_c=data["temperature"],
+                            conditions=data["conditions"].strip())
         messages.success(request, _("Recibimos el archivo con %(rows)s palomas. Lo revisamos y te avisamos cuando "
                                     "esté importado.") % {"rows": results_form.rows})
         return redirect(here + "#resultados")

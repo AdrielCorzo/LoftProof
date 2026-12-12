@@ -95,14 +95,18 @@
       <summary class="btn">{% translate "Subir resultados" %}</summary>
       <form method="post" enctype="multipart/form-data" style="margin-top:14px" novalidate>{% csrf_token %}
         <input type="hidden" name="results" value="1">
+        <p class="small">{% blocktranslate trimmed %}Los datos de cada carrera los pones tú y eres responsable de que sean correctos: la fecha, la distancia, el punto de suelta y las palomas enviadas son obligatorios; la temperatura y los demás datos, opcionales. LoftProof los muestra tal como los envías.{% endblocktranslate %}</p>
         {{ results_form.non_field_errors }}
         <div class="two">
           {% include "web/_field.html" with field=results_form.race_name %}
           {% include "web/_field.html" with field=results_form.race_date %}
           {% include "web/_field.html" with field=results_form.tier %}
           {% include "web/_field.html" with field=results_form.distance %}
+          {% include "web/_field.html" with field=results_form.release_point %}
           {% include "web/_field.html" with field=results_form.birds_sent %}
+          {% include "web/_field.html" with field=results_form.temperature %}
         </div>
+        {% include "web/_field.html" with field=results_form.conditions %}
         {% include "web/_field.html" with field=results_form.file %}
         <label class="check">{{ results_form.declare }} <span>{% translate "Son los resultados oficiales de la carrera y tengo derecho a compartirlos con LoftProof." %}</span></label>
         {{ results_form.declare.errors }}
@@ -114,7 +118,7 @@
     {% for year in years %}
     <h3>{{ year.grouper }}</h3>
     <ul class="list">{% for u in year.list %}
-      <li><b>{{ u.race_name }}</b> · {{ u.race_date|date:"DATE_FORMAT" }} · {{ u.distance }} · {% blocktranslate count n=u.rows %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}
+      <li><b>{{ u.race_name }}</b> · {{ u.race_date|date:"DATE_FORMAT" }} · {{ u.distance }}{% if u.release_point %} · {{ u.release_point }}{% endif %}{% if u.temperature %} · {{ u.temperature }}{% endif %} · {% blocktranslate count n=u.rows %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}
         {% if u.status == "imported" %}<span class="chip ok">{% translate "Importado" %}</span>{% elif u.status == "rejected" %}<span class="chip bad">{% translate "No se pudo importar" %}</span><br><span class="small mut">{{ u.note }}</span>{% else %}<span class="chip pend">{% translate "En revisión" %}</span>{% endif %}</li>
     {% endfor %}</ul>
     {% endfor %}

@@ -372,6 +372,10 @@ class ResultsUpload(models.Model):
     tier = models.CharField("tipo", max_length=10, choices=Tier.choices, default=Tier.CLUB)
     distance_km = models.DecimalField("distancia (km)", max_digits=7, decimal_places=1)
     birds_sent = models.PositiveIntegerField("palomas enviadas")
+    release_point = models.CharField("punto de suelta", max_length=120, blank=True)
+    temperature_c = models.DecimalField("temperatura (°C)", max_digits=4, decimal_places=1, null=True, blank=True)
+    conditions = models.CharField("otras condiciones", max_length=300, blank=True,
+                                  help_text="Viento, clima, hora de la suelta… lo que el organizador quiera anotar.")
     file = models.FileField("archivo", upload_to=results_path)
     original_name = models.CharField("nombre del archivo", max_length=200)
     extension = models.CharField(max_length=6, editable=False)
@@ -396,3 +400,12 @@ class ResultsUpload(models.Model):
     @property
     def distance(self):
         return countries.distance(self.distance_km, self.listing.country)
+
+    @property
+    def temperature(self):
+        """«22 °C», o «72 °F» en los países que usan millas."""
+        if self.temperature_c is None:
+            return ""
+        if self.listing.profile.miles:
+            return f"{float(self.temperature_c) * 9 / 5 + 32:.0f} °F"
+        return f"{float(self.temperature_c):.0f} °C"

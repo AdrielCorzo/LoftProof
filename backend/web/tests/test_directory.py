@@ -60,6 +60,14 @@ class DirectoryPagesTests(TestCase):
         self.assertIn('<option value="ocala">Ocala (1)</option>', html)
         self.assertIn('<option value="tx">Texas (1)</option>', html)
 
+    def test_banner_invites_missing_one_lofts_and_clubs(self):
+        html = self.client.get("/one-loft/").content.decode()
+        self.assertIn("¿Tu one loft no aparece en nuestro directorio?", html)
+        self.assertIn("mailto:contact@loftproof.com?subject=", html)
+        self.assertLess(html.index('class="dad"'), html.index('class="dlist"'))
+        self.assertIn("¿Tu club no aparece en nuestro directorio?", self.client.get("/clubes/us/fl/").content.decode())
+        self.assertIn("Is your one loft race missing from our directory?", self.client.get("/en/one-loft/").content.decode())
+
     def test_places_without_listings_do_not_exist(self):
         for url in ("/one-loft/ca/", "/one-loft/us/ny/", "/one-loft/us/fl/tampa/", "/clubes/us/tx/",
                     "/one-loft/draft-race/", "/clubes/sunshine-classic/", "/one-loft/US/"):
@@ -147,6 +155,27 @@ class OrganizerTests(TestCase):
         self.listing = published()
         self.token = services.token_for(self.listing)
         self.base = f"/directorio/ficha/{self.token}/"
+
+    def test_listing_without_email_gets_its_user_from_the_link(self):
+        silent = published(slug="silent-race", name="Silent Race", contact_email="")
+        self.assertIn("/directorio/ficha/", services.invitation_text(silent))
+        base = f"/directorio/ficha/{services.token_for(silent)}/"
+        page = self.client.get(base)
+        self.assertContains(page, "Crea tu usuario")
+        self.assertNotContains(page, "Enviarme el enlace")
+        self.assertContains(self.client.post(base, {"email": "no-es-un-email"}), "Crea tu usuario")
+        self.client.post(base, {"email": "Rex@Silent.example"})
+        silent.refresh_from_db()
+        user = User.objects.get(email="rex@silent.example")
+        self.assertEqual((silent.contact_email, silent.account), ("rex@silent.example", user))
+        self.assertIsNotNone(silent.notified_at)  # ya se le avisó por otro medio: no recibe la bienvenida
+        self.assertEqual(mail.outbox[0].to, ["rex@silent.example"])
+        self.assertIn("/directorio/cuenta/", mail.outbox[0].body)
+        # Con el email puesto, el enlace ya no deja cambiarlo.
+        self.client.post(base, {"email": "otro@example.com"})
+        silent.refresh_from_db()
+        self.assertEqual(silent.contact_email, "rex@silent.example")
+        self.assertContains(self.client.get(base), "Enviarme el enlace")
 
     def test_bad_token_is_not_found(self):
         for url in ("/directorio/ficha/nada/", "/directorio/ficha/nada/baja/", "/directorio/ficha/nada/eliminar/"):
@@ -303,7 +332,8 @@ class OrganizerTests(TestCase):
         from django.core.files.uploadedfile import SimpleUploadedFile
 
         data = {"results": "1", "race_name": "Final 350", "race_date": "2026-10-10", "tier": "final",
-                "distance": "350", "birds_sent": "400", "declare": "on",
+                "distance": "350", "birds_sent": "400", "declare": "on", "release_point": "Valdosta, GA",
+                "temperature": "72", "conditions": "Viento del norte, suelta a las 7:00",
                 "file": SimpleUploadedFile("final.csv", CSV.encode(), content_type="text/csv")}
         data.update(changes)
         return data
@@ -319,11 +349,17 @@ class OrganizerTests(TestCase):
         upload = ResultsUpload.objects.get()
         self.assertEqual((upload.race_name, upload.rows, upload.status, float(upload.distance_km)),
                          ("Final 350", 3, "received", 563.3))
+        self.assertEqual((upload.release_point, float(upload.temperature_c), upload.temperature),
+                         ("Valdosta, GA", 22.2, "72 °F"))
+        self.assertEqual(upload.conditions, "Viento del norte, suelta a las 7:00")
         page = self.client.get(edit).content.decode()
+        self.assertIn("eres responsable de que sean correctos", page)
+        self.assertIn("Valdosta, GA", page)
         self.assertIn("Final 350", page)
         self.assertIn("En revisión", page)
         self.assertEqual(Listing.objects.get(pk=self.listing.pk).perch_fee, 100)  # la ficha no cambia
-        bad = [({"distance": "60"}, "100 millas"), ({"declare": ""}, "resultados oficiales"),
+        bad = [({"distance": "60"}, "100 millas"), ({"release_point": ""}, "Este campo es obligatorio"),
+               ({"temperature": "400"}, "menor o igual"), ({"declare": ""}, "resultados oficiales"),
                ({"race_date": "2031-01-01"}, "todavía no se corrió"), ({"birds_sent": "2"}, "no pueden ser menos"),
                ({"file": SimpleUploadedFile("final.xls", b"x")}, "formato antiguo"),
                ({"file": SimpleUploadedFile("final.csv", b"hola;mundo\n1;2\n")}, "columna de anilla"),

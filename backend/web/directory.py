@@ -48,7 +48,8 @@ TEXTS = {
         "description": gettext_lazy("Directorio de derbies one loft por país, estado y ciudad: palomas que aceptan, "
                                     "percha, activación, premios y fechas, revisado por LoftProof."),
         "empty": gettext_lazy("Todavía no hay ningún one loft revisado aquí."),
-        "organizer": gettext_lazy("¿Organizas un one loft y no aparece?"),
+        "organizer": gettext_lazy("¿Tu one loft no aparece en nuestro directorio?"),
+        "subject": gettext_lazy("Mi one loft no aparece en el directorio"),
     },
     Listing.Kind.CLUB: {
         "nav": gettext_lazy("Clubes"),
@@ -59,7 +60,8 @@ TEXTS = {
         "description": gettext_lazy("Directorio de clubes de palomas mensajeras por país, estado y ciudad: dónde "
                                     "están, federación, combine y calendario, revisado por LoftProof."),
         "empty": gettext_lazy("Todavía no hay ningún club revisado aquí."),
-        "organizer": gettext_lazy("¿Tu club no aparece?"),
+        "organizer": gettext_lazy("¿Tu club no aparece en nuestro directorio?"),
+        "subject": gettext_lazy("Mi club no aparece en el directorio"),
     },
 }
 

@@ -522,7 +522,10 @@ details.how .steps{padding:4px 0 20px}
 .dcal .dwhen{grid-column:1/-1;font-size:14px;color:var(--mut)}
 .dcal .ddist{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(min-width:640px){.dcal li{grid-template-columns:1.3fr 1fr 170px;align-items:baseline}.dcal .dwhen{grid-column:auto;font-size:15px}.dcal .ddist{text-align:right}}
-.dorg{margin-top:28px}.dorg h2{margin-top:0;font-size:20px}
+.dad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:16px 0 0;padding:14px 18px;border-radius:14px;background:var(--slate);color:#eef3f7}
+.dad p{margin:0;flex:1 1 300px}.dad b{color:#33c7a8}
+.dad .btn{background:#33c7a8;color:#0c1b17;min-height:44px;white-space:nowrap}
+@media(max-width:479px){.dad .btn{width:100%}}
 .dold{margin-top:12px;border-color:var(--amb)}
 .btn.danger{background:var(--red);color:#fff}
 .dres{margin:12px 0}.dres summary{list-style:none;cursor:pointer}.dres summary::-webkit-details-marker{display:none}

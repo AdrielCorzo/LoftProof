@@ -11,6 +11,17 @@
   <p class="mut" style="margin-top:6px">{{ listing.place }}</p>
   {% if listing.is_public %}<p><a href="{% url 'web:listing' listing.kind listing.slug %}">{% translate "Ver la ficha como la ven los palomeros" %}</a></p>{% endif %}
 
+  {% if claim_form %}
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin-top:0">{% translate "Crea tu usuario" %}</h2>
+    <p>{% blocktranslate trimmed %}Escribe el email del one loft o del club. Te enviamos un enlace para crear tu contraseña y desde ahí corriges la ficha y subes tus resultados. Es gratis.{% endblocktranslate %}</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "web/_field.html" with field=claim_form.email %}
+      <button class="btn" type="submit">{% translate "Crear mi usuario" %}</button>
+    </form>
+    <p class="small mut" style="margin:10px 0 0"><a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a></p>
+  </section>
+  {% else %}
   <section class="card" style="margin-top:16px">
     <h2 style="margin-top:0">{% translate "Corregir o actualizar la ficha" %}</h2>
     <p>{% blocktranslate trimmed %}Te enviamos un enlace al email de contacto de la ficha. Con él eliges tu contraseña y entras a cambiar costos, fechas y carreras.{% endblocktranslate %}</p>
@@ -18,6 +29,8 @@
     <p class="small mut" style="margin:10px 0 0">{% translate "¿Ya tienes contraseña?" %} <a href="{% url 'web:login' %}?next={% url 'web:listing_edit' listing.slug %}">{% translate "Entrar" %}</a></p>
   </section>
 
+  {% endif %}
+  {% if not claim_form %}
   <section class="card" style="margin-top:12px">
     <h2 style="margin-top:0">{% translate "Correos" %}</h2>
     {% if listing.email_opt_out %}<p class="mut">{% translate "Ya no te enviamos correos sobre esta ficha." %}</p>
@@ -25,6 +38,7 @@
     <a class="btn ghost" href="{% url 'web:listing_optout' token %}">{% translate "No recibir más correos" %}</a>{% endif %}
   </section>
 
+  {% endif %}
   <section class="card" style="margin-top:12px">
     <h2 style="margin-top:0">{% translate "Eliminar la ficha" %}</h2>
     <p>{% translate "Quita la ficha del directorio y borra el usuario que creamos para ti." %}</p>

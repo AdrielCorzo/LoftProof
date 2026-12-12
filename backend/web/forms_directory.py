@@ -170,8 +170,14 @@ class ResultsForm(forms.Form):
                                 widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     tier = forms.ChoiceField(label=_("Tipo"), choices=ResultsUpload.Tier.choices[:3])
     distance = forms.DecimalField(label=_("Distancia"), min_value=1, max_digits=7, decimal_places=1)
+    release_point = forms.CharField(label=_("Punto de suelta"), max_length=120,
+                                    help_text=_("La ciudad o el lugar desde donde se soltaron las palomas."))
     birds_sent = forms.IntegerField(label=_("Palomas enviadas"), min_value=1, max_value=100000,
                                     help_text=_("Las que salieron en la suelta, no solo las que llegaron."))
+    temperature = forms.DecimalField(label=_("Temperatura (opcional)"), required=False, min_value=-40,
+                                     max_value=130, max_digits=4, decimal_places=1)
+    conditions = forms.CharField(label=_("Otros datos (opcional)"), required=False, max_length=300,
+                                 help_text=_("Viento, clima, hora de la suelta o lo que quieras anotar."))
     file = forms.FileField(label=_("Archivo de resultados"),
                            widget=forms.ClearableFileInput(attrs={"accept": ".xlsx,.csv,.txt"}),
                            help_text=_("Excel (.xlsx) o CSV, un archivo por carrera. Necesita una columna con el "
@@ -185,6 +191,9 @@ class ResultsForm(forms.Form):
         self.listing, self.miles = listing, listing.profile.miles
         self.fields["distance"].label = _("Distancia (millas)") if self.miles else _("Distancia (km)")
         self.fields["distance"].widget.attrs.update({"step": "0.1", "inputmode": "decimal"})
+        self.fields["temperature"].label = (_("Temperatura en °F (opcional)") if self.miles
+                                            else _("Temperatura en °C (opcional)"))
+        self.fields["temperature"].widget.attrs.update({"step": "1", "inputmode": "decimal"})
         if not listing.is_one_loft:
             self.fields["tier"].choices = [ResultsUpload.Tier.choices[2], ResultsUpload.Tier.choices[3]]
         self.rows, self.data_bytes = 0, b""
@@ -204,6 +213,15 @@ class ResultsForm(forms.Form):
             raise forms.ValidationError(_("Solo cuentan las carreras de 100 millas (161 km) o más. Los "
                                           "entrenamientos no se suben."))
         return km
+
+    def clean_temperature(self):
+        value = self.cleaned_data.get("temperature")
+        if value is None:
+            return None
+        celsius = (value - 32) * 5 / 9 if self.miles else value
+        if not -30 <= celsius <= 55:
+            raise forms.ValidationError(_("Revisa la temperatura."))
+        return celsius.quantize(Decimal("0.1"))
 
     def clean_file(self):
         upload = self.cleaned_data["file"]
@@ -235,3 +253,13 @@ class ResultsForm(forms.Form):
         if uploads_today(self.listing) >= settings.DIRECTORY_RESULTS_PER_DAY:
             raise forms.ValidationError(_("Ya subiste muchos archivos hoy. Sigue mañana o escríbenos."))
         return data
+
+
+class ClaimForm(forms.Form):
+    """El organizador de una ficha sin email de contacto escribe el suyo para recibir su usuario."""
+
+    email = forms.EmailField(label=_("Email del one loft o del club"),
+                             help_text=_("Será tu usuario. Ahí te enviamos el enlace para crear la contraseña."))
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()

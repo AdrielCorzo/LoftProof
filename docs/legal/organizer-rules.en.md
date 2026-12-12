@@ -1,6 +1,6 @@
 # Rules for one loft races and clubs
 
-Version 1 · December 11, 2026
+Version 2 · December 12, 2026
 
 ## 1. Who these rules apply to
 These rules are for anyone who runs a one loft race or a racing pigeon club listed in the LoftProof directory (loftproof.com). They apply together with the Terms of Use, the Privacy Policy and the Data Sources and Verification Policy.
@@ -14,6 +14,7 @@ These rules are for anyone who runs a one loft race or a racing pigeon club list
 - We create an account with your public contact email so the listing is yours. We email you your username and a link to create your password.
 - The link only goes to that email and works until you create the password. We do not send written passwords by email.
 - You are responsible for your password and for what is done with your account. If the contact email is not yours or has changed, write to us.
+- If your one loft race or club does not publish an email, we contact you through the public contact you do have (phone or contact form) with a link. There you enter your email and we create your user with it.
 
 ## 4. What you can change
 - With your account you can correct and complete all the public information on your listing: fees, perch fee, activation fee, prizes, dates, schedule, rules, address and contact.
@@ -24,6 +25,7 @@ These rules are for anyone who runs a one loft race or a racing pigeon club list
 ## 5. Results you upload
 - From your listing you can upload your race results, year by year, as one Excel or CSV file per race.
 - By uploading them you declare that they are the official results of that race and that you have the right to share them.
+- You enter the details of each race and you are responsible for their accuracy: the date, the distance, the release point and the birds sent are required; the temperature and other details (wind, weather, release time) are optional. LoftProof shows them as you send them and does not measure or check them on site.
 - Only races of 100 miles (161 km) or more count. Training tosses are not uploaded.
 - We review each file before importing it. Until then it does not count toward any score. We may reject it if it cannot be read, if it does not match what was published or if there are doubts about it; we tell you why.
 - Imported results are shown on LoftProof under the name of your one loft race or club and count toward the score of the pigeons and their families. Pigeons that were not registered are created as “unclaimed”, with the loft shown in your results.
