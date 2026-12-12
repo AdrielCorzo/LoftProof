@@ -35,7 +35,7 @@ MX_STATES = {
 }
 
 SYMBOLS = {"USD": "$", "CAD": "CA$", "MXN": "MX$", "EUR": "€", "GBP": "£", "ZAR": "R", "AUD": "A$", "THB": "฿"}
-CURRENCIES = [(code, code) for code in ("USD", "CAD", "MXN", "EUR", "GBP", "ZAR", "AUD", "THB", "CNY", "TWD")]
+CURRENCIES = [(code, code) for code in ("USD", "CAD", "MXN", "EUR", "GBP", "ZAR", "AUD", "THB", "CNY", "TWD", "PLN")]
 
 
 @dataclass(frozen=True)
