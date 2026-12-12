@@ -15,6 +15,7 @@ from ledger.services import append
 from .models import Audit, Listing
 
 TOKEN_SALT = "loftproof.directory"
+SETUP_SALT = "loftproof.directory.password"
 # El enlace para entrar o eliminar caduca; el de dejar de recibir correos, no (tiene que valer siempre).
 TOKEN_MAX_AGE = 60 * 60 * 24 * 400
 
@@ -113,6 +114,52 @@ def password_path(user) -> str:
         "uidb64": urlsafe_base64_encode(force_bytes(user.pk)), "token": default_token_generator.make_token(user)})
 
 
+def setup_token(listing, user) -> str:
+    return signing.dumps({"l": listing.pk, "u": user.pk}, salt=SETUP_SALT)
+
+
+def setup_path(listing, user) -> str:
+    """Enlace del correo de bienvenida: abre la página donde el organizador crea su contraseña. Solo sirve
+    mientras la cuenta no tenga contraseña (un solo uso) y caduca a los DIRECTORY_PASSWORD_LINK_DAYS días."""
+    return reverse("web:listing_password", args=[setup_token(listing, user)])
+
+
+def read_setup_token(token):
+    """(ficha, cuenta, caducado). (None, None, False) si el enlace no es nuestro o ya no corresponde."""
+    from django.conf import settings
+
+    expired = False
+    try:
+        data = signing.loads(token, salt=SETUP_SALT, max_age=settings.DIRECTORY_PASSWORD_LINK_DAYS * 86400)
+    except signing.SignatureExpired:
+        expired = True
+        data = signing.loads(token, salt=SETUP_SALT)
+    except signing.BadSignature:
+        return None, None, False
+    listing = Listing.objects.filter(pk=data.get("l")).exclude(status=Listing.Status.REMOVED).first()
+    if listing is None or listing.account_id != data.get("u"):
+        return None, None, False
+    return listing, listing.account, expired
+
+
+def entry_path(listing, user) -> str:
+    """Adónde lleva el botón de un correo: a crear la contraseña si todavía no tiene, o a su ficha."""
+    if not user.has_usable_password():
+        return setup_path(listing, user)
+    return reverse("web:listing_edit", args=[listing.slug])
+
+
+def accept_rules(user, ip=None, user_agent=""):
+    """El organizador acepta las normas para one loft y clubes y las políticas generales vigentes."""
+    from legal.models import PolicyVersion
+    from legal.services import accept
+
+    for kind in PolicyVersion.Kind.values:
+        policy = PolicyVersion.current(kind)
+        if policy:
+            accept(user, policy, ip=ip, user_agent=user_agent)
+
+
 def can_edit(user, listing) -> bool:
     return bool(user.is_authenticated and listing.account_id == user.pk and listing.status != Listing.Status.REMOVED)
 
@@ -202,6 +249,9 @@ def remove(listing, by=None):
     listing.save()
     listing.events.all().delete()
     listing.audits.all().delete()
+    for upload in listing.results_uploads.filter(race__isnull=True):  # los archivos sin importar se borran
+        upload.file.delete(save=False)
+        upload.delete()
     outcome = "none"
     if user is not None:
         other = user.listings.exclude(pk=listing.pk).exists()

@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 17 · December 11, 2026
+Version 18 · December 11, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -94,9 +94,10 @@ We limit searches and lookups per account and per connection to prevent bulk dat
 If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.com stating the race, the ring or the specific item.
 
 ## 11. One loft race and club directory
-- Each listing is built from the information the organizer publishes on its official website: location, fees, dates, races and contact. We record the sources and the review date, which are shown on the listing.
+- Each listing is built from the organizer's public information (its official website or the pages where it announces its races): location, fees, dates, races and contact. We record the sources and the review date, which are shown on the listing.
 - A listing is only published when the review is complete: the official website confirms the location, a public contact and, for a one loft race, the season's fees. What the organizer does not publish is left blank; we do not estimate anything.
 - We only read automatically the websites whose robots.txt allows it. If a website does not allow it, the listing is completed by hand or with what the organizer sends us.
 - The organizer can correct and update its listing with its user. We show when it confirmed the listing and we review it again.
+- The organizer can upload its race results as Excel or CSV files, one file per race of 100 miles or more. It declares that they are the official results, the team reviews each file and only then is it imported; until then it does not count toward any score. Those races are shown as “uploaded by the organizer”.
 - “Partner” is an organizer that shares its results with LoftProof.
-- If the organizer asks to delete its listing, we remove it and delete its details; it can do so itself from the link in our emails.
+- If the organizer asks to delete its listing, we remove it and delete its details; it can do so itself from the link in our emails or write to us. The full rules are in the Rules for one loft races and clubs.

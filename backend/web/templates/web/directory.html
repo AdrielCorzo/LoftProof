@@ -75,6 +75,7 @@
     <h2>{{ texts.organizer }}</h2>
     <p>{% blocktranslate trimmed %}Escríbenos con el nombre y la web. Revisamos la información, armamos la ficha y te damos un usuario para que la mantengas al día. Es gratis.{% endblocktranslate %}</p>
     <a class="btn ghost" href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>
+    <p class="small" style="margin:12px 0 0"><a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a></p>
   </aside>
 
   {% if questions %}

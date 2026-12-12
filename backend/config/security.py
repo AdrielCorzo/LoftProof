@@ -50,6 +50,10 @@ SCRAPER_ROBOTS_CACHE_MINUTES = env_int("SCRAPER_ROBOTS_CACHE_MINUTES", 60)  # ca
 # --- Directorio de one loft y clubes ------------------------------------- directory/outreach.py, web/views_directory.py
 DIRECTORY_EMAILS_PER_RUN = env_int("DIRECTORY_EMAILS_PER_RUN", 40)     # correos a organizadores por día, como mucho
 DIRECTORY_ACCESS_EMAILS_PER_HOUR = env_int("DIRECTORY_ACCESS_EMAILS_PER_HOUR", 3)  # enlaces de contraseña por ficha
+DIRECTORY_PASSWORD_LINK_DAYS = env_int("DIRECTORY_PASSWORD_LINK_DAYS", 30)  # lo que vale el enlace del correo de bienvenida
+DIRECTORY_RESULTS_MAX_MB = env_int("DIRECTORY_RESULTS_MAX_MB", 5)      # tamaño de un archivo de resultados
+DIRECTORY_RESULTS_PER_DAY = env_int("DIRECTORY_RESULTS_PER_DAY", 30)   # archivos de resultados por ficha y día
+DIRECTORY_RESULTS_INVITE_DAYS = env_int("DIRECTORY_RESULTS_INVITE_DAYS", 14)  # días tras la bienvenida
 
 # --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py
 BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", "/var/lib/loftproof/backup-status.json")

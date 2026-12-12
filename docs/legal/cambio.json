@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 11,
-    "privacy": 12,
-    "sources": 17
+    "terms": 12,
+    "privacy": 13,
+    "sources": 18
   },
   "importante": false,
-  "nota_es": "Añade el directorio de one loft y clubes: de dónde salen sus datos, la cuenta del organizador y cómo eliminar una ficha. El ranking se abre a más países, con una región por país.",
-  "nota_en": "Adds the one loft race and club directory: where its data comes from, the organizer's account and how to delete a listing. The ranking opens to more countries, with one region per country."
+  "nota_es": "El organizador de un one loft o de un club recibe su usuario y un enlace para crear la contraseña, puede subir los resultados de sus carreras y tiene sus propias normas.",
+  "nota_en": "The organizer of a one loft race or a club gets a username and a link to create the password, can upload race results and has its own rules."
 }

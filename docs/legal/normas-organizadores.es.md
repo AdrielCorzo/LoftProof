@@ -1,0 +1,45 @@
+# Normas para one loft y clubes
+
+Versión 1 · 11 de diciembre de 2026
+
+## 1. A quién se aplican
+Estas normas son para quien organiza un derby one loft o dirige un club de palomas mensajeras que aparece en el directorio de LoftProof (loftproof.com). Se suman a los Términos de uso, la Política de privacidad y la Política de fuentes de datos y verificación.
+
+## 2. Cómo llega tu one loft o tu club al directorio
+- Armamos cada ficha con información pública: la que tú publicas en tu web o en las páginas donde anuncias tus carreras. Son datos del one loft o del club: nombre, lugar, costos, fechas, carreras, premios, reglas y el contacto que tú haces público.
+- Revisamos cada ficha antes de publicarla y mostramos la fecha de la revisión y de dónde salió la información.
+- Aparecer en el directorio es gratis. LoftProof no organiza tus carreras, no cobra por ellas y no interviene en tus cobros ni en tus premios.
+
+## 3. Tu usuario
+- Creamos una cuenta con tu email de contacto público para que la ficha sea tuya. Te avisamos por email con tu usuario y un enlace para crear tu contraseña.
+- El enlace solo llega a ese email y sirve hasta que creas la contraseña. No enviamos contraseñas escritas en un correo.
+- Eres responsable de tu contraseña y de lo que se haga con tu cuenta. Si el email de contacto no es tuyo o cambió, escríbenos.
+
+## 4. Lo que puedes cambiar
+- Con tu cuenta puedes corregir y completar toda la información pública de tu ficha: costos, percha, activación, premios, fechas, calendario, reglas, dirección y contacto.
+- Lo que publicas se ve al momento y es responsabilidad tuya: debe ser cierto y estar al día. Lo revisamos después y podemos corregir o retirar lo que sea falso, engañoso u ofensivo.
+- El nombre, el país, el estado y la ciudad los cambiamos nosotros: escríbenos.
+- Te pedimos revisar la ficha una vez al año, antes de que empiece la temporada.
+
+## 5. Resultados que subes
+- Desde tu ficha puedes subir los resultados de tus carreras, por años, en un archivo de Excel o CSV por carrera.
+- Al subirlos declaras que son los resultados oficiales de esa carrera y que tienes derecho a compartirlos.
+- Solo cuentan las carreras de 100 millas (161 km) o más. Los entrenamientos no se suben.
+- Revisamos cada archivo antes de importarlo. Hasta entonces no cuenta para ninguna puntuación. Podemos rechazarlo si no se puede leer, si no coincide con lo publicado o si hay dudas sobre él; te decimos el motivo.
+- Los resultados importados se muestran en LoftProof con el nombre de tu one loft o club y cuentan para la puntuación de las palomas y de sus familias. Las palomas que no estaban registradas se crean «sin reclamar», con el palomar que figura en tus resultados.
+- Subir resultados falsos o alterados es motivo para retirar la ficha, cerrar la cuenta y eliminar esos resultados.
+
+## 6. Partner
+«Partner» es la marca de los organizadores que comparten sus resultados con LoftProof. La ponemos al importar tus primeros resultados. No es una recomendación ni una garantía, y podemos quitarla si dejas de compartirlos o incumples estas normas.
+
+## 7. Correos
+Te escribimos para avisarte de que tu ficha está publicada, para invitarte a subir resultados y, como mucho una vez al año, para que la actualices. También te avisamos de lo que pasa con los archivos que subes. En cada correo puedes dejar de recibirlos.
+
+## 8. Si no estás de acuerdo
+- Si no estás de acuerdo con estas normas o no quieres aparecer, puedes eliminar tu ficha y tu cuenta tú mismo, desde el enlace que va al pie de nuestros correos o desde tu ficha.
+- También puedes escribirnos a contact@loftproof.com y lo hacemos nosotros: borramos la información de tu one loft o club y dejas de formar parte de loftproof.com.
+- Al eliminarla borramos los costos, las fechas, las carreras, el contacto, los archivos sin importar y la cuenta que creamos. Guardamos solo el nombre, el país y la web para no volver a darla de alta ni escribirte.
+- Si quieres que retiremos también los resultados que subiste y ya están importados, pídelo en el mismo mensaje.
+
+## 9. Cambios y contacto
+Publicaremos cada versión de estas normas con su fecha. Para cualquier duda, corrección o retirada: contact@loftproof.com.

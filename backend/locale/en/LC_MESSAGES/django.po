@@ -6993,3 +6993,228 @@ msgstr[1] ""
 "where its youngsters will fly, before the young bird season starts there: "
 "anything added later stays in your loft but does not count towards the "
 "ranking."
+
+msgid ""
+"Una pareja es un macho y una hembra que un criador declaró en su palomar "
+"para una región (por ahora, Estados Unidos). Cada región tiene su ranking. "
+"La puntuación sale de los resultados de su familia en carreras y derbies: "
+"hijos, hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, además de"
+" los resultados propios del macho y de la hembra. Solo cuentan las palomas "
+"declaradas como pichón de su pareja antes de que empiece la temporada de "
+"pichones de la región, y solo sus carreras posteriores a esa declaración."
+msgstr ""
+"A pair is a cock and a hen that a breeder declared in their loft for a "
+"region (for now, the United States). Each region has its own ranking. The "
+"score comes from the results of its family in races and one loft races: "
+"offspring, siblings, parents, grandchildren, nephews and nieces, uncles and "
+"aunts, grandparents and cousins, plus the cock's and the hen's own results. "
+"Only pigeons declared as youngsters of their pair before the region's young "
+"bird season starts count, and only their races after that declaration."
+
+msgid "Abrir mi ficha"
+msgstr "Open my listing"
+
+#, python-format
+msgid "Recibimos los resultados de %(race)s"
+msgstr "We received the results for %(race)s"
+
+#, python-format
+msgid ""
+"Leímos %(rows)s palomas con anilla en el archivo. Lo revisamos y, cuando "
+"esté importado, te avisamos. Hasta entonces esos resultados no cuentan en "
+"LoftProof."
+msgstr ""
+"We read %(rows)s birds with a band number in the file. We will review it and"
+" let you know when it is imported. Until then those results do not count on "
+"LoftProof."
+
+#, python-format
+msgid "Los resultados de %(race)s ya están en LoftProof"
+msgstr "The results for %(race)s are now on LoftProof"
+
+#, python-format
+msgid ""
+"Importamos %(results)s resultados. Cada paloma tiene ya su puesto y cuenta "
+"para la puntuación de su familia. Tu ficha muestra la marca «Partner»."
+msgstr ""
+"We imported %(results)s results. Every bird now has its position and it "
+"counts toward its family's score. Your listing shows the “Partner” badge."
+
+#, python-format
+msgid "No pudimos importar los resultados de %(race)s"
+msgstr "We could not import the results for %(race)s"
+
+#, python-format
+msgid ""
+"Motivo: %(reason)s\n"
+"\n"
+"Puedes corregir el archivo y subirlo de nuevo desde tu ficha. Si necesitas ayuda, escríbenos a %(contact)s."
+msgstr ""
+"Reason: %(reason)s\n"
+"\n"
+"You can fix the file and upload it again from your listing. If you need help, email us at %(contact)s."
+
+msgid "Para usar tu cuenta debes aceptar las Normas para one loft y clubes."
+msgstr ""
+"To use your account you must accept the Rules for one loft races and clubs."
+
+msgid "Como la conocen los palomeros: «Final 350 millas», «Hot spot 2»…"
+msgstr "As fanciers know it: “350-mile final”, “Hotspot 2”…"
+
+msgid "Fecha de la carrera"
+msgstr "Race date"
+
+msgid "Palomas enviadas"
+msgstr "Birds sent"
+
+msgid "Las que salieron en la suelta, no solo las que llegaron."
+msgstr "The birds released, not only the ones that clocked."
+
+msgid "Archivo de resultados"
+msgstr "Results file"
+
+msgid ""
+"Excel (.xlsx) o CSV, un archivo por carrera. Necesita una columna con el "
+"puesto y otra con la anilla; el nombre de la paloma y el palomar son "
+"opcionales."
+msgstr ""
+"Excel (.xlsx) or CSV, one file per race. It needs a column with the position"
+" and one with the band number; bird name and loft are optional."
+
+msgid "Marca la casilla para confirmar que son los resultados oficiales."
+msgstr "Tick the box to confirm these are the official results."
+
+msgid "La carrera todavía no se corrió."
+msgstr "That race has not been flown yet."
+
+msgid "Revisa el año de la carrera."
+msgstr "Check the year of the race."
+
+msgid ""
+"Solo cuentan las carreras de 100 millas (161 km) o más. Los entrenamientos "
+"no se suben."
+msgstr ""
+"Only races of 100 miles (161 km) or more count. Training tosses are not "
+"uploaded."
+
+msgid ""
+"Ese es el formato antiguo de Excel. Guárdalo como .xlsx o como CSV y súbelo "
+"de nuevo."
+msgstr ""
+"That is the old Excel format. Save it as .xlsx or CSV and upload it again."
+
+msgid "Sube un archivo de Excel (.xlsx) o CSV."
+msgstr "Upload an Excel (.xlsx) or CSV file."
+
+#, python-format
+msgid "El archivo pesa más de %(mb)s MB."
+msgstr "The file is larger than %(mb)s MB."
+
+msgid ""
+"No pudimos abrir el archivo. Guárdalo como .xlsx o como CSV y súbelo de "
+"nuevo."
+msgstr ""
+"We could not open the file. Save it as .xlsx or CSV and upload it again."
+
+msgid ""
+"No encontramos una columna de anilla. La primera fila de la tabla debe "
+"llevar los títulos: puesto, anilla, paloma y palomar."
+msgstr ""
+"We could not find a band number column. The first row of the table must hold"
+" the headings: position, band, bird and loft."
+
+#, python-format
+msgid "El archivo trae %(rows)s palomas: las enviadas no pueden ser menos."
+msgstr "The file has %(rows)s birds: birds sent cannot be fewer."
+
+msgid "Ya subiste muchos archivos hoy. Sigue mañana o escríbenos."
+msgstr "You have uploaded many files today. Continue tomorrow or email us."
+
+msgid "Normas para one loft y clubes"
+msgstr "Rules for one loft races and clubs"
+
+msgid "Resultados de tus carreras"
+msgstr "Your race results"
+
+#, python-format
+msgid ""
+"Sube los resultados por años: un archivo de Excel o CSV por carrera, de "
+"%(m)s millas o más. Los revisamos antes de sumarlos a LoftProof; al importar"
+" el primero, tu ficha muestra la marca «Partner»."
+msgstr ""
+"Upload results year by year: one Excel or CSV file per race of %(m)s miles "
+"or more. We review them before adding them to LoftProof; once the first one "
+"is imported, your listing shows the “Partner” badge."
+
+msgid "Subir resultados"
+msgstr "Upload results"
+
+msgid ""
+"Son los resultados oficiales de la carrera y tengo derecho a compartirlos "
+"con LoftProof."
+msgstr ""
+"These are the official results of the race and I have the right to share "
+"them with LoftProof."
+
+msgid "Enviar el archivo"
+msgstr "Send the file"
+
+msgid "Importado"
+msgstr "Imported"
+
+msgid "No se pudo importar"
+msgstr "Could not be imported"
+
+msgid "En revisión"
+msgstr "Under review"
+
+msgid "Todavía no subiste ningún resultado."
+msgstr "You have not uploaded any results yet."
+
+msgid "Crea tu contraseña"
+msgstr "Create your password"
+
+#, python-format
+msgid "Es la cuenta con la que gestionas la ficha de %(name)s en LoftProof."
+msgstr ""
+"This is the account you use to manage the %(name)s listing on LoftProof."
+
+msgid "Tu usuario"
+msgstr "Your username"
+
+#, python-format
+msgid ""
+"Acepto las <a href=\"%(u1)s\" target=\"_blank\" rel=\"noopener\">Normas para"
+" one loft y clubes</a>, los <a href=\"%(u2)s\" target=\"_blank\" "
+"rel=\"noopener\">Términos de uso</a> y la <a href=\"%(u3)s\" "
+"target=\"_blank\" rel=\"noopener\">Política de privacidad</a>."
+msgstr ""
+"I accept the <a href=\"%(u1)s\" target=\"_blank\" rel=\"noopener\">Rules for"
+" one loft races and clubs</a>, the <a href=\"%(u2)s\" target=\"_blank\" "
+"rel=\"noopener\">Terms of Use</a> and the <a href=\"%(u3)s\" "
+"target=\"_blank\" rel=\"noopener\">Privacy Policy</a>."
+
+msgid "Crear mi contraseña y entrar"
+msgstr "Create my password and sign in"
+
+msgid "¿No estás de acuerdo o prefieres no aparecer?"
+msgstr "Do you disagree or would rather not be listed?"
+
+msgid "Ya creaste tu contraseña. Entra con tu email."
+msgstr "You already created your password. Sign in with your email."
+
+msgid "Este enlace caducó. Pide uno nuevo y te llega al mismo email."
+msgstr ""
+"This link has expired. Ask for a new one and it will arrive at the same "
+"email."
+
+msgid "Contraseña creada. Esta es tu ficha: corrige lo que haga falta."
+msgstr "Password created. This is your listing: correct whatever is needed."
+
+#, python-format
+msgid ""
+"Recibimos el archivo con %(rows)s palomas. Lo revisamos y te avisamos cuando"
+" esté importado."
+msgstr ""
+"We received the file with %(rows)s birds. We will review it and let you know"
+" when it is imported."

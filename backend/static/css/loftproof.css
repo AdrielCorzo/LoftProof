@@ -525,6 +525,8 @@ details.how .steps{padding:4px 0 20px}
 .dorg{margin-top:28px}.dorg h2{margin-top:0;font-size:20px}
 .dold{margin-top:12px;border-color:var(--amb)}
 .btn.danger{background:var(--red);color:#fff}
+.dres{margin:12px 0}.dres summary{list-style:none;cursor:pointer}.dres summary::-webkit-details-marker{display:none}
+.dres[open] summary{margin-bottom:4px}.dres form{border:1px solid var(--line);border-radius:14px;padding:16px}
 .hdir{margin-top:44px}.hdir .grid{margin-top:16px}.hdir .card h3{margin-top:0}.hdir .card p{color:var(--mut)}
 @media(max-width:479px){.dtable>div{flex-direction:column;gap:2px}.dtable dd{text-align:left}}
 .regfind{max-width:360px;margin-top:18px}

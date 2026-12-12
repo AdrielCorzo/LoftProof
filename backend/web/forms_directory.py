@@ -2,12 +2,15 @@
 from decimal import Decimal
 
 from django import forms
+from django.conf import settings
+from django.contrib.auth.forms import SetPasswordForm
 from django.forms import inlineformset_factory
 from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
-from directory.models import Listing, ListingEvent
+from directory.models import Listing, ListingEvent, ResultsUpload
+from directory.results import EXTENSIONS, UnreadableFile, extension_of, read_rows, uploads_today
 
 MILE = Decimal("1.609344")
 TEXTS = ("summary", "rules", "fees_note", "prize_note")
@@ -142,3 +145,93 @@ class EventForm(forms.ModelForm):
 
 
 EventFormSet = inlineformset_factory(Listing, ListingEvent, form=EventForm, extra=3, max_num=40, can_delete=True)
+
+
+class SetupForm(SetPasswordForm):
+    """El organizador crea su contraseña desde el enlace del correo de bienvenida y acepta las normas."""
+
+    accept = forms.BooleanField(label="", required=True, error_messages={
+        "required": _("Para usar tu cuenta debes aceptar las Normas para one loft y clubes.")})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = _("Contraseña")
+        self.fields["new_password1"].help_text = _("10 caracteres o más, que no sea fácil de adivinar.")
+        self.fields["new_password2"].label = _("Repite la contraseña")
+        self.fields["new_password2"].help_text = ""
+
+
+class ResultsForm(forms.Form):
+    """Los resultados de una carrera: un archivo de Excel o CSV con el puesto y la anilla de cada paloma."""
+
+    race_name = forms.CharField(label=_("Carrera"), max_length=120,
+                                help_text=_("Como la conocen los palomeros: «Final 350 millas», «Hot spot 2»…"))
+    race_date = forms.DateField(label=_("Fecha de la carrera"),
+                                widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    tier = forms.ChoiceField(label=_("Tipo"), choices=ResultsUpload.Tier.choices[:3])
+    distance = forms.DecimalField(label=_("Distancia"), min_value=1, max_digits=7, decimal_places=1)
+    birds_sent = forms.IntegerField(label=_("Palomas enviadas"), min_value=1, max_value=100000,
+                                    help_text=_("Las que salieron en la suelta, no solo las que llegaron."))
+    file = forms.FileField(label=_("Archivo de resultados"),
+                           widget=forms.ClearableFileInput(attrs={"accept": ".xlsx,.csv,.txt"}),
+                           help_text=_("Excel (.xlsx) o CSV, un archivo por carrera. Necesita una columna con el "
+                                       "puesto y otra con la anilla; el nombre de la paloma y el palomar son "
+                                       "opcionales."))
+    declare = forms.BooleanField(label="", required=True, error_messages={
+        "required": _("Marca la casilla para confirmar que son los resultados oficiales.")})
+
+    def __init__(self, *args, listing, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.listing, self.miles = listing, listing.profile.miles
+        self.fields["distance"].label = _("Distancia (millas)") if self.miles else _("Distancia (km)")
+        self.fields["distance"].widget.attrs.update({"step": "0.1", "inputmode": "decimal"})
+        if not listing.is_one_loft:
+            self.fields["tier"].choices = [ResultsUpload.Tier.choices[2], ResultsUpload.Tier.choices[3]]
+        self.rows, self.data_bytes = 0, b""
+
+    def clean_race_date(self):
+        day = self.cleaned_data["race_date"]
+        if day > timezone.localdate():
+            raise forms.ValidationError(_("La carrera todavía no se corrió."))
+        if day.year < 1990:
+            raise forms.ValidationError(_("Revisa el año de la carrera."))
+        return day
+
+    def clean_distance(self):
+        value = self.cleaned_data["distance"]
+        km = (value * MILE if self.miles else value).quantize(Decimal("0.1"))
+        if float(km) < settings.RACE_MIN_DISTANCE_KM:
+            raise forms.ValidationError(_("Solo cuentan las carreras de 100 millas (161 km) o más. Los "
+                                          "entrenamientos no se suben."))
+        return km
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        if extension_of(upload.name) == ".xls":
+            raise forms.ValidationError(_("Ese es el formato antiguo de Excel. Guárdalo como .xlsx o como CSV y "
+                                          "súbelo de nuevo."))
+        if extension_of(upload.name) not in EXTENSIONS:
+            raise forms.ValidationError(_("Sube un archivo de Excel (.xlsx) o CSV."))
+        if upload.size > settings.DIRECTORY_RESULTS_MAX_MB * 1024 * 1024:
+            raise forms.ValidationError(_("El archivo pesa más de %(mb)s MB.") % {"mb": settings.DIRECTORY_RESULTS_MAX_MB})
+        self.data_bytes = upload.read()
+        try:
+            rows = read_rows(self.data_bytes, upload.name)
+        except UnreadableFile:
+            raise forms.ValidationError(_("No pudimos abrir el archivo. Guárdalo como .xlsx o como CSV y súbelo de "
+                                          "nuevo."))
+        if not rows:
+            raise forms.ValidationError(_("No encontramos una columna de anilla. La primera fila de la tabla debe "
+                                          "llevar los títulos: puesto, anilla, paloma y palomar."))
+        self.rows = len(rows)
+        return upload
+
+    def clean(self):
+        data = super().clean()
+        sent = data.get("birds_sent")
+        if sent and self.rows and self.rows > sent:
+            self.add_error("birds_sent", _("El archivo trae %(rows)s palomas: las enviadas no pueden ser menos.")
+                           % {"rows": self.rows})
+        if uploads_today(self.listing) >= settings.DIRECTORY_RESULTS_PER_DAY:
+            raise forms.ValidationError(_("Ya subiste muchos archivos hoy. Sigue mañana o escríbenos."))
+        return data

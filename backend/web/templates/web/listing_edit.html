@@ -88,6 +88,39 @@
     <button class="btn" type="submit" style="margin-top:8px">{% translate "Guardar la ficha" %}</button>
   </form>
 
-  <p class="small mut" style="margin-top:28px"><a href="{% url 'web:listing_optout' token %}">{% translate "No recibir más correos" %}</a> · <a href="{% url 'web:listing_remove' token %}">{% translate "Eliminar mi ficha y mi usuario" %}</a></p>
+  <section id="resultados" aria-labelledby="res-h">
+    <h2 id="res-h">{% translate "Resultados de tus carreras" %}</h2>
+    <p class="mut">{% blocktranslate trimmed with m=min_miles %}Sube los resultados por años: un archivo de Excel o CSV por carrera, de {{ m }} millas o más. Los revisamos antes de sumarlos a LoftProof; al importar el primero, tu ficha muestra la marca «Partner».{% endblocktranslate %}</p>
+    <details class="dres"{% if uploading %} open{% endif %}>
+      <summary class="btn">{% translate "Subir resultados" %}</summary>
+      <form method="post" enctype="multipart/form-data" style="margin-top:14px" novalidate>{% csrf_token %}
+        <input type="hidden" name="results" value="1">
+        {{ results_form.non_field_errors }}
+        <div class="two">
+          {% include "web/_field.html" with field=results_form.race_name %}
+          {% include "web/_field.html" with field=results_form.race_date %}
+          {% include "web/_field.html" with field=results_form.tier %}
+          {% include "web/_field.html" with field=results_form.distance %}
+          {% include "web/_field.html" with field=results_form.birds_sent %}
+        </div>
+        {% include "web/_field.html" with field=results_form.file %}
+        <label class="check">{{ results_form.declare }} <span>{% translate "Son los resultados oficiales de la carrera y tengo derecho a compartirlos con LoftProof." %}</span></label>
+        {{ results_form.declare.errors }}
+        <button class="btn" type="submit">{% translate "Enviar el archivo" %}</button>
+      </form>
+    </details>
+    {% if uploads %}
+    {% regroup uploads by race_date.year as years %}
+    {% for year in years %}
+    <h3>{{ year.grouper }}</h3>
+    <ul class="list">{% for u in year.list %}
+      <li><b>{{ u.race_name }}</b> · {{ u.race_date|date:"DATE_FORMAT" }} · {{ u.distance }} · {% blocktranslate count n=u.rows %}{{ n }} paloma{% plural %}{{ n }} palomas{% endblocktranslate %}
+        {% if u.status == "imported" %}<span class="chip ok">{% translate "Importado" %}</span>{% elif u.status == "rejected" %}<span class="chip bad">{% translate "No se pudo importar" %}</span><br><span class="small mut">{{ u.note }}</span>{% else %}<span class="chip pend">{% translate "En revisión" %}</span>{% endif %}</li>
+    {% endfor %}</ul>
+    {% endfor %}
+    {% else %}<p class="small mut" style="margin-top:10px">{% translate "Todavía no subiste ningún resultado." %}</p>{% endif %}
+  </section>
+
+  <p class="small mut" style="margin-top:28px"><a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a> · <a href="{% url 'web:listing_optout' token %}">{% translate "No recibir más correos" %}</a> · <a href="{% url 'web:listing_remove' token %}">{% translate "Eliminar mi ficha y mi usuario" %}</a></p>
 </div>
 {% endblock %}

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 12 · December 11, 2026
+Version 13 · December 11, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.com.
@@ -68,7 +68,7 @@ You can request access, rectification, erasure, restriction and portability of y
 
 ## 10. If you appear on LoftProof without an account
 Your name or your loft's name may appear because it is in public results or because another user mentioned you. Pigeons that appear in results and that nobody has registered are shown as “unclaimed”, with the loft named in the source; they may also appear in the breeding pair ranking. You can ask us for access, correction or to object by writing to contact@loftproof.com, or create a free account and claim your pigeons.
-If your one loft race or your club appears in the directory: we build the listing from what you publish on your website and create a user with your public contact email so you can correct it and keep it up to date. We let you know by email and after that we write at most once a year so you can update it. In every email and on your listing you can stop receiving those emails or delete the listing and the user; you do not need to write to us.
+If your one loft race or your club appears in the directory: we build the listing from what you publish on your website and create a user with your public contact email so you can correct it and keep it up to date. We email you your username and a link to create the password (we do not send written passwords), invite you to upload your results and after that we write at most once a year so you can update it. The results files you upload are stored privately for review. The full rules are in the Rules for one loft races and clubs. In every email and on your listing you can stop receiving those emails or delete the listing and the user; you can also write to us and we will do it.
 
 ## 11. Minors
 LoftProof is not aimed at people under 18 and we do not knowingly collect their data.

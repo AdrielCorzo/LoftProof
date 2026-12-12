@@ -5,8 +5,11 @@ from django.utils.html import format_html
 
 from core.admin_mixins import LedgerAdminMixin
 
-from . import outreach, services
-from .models import Audit, Listing, ListingEvent, OutreachEmail
+from django.http import FileResponse, Http404
+from django.urls import path
+
+from . import outreach, results, services
+from .models import Audit, Listing, ListingEvent, OutreachEmail, ResultsUpload
 
 
 class EventInline(admin.TabularInline):
@@ -36,7 +39,7 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
     inlines = (EventInline, AuditInline)
     actions = ("publish_selected", "unpublish_selected", "send_listed")
     readonly_fields = ("status", "reviewed_at", "public_link", "organizer_link", "confirmed_at", "notified_at",
-                       "reminded_at", "removed_at", "created_at", "updated_at")
+                       "results_invited_at", "reminded_at", "removed_at", "created_at", "updated_at")
     fieldsets = (
         (None, {"fields": ("kind", "name", "slug", "season", "status", "reviewed_at", "public_link")}),
         ("Dónde está", {"fields": (("country", "region", "city"), ("address", "postal_code"))}),
@@ -50,7 +53,8 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
         ("Club", {"fields": (("members", "dues"), "combine")}),
         ("Partner y revisión", {"fields": (("partner", "partner_since"), "needs_review", "confirmed_at")}),
         ("Organizador (privado)", {"fields": (("contact_email", "language"), "account", "email_opt_out",
-                                              "organizer_link", ("notified_at", "reminded_at"), "removed_at")}),
+                                              "organizer_link",
+                                              ("notified_at", "results_invited_at", "reminded_at"), "removed_at")}),
         ("Fechas", {"fields": (("created_at", "updated_at"),)}),
     )
 
@@ -134,7 +138,8 @@ class OutreachEmailAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
     @admin.display(description="llegaría ahora a")
     def would_reach(self, obj):
-        queryset = outreach.pending_listed() if obj.key == OutreachEmail.Key.LISTED else outreach.due_yearly()
+        queryset = {OutreachEmail.Key.LISTED: outreach.pending_listed, OutreachEmail.Key.RESULTS: outreach.due_results,
+                    OutreachEmail.Key.YEARLY: outreach.due_yearly}[obj.key]()
         return f"{queryset.count()} fichas (como mucho {settings.DIRECTORY_EMAILS_PER_RUN} correos al día)"
 
     @admin.display(description="antes de activarlo")
@@ -150,3 +155,61 @@ class OutreachEmailAdmin(LedgerAdminMixin, admin.ModelAdmin):
             ok = outreach.send_test(tpl, request.user.email, request.user.language)
             self.message_user(request, f"Prueba de «{tpl}» {'enviada a' if ok else 'NO enviada a'} {request.user.email}.",
                               messages.SUCCESS if ok else messages.ERROR)
+
+
+@admin.register(ResultsUpload)
+class ResultsUploadAdmin(admin.ModelAdmin):
+    """Resultados que suben los organizadores. No cuentan hasta que se importan desde aquí."""
+
+    list_display = ("listing", "race_name", "race_date", "distance", "birds_sent", "rows", "status", "created_at")
+    list_filter = ("status", "tier", "race_date")
+    search_fields = ("listing__name", "race_name")
+    actions = ("import_selected", "reject_selected")
+    readonly_fields = ("listing", "uploaded_by", "race_name", "race_date", "tier", "distance_km", "birds_sent",
+                       "original_name", "file_link", "rows", "status", "race", "reviewed_by", "reviewed_at",
+                       "created_at")
+    fields = readonly_fields + ("note",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def get_urls(self):
+        return [path("<int:pk>/archivo/", self.admin_site.admin_view(self.download), name="directory_results_file"),
+                *super().get_urls()]
+
+    def download(self, request, pk):
+        upload = ResultsUpload.objects.filter(pk=pk).first()
+        if upload is None or not upload.file or not self.has_view_permission(request, upload):
+            raise Http404
+        return FileResponse(upload.file.open("rb"), as_attachment=True,
+                            filename=f"resultados-{upload.pk}{upload.extension}")
+
+    @admin.display(description="archivo")
+    def file_link(self, obj):
+        if not obj.pk or not obj.file:
+            return "—"
+        return format_html('<a href="{}">Descargar {}</a>', reverse("admin:directory_results_file", args=[obj.pk]),
+                           obj.original_name)
+
+    @admin.action(description="Importar a carreras (revisa antes el archivo)")
+    def import_selected(self, request, queryset):
+        for upload in queryset:
+            try:
+                race, stats = results.import_upload(upload, by=request.user)
+                self.message_user(request, f"«{upload}»: {stats['results']} resultados importados, "
+                                           f"{stats['new_pigeons']} palomas nuevas sin reclamar.", messages.SUCCESS)
+            except services.DirectoryError as exc:
+                self.message_user(request, f"«{upload}»: {exc}", messages.ERROR)
+
+    @admin.action(description="Rechazar (escribe antes el motivo en el archivo)")
+    def reject_selected(self, request, queryset):
+        for upload in queryset:
+            if not upload.note:
+                self.message_user(request, f"«{upload}»: abre el archivo y escribe el motivo antes de rechazarlo.",
+                                  messages.WARNING)
+                continue
+            try:
+                results.reject_upload(upload, upload.note, by=request.user)
+                self.message_user(request, f"«{upload}» rechazado; se avisó al organizador.", messages.SUCCESS)
+            except services.DirectoryError as exc:
+                self.message_user(request, f"«{upload}»: {exc}", messages.ERROR)

@@ -123,7 +123,105 @@ LISTINGS = [
                      "terminar: volver a revisarla antes de abrir la recepción.",
         },
     },
+    {
+        "kind": "one_loft",
+        "slug": "hoosier-classic",
+        "name": "Hoosier Classic",
+        "country": "US", "region": "IN", "city": "Wanatah",
+        "address": "10258 S 1150 W", "postal_code": "46390",
+        "season": 2026,
+        "website": "https://hoosierclassicrace.com/",
+        "public_email": "hoosierclassicrace@gmail.com", "public_phone": "+1 773 491 1274",
+        "manager": "Jim & Kelly Ward",
+        "contact_email": "hoosierclassicrace@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 150, "activation_fee": 650,
+        "prize_total": 1320000, "prize_basis": "guaranteed",
+        "intake_from": "2026-02-15", "intake_to": "2026-05-10",
+        "clocking": "Wincompanion / Benzing OLR",
+        "summary_es": "Derby one loft en Wanatah, Indiana, con cinco carreras de 125 a 350 millas. Tiene agentes para "
+                      "las palomas que llegan de Canadá y de México.",
+        "summary_en": "One loft race in Wanatah, Indiana, with five races from 125 to 350 miles. It has agents for "
+                      "birds coming from Canada and Mexico.",
+        "fees_note_es": "Percha: $150 por paloma u 8 por $1,000. No se devuelve y no se admiten reservas. La "
+                        "activación ($650 por paloma) se paga después del entrenamiento de activación de 100 millas.",
+        "fees_note_en": "Perch fee: $150 per bird or 8 for $1,000. It is non-refundable and there are no back-ups. "
+                        "Activation ($650 per bird) is due after the 100-mile activation trainer.",
+        "prize_note_es": "$1,320,000 en premios garantizados, con 350 premios en la carrera final.",
+        "prize_note_en": "$1,320,000 in guaranteed prizes, with 350 paid prizes in the final race.",
+        "events": [
+            {"kind": "intake", "date": "2026-02-15", "date_to": "2026-05-10"},
+            {"kind": "race", "distance_miles": 125},
+            {"kind": "race", "distance_miles": 150},
+            {"kind": "race", "distance_miles": 190},
+            {"kind": "race", "distance_miles": 235},
+            {"kind": "race", "distance_miles": 350},
+        ],
+        "audit": {
+            "date": AUDITED, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://hoosierclassicrace.com/"],
+            "notes": "Datos de la temporada 2026, la última que publica su web; la de 2027 todavía no está. Da las "
+                     "distancias pero no las fechas de las carreras (la final, «por anunciar»). No publica la "
+                     "capacidad en palomas, solo los pies cuadrados del palomar. Volver a revisarla en febrero.",
+        },
+    },
     # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
+    {
+        "kind": "one_loft", "slug": "florida-pigeon-derby", "name": "Florida Pigeon Derby",
+        "country": "US", "region": "FL", "city": "Miami", "postal_code": "33187", "season": 2026,
+        "website": "https://www.floridapigeonderby.com/", "public_email": "floridapigeonderby@gmail.com",
+        "public_phone": "+1 786 439 8651", "contact_email": "floridapigeonderby@gmail.com", "language": "en",
+        "audit": {
+            "date": AUDITED, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.floridapigeonderby.com/"],
+            "notes": "La portada da lugar (Miami, FL 33187), teléfono y email, pero no la percha, la activación, "
+                     "las fechas ni los premios: están en un folleto de 2026 que no se pudo leer. Falta abrir el "
+                     "folleto o que el organizador complete la ficha.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "sooner-challenge", "name": "Sooner Challenge",
+        "country": "US", "region": "OK", "city": "Mead", "address": "729 Streetman Rd.", "postal_code": "73449",
+        "season": 2026, "website": "https://www.soonerchallengeolr.com/", "public_phone": "+1 918 470 3337",
+        "manager": "Rex Urbany",
+        "audit": {
+            "date": AUDITED, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.soonerchallengeolr.com/"],
+            "notes": "La portada da dirección, responsable y teléfono. No publica costos, fechas ni premios, y el "
+                     "email es solo un formulario: no hay a quién escribirle la bienvenida.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "flying-d-franchise-futurity", "name": "Flying D Franchise Futurity",
+        "country": "US", "region": "TX", "city": "Chico", "address": "693 FM 2127", "postal_code": "76431",
+        "season": 2026, "website": "https://www.flyingdpigeonfuturity.com/",
+        "public_email": "flyingdfranchise@gmail.com", "public_phone": "+1 918 640 3700",
+        "contact_email": "flyingdfranchise@gmail.com", "language": "en",
+        "audit": {
+            "date": AUDITED, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.flyingdpigeonfuturity.com/"],
+            "notes": "Es un futurity por franquicias, no un one loft de percha y activación: la portada solo "
+                     "menciona $100 por equipo en la serie de velocidad media (125, 150, 200 y 400) y la carrera "
+                     "en enero de 2027, sin fecha. Falta saber cuánto cuesta entrar antes de publicarla.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "who-dares-wins", "name": "Who Dares Wins One Loft Race",
+        "country": "GB", "region": "Derbyshire", "city": "Blackbrook", "season": 2026,
+        "website": "https://whodareswinsrace.com/", "currency": "GBP", "activation_fee": 150,
+        "intake_from": "2026-02-01", "intake_to": "2026-04-14",
+        "audit": {
+            "date": AUDITED, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://whodareswinsrace.com/"],
+            "notes": "Inscripción de £150 por paloma, recepción del 1 de febrero al 14 de abril de 2026 y final "
+                     "desde Falaise (292 millas), más 4 hot spots sin fecha. La portada no da email ni teléfono: "
+                     "falta un contacto público para publicarla y para escribirle.",
+        },
+    },
     {
         "kind": "one_loft",
         "slug": "tar-heel-classic",

@@ -16,5 +16,6 @@ class Command(BaseCommand):
             self.stdout.write("Correos a organizadores desactivados: no se envía nada.")
             return
         sent = outreach.run(limit=options["max"])
-        self.stdout.write(f"Avisos de ficha publicada: {sent[OutreachEmail.Key.LISTED]}; "
+        self.stdout.write(f"Bienvenidas: {sent[OutreachEmail.Key.LISTED]}; "
+                          f"invitaciones a subir resultados: {sent[OutreachEmail.Key.RESULTS]}; "
                           f"recordatorios anuales: {sent[OutreachEmail.Key.YEARLY]}.")

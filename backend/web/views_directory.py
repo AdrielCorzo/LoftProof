@@ -1,7 +1,7 @@
 """Directorio de one loft y clubes: las páginas públicas y lo que hace el organizador con su ficha."""
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import Http404
@@ -17,7 +17,7 @@ from notify import emails
 from notify.services import email_user
 
 from . import directory, seo, throttle
-from .forms_directory import EventFormSet, ListingForm
+from .forms_directory import EventFormSet, ListingForm, ResultsForm, SetupForm
 
 
 def _absolute(request, path):
@@ -134,6 +134,33 @@ def listing_manage(request, token):
                                                        "removed": listing.status == Listing.Status.REMOVED})
 
 
+def listing_password(request, token):
+    """El enlace del correo de bienvenida: el organizador crea su contraseña, acepta las normas y entra a su
+    ficha. Solo sirve mientras la cuenta no tenga contraseña."""
+    listing, user, expired = services.read_setup_token(token)
+    if listing is None:
+        raise Http404
+    edit = reverse("web:listing_edit", args=[listing.slug])
+    if user.has_usable_password():
+        messages.info(request, _("Ya creaste tu contraseña. Entra con tu email."))
+        return redirect(f"{reverse('web:login')}?next={edit}")
+    if expired:
+        messages.warning(request, _("Este enlace caducó. Pide uno nuevo y te llega al mismo email."))
+        return redirect(services.manage_path(listing))
+    form = SetupForm(user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        user.email_verified = True  # llegó por un enlace enviado a ese email
+        user.save(update_fields=["email_verified"])
+        services.accept_rules(user, ip=throttle.client_ip(request) or None,
+                              user_agent=request.META.get("HTTP_USER_AGENT", "")[:300])
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(request, _("Contraseña creada. Esta es tu ficha: corrige lo que haga falta."))
+        return redirect(edit)
+    return render(request, "web/listing_password.html", {"listing": listing, "form": form, "username": user.email,
+                                                         "listing_token": services.token_for(listing)})
+
+
 @require_POST
 def listing_access(request, token):
     """Envía al email de contacto de la ficha el enlace para elegir contraseña. Solo lo recibe quien lee ese buzón."""
@@ -192,16 +219,34 @@ def listing_remove(request, token):
 # ---------------------------------------------------------------- el organizador, con su cuenta
 @login_required
 def listing_edit(request, slug):
+    from django.conf import settings as conf
+
+    from directory import results
+
     listing = get_object_or_404(Listing.objects.exclude(status=Listing.Status.REMOVED), slug=slug,
                                 account=request.user)
     miles = listing.profile.miles
-    if request.method == "POST" and "confirm" in request.POST:
+    here = reverse("web:listing_edit", args=[listing.slug])
+    posted = request.method == "POST"
+    if posted and "confirm" in request.POST:
         services.confirm(listing, request.user)
         messages.success(request, _("Gracias: quedó anotado que la ficha está al día."))
-        return redirect("web:listing_edit", slug=listing.slug)
-    form = ListingForm(request.POST or None, instance=listing)
-    events = EventFormSet(request.POST or None, instance=listing, form_kwargs={"miles": miles})
-    if request.method == "POST" and form.is_valid() and events.is_valid():
+        return redirect(here)
+    uploading = posted and "results" in request.POST
+    results_form = ResultsForm(request.POST if uploading else None, request.FILES if uploading else None,
+                               listing=listing)
+    if uploading and results_form.is_valid():
+        data = results_form.cleaned_data
+        results.save_upload(listing, request.user, race_name=data["race_name"].strip(), race_date=data["race_date"],
+                            tier=data["tier"], distance_km=data["distance"], birds_sent=data["birds_sent"],
+                            data=results_form.data_bytes, filename=data["file"].name, rows=results_form.rows)
+        messages.success(request, _("Recibimos el archivo con %(rows)s palomas. Lo revisamos y te avisamos cuando "
+                                    "esté importado.") % {"rows": results_form.rows})
+        return redirect(here + "#resultados")
+    editing = posted and not uploading
+    form = ListingForm(request.POST if editing else None, instance=listing)
+    events = EventFormSet(request.POST if editing else None, instance=listing, form_kwargs={"miles": miles})
+    if editing and form.is_valid() and events.is_valid():
         changed = set(form.changed_data)
         form.save()
         if events.has_changed():
@@ -209,9 +254,11 @@ def listing_edit(request, slug):
             changed.add("calendario")
         services.organizer_saved(listing, request.user, changed)
         messages.success(request, _("Ficha guardada. Los palomeros ya ven los cambios."))
-        return redirect("web:listing_edit", slug=listing.slug)
+        return redirect(here)
     return render(request, "web/listing_edit.html", {
         "listing": listing, "form": form, "events": events, "is_one_loft": listing.is_one_loft,
-        "token": services.token_for(listing),
+        "token": services.token_for(listing), "results_form": results_form,
+        "uploads": list(listing.results_uploads.all()[:300]), "uploading": uploading,
+        "min_miles": round(conf.RACE_MIN_DISTANCE_KM / 1.609344),
         "public_url": reverse("web:listing", args=[listing.kind, listing.slug]) if listing.is_public else "",
     })

@@ -23,6 +23,7 @@ urlpatterns = [
     path("<dirkind:kind>/<slug:slug>/", views_directory.listing_detail, name="listing"),
     # El organizador, desde el enlace de su correo (sin cuenta) y con su cuenta.
     path("directorio/ficha/<str:token>/", views_directory.listing_manage, name="listing_manage"),
+    path("directorio/cuenta/<str:token>/", views_directory.listing_password, name="listing_password"),
     path("directorio/ficha/<str:token>/acceso/", views_directory.listing_access, name="listing_access"),
     path("directorio/ficha/<str:token>/baja/", views_directory.listing_optout, name="listing_optout"),
     path("directorio/ficha/<str:token>/eliminar/", views_directory.listing_remove, name="listing_remove"),

@@ -1,4 +1,5 @@
-"""Correos a los organizadores de las fichas: el aviso de ficha publicada y el recordatorio anual.
+"""Correos a los organizadores de las fichas: la bienvenida (ficha publicada, usuario y enlace para crear la
+contraseña), la invitación a subir resultados y el recordatorio anual.
 
 Los textos se editan en el panel (Marketing y avisos → Correos a organizadores) y empiezan desactivados: mientras
 un correo no esté activo, no sale ninguno. Cada correo lleva al pie los enlaces para dejar de recibirlos y para
@@ -6,7 +7,7 @@ eliminar la ficha y el usuario.
 
 Qué lo dispara: el temporizador diario (`manage.py correos_directorio`) o la acción «Enviar el aviso de ficha
 publicada» del panel. Se detiene desactivando el correo. No se repite: cada envío queda apuntado en la ficha
-(notified_at, reminded_at) dentro de la misma transacción que lo encola.
+(notified_at, results_invited_at, reminded_at) dentro de la misma transacción que lo encola.
 """
 from datetime import timedelta
 
@@ -32,8 +33,9 @@ def template(key):
     return OutreachEmail.objects.filter(key=key).first()
 
 
-def _fill(text, listing):
+def _fill(text, listing, user=None):
     values = {
+        "{usuario}": user.email if user is not None else listing.contact_email,
         "{nombre}": listing.name,
         "{tipo}": "one loft" if listing.is_one_loft else "club",
         "{lugar}": listing.place,
@@ -45,12 +47,13 @@ def _fill(text, listing):
     return text
 
 
-def texts(tpl, listing):
+def texts(tpl, listing, user=None):
     """(asunto, texto, botón) en el idioma del organizador, con los datos de la ficha. Se llama con ese idioma
     ya activado."""
     lang = "en" if listing.language == "en" else "es"
-    subject = _fill(getattr(tpl, f"subject_{lang}"), listing)
-    return " ".join(subject.split())[:200], _fill(getattr(tpl, f"body_{lang}"), listing), getattr(tpl, f"button_{lang}")
+    subject = _fill(getattr(tpl, f"subject_{lang}"), listing, user)
+    body = _fill(getattr(tpl, f"body_{lang}"), listing, user)
+    return " ".join(subject.split())[:200], body, getattr(tpl, f"button_{lang}")
 
 
 def _footer(listing, optout, remove):
@@ -73,8 +76,10 @@ def blocker(listing, tpl):
         return "no tiene email de contacto"
     if tpl.key == OutreachEmail.Key.LISTED and listing.notified_at:
         return "ya recibió el aviso"
-    if tpl.key == OutreachEmail.Key.YEARLY and not listing.notified_at:
+    if tpl.key != OutreachEmail.Key.LISTED and not listing.notified_at:
         return "todavía no recibió el primer aviso"
+    if tpl.key == OutreachEmail.Key.RESULTS and listing.results_invited_at:
+        return "ya recibió la invitación"
     return ""
 
 
@@ -89,21 +94,18 @@ def send(listing, key, by=None):
     user = services.ensure_account(listing)
     lang = "en" if listing.language == "en" else "es"
     with translation.override(lang):
-        subject, body, button = texts(tpl, listing)
+        subject, body, button = texts(tpl, listing, user)
         optout = services.optout_path(listing)
         why, links = _footer(listing, optout, services.remove_path(listing))
-        text, html = render_email(subject, body, services.manage_path(listing), button,
+        text, html = render_email(subject, body, services.entry_path(listing, user), button,
                                   greeting=_("Hola, %(name)s:") % {"name": listing.name}, reason=why, links=links)
         unsubscribe = absolute(localized(optout, lang))
     EmailJob.objects.create(user=user, to_email=listing.contact_email, subject=subject, text=text, html=html,
                             unsubscribe_url=unsubscribe)
-    now = timezone.now()
-    if key == OutreachEmail.Key.LISTED:
-        listing.notified_at = now
-        listing.save(update_fields=["notified_at", "updated_at"])
-    else:
-        listing.reminded_at = now
-        listing.save(update_fields=["reminded_at", "updated_at"])
+    stamp = {OutreachEmail.Key.LISTED: "notified_at", OutreachEmail.Key.YEARLY: "reminded_at",
+             OutreachEmail.Key.RESULTS: "results_invited_at"}[key]
+    setattr(listing, stamp, timezone.now())
+    listing.save(update_fields=[stamp, "updated_at"])
     append(action=f"directory.email.{key}", actor=by, object_type=listing._meta.label, object_id=str(listing.pk),
            summary=f"Correo «{tpl.get_key_display()}» en cola para la ficha «{listing.name}»")
     return ""
@@ -126,12 +128,24 @@ def due_yearly(now=None):
             .order_by("id"))
 
 
+def due_results(now=None):
+    """Fichas a las que toca la invitación a subir resultados: pasaron unos días desde la bienvenida, todavía no
+    subieron ninguno y no se les invitó antes."""
+    now = now or timezone.now()
+    wait = timedelta(days=settings.DIRECTORY_RESULTS_INVITE_DAYS)
+    return (Listing.objects.filter(status=Listing.Status.PUBLISHED, email_opt_out=False,
+                                   notified_at__lte=now - wait, results_invited_at__isnull=True,
+                                   results_uploads__isnull=True)
+            .exclude(contact_email="").order_by("id"))
+
+
 def run(limit=None):
     """Lo que hace el temporizador diario: primeros avisos y recordatorios anuales, hasta `limit` correos.
     Devuelve {situación: enviados}. Con el correo desactivado no hace nada."""
     limit = settings.DIRECTORY_EMAILS_PER_RUN if limit is None else limit
-    sent = {OutreachEmail.Key.LISTED: 0, OutreachEmail.Key.YEARLY: 0}
-    for key, queryset in ((OutreachEmail.Key.LISTED, pending_listed()), (OutreachEmail.Key.YEARLY, due_yearly())):
+    sent = {OutreachEmail.Key.LISTED: 0, OutreachEmail.Key.RESULTS: 0, OutreachEmail.Key.YEARLY: 0}
+    for key, queryset in ((OutreachEmail.Key.LISTED, pending_listed()), (OutreachEmail.Key.RESULTS, due_results()),
+                          (OutreachEmail.Key.YEARLY, due_yearly())):
         tpl = template(key)
         if tpl is None or not tpl.active:
             continue

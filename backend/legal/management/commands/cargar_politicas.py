@@ -21,6 +21,7 @@ FILES = {
     PolicyVersion.Kind.TERMS: ("terminos.es.md", "terms.en.md"),
     PolicyVersion.Kind.PRIVACY: ("privacidad.es.md", "privacy.en.md"),
     PolicyVersion.Kind.SOURCES: ("fuentes-de-datos.es.md", "data-sources.en.md"),
+    PolicyVersion.Kind.ORGANIZERS: ("normas-organizadores.es.md", "organizer-rules.en.md"),
 }
 
 
@@ -76,7 +77,7 @@ class Command(BaseCommand):
             title_en, body_en = read_markdown(folder / en_file)
             current = PolicyVersion.current(kind)
             if current is None:
-                version, requires, note_es, note_en = 1, True, "", ""
+                version, requires, note_es, note_en = 1, kind in PolicyVersion.GENERAL, "", ""
             elif (current.title_es, current.body_es, current.title_en, current.body_en) == (title_es, body_es, title_en, body_en):
                 self.stdout.write(f"{kind}: sin cambios (versión {current.version}).")
                 continue
