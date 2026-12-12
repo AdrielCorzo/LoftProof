@@ -1,0 +1,10 @@
+{% load i18n %}{# Menú general: one loft, clubes y demás páginas para todos. Las páginas se añaden en web/menu.py. #}
+<details class="gmenu">
+  <summary aria-label="{% translate 'Menú' %}"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span class="gm-t">{% translate "Menú" %}</span></summary>
+  <nav class="gpanel" aria-label="{% translate 'Menú general' %}">
+    {% for s in general_menu %}<div class="gsec">
+      <p class="gh">{{ s.title }}</p>
+      {% for l in s.links %}<a href="{{ l.href }}"{% if l.current %} aria-current="page"{% endif %}><b>{{ l.label }}</b><small>{{ l.hint }}</small></a>{% endfor %}
+    </div>{% endfor %}
+  </nav>
+</details>
