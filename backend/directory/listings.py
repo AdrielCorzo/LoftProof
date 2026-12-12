@@ -1049,6 +1049,142 @@ LISTINGS = [
                      "general (el inventario decía verband@brieftaube.de; sin confirmar).",
         },
     },
+    {
+        "kind": "one_loft",
+        "slug": "parra-negra-canarias-olc",
+        "name": "Parra Negra Canarias O.L.C.",
+        "country": "ES", "region": "Las Palmas", "city": "Arucas",
+        "address": "Pasaje Galileo n.º 49, El Cardonal", "postal_code": "35413",
+        "season": 2026,
+        "website": "https://www.oneloftchallenge.com/",
+        "rules_url": "https://www.oneloftchallenge.com/bases/gran-canaria-olr",
+        "public_email": "comunicaciones@oneloftchallenge.com", "contact_email": "comunicaciones@oneloftchallenge.com",
+        "language": "es", "currency": "EUR", "activation_fee": 100,
+        "prize_total": 40500, "prize_basis": "entries",
+        "intake_from": "2026-03-01", "intake_to": "2026-08-30",
+        "clocking": "Anilla electrónica",
+        "summary_es": "One loft de Gran Canaria con pichones de 2026: dos hot spots sobre Tenerife y una final de "
+                      "invierno desde La Palma (260 km) en marzo de 2027.",
+        "summary_en": "One loft race in Gran Canaria for 2026 youngsters: two hotspots over Tenerife and a winter final "
+                      "from La Palma (260 km) in March 2027.",
+        "fees_note_es": "Equipo de 8 palomas (5 + 3 gratis) por 500 €. Activación: 100 € por paloma para la carrera "
+                        "general y el As Paloma. Apadrinar una paloma cuesta 100 € (120 € después del 1.º o 2.º hot "
+                        "spot). El transporte lo paga el participante.",
+        "fees_note_en": "Team of 8 birds (5 + 3 free) for €500. Activation: €100 per bird for the main race and Ace "
+                        "Pigeon. Sponsoring a bird costs €100 (€120 after the 1st or 2nd hotspot). Shipping is paid "
+                        "by the entrant.",
+        "prize_note_es": "Calculados sobre 2.000 palomas activadas: se pagan al 100 % con 1.000, al 50 % con 500 y al "
+                         "25 % con 250. La web da 40.500 € en total, aunque la tabla de la final suma 33.500 €.",
+        "prize_note_en": "Based on 2,000 activated birds: paid at 100% with 1,000, 50% with 500 and 25% with 250. The "
+                         "site gives €40,500 in total, though the final table adds up to €33,500.",
+        "rules_es": "Solo anillas oficiales de 2026. Se recomienda vacunar 15 días antes del envío.",
+        "rules_en": "Official 2026 rings only. Vaccination 15 days before shipping is recommended.",
+        "events": [
+            {"kind": "intake", "date": "2026-03-01", "date_to": "2026-08-30"},
+            {"kind": "hotspot", "name": "I Hot Spot · Tenerife", "distance_km": 90, "when": "temporada 2026-27"},
+            {"kind": "hotspot", "name": "II Hot Spot · Puerto de la Cruz", "distance_km": 110, "when": "temporada 2026-27"},
+            {"kind": "final", "name": "La Palma", "distance_km": 260, "when": "marzo de 2027"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.oneloftchallenge.com/bases/gran-canaria-olr"],
+            "notes": "Bases 2026-27: palomar en Arucas, email, equipo y activación, recepción y premios según "
+                     "activadas. La web es inconsistente (el menú dice «Edición 2024» y el total de premios no "
+                     "cuadra con la tabla de la final). Hot spots sin fecha. No hay teléfono.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "real-federacion-colombofila-espanola",
+        "name": "Real Federación Colombófila Española (RFCE)",
+        "country": "ES", "region": "Madrid", "city": "Madrid",
+        "address": "C/ Eloy Gonzalo, 34", "postal_code": "28010",
+        "season": 2026,
+        "website": "https://www.realfede.com/",
+        "public_email": "rfce@realfede.com", "public_phone": "+34 914 48 88 42",
+        "contact_email": "rfce@realfede.com", "language": "es", "affiliation": "FCI", "currency": "EUR",
+        "summary_es": "Federación nacional de colombofilia de España: licencias, anillas, campeonatos nacionales y "
+                      "exposición nacional. No es la federación de colombicultura (palomo deportivo).",
+        "summary_en": "Spain's national racing pigeon federation: licences, rings, national championships and the "
+                      "national show. Not the sporting-pigeon (colombicultura) federation.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.realfede.com/politica-de-privacidad/"],
+            "notes": "Federación, no club local. Dirección, email y teléfono de su política de privacidad.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "federacio-columbofila-catalana",
+        "name": "Federació Columbòfila Catalana de Coloms Missatgers",
+        "country": "ES", "region": "Barcelona", "city": "Barcelona",
+        "address": "Passatge del Taulat, 7", "postal_code": "08019",
+        "season": 2026,
+        "website": "https://www.colomsmissatgers.cat/",
+        "public_email": "info@colomsmissatgers.cat", "public_phone": "+34 636 26 23 47",
+        "contact_email": "info@colomsmissatgers.cat", "language": "es", "affiliation": "RFCE", "currency": "EUR",
+        "summary_es": "Federación catalana de palomas mensajeras. Publica su plan de vuelos de otoño 2026.",
+        "summary_en": "The Catalan racing pigeon federation. It publishes its autumn 2026 race plan.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.colomsmissatgers.cat/", "https://www.colomsmissatgers.cat/contacte/"],
+            "notes": "Federación autonómica. Dirección, teléfono y email en su página de contacto (el enlace del "
+                     "email apunta a una dirección de ejemplo; se usa el texto visible). Plan de vuelos de otoño "
+                     "2026 enlazado en la portada.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "federacion-colombofila-comunidad-valenciana",
+        "name": "Federación Colombófila de la Comunidad Valenciana",
+        "country": "ES", "region": "Valencia", "city": "Paterna",
+        "address": "C/ Isaac Peral i Caballero, 5, despacho 18 (Centre de l'Esport)",
+        "season": 2026,
+        "website": "https://www.colombofiliacv.es/",
+        "public_email": "colombofiliacv@colombofiliacv.es", "contact_email": "colombofiliacv@colombofiliacv.es",
+        "language": "es", "affiliation": "RFCE", "currency": "EUR",
+        "summary_es": "Federación valenciana de palomas mensajeras, con campeonatos, exposiciones y planes de "
+                      "carrera en su web. No es la federación de colombicultura.",
+        "summary_en": "The Valencian racing pigeon federation, with championships, shows and race plans on its "
+                      "website. Not the sporting-pigeon federation.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.colombofiliacv.es/", "https://presidencia.gva.es/es/web/deporte/federaciones-autonomicas"],
+            "notes": "Federación autonómica. Dirección y email en su web; la web no dice el municipio y Paterna "
+                     "sale del registro de federaciones de la Generalitat. Sin teléfono en la web.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "federacion-canaria-colombofilia",
+        "name": "Federación Canaria de Colombofilia",
+        "country": "ES", "region": "Las Palmas", "city": "Las Palmas de Gran Canaria",
+        "address": "C/ León y Castillo, 26-28, 3.ª", "postal_code": "35003",
+        "season": 2025,
+        "website": "https://fedcancol.es/",
+        "public_email": "federacioncanariadecolombofili@gmail.com",
+        "contact_email": "federacioncanariadecolombofili@gmail.com", "language": "es", "currency": "EUR",
+        "summary_es": "Federación autonómica de Canarias, con federaciones insulares y planes de vuelo entre islas, "
+                      "alta mar y Sagres.",
+        "summary_en": "The Canary Islands federation, with island federations and race plans between the islands, "
+                      "open sea and Sagres.",
+        "rules_es": "En Canarias se exige licencia canaria (Ley 4/2011). Su relación con la RFCE está en disputa: "
+                    "conviene confirmar qué licencia y anillas valen antes de competir.",
+        "rules_en": "The Canaries require a Canarian licence (Law 4/2011). Its relationship with the RFCE is "
+                    "disputed: check which licence and rings are valid before racing.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://fedcancol.es/"],
+            "notes": "Federación autonómica. Dirección y email en su web; el teléfono es un marcador «+000 000 000» "
+                     "y no se guarda. El inventario daba info@fedcancol.com, pero la web da el gmail. Último plan "
+                     "de vuelos citado: 2025.",
+        },
+    },
     # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
     {
         "kind": "one_loft", "slug": "sooner-challenge", "name": "Sooner Challenge",
@@ -1490,6 +1626,148 @@ LISTINGS = [
             "sources": ["http://www.deluchtpost.nl/contact.htm"],
             "notes": "La web no deja leer su robots.txt y no se abrió. El inventario daba clubgebouw en "
                      "Molenwijkseweg 3A y pvdeluchtpost@hotmail.com.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "europa-master-pigeons-winter-race", "language": "es", "name": "Europa Master Pigeons Winter Race",
+        "season": 2026, "country": "ES", "website": "https://europamasterpigeons.com/",
+        "public_email": "office@europamasterpigeons.com", "contact_email": "office@europamasterpigeons.com",
+        "currency": "EUR", "activation_fee": 100,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://europamasterpigeons.com/"],
+            "notes": "Web: «Winter Race 2026/2027, Spain», equipo de 12 por 500 € + 150 € de transporte o 50 € por "
+                     "paloma, activación 100 €, recogidas 20 de septiembre y 20 de octubre de 2026, premios con "
+                     "ajuste si hay más de 1.100 activadas. La dirección que da la web es la del palomar de Rumanía; "
+                     "falta saber dónde está el palomar de invierno en España (el inventario decía Coria del Río).",
+        },
+    },
+    {
+        "kind": "club", "slug": "federacion-andaluza-colombofilia", "language": "es", "name": "Federación Andaluza de Colombofilia",
+        "season": 2026, "country": "ES", "region": "Sevilla", "city": "Salteras", "postal_code": "41909",
+        "website": "https://wp-fcandalucia.fcandalucia.es/", "currency": "EUR",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://wp-fcandalucia.fcandalucia.es/"],
+            "notes": "Federación autonómica, temporada 2026 en su web. Sede en el mapa (C/ Baleares, nave 17, Pol. "
+                     "Los Llanos, Salteras), pero sin email ni teléfono visibles.",
+        },
+    },
+    {
+        "kind": "club", "slug": "reial-club-columbofil-de-catalunya", "language": "es", "name": "Reial Club Columbòfil de Catalunya",
+        "season": 2025, "country": "ES", "region": "Barcelona", "city": "Sant Julià de Vilatorta",
+        "website": "https://www.coloms.cat/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.coloms.cat/"],
+            "notes": "La portada no trae contacto y su temporada más reciente es 2021. El inventario daba "
+                     "info@coloms.cat (de un PDF de 2023) y carreras 2025 en Topigeon.",
+        },
+    },
+    {
+        "kind": "club", "slug": "mensaxeiras-de-cambre", "language": "es", "name": "Club Colombófilo Mensaxeiras de Cambre",
+        "season": 2026, "country": "ES", "region": "A Coruña", "city": "Cambre",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://cambre.es/clubes-deportivos-activos-do-municipio/"],
+            "notes": "Pista: el Concello de Cambre lo lista como club activo con mensaxeirascambre@hotmail.com. "
+                     "No tiene web propia; confirmar el email con el club.",
+        },
+    },
+    {
+        "kind": "club", "slug": "federacion-colombofila-galega", "language": "es", "name": "Federación Colombófila Galega",
+        "season": 2026, "country": "ES", "region": "A Coruña", "city": "Santiago de Compostela",
+        "website": "https://fcgalega.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://fcgalega.com/wp-content/uploads/2024/09/MIEMBROS-COMISION-DEPORTIVA-2023-2026.pdf"],
+            "notes": "Pista: un PDF de su web (comisión 2023-2026) da sede en Plaza de León 1, Santiago, y "
+                     "secretariafcgalega@gmail.com. Sin leer aquí.",
+        },
+    },
+    {
+        "kind": "club", "slug": "federacion-colombofila-de-cuba", "name": "Federación Colombófila de Cuba (FCC)", "season": 2026,
+        "country": "CU", "region": "La Habana", "city": "La Habana", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.EcuRed.cu/Federaci%C3%B3n_Colomb%C3%B3fila_de_Cuba"],
+            "notes": "Sin web propia. EcuRed y Páginas Amarillas dan sede en Escobar 104 (Centro Habana) y un teléfono sin fecha. Casi 8.000 miembros (prensa, dic. 2025). Hace falta un contacto oficial vigente.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "derby-del-yayabo", "name": "Derby del Yayabo", "season": 2026,
+        "country": "CU", "region": "Sancti Spíritus", "city": "Sancti Spíritus", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.pampa.live/derby_loft.php?lang=es&idDerby=94&seasonID=4"],
+            "notes": "Activo en PAMPA.live en 2026. El cartel 2025 (4.500 CUP por paloma) solo está en grupos de Facebook. Sin web ni email.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "derby-sancti-spiritus", "name": "Derby Sancti Spíritus", "season": 2026,
+        "country": "CU", "region": "Sancti Spíritus", "city": "Sancti Spíritus", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["http://pampa.live/derby_race.php?idDerby=25&seasonID=12&raceID=261001169017"],
+            "notes": "Gran final Moa (489 km) el 2 de octubre de 2026 en PAMPA.live. La convocatoria 2027 solo está en un Facebook personal.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "derby-ciego-de-avila", "name": "Derby Ciego de Ávila", "season": 2026,
+        "country": "CU", "region": "Ciego de Ávila", "city": "Ciego de Ávila", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["http://pampa.live/derby_race.php?idDerby=29&seasonID=12&raceID=261206140239"],
+            "notes": "Gran final Maisí (508 km) el 7 de diciembre de 2026 en PAMPA.live. Sin costos, web ni email.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "derby-bayamo-granma", "name": "Derby Bayamo Granma", "season": 2026,
+        "country": "CU", "region": "Granma", "city": "Bayamo", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://pampa.live/derby_race.php?idDerby=101&seasonID=2&raceID=261203037221"],
+            "notes": "Final Aguada de Pasajeros (490 km) el 4 de diciembre de 2026 en PAMPA.live. La 2.ª edición (4.000 palomas) solo está en Facebook.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "holguin-olr", "name": "Holguín One Loft Race Derby", "season": 2026,
+        "country": "CU", "region": "Holguín", "city": "Holguín", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.facebook.com/permalink.php?story_fbid=pfbid0YpKgYEreZpFnrKju8S9LT9mHwKmnvB4Lff3KucULiGVJejWT5muoY7sB3MFp7Gi8l&id=61575890261586"],
+            "notes": "Plan de vuelos 2026 en su página de Facebook (10 a 510 km). Sin costos ni contacto oficial.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "derby-la-villa-del-undoso", "name": "Derby La Villa del Undoso", "season": 2026,
+        "country": "CU", "region": "Villa Clara", "city": "Sagua la Grande", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.facebook.com/reel/1198998272800563/"],
+            "notes": "Su página de Facebook confirma sede en Sagua la Grande. Los costos 2027 solo circulan en grupos y no cuadran entre sí.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "del-toro-pigeons-derby-loft", "name": "Del Toro Pigeons Derby Loft", "season": 2026,
+        "country": "CU", "region": "Santiago de Cuba", "city": "Santiago de Cuba", "language": "es",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["http://pampa.live/derby_race.php?idDerby=85&seasonID=1&raceID=261003096252"],
+            "notes": "Activo en PAMPA.live en 2026. La convocatoria 2027 (equipos de 10, 2.000 plazas) no se pudo abrir.",
         },
     },
 ]

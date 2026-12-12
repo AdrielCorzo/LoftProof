@@ -130,3 +130,16 @@ Sin cargar:
 - RV Wattenscheid 1919: solo publica la dirección y el teléfono privados del presidente.
 - Filipinas: 12 one loft y 12 clubes, todos sacados de Topigeon o YonaPro, sin web, email, sede ni costos. No hay perfil de país ni moneda PHP todavía; se cargarán cuando haya un dato oficial.
 - Ninguno de los inventarios de BE y NL trae one lofts activos (Chase the Ace, ONE LOFT ASBL y los históricos neerlandeses quedan fuera).
+
+## España y Cuba (2026-12-12)
+
+Publicados:
+
+- Parra Negra Canarias O.L.C. (Arucas): bases 2026-27, equipo de 8 por 500 €, activación 100 €, premios según activadas. La web es inconsistente con el total de premios; está en la nota.
+- Federaciones con sede y email propios: RFCE (Madrid), Federació Catalana (Barcelona), Comunidad Valenciana (Paterna) y Federación Canaria (Las Palmas).
+
+En auditoría: Europa Master Winter Race (no dice dónde está el palomar de invierno), Federación Andaluza (sin email ni teléfono), Reial Club Columbòfil de Catalunya, Mensaxeiras de Cambre y Federación Galega.
+
+Cuba: ningún derby ni delegación tiene web o email propios. Todo viene de PAMPA.live, Facebook o directorios sin fecha. Se cargan en auditoría la FCC y siete derbis con actividad 2026 (Yayabo, Sancti Spíritus, Ciego de Ávila, Bayamo Granma, Holguín OLR, La Villa del Undoso y Del Toro). Los teléfonos personales de operadores que da PAMPA no se guardan.
+
+España sin cargar: unos 90 clubes que solo aparecen en clasificaciones federativas, sin ciudad ni contacto. Van a la búsqueda de emails.
