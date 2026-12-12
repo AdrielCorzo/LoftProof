@@ -19,6 +19,7 @@ from directory.models import Audit, Listing, ListingEvent
 MILE = Decimal("1.609344")
 DATES = ("intake_from", "intake_to", "replacements_until", "partner_since")
 MONEY = ("perch_fee", "activation_fee", "prize_total", "dues")
+CHECKS = ("site_ok", "place_ok", "fees_ok", "calendar_ok", "contact_ok")
 
 
 def _date(value):
@@ -89,13 +90,27 @@ class Command(BaseCommand):
         return listing
 
     def _audit(self, listing, audit):
-        """Añade la auditoría si no está ya (misma fecha). Devuelve si la última está completa."""
+        """Añade la auditoría si no está ya (misma fecha). Devuelve si la última está completa.
+
+        Si ya hay una de ese día cargada desde este archivo (sin auditor), se actualiza con lo que diga ahora: así
+        entran las correcciones del mismo día (p. ej. los emails verificados). Las hechas a mano en el panel no se
+        tocan.
+        """
         day = _date(audit["date"])
-        if not listing.audits.filter(date=day).exists():
-            services.record_audit(
-                listing, date=day, sources="\n".join(audit["sources"]), notes=audit.get("notes", ""),
-                result=Audit.Result.COMPLETE if audit.get("complete") else Audit.Result.INCOMPLETE,
-                **{name: bool(audit.get(name)) for name in ("site_ok", "place_ok", "fees_ok", "calendar_ok",
-                                                            "contact_ok")})
+        fields = {
+            "sources": "\n".join(audit["sources"]), "notes": audit.get("notes", ""),
+            "result": Audit.Result.COMPLETE if audit.get("complete") else Audit.Result.INCOMPLETE,
+            **{name: bool(audit.get(name)) for name in CHECKS},
+        }
+        same_day = listing.audits.filter(date=day)
+        if not same_day.exists():
+            services.record_audit(listing, date=day, **fields)
+        else:
+            loaded = same_day.filter(auditor__isnull=True).first()
+            if loaded and any(getattr(loaded, name) != value for name, value in fields.items()):
+                for name, value in fields.items():
+                    setattr(loaded, name, value)
+                loaded.full_clean()
+                loaded.save()
         latest = listing.latest_audit
         return latest is not None and latest.is_complete

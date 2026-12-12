@@ -65,11 +65,13 @@ LISTINGS = [
                 "https://www.victoriafallswcpr.com/",
                 "https://www.victoriafallswcpr.com/terms.php",
                 "https://www.victoriafallswcpr.com/competitions.php",
+                "https://www.victoriafallswcpr.com/news.php?id=639",
             ],
             "notes": "Serie 2027. La portada dice que se corre en Zimbabue; la ciudad no aparece en una dirección "
                      "postal, sale del nombre de la carrera y de sus noticias («birds still at Victoria Falls»). "
                      "No publica capacidad, teléfono ni las fechas de los hot spots. No dice si los premios están "
-                     "garantizados: se deja sin indicar. Las palomas entran por agentes de cada país.",
+                     "garantizados: se deja sin indicar. Las palomas entran por agentes de cada país."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -121,7 +123,8 @@ LISTINGS = [
             "notes": "Temporada 2027. Publica percha por paquetes, activación, recepción (15 feb – 15 may 2027) y "
                      "las tres distancias, pero no las fechas de las carreras ni la capacidad del palomar. Premios "
                      "según inscripciones pagadas, no garantizados. La propia web dice que el reglamento está sin "
-                     "terminar: volver a revisarla antes de abrir la recepción.",
+                     "terminar: volver a revisarla antes de abrir la recepción."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -166,7 +169,8 @@ LISTINGS = [
             "notes": "Segunda lectura (reglas del Million Dollar Race 2026 y contacto). Se confirma percha, "
                      "activación «todo o nada» de $650 y la recepción; capacidad: solo acepta 4500 palomas. El "
                      "teléfono de la página de contacto es 219-733-0011 (la portada daba otro, 773-491-1274). "
-                     "Siguen sin fecha las carreras y la temporada 2027 no está publicada.",
+                     "Siguen sin fecha las carreras y la temporada 2027 no está publicada."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -224,7 +228,8 @@ LISTINGS = [
             "notes": "Reglas de la temporada 2026 (final prevista en febrero de 2027). Percha, activación, "
                      "recepción y distancias confirmadas; las carreras no tienen fecha. No publica capacidad ni "
                      "total de premios. La propia página tiene dos incoherencias en las opcionales (plazo de la "
-                     "carrera de 500 millas y distancia de la carrera 2 de La Guerrera): no se publican.",
+                     "carrera de 500 millas y distancia de la carrera 2 de La Guerrera): no se publican."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -273,11 +278,14 @@ LISTINGS = [
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.flyingdpigeonfuturity.com/", "https://www.flyingdpigeonfuturity.com/rules",
-                        "https://www.flyingdpigeonfuturity.com/prizes"],
+                        "https://www.flyingdpigeonfuturity.com/prizes",
+                        "https://www.flyingdpigeonfuturity.com/updates",
+                    ],
             "notes": "No es un one loft de percha y activación sino de franquicias: sus costos van en la nota. "
                      "La portada fija la carrera en enero de 2027 sin día; la página de calendario sigue con la "
                      "de enero de 2026. Los premios de 2024-2025 están en una imagen que no se pudo leer. 200 "
-                     "franquicias como máximo (3 palomas cada una), no una capacidad de palomas publicada.",
+                     "franquicias como máximo (3 palomas cada una), no una capacidad de palomas publicada."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -327,11 +335,14 @@ LISTINGS = [
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": True, "contact_ok": True,
             "sources": ["https://whodareswinsrace.com/race-rules/", "https://whodareswinsrace.com/race-program/",
-                        "https://whodareswinsrace.com/contact/", "https://whodareswinsrace.com/prize-money/"],
+                        "https://whodareswinsrace.com/contact/", "https://whodareswinsrace.com/prize-money/",
+                        "https://whodareswinsrace.com/news/16th-february-2/",
+                    ],
             "notes": "Temporada 2027 según reglas y programa (los días de la semana cuadran con 2027). La portada "
                      "sigue con los datos de 2026 (recepción en febrero-abril y final desde Falaise): se usan las "
                      "reglas. Premios de la final sin cifras todavía. El formulario de inscripción 2027 es una "
-                     "imagen que no se pudo leer.",
+                     "imagen que no se pudo leer."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -383,11 +394,14 @@ LISTINGS = [
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://tarheelclassicrace.com/", "https://tarheelclassicrace.com/rules",
-                        "https://tarheelclassicrace.com/contact"],
+                        "https://tarheelclassicrace.com/contact",
+                        "http://img1.wsimg.com/blobby/go/7c53a8c9-05cb-439a-bfbd-ed9679172f98/Registration%20Form%20Simple%20Chinese.pdf",
+                    ],
             "notes": "Ahora tiene web propia (antes solo se veía en WinCompanion). Reglas 2026, dirección del "
                      "palomar en Enfield (no Rocky Mount, como decía una noticia de 2025), email y teléfonos del "
                      "responsable del palomar y de la oficina. Las carreras no publican distancias ni fechas, "
-                     "salvo la final tentativa. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "salvo la final tentativa. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -439,7 +453,8 @@ LISTINGS = [
             "sources": ["https://www.naplespigeonderby.com/", "https://naplespigeonderby.com/rules/main-race"],
             "notes": "Reglas 2026. Dirección, email y teléfono en la portada (hay otro teléfono, 239-601-6753, "
                      "solo para Zelle). Las carreras empiezan a mediados de septiembre, sin fechas. No publica "
-                     "responsable, capacidad ni total de premios. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "responsable, capacidad ni total de premios. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -488,7 +503,8 @@ LISTINGS = [
             "sources": ["https://www.txdashforcasholr.com/", "https://www.txdashforcasholr.com/rules"],
             "notes": "Reglas 2026. El lugar sale de la dirección postal (PO Box en Seguin, Texas); la web no dice "
                      "dónde está el palomar. Sin fechas de carreras ni capacidad. La serie sprint (56, 56, 71 y "
-                     "100 millas) no se carga como evento. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "100 millas) no se carga como evento. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -532,10 +548,12 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://alabamaslammerolr.com/", "https://alabamaslammerolr.com/rules"],
+            "sources": ["https://alabamaslammerolr.com/", "https://alabamaslammerolr.com/rules",
+                        "https://www.facebook.com/groups/332954433575441/permalink/2870561826481343/"],
             "notes": "Reglas 2027. La portada todavía dice recepción del 15 de febrero al 31 de mayo; se usan las "
                      "reglas (1 de enero al 1 de mayo). Carreras en octubre, sin día. Pista inicial: inventario "
-                     "hecho con ChatGPT/Muse.",
+                     "hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -581,9 +599,11 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://kankakeeperch.com/", "https://kankakeeperch.com/rules/main-rules"],
+            "sources": ["https://kankakeeperch.com/", "https://kankakeeperch.com/rules/main-rules",
+                        "https://www.facebook.com/jose.lopez.264364/posts/pfbid02dkaHtpofd4i3ue9bHN4rrK2Lix8M5B6xeDmAPoZJT2m1rYNNuaFntbELfgtCp21Ml"],
             "notes": "Reglas 2027 (la web también conserva las de 2026). Sin días de carrera ni total de premios. "
-                     "Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -631,7 +651,8 @@ LISTINGS = [
             "sources": ["https://www.crookedriverchallenge.com/rules-1"],
             "notes": "Reglas 2027 con fechas (sujetas al clima). La web muestra dos emails (remarc80@ en la "
                      "cabecera y crookedriverchallenge@ en envíos); se usa el del derby. Pista inicial: inventario "
-                     "hecho con ChatGPT/Muse.",
+                     "hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -674,10 +695,12 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.gardenstateclassicolr.com/", "https://www.gardenstateclassicolr.com/rules"],
+            "sources": ["https://www.gardenstateclassicolr.com/", "https://www.gardenstateclassicolr.com/rules",
+                        "https://www.facebook.com/lamorita.loft/posts/pfbid03UqpwHmqoFAdJp3CZx9FtcM6jnVZFC1Vr2Gr2XdguaDezf5urEhhVbbbVHdMLeEGl"],
             "notes": "Reglas 2026. El lugar sale del apartado postal de envío (PO Box 14, Hammonton). Las reglas "
                      "hablan de una «carrera de activación de 125 millas» pero la serie empieza en 115: se carga "
-                     "la serie tal cual y sin la activación. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "la serie tal cual y sin la activación. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -721,10 +744,12 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://lucky17challenge.com/", "https://lucky17challenge.com/rules"],
+            "sources": ["https://lucky17challenge.com/", "https://lucky17challenge.com/rules",
+                        "https://okpigeon.mystrikingly.com/"],
             "notes": "Reglas 2027 (el inventario traía las de 2026: percha 11 por $500; ahora son 6 por $500). La "
                      "portada dice «cinco carreras» en un sitio y «cuatro» en otro; se usan las reglas. Sin "
-                     "capacidad ni total de premios. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "capacidad ni total de premios. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -767,7 +792,8 @@ LISTINGS = [
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.cbroneloftrace.com/", "https://www.cbroneloftrace.com/rules"],
             "notes": "Reglas 2026. La descripción de la web dice «Chicago», pero la dirección de envío es Lynwood. "
-                     "Sin fechas de carreras ni responsable. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "Sin fechas de carreras ni responsable. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -813,7 +839,9 @@ LISTINGS = [
             "sources": ["https://www.rueterfamilyloft.com/", "https://www.rueterfamilyloft.com/2026-rules.html"],
             "notes": "Reglas 2026 con fechas. La portada ya anuncia 2027 y da fechas algo distintas (27 de agosto, "
                      "309 millas, 26 de octubre); se usan las reglas. El email está oculto: solo teléfono, así "
-                     "que no recibe la bienvenida por correo. Pista inicial: inventario hecho con ChatGPT/Muse.",
+                     "que no recibe la bienvenida por correo. Pista inicial: inventario hecho con ChatGPT/Muse."
+                     " Emails verificados por Muse el 12-12-2026: Sin email legible: la web lo protege (Cloudflare). "
+                     "Solo teléfono.",
         },
     },
     {
@@ -825,8 +853,8 @@ LISTINGS = [
         "season": 2026,
         "website": "https://www.prxg.org/",
         "rules_url": "https://www.prxg.org/Ruls.pdf",
-        "public_email": "service@prxg.org", "public_phone": "+886 8 793 2888",
-        "contact_email": "service@prxg.org", "language": "en",
+        "public_email": "", "public_phone": "+886 8 793 2888",
+        "contact_email": "", "language": "en",
         "currency": "TWD",
         "summary_es": "Club de carreras marítimas (海翔) en Yanpu, condado de Pingtung: los pichones se sueltan desde "
                       "un barco y vuelven al palomar de cada socio. Organiza temporadas de verano e invierno a cinco "
@@ -839,11 +867,13 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["http://www.prxg.org/"],
+            "sources": ["http://www.prxg.org/", "https://www.prxg.org/"],
             "notes": "Web propia con dirección en el pie (n.º 85 de Xinpu Road; el inventario de ChatGPT/Muse decía "
                      "315), teléfono y email del club. Temporada 115 del calendario de Taiwán (= 2026): invierno a "
                      "cinco sueltas, la última con 86 palomares y 562 palomas. Los campos de cuotas de su web están "
-                     "vacíos. Es un club de carrera marítima, no un one loft.",
+                     "vacíos. Es un club de carrera marítima, no un one loft."
+                     " Emails verificados por Muse el 12-12-2026: service@prxg.org ya no aparece en su web (portada y "
+                     "about.php): se quita. Queda el teléfono.",
         },
     },
     {
@@ -879,9 +909,10 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://northernpremieroneloftrace.com/rules/"],
+            "sources": ["https://northernpremieroneloftrace.com/rules/", "https://northernpremieroneloftrace.com/"],
             "notes": "Reglas 2027 leídas en su web: precio, capacidad, fondo de premios según inscripciones, fechas "
-                     "de recepción y reemplazos, contacto del organizador. Faltan las fechas de los hot spots.",
+                     "de recepción y reemplazos, contacto del organizador. Faltan las fechas de los hot spots."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -892,7 +923,8 @@ LISTINGS = [
         "postal_code": "34508",
         "season": 2027,
         "website": "https://uplandderby.de/",
-        "public_email": "info@upland-derby.de", "contact_email": "info@upland-derby.de", "language": "en",
+        "manager": "Theo Stappert (presidente)",
+        "public_email": "theostappert@t-online.de", "contact_email": "theostappert@t-online.de", "language": "en",
         "currency": "EUR", "activation_fee": 120,
         "summary_es": "Derby del club «Die Upländer» en Willingen (Hesse). La final 2027 es del 10 al 12 de "
                       "septiembre en el Weltcuport de Willingen.",
@@ -906,9 +938,13 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": True, "contact_ok": True,
-            "sources": ["https://uplandderby.de/", "https://uplandderby.de/Ueber-uns/Impressum/"],
+            "sources": ["https://uplandderby.de/", "https://uplandderby.de/Ueber-uns/Impressum/",
+                        "https://www.upland-derby.de/.cm4all/uproc.php/0/Ausschreibung%20UD%202027.pdf?cdp=a&_=1a18c18ef36"],
             "notes": "Portada: temporada 2027, 120 € por paloma, cupo lleno. Impressum: club «Die Upländer», 34508 "
-                     "Willingen, info@upland-derby.de. El único teléfono es el del presidente y no se guarda.",
+                     "Willingen, info@upland-derby.de. El único teléfono es el del presidente y no se guarda."
+                     " Emails verificados por Muse el 12-12-2026: info@upland-derby.de ya no aparece: la convocatoria "
+                     "2027 da el email del presidente Theo Stappert. Las inscripciones se envían a "
+                     "klauswegener9@gmail.com (formulario 2027).",
         },
     },
     {
@@ -931,7 +967,8 @@ LISTINGS = [
             "sources": ["https://www.sanspeurherent.be/"],
             "notes": "Local en Tildonksesteenweg 155a y email del club en su web. El inventario decía "
                      "info@sanspeurherent.be; la web da sanspeurherent@hotmail.com y es el que se usa. El "
-                     "calendario 2026 es un PDF que no se leyó. Sin teléfono del club.",
+                     "calendario 2026 es un PDF que no se leyó. Sin teléfono del club."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -961,7 +998,8 @@ LISTINGS = [
             "sources": ["https://www.lva-lede.be/", "https://www.lva-lede.be/contact",
                         "https://www.lva-lede.be/_downloads/ce0f14476b28ac2745f82b98c8d2f723"],
             "notes": "Contacto: local, email y teléfono del local. Primera carrera 2026 en su portada; fechas de "
-                     "fondo según el programa del Fondclub Denderstreek citado en el inventario.",
+                     "fondo según el programa del Fondclub Denderstreek citado en el inventario."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -984,7 +1022,8 @@ LISTINGS = [
             "sources": ["https://www.union1506.be/"],
             "notes": "Nombre y email del club en su web. No publica la dirección del local; solo la ciudad. El "
                      "único teléfono de la página es de una venta de pichones de un particular y no se guarda. El "
-                     "itinerario 2026 es un PDF que no se leyó.",
+                     "itinerario 2026 es un PDF que no se leyó."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -1004,10 +1043,11 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.duivensportbond.nl/digitalisering"],
+            "sources": ["https://www.duivensportbond.nl/digitalisering", "https://www.duivensportbond.nl/"],
             "notes": "Federación, no club local: se lista como club porque es el contacto oficial del país. "
                      "Apartado de correos, email y teléfono de la oficina en su web. Cuota 2026/2027 no publicada "
-                     "en la página leída.",
+                     "en la página leída."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -1018,15 +1058,21 @@ LISTINGS = [
         "address": "Unit 35-41, Upper Mills Trading Estate", "postal_code": "GL10 2BJ",
         "season": 2026,
         "website": "https://www.rpra.org/",
+        "contact_email": "chrissutton@rpra.org",
+        "public_email": "racingsupport@rpra.org",
         "public_phone": "+44 1452 713529", "language": "en", "currency": "GBP",
         "summary_es": "Federación nacional de Inglaterra y Gales: anillas, registro de socios y reglamento oficial.",
         "summary_en": "National body for England and Wales: rings, membership and the official rule book.",
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.rpra.org/contact-us/"],
+            "sources": ["https://www.rpra.org/contact-us/",
+                        "https://www.rpra.org/wp-content/uploads/2026/09/2026-RPRA-OFFICIAL-RULE-BOOK-1.pdf"],
             "notes": "Federación, no club local. Oficina y teléfono en su página de contacto. Los emails están "
-                     "ocultos y remiten a un formulario, así que no hay email para el aviso.",
+                     "ocultos y remiten a un formulario, así que no hay email para el aviso."
+                     " Emails verificados por Muse el 12-12-2026: Reglamento oficial 2026 (RPRA contacts): "
+                     "racingsupport@rpra.org para consultas de carreras (se muestra) y chrissutton@rpra.org, del "
+                     "director ejecutivo (a quién escribimos).",
         },
     },
     {
@@ -1037,6 +1083,8 @@ LISTINGS = [
         "address": "Katernberger Str. 115", "postal_code": "45327",
         "season": 2026,
         "website": "https://www.brieftaube.de/",
+        "contact_email": "verband@brieftaube.de",
+        "public_email": "verband@brieftaube.de",
         "public_phone": "+49 201 872240", "language": "en", "currency": "EUR",
         "summary_es": "Federación nacional alemana. Agrupa los Regionalverbände y las Reisevereinigungen del país.",
         "summary_en": "The German national federation, grouping the country's regional associations and race "
@@ -1044,9 +1092,11 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.brieftaube.de/impressum"],
+            "sources": ["https://www.brieftaube.de/impressum", "https://www.germany2026.de/en/privacy-policy"],
             "notes": "Federación, no club local. Dirección y teléfono del Impressum. El impressum no da email "
-                     "general (el inventario decía verband@brieftaube.de; sin confirmar).",
+                     "general (el inventario decía verband@brieftaube.de; sin confirmar)."
+                     " Emails verificados por Muse el 12-12-2026: Email del Verband en la política de privacidad de "
+                     "su web oficial de la feria 2026 (germany2026.de).",
         },
     },
     {
@@ -1197,7 +1247,9 @@ LISTINGS = [
             "sources": ["https://www.soonerchallengeolr.com/"],
             "notes": "Segunda lectura: su web solo tiene portada, venta de kits y un formulario de contacto. Las "
                      "carreras, los entrenamientos y el archivo están en WinCompanion, que no se lee de forma "
-                     "automática. Sin costos ni email: avisarle con el mensaje del panel (fichas sin email).",
+                     "automática. Sin costos ni email: avisarle con el mensaje del panel (fichas sin email)."
+                     " Emails verificados por Muse el 12-12-2026: Sigue sin email publicado: solo teléfono y "
+                     "formulario.",
         },
     },
     {
@@ -1207,16 +1259,23 @@ LISTINGS = [
         "country": "HU",
         "season": 2027,
         "website": "https://derby.avirings.com/",
+        "public_phone": "+386 41 744 721",
+        "contact_email": "info@avirings.com",
+        "public_email": "info@avirings.com",
         "currency": "EUR",
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://derby.avirings.com/en/page/tender", "https://derby.avirings.com/en/Page/SeasonInfo"],
+            "sources": ["https://derby.avirings.com/en/page/tender", "https://derby.avirings.com/en/Page/SeasonInfo",
+                        "https://derby.avirings.com/en/Blog/Index/team-optimization"],
             "notes": "Revisado de nuevo el 12-12-2026: la convocatoria de 2027 sigue sin publicar. Teléfono "
                      "público +386 41 744 721. La convocatoria («tender») de 2027 todavía no está publicada: la "
                      "web dice que se subirá en unas semanas. La de 2026 pedía 250 € por paloma y volaba cruzando Hungría, con tres carreras "
                      "de más de 500 km en septiembre. La web no da la dirección del palomar y muestra dos emails "
-                     "distintos (derby@ e info@avirings.com). Volver a revisarla cuando salga la convocatoria.",
+                     "distintos (derby@ e info@avirings.com). Volver a revisarla cuando salga la convocatoria."
+                     " Emails verificados por Muse el 12-12-2026: Email vigente en su blog oficial 2026 "
+                     "(derby@avirings.com era de 2022). Ojo: el club publica su dirección en Odranci (Eslovenia), no "
+                     "en Hungría: revisar el país.",
         },
     },
     {
@@ -1227,6 +1286,8 @@ LISTINGS = [
         "address": "99, Moo 5, Pong", "postal_code": "20150",
         "season": 2026,
         "website": "https://www.pattayaoneloftrace.com/en",
+        "contact_email": "info@pattayaoneloftrace.com",
+        "public_email": "info@pattayaoneloftrace.com",
         "public_phone": "+66 83 028 8999",
         "currency": "THB",
         "events": [
@@ -1241,11 +1302,14 @@ LISTINGS = [
         "audit": {
             "date": AUDITED, "complete": False,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": True, "contact_ok": True,
-            "sources": ["https://www.pattayaoneloftrace.com/en"],
+            "sources": ["https://www.pattayaoneloftrace.com/en",
+                        "https://www.pattayaoneloftrace.com/storage/brochure/9th/English_compressed.pdf"],
             "notes": "Dirección, teléfonos y calendario 2026-2027 confirmados en su web. Los costos no están en la "
                      "página (remite a un folleto) y el email sale oculto. Además, sus términos (sección 2) piden "
                      "consentimiento por escrito para difundir su contenido: no publicar hasta que PIPR lo dé "
-                     "(mismo criterio que docs/fuentes/registro-revisiones.md).",
+                     "(mismo criterio que docs/fuentes/registro-revisiones.md)."
+                     " Emails verificados por Muse el 12-12-2026: Email en su folleto oficial 2024-2025, con los "
+                     "mismos teléfonos que la web actual. Sirve para pedirles el permiso por escrito.",
         },
     },
     {
@@ -1267,13 +1331,16 @@ LISTINGS = [
             "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.derbycostadelsol.com/", "https://derbycostadelsol.com/info-general/",
-                        "https://derbycostadelsol.com/formulario-de-inscripcion/"],
+                        "https://derbycostadelsol.com/formulario-de-inscripcion/",
+                        "https://www.realfede.com/wp-content/uploads/2023/12/Campeonato-Nacional-de-Derbys-2024-NORMATIVA.pdf",
+                    ],
             "notes": "15.ª edición, verano 2027: palomar en Campanillas (Málaga), email y teléfono confirmados; "
                      "150.000 € en premios calculados sobre 2.000 palomas activadas, con 20.000 € garantizados al "
                      "primero de la final. Falta el precio de inscripción y activación por paloma (no está en la "
                      "web; el dossier enlazado es de 2026). Además la web se contradice: inscripción desde el 1 de "
                      "febrero en la portada y desde el 1 de marzo en info general, y fechas y sueltas distintas "
-                     "en la tabla de premios. Preguntar al organizador antes de publicar.",
+                     "en la tabla de premios. Preguntar al organizador antes de publicar."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     # ---------------------------------------------------------------- pistas de EE. UU. (ChatGPT/Muse) por completar
@@ -1283,15 +1350,19 @@ LISTINGS = [
         "name": "Gulfcoast Homing Club",
         "country": "US", "region": "FL",
         "website": "https://www.gulfcoasthomingclub.com/",
+        "contact_email": "penn122567@aol.com",
         "members": 200,
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.gulfcoasthomingclub.com/", "https://www.gulfcoasthomingclub.com/discover/"],
+            "sources": ["https://www.gulfcoasthomingclub.com/", "https://www.gulfcoasthomingclub.com/discover/",
+                        "https://app.pigeon.org/clubs/gulfcoast-homing-club"],
             "notes": "La web dice que el club está «35 millas al norte de Tampa» y que tiene 200 socios, pero no da "
                      "ciudad, local ni cuota; el contacto es solo un formulario. Tiene el calendario de pichones "
                      "2026 en PDF. Falta la ciudad del local y la afiliación (enlaza a AU e IF sin decir a cuál "
-                     "pertenece).",
+                     "pertenece)."
+                     " Emails verificados por Muse el 12-12-2026: Email del secretario Tony Lash en la ficha del club "
+                     "en AU (app.pigeon.org). Es personal: solo para escribirles, no se muestra.",
         },
     },
     {
@@ -1323,77 +1394,108 @@ LISTINGS = [
             "notes": "Club fundado en 1984, afiliado a AU y Dixie Southern, vuela con el Peach State Combine. Cuota "
                      "del club $30 (más $25 de AU; Dixie $3 y combine $2 si se vuela). Calendario de pichones 2026 "
                      "confirmado (distancias aproximadas). La página de contacto está vacía y el enceste es en la "
-                     "casa de una socia: no se publica esa dirección. Falta un contacto del club y la ciudad.",
+                     "casa de una socia: no se publica esa dirección. Falta un contacto del club y la ciudad."
+                     " Emails verificados por Muse el 12-12-2026: Sin email: ni la web ni la federación publican uno.",
         },
     },
     {
         "kind": "club", "slug": "indianapolis-racing-pigeon-club", "season": 2026, "name": "Indianapolis Racing Pigeon Club",
         "country": "US", "region": "IN", "city": "Indianapolis", "website": "https://indyrpc.com/",
+        "contact_email": "schrotz@yahoo.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
             "sources": ["https://indyrpc.com/"],
             "notes": "Web sin actualizar desde noviembre de 2023. Los contactos son emails y teléfonos personales "
                      "de dos socios y las reuniones son en una casa particular: no se cargan. Publicar solo si el "
-                     "club da un contacto propio y confirma que sigue activo.",
+                     "club da un contacto propio y confirma que sigue activo."
+                     " Emails verificados por Muse el 12-12-2026: La web da dos emails personales (Rick Schroder, "
+                     "presidente: schrotz@yahoo.com; Don Adams: bethelpond@gmail.com). Se guarda el del presidente "
+                     "solo para escribirles; no se muestra.",
         },
     },
     {
         "kind": "one_loft", "slug": "usa-pigeon-derby", "name": "USA Pigeon Derby",
         "country": "US", "website": "https://usapigeonderby.com/", "season": 2026,
+        "public_phone": "+1 407 738 5111",
+        "contact_email": "usapigeonderby@yahoo.com",
+        "public_email": "usapigeonderby@yahoo.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://usapigeonderby.com/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: según ese inventario, reglas 2026 "
                      "con activación $400 y capacidad 7500, pero sin contacto y con el lugar (St. Cloud, FL) "
-                     "sacado de un directorio de terceros. Revisar su web.",
+                     "sacado de un directorio de terceros. Revisar su web."
+                     " Emails verificados por Muse el 12-12-2026: Email y teléfonos (español +1 407 556 5076, inglés "
+                     "+1 407 738 5111) en el pie de su web, con dirección en St. Cloud (FL).",
         },
     },
     {
         "kind": "one_loft", "slug": "savers-one-loft-race", "name": "Savers One Loft Race",
         "country": "US", "website": "https://www.saverspigeononeloft.com/", "season": 2026,
+        "public_phone": "+1 925 698 9042",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.saverspigeononeloft.com/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: percha $100 y activación $300 "
-                     "(2026), sin contacto y con el lugar (Brentwood, CA) sacado de terceros. Revisar su web.",
+                     "(2026), sin contacto y con el lugar (Brentwood, CA) sacado de terceros. Revisar su web."
+                     " Emails verificados por Muse el 12-12-2026: Sin email publicado: solo teléfono y dirección de "
+                     "envío en Brentwood (CA).",
         },
     },
     {
         "kind": "one_loft", "slug": "orlando-golden-classic", "season": 2025, "name": "Orlando Golden Classic",
         "country": "US", "region": "FL", "website": "https://www.orlandogoldenclassic.com/",
+        "manager": "Roby Delgado",
+        "public_phone": "+1 321 900 1849",
+        "contact_email": "orlandogoldenclassic@gmail.com",
+        "public_email": "orlandogoldenclassic@gmail.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.orlandogoldenclassic.com/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: solo hay reglas de 2025 y no "
-                     "publica contacto. Esperar a las de 2026 o 2027.",
+                     "publica contacto. Esperar a las de 2026 o 2027."
+                     " Emails verificados por Muse el 12-12-2026: Email, teléfono y Roby Delgado en el pie de su web.",
         },
     },
     {
         "kind": "one_loft", "slug": "big-andys-one-loft-challenge", "season": 2025,
         "name": "Big Andy's International One Loft Challenge",
         "country": "US", "region": "FL", "website": "https://www.bigandysoneloftrace.com/",
+        "manager": "Big Andy",
+        "public_phone": "+1 352 345 6613",
+        "contact_email": "bigandysolr@gmail.com",
+        "public_email": "BigAndysOLR@gmail.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://www.bigandysoneloftrace.com/"],
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.bigandysoneloftrace.com/",
+                        "https://www.bigandysoneloftrace.com/amp/march-28-update"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: reglas de la temporada 11 "
                      "(recepción 2025), palomar en Brooksville (FL), email y teléfono públicos. Falta la "
-                     "temporada 2026 o 2027.",
+                     "temporada 2026 o 2027."
+                     " Emails verificados por Muse el 12-12-2026: Email y teléfono en el bloque de contactos de su "
+                     "web (entrada de 2021; los folletos recientes solo dan teléfono y web).",
         },
     },
     {
         "kind": "one_loft", "slug": "beaver-creek-olr", "season": 2026, "name": "Beaver Creek OLR",
         "country": "US", "region": "IL", "website": "https://www.beavercreekoneloft.com/",
+        "manager": "Craig Mackenzie",
+        "public_phone": "+1 815 977 1684",
+        "contact_email": "beavercreekoneloft@gmail.com",
+        "public_email": "Beavercreekoneloft@gmail.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://www.beavercreekoneloft.com/race-details"],
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.beavercreekoneloft.com/race-details", "https://www.beavercreekoneloft.com/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: palomar en Winnebago (IL), pero "
-                     "las reglas no dicen de qué temporada son y no hay contacto. Revisar su web.",
+                     "las reglas no dicen de qué temporada son y no hay contacto. Revisar su web."
+                     " Emails verificados por Muse el 12-12-2026: Contact Us de su web: Craig Mackenzie, Winnebago "
+                     "(IL), teléfono y email.",
         },
     },
     {
@@ -1409,30 +1511,41 @@ LISTINGS = [
             "sources": ["https://www.jerrys1loftrace.com/", "https://www.jerrys1loftrace.com/rules/main-race"],
             "notes": "Reglas 2026: percha $100 (6 por $500, 12 por $1,000), 1500 palomas, carreras en "
                      "noviembre-diciembre. Falta la activación: hay un botón de pago pero la página no dice "
-                     "cuánto (el inventario de ChatGPT/Muse decía $300, sin confirmar).",
+                     "cuánto (el inventario de ChatGPT/Muse decía $300, sin confirmar)."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
         "kind": "one_loft", "slug": "golden-valley-one-loft-race", "name": "Golden Valley One Loft Race",
         "season": 2027, "country": "US", "region": "AZ", "website": "https://goldenvalleyolr.com/",
+        "manager": "Danny Lopez Valdes",
+        "public_phone": "+1 702 863 9284",
+        "contact_email": "goldenvalleyolr@gmail.com",
+        "public_email": "goldenvalleyolr@gmail.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://goldenvalleyolr.com/"],
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://goldenvalleyolr.com/", "https://www.goldenvalleyolr.com/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: recepción 2027 (1 de marzo a 31 "
                      "de julio) pero reglas de 2025. Puede ser el mismo organizador que «Golden Valley Late Hatch "
-                     "Race» y «North Golden Valley OLR», que salen en WinCompanion: comprobar antes de crear otra.",
+                     "Race» y «North Golden Valley OLR», que salen en WinCompanion: comprobar antes de crear otra."
+                     " Emails verificados por Muse el 12-12-2026: Contacto de su web: Danny Lopez Valdes, teléfono y "
+                     "email.",
         },
     },
     {
         "kind": "one_loft", "slug": "royal-cup-race", "name": "Royal Cup Race", "season": 2026,
         "country": "US", "region": "CA", "website": "https://royalcupraceolr.com/",
+        "public_phone": "+1 619 454 7696",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://royalcupraceolr.com/rules/"],
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://royalcupraceolr.com/rules/", "https://royalcupraceolr.com/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: reglas sin temporada ($200 "
-                     "percha, $400 activación) y sin contacto. Revisar su web.",
+                     "percha, $400 activación) y sin contacto. Revisar su web."
+                     " Emails verificados por Muse el 12-12-2026: Dos emails distintos en su web: ccsdrace@yahoo.com "
+                     "en la portada (la más reciente) y calclassic.olr@gmail.com en el formulario de inscripción de "
+                     "2024. No se carga ninguno hasta confirmar cuál usan.",
         },
     },
     {
@@ -1442,12 +1555,14 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://www.wsrpc.com/membership.html"],
+            "sources": ["https://www.wsrpc.com/membership.html", "https://www.wsrpc.com/contact-us.html"],
             "notes": "Cuota anual $230 para quien vuela y $170 para quien no (incluye $30 de AU y $10 de CSRPO), "
                      "antes del 31 de enero; la página no dice de qué año. Da una dirección en San Jose sin decir "
                      "si es el local del club, y como contacto solo los teléfonos personales del presidente y el "
                      "vicepresidente: no se cargan. Falta un contacto del club. Ojo: no confundir con «West Side "
-                     "Racing Pigeon Club», que sale en los pendientes.",
+                     "Racing Pigeon Club», que sale en los pendientes."
+                     " Emails verificados por Muse el 12-12-2026: Sin email del club: solo teléfonos personales de la "
+                     "directiva.",
         },
     },
     {
@@ -1459,7 +1574,9 @@ LISTINGS = [
             "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
             "sources": ["https://www.denverica.com/about-5"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: afiliado a AU, 44 socios en 2026 "
-                     "y calendario 2026 en PDF; sin cuota, local ni contacto del club. Revisar su web.",
+                     "y calendario 2026 en PDF; sin cuota, local ni contacto del club. Revisar su web."
+                     " Emails verificados por Muse el 12-12-2026: Sin email del club: la web y el PDF de 2026 solo "
+                     "dan teléfonos personales de la directiva.",
         },
     },
     # ---------------------------------------------------------------- pistas de Polonia y Taiwán por completar
@@ -1472,11 +1589,12 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://mwggiewont.pl/", "https://mwggiewont.pl/rules"],
+            "sources": ["https://mwggiewont.pl/", "https://mwggiewont.pl/rules", "https://mwggiewont.pl/privacy"],
             "notes": "Dirección, email y teléfonos confirmados en su web; inscripciones de 2027 abiertas. Las "
                      "reglas y el calendario se cargan con JavaScript y no se pudieron leer. El inventario de "
                      "ChatGPT/Muse da 800 PLN o 200 EUR por paloma y una final FCI de 503 km, pero sacado de un "
-                     "agregador (oneloftracingworldleague.com): confirmar en su web.",
+                     "agregador (oneloftracingworldleague.com): confirmar en su web."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
@@ -1488,7 +1606,8 @@ LISTINGS = [
             "sources": ["https://enduroolr.com/wp-content/uploads/2025/11/Regulamin-2026.pdf"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse: reglamento 2026 con percha de 200 PLN y "
                      "activación de 400 PLN, pero con fechas de recepción de 2025 (posible errata) y sin contacto. "
-                     "Su web no respondió aquí: revisarla.",
+                     "Su web no respondió aquí: revisarla."
+                     " Emails verificados por Muse el 12-12-2026: Sin email en su web ni en el reglamento 2026.",
         },
     },
     {
@@ -1497,15 +1616,21 @@ LISTINGS = [
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["http://www.mwgmazury.cba.pl/"],
+            "sources": ["http://www.mwgmazury.cba.pl/", "https://mwgmazury.cba.pl/wyniki_2024.html",
+                        "https://mwgmazury.cba.pl/trening_9_2024.html"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: temporada 2027, palomar en Popowo "
-                     "(Grajewo), con email y teléfono, pero sin costos. Revisar su web.",
+                     "(Grajewo), con email y teléfono, pero sin costos. Revisar su web."
+                     " Emails verificados por Muse el 12-12-2026: Dos emails en su web con personas distintas: "
+                     "mwgmazury@poczta.fm (Piotr Sipowicz, resultados 2024) y kontakt@mwgmazury.nazwa.pl (W. "
+                     "Ziobroniewicz y S. Zieliński, entrenamientos 2024). No se carga ninguno hasta confirmar.",
         },
     },
     {
         "kind": "one_loft", "slug": "frankenderby", "name": "Frankenderby", "season": 2027,
         "country": "DE", "region": "Bayern", "city": "Leutenbach", "address": "Oberehrenbach 41",
         "postal_code": "91359", "website": "https://www.frankenderby-steger.de/",
+        "manager": "Irene Steger",
+        "public_phone": "+49 9199 696801",
         "public_email": "info@frankenderby-steger.de", "contact_email": "info@frankenderby-steger.de",
         "currency": "EUR",
         "audit": {
@@ -1515,117 +1640,162 @@ LISTINGS = [
                         "https://www.frankenderby-steger.de/pages/derby-infos/ausschreibung.php"],
             "notes": "Taubensport Steger, Oberehrenbach 41, Leutenbach; email del derby. La Ausschreibung de la web "
                      "es la de 2025 (140 € por paloma, premios según palomas entregadas, 50 % de reparto). La "
-                     "edición 2026 terminó; falta la de 2027.",
+                     "edición 2026 terminó; falta la de 2027."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en la fuente oficial.",
         },
     },
     {
         "kind": "one_loft", "slug": "bremen-masters-olr", "name": "Bremen Masters OLR", "season": 2026,
         "country": "DE", "region": "Niedersachsen", "city": "Grasberg", "postal_code": "28879",
         "website": "https://www.bremenmastersolr.de/", "public_email": "info@bremenmastersolr.de",
+        "manager": "Maik Miesner",
         "contact_email": "info@bremenmastersolr.de", "currency": "EUR", "capacity": 600,
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://www.bremenmastersolr.de/"],
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.bremenmastersolr.de/",
+                        "https://www.bremenmastersolr.de/_downloads/a52dc0591f7936adebdbd04c337c4233"],
             "notes": "Pista del inventario ChatGPT/Muse, sin leer aquí: Grasberg, 600 palomas en 100 equipos, "
-                     "email propio. Precio no publicado.",
+                     "email propio. Precio no publicado."
+                     " Emails verificados por Muse el 12-12-2026: Email reconfirmado en las condiciones de "
+                     "participación 2027 (organizador Maik Miesner).",
         },
     },
     {
         "kind": "one_loft", "slug": "uk-premier-one-loft-race", "name": "The UK Premier One Loft Race",
         "season": 2026, "country": "GB", "region": "Worcestershire", "city": "Birtsmorton",
+        "website": "https://www.theukpremieroneloftrace.com/",
+        "manager": "Jeremy Davies (loft manager)",
+        "public_phone": "+44 7739 148679",
+        "contact_email": "theukpremierolr@gmail.com",
+        "public_email": "theukpremierolr@gmail.com",
         "postal_code": "WR13 6AS", "currency": "GBP",
         "rules_url": "https://sturgeon-bassoon-lp8g.squarespace.com/s/2TheUKPremierOneLoftRaceRules2026.pdf",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://sturgeon-bassoon-lp8g.squarespace.com/s/2TheUKPremierOneLoftRaceRules2026.pdf"],
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://sturgeon-bassoon-lp8g.squarespace.com/s/2TheUKPremierOneLoftRaceRules2026.pdf",
+                        "https://www.theukpremieroneloftrace.com/race-rules"],
             "notes": "Pista del inventario: reglas 2026 en PDF (£155 por paloma, mitad palomar y mitad premios, "
-                     "£30 de depósito). Sin email ni teléfono públicos localizados.",
+                     "£30 de depósito). Sin email ni teléfono públicos localizados."
+                     " Emails verificados por Muse el 12-12-2026: Web oficial encontrada: las reglas 2027 dan email, "
+                     "teléfono y loft manager (Jeremy Davies).",
         },
     },
     {
         "kind": "one_loft", "slug": "autumn-ace-pigeon-challenge", "name": "Autumn Ace Pigeon Challenge",
         "season": 2026, "country": "GB", "region": "Cornwall", "city": "Liskeard", "postal_code": "PL14 5RN",
         "website": "https://www.autumnaceolr.co.uk/", "public_email": "AutumnAcePigeons@Outlook.com",
+        "manager": "Lee & Stacy Luscombe",
+        "public_phone": "+44 7920 584822",
         "contact_email": "AutumnAcePigeons@Outlook.com", "currency": "GBP",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.autumnaceolr.co.uk/enter.html"],
             "notes": "Pista del inventario: palomar en Pensilva (Liskeard) y email propio; precios 2026 sin "
-                     "publicar.",
+                     "publicar."
+                     " Emails verificados por Muse el 12-12-2026: Email publicado en su página de inscripción, con el "
+                     "teléfono del palomar.",
         },
     },
     {
         "kind": "club", "slug": "scottish-national-flying-club", "name": "Scottish National Flying Club (SNFC)",
         "season": 2026, "country": "GB", "region": "Scotland", "website": "https://snfc.online/",
+        "contact_email": "secretary@snfc.co.uk",
+        "public_email": "secretary@snfc.co.uk",
         "currency": "GBP", "dues": 45,
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": True, "place_ok": False, "fees_ok": True, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://snfc.online/rules/"],
+            "site_ok": True, "place_ok": False, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://snfc.online/rules/",
+                        "https://snfc.online/wp-content/uploads/2026/01/Non-Member-Inland-Only-Form-1.pdf"],
             "notes": "Reglas: abierto a palomares de Escocia socios de la SHU, cuota £45 al año y £6 de entrada. El "
                      "email está oculto y el único contacto es el teléfono personal de la secretaria (no se "
-                     "guarda). Falta un email del club y una sede.",
+                     "guarda). Falta un email del club y una sede."
+                     " Emails verificados por Muse el 12-12-2026: Email de la secretaría en el formulario oficial "
+                     "2026 (secretaria Donna Thomson).",
         },
     },
     {
         "kind": "club", "slug": "north-road-championship-club", "name": "North Road Championship Club (NRCC)",
         "season": 2026, "country": "GB", "website": "https://www.nrcc.org.uk/", "currency": "GBP",
+        "contact_email": "admin@nrcc.org.uk",
+        "public_email": "admin@nrcc.org.uk",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://www.nrcc.org.uk/where-we-are/"],
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.nrcc.org.uk/where-we-are/",
+                        "https://nrcc.org.uk/wp-content/uploads/2026/05/2026_Handboook_web_TP.pdf"],
             "notes": "Programa 2025 (Dunbar a Lerwick) y 30 % de premios garantizados en su web, pero sin email "
-                     "visible ni sede. El inventario daba admin@nrcc.org.uk y Dereham: sin confirmar.",
+                     "visible ni sede. El inventario daba admin@nrcc.org.uk y Dereham: sin confirmar."
+                     " Emails verificados por Muse el 12-12-2026: Email de la secretaría en el handbook oficial 2026 "
+                     "(Mrs Dilys King).",
         },
     },
     {
         "kind": "club", "slug": "british-barcelona-club", "name": "British Barcelona Club", "season": 2027,
         "country": "GB", "website": "https://britishbarcelonaclub.com/", "currency": "GBP",
+        "contact_email": "secretary@britishbarcelonaclub.com",
+        "public_email": "secretary@britishbarcelonaclub.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://britishbarcelonaclub.com/", "https://britishbarcelonaclub.com/committee_rules.shtml"],
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://britishbarcelonaclub.com/", "https://britishbarcelonaclub.com/committee_rules.shtml",
+                        "http://britishbarcelonaclub.com/comm_rules/committee.pdf"],
             "notes": "La web enlaza el programa 2027 pero las páginas leídas no muestran email ni sede. El "
-                     "inventario daba secretary@britishbarcelonaclub.com (Southampton): sin confirmar.",
+                     "inventario daba secretary@britishbarcelonaclub.com (Southampton): sin confirmar."
+                     " Emails verificados por Muse el 12-12-2026: Email de la secretaría en el handbook 2026 de su "
+                     "web (Clare Norman).",
         },
     },
     {
         "kind": "club", "slug": "kbdb-rfcb", "name": "KBDB / RFCB (Bélgica)", "season": 2026,
         "country": "BE", "region": "Vlaams-Brabant", "city": "Halle", "website": "https://www.kbdb.be/",
+        "public_phone": "+32 2 537 62 11",
+        "contact_email": "nationaal@kbdb.be",
+        "public_email": "nationaal@kbdb.be",
         "currency": "EUR",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://www.kbdb.be/", "https://www.kbdb.be/contact"],
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.kbdb.be/", "https://www.kbdb.be/contact", "https://www.kbdb.be/contact-2/"],
             "notes": "Federación nacional. La página de contacto se carga con JavaScript y no se pudo leer. El "
-                     "inventario daba Gaasbeeksesteenweg 52-54, Halle, y nationaal@kbdb.be: sin confirmar.",
+                     "inventario daba Gaasbeeksesteenweg 52-54, Halle, y nationaal@kbdb.be: sin confirmar."
+                     " Emails verificados por Muse el 12-12-2026: Email y teléfono en su página de contacto oficial.",
         },
     },
     {
         "kind": "club", "slug": "afdeling-zuidwest", "name": "Afdeling Zuidwest (NPO)", "season": 2026,
         "country": "NL", "region": "Noord-Brabant", "city": "Rucphen", "website": "https://www.afdelingzuidwest.nl/",
+        "contact_email": "secretariaat@afdelingzuidwest.nl",
+        "public_email": "secretariaat@afdelingzuidwest.nl",
         "currency": "EUR",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.afdelingzuidwest.nl/"],
             "notes": "La web no deja leer su robots.txt y no se abrió. El inventario daba el centro de transporte "
-                     "(Gastelsebaan 21a, Rucphen), secretariaat@afdelingzuidwest.nl y cuota 2026 de 34 €.",
+                     "(Gastelsebaan 21a, Rucphen), secretariaat@afdelingzuidwest.nl y cuota 2026 de 34 €."
+                     " Emails verificados por Muse el 12-12-2026: Email de la secretaría en el pie de su web (P. van "
+                     "Kastel).",
         },
     },
     {
         "kind": "club", "slug": "de-luchtpost-boxtel", "name": "PV De Luchtpost (Boxtel)", "season": 2026,
         "country": "NL", "region": "Noord-Brabant", "city": "Boxtel", "website": "http://www.deluchtpost.nl/",
+        "public_phone": "+31 411 688 588",
+        "contact_email": "pvdeluchtpost@hotmail.com",
+        "public_email": "pvdeluchtpost@hotmail.com",
         "currency": "EUR",
         "audit": {
             "date": AUDITED_2, "complete": False,
-            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["http://www.deluchtpost.nl/contact.htm"],
             "notes": "La web no deja leer su robots.txt y no se abrió. El inventario daba clubgebouw en "
-                     "Molenwijkseweg 3A y pvdeluchtpost@hotmail.com.",
+                     "Molenwijkseweg 3A y pvdeluchtpost@hotmail.com."
+                     " Emails verificados por Muse el 12-12-2026: Email y teléfono del clubgebouw en su página de "
+                     "contacto.",
         },
     },
     {

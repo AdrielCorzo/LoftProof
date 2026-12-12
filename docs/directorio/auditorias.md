@@ -143,3 +143,27 @@ En auditoría: Europa Master Winter Race (no dice dónde está el palomar de inv
 Cuba: ningún derby ni delegación tiene web o email propios. Todo viene de PAMPA.live, Facebook o directorios sin fecha. Se cargan en auditoría la FCC y siete derbis con actividad 2026 (Yayabo, Sancti Spíritus, Ciego de Ávila, Bayamo Granma, Holguín OLR, La Villa del Undoso y Del Toro). Los teléfonos personales de operadores que da PAMPA no se guardan.
 
 España sin cargar: unos 90 clubes que solo aparecen en clasificaciones federativas, sin ciudad ni contacto. Van a la búsqueda de emails.
+
+## Emails verificados (2026-12-12)
+
+Muse revisó el email de contacto de las 55 fichas de la primera y la segunda tanda, con la URL donde lo publica el
+organizador (web oficial, Facebook oficial, su federación o un PDF oficial). Resultado: 44 confirmados, 1 cambiado,
+8 sin email y 2 con emails contradictorios. Cada ficha guarda la fuente y una nota en su auditoría.
+
+Qué se cargó:
+
+- 16 emails públicos nuevos y 18 de contacto (a quién escribimos). Upland-Derby cambia al email del presidente que da
+  la convocatoria 2027 (info@upland-derby.de ya no aparece). Pingrong pierde service@prxg.org: ya no está en su web.
+- RPRA: se muestra racingsupport@rpra.org y se escribe a chrissutton@rpra.org (director ejecutivo), los dos del
+  reglamento oficial 2026.
+- Clubes con emails personales de socios (Gulfcoast, Indianapolis): solo como email de contacto, no se muestran,
+  igual que los teléfonos personales.
+- Sin cargar por contradictorios: Royal Cup Race (dos emails en su web) y MWG Mazury (dos emails con personas
+  distintas). Hasta confirmar, entran por el aviso a fichas sin email.
+- Sin email publicado: Blue Bucket Stampede, Pingrong, Sooner Challenge, Greater Atlanta, Savers, West San Jose,
+  Denver ICA y Enduro.
+- AviRings publica su dirección en Odranci (Eslovenia), no en Hungría: revisar el país de la ficha.
+
+El cargador (`cargar_directorio`) ahora actualiza la auditoría del mismo día que cargó él mismo, para que entren
+estas correcciones; las auditorías hechas a mano en el panel no se tocan. Ninguna ficha cambia de estado: la
+verificación de emails no cambia la web, el lugar ni los costos auditados.

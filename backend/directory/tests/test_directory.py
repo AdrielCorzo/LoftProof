@@ -87,6 +87,30 @@ class PublishTests(TestCase):
         self.assertEqual((falls.audits.count(), falls.events.count(), falls.notified_at), (1, 2, None))
         self.assertFalse(EmailJob.objects.exists())
 
+    def test_loader_updates_its_own_same_day_audit_but_not_a_manual_one(self):
+        from unittest import mock
+
+        from directory import listings
+
+        call_command("cargar_directorio", stdout=StringIO())
+        usa = Listing.objects.get(slug="usa-pigeon-derby")
+        self.assertEqual(usa.public_email, "usapigeonderby@yahoo.com")
+        self.assertTrue(usa.latest_audit.contact_ok)
+        edited = [dict(item, audit=dict(item["audit"], notes="Nota corregida.")) if item["slug"] == "usa-pigeon-derby"
+                  else item for item in listings.LISTINGS]
+        with mock.patch("directory.management.commands.cargar_directorio.LISTINGS", edited):
+            call_command("cargar_directorio", stdout=StringIO())
+        usa.refresh_from_db()
+        self.assertEqual((usa.audits.count(), usa.latest_audit.notes), (1, "Nota corregida."))
+
+        admin = User.objects.create_user(email="admin@loftproof.example", password="x")
+        manual = usa.latest_audit
+        manual.auditor, manual.notes = admin, "Revisada a mano."
+        manual.save()
+        call_command("cargar_directorio", stdout=StringIO())
+        manual.refresh_from_db()
+        self.assertEqual(manual.notes, "Revisada a mano.")
+
     def test_loader_respects_organizer_changes_and_removals(self):
         call_command("cargar_directorio", stdout=StringIO())
         falls = Listing.objects.get(slug="victoria-falls-world-challenge")
