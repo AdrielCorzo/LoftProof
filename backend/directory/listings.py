@@ -132,10 +132,11 @@ LISTINGS = [
         "address": "10258 S 1150 W", "postal_code": "46390",
         "season": 2026,
         "website": "https://hoosierclassicrace.com/",
-        "public_email": "hoosierclassicrace@gmail.com", "public_phone": "+1 773 491 1274",
+        "rules_url": "https://hoosierclassicrace.com/mdr-rules/",
+        "public_email": "hoosierclassicrace@gmail.com", "public_phone": "+1 219 733 0011",
         "manager": "Jim & Kelly Ward",
         "contact_email": "hoosierclassicrace@gmail.com", "language": "en",
-        "currency": "USD", "perch_fee": 150, "activation_fee": 650,
+        "currency": "USD", "perch_fee": 150, "activation_fee": 650, "capacity": 4500,
         "prize_total": 1320000, "prize_basis": "guaranteed",
         "intake_from": "2026-02-15", "intake_to": "2026-05-10",
         "clocking": "Wincompanion / Benzing OLR",
@@ -158,12 +159,14 @@ LISTINGS = [
             {"kind": "race", "distance_miles": 350},
         ],
         "audit": {
-            "date": AUDITED, "complete": True,
+            "date": AUDITED_2, "complete": True,
             "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://hoosierclassicrace.com/"],
-            "notes": "Datos de la temporada 2026, la última que publica su web; la de 2027 todavía no está. Da las "
-                     "distancias pero no las fechas de las carreras (la final, «por anunciar»). No publica la "
-                     "capacidad en palomas, solo los pies cuadrados del palomar. Volver a revisarla en febrero.",
+            "sources": ["https://hoosierclassicrace.com/", "https://hoosierclassicrace.com/mdr-rules/",
+                        "https://hoosierclassicrace.com/contact-us/"],
+            "notes": "Segunda lectura (reglas del Million Dollar Race 2026 y contacto). Se confirma percha, "
+                     "activación «todo o nada» de $650 y la recepción; capacidad: solo acepta 4500 palomas. El "
+                     "teléfono de la página de contacto es 219-733-0011 (la portada daba otro, 773-491-1274). "
+                     "Siguen sin fecha las carreras y la temporada 2027 no está publicada.",
         },
     },
     {
@@ -331,6 +334,258 @@ LISTINGS = [
                      "imagen que no se pudo leer.",
         },
     },
+    {
+        "kind": "one_loft",
+        "slug": "tar-heel-classic",
+        "name": "Tar Heel Classic One Loft Race",
+        "country": "US", "region": "NC", "city": "Enfield",
+        "address": "73 Tippette Road", "postal_code": "27823",
+        "season": 2026,
+        "website": "https://tarheelclassicrace.com/",
+        "rules_url": "https://tarheelclassicrace.com/rules",
+        "public_email": "johnward@tarheelclassicrace.com", "public_phone": "+1 732 522 0542",
+        "manager": "John Ward",
+        "contact_email": "johnward@tarheelclassicrace.com", "language": "en",
+        "currency": "USD", "perch_fee": 150, "activation_fee": 375,
+        "prize_total": 300000, "prize_basis": "entries",
+        "intake_from": "2026-02-17", "intake_to": "2026-06-22", "replacements_until": "2026-07-01",
+        "clocking": "Benzing One Loft Race",
+        "summary_es": "Derby one loft en Enfield, Carolina del Norte, con tres hot spots y una gran final por la "
+                      "ruta sur de la I-95.",
+        "summary_en": "One loft race in Enfield, North Carolina, with three hotspots and a grand finale on the "
+                      "south course along I-95.",
+        "fees_note_es": "Percha: $150 por paloma al llegar, no se devuelve. Pagando 5 se envían 2 gratis y 1 de "
+                        "reserva (1 reserva por cada 5 palomas). La activación ($375 por paloma) se paga después "
+                        "del entrenamiento de activación de 100 millas.",
+        "fees_note_en": "Perch fee: $150 per bird on arrival, non-refundable. Pay for 5 and send 2 free plus 1 "
+                        "reserve (1 reserve per 5 birds). Activation ($375 per bird) is due after the 100-mile "
+                        "activation trainer.",
+        "prize_note_es": "$300,000 en premios calculados sobre 1000 activaciones pagadas: suben o bajan según las "
+                         "activaciones. Por encima de 1000, el 80 % de las inscripciones se suma a los premios. 100 "
+                         "premios en la final.",
+        "prize_note_en": "$300,000 in prizes based on 1000 paid activations: they go up or down with activations. "
+                         "Above 1000, 80% of entry money is added to prizes. 100 prizes in the final.",
+        "rules_es": "Se recomienda vacunar contra paramixovirus 14-21 días antes de llegar; el palomar vacuna a "
+                    "todas contra paramixovirus, viruela y salmonela. La reserva ocupa el lugar de una paloma "
+                    "perdida.",
+        "rules_en": "PMV vaccination 14-21 days before arrival is recommended; the loft vaccinates all birds for "
+                    "PMV, pox and salmonella. The reserve takes the perch of a lost bird.",
+        "events": [
+            {"kind": "intake", "date": "2026-02-17", "date_to": "2026-06-22"},
+            {"kind": "activation", "name": "Activation Trainer", "when": "hacia el 1 de noviembre de 2026",
+             "distance_miles": 100},
+            {"kind": "hotspot", "name": "Hotspot 1"},
+            {"kind": "hotspot", "name": "Hotspot 2"},
+            {"kind": "hotspot", "name": "Hotspot 3"},
+            {"kind": "final", "name": "Grand Finale", "when": "30 de noviembre de 2026 (fecha tentativa)"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://tarheelclassicrace.com/", "https://tarheelclassicrace.com/rules",
+                        "https://tarheelclassicrace.com/contact"],
+            "notes": "Ahora tiene web propia (antes solo se veía en WinCompanion). Reglas 2026, dirección del "
+                     "palomar en Enfield (no Rocky Mount, como decía una noticia de 2025), email y teléfonos del "
+                     "responsable del palomar y de la oficina. Las carreras no publican distancias ni fechas, "
+                     "salvo la final tentativa. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "naples-pigeon-derby",
+        "name": "Naples Pigeon Derby",
+        "country": "US", "region": "FL", "city": "Naples",
+        "address": "3703 45th Ave NE", "postal_code": "34120",
+        "season": 2026,
+        "website": "https://www.naplespigeonderby.com/",
+        "rules_url": "https://naplespigeonderby.com/rules/main-race",
+        "public_email": "naplespigeonderby@gmail.com", "public_phone": "+1 239 234 0877",
+        "contact_email": "naplespigeonderby@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 50, "activation_fee": 350,
+        "intake_from": "2026-02-01", "intake_to": "2026-03-31", "replacements_until": "2026-05-10",
+        "clocking": "Benzing One Loft Race / Wincompanion",
+        "summary_es": "Derby one loft en Naples, Florida. La serie empieza a mediados de septiembre: activación de "
+                      "100 millas, carreras de 150, 200 y 250 y final de 350 millas.",
+        "summary_en": "One loft race in Naples, Florida. The series starts in mid-September: a 100-mile "
+                      "activation race, races of 150, 200 and 250 miles and a 350-mile final.",
+        "fees_note_es": "Percha: $50 por paloma de febrero al 15 de marzo y $100 después; no se devuelve. "
+                        "Activación: $350 por paloma ($50 van a la percha de la final), después de la carrera de "
+                        "activación y antes de la de 150 millas; se devuelve si la paloma se pierde antes. "
+                        "Opcionales: Super Average Speed y Challenge, $100 por paloma cada uno. Envío de vuelta: $75 "
+                        "más $10 por paloma adicional.",
+        "fees_note_en": "Perch fee: $50 per bird from February to March 15 and $100 after; non-refundable. "
+                        "Activation: $350 per bird ($50 goes to the final perch fee), due after the activation race "
+                        "and before the 150-mile race; refunded if the bird is lost before then. Optional: Super "
+                        "Average Speed and Challenge, $100 per bird each. Return shipping: $75 plus $10 per extra "
+                        "bird.",
+        "prize_note_es": "La web no publica el total ni dice si está garantizado. Cobra el 10 % de las palomas que "
+                         "llegan a la final y se retiene el 20 % de las inscripciones para gastos.",
+        "prize_note_en": "The website does not publish the total or say whether it is guaranteed. The top 10% of "
+                         "birds going to the final are paid and 20% of entry fees is held for race expenses.",
+        "rules_es": "Vacuna contra paramixovirus al menos 14 días antes de llegar; al llegar se vacunan otra vez.",
+        "rules_en": "PMV vaccine at least 14 days before arrival; birds are vaccinated again on arrival.",
+        "events": [
+            {"kind": "intake", "date": "2026-02-01", "date_to": "2026-03-31"},
+            {"kind": "activation", "when": "desde mediados de septiembre de 2026", "distance_miles": 100},
+            {"kind": "race", "distance_miles": 150},
+            {"kind": "race", "distance_miles": 200},
+            {"kind": "race", "distance_miles": 250},
+            {"kind": "final", "distance_miles": 350},
+            {"kind": "race", "name": "Optional 500", "distance_miles": 500},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.naplespigeonderby.com/", "https://naplespigeonderby.com/rules/main-race"],
+            "notes": "Reglas 2026. Dirección, email y teléfono en la portada (hay otro teléfono, 239-601-6753, "
+                     "solo para Zelle). Las carreras empiezan a mediados de septiembre, sin fechas. No publica "
+                     "responsable, capacidad ni total de premios. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "texas-dash-for-cash",
+        "name": "Texas Dash for Cash OLR",
+        "country": "US", "region": "TX", "city": "Seguin",
+        "address": "PO Box 1022", "postal_code": "78156",
+        "season": 2026,
+        "website": "https://www.txdashforcasholr.com/",
+        "rules_url": "https://www.txdashforcasholr.com/rules",
+        "public_email": "txdashforcasholr@gmail.com", "public_phone": "+1 707 310 2973",
+        "manager": "Lelton Morse",
+        "contact_email": "txdashforcasholr@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 125, "activation_fee": 300, "prize_basis": "entries",
+        "intake_from": "2026-03-01", "intake_to": "2026-06-12", "replacements_until": "2026-06-12",
+        "clocking": "Benzing",
+        "summary_es": "Derby one loft de Texas con una serie de velocidad media de cinco carreras (150 a 350 "
+                      "millas) por la ruta de la I-35, de norte a sur, y una serie sprint aparte.",
+        "summary_en": "Texas one loft race with a five-race average speed series (150 to 350 miles) on the I-35 "
+                      "course, north to south, and a separate sprint series.",
+        "fees_note_es": "Percha: $125 por paloma; pagando 6, una gratis. No se devuelve. Inscripción: $300 por "
+                        "paloma, después de la carrera de activación de 100/120 millas y al menos 3 días antes de "
+                        "la primera carrera. Opcionales: pick bird $50, serie sprint $100 y PrimaLac 400 $200 por "
+                        "paloma.",
+        "fees_note_en": "Perch fee: $125 per bird; pay for 6 and get 1 free. Non-refundable. Entry fee: $300 per "
+                        "bird, after the 100/120-mile activation race and at least 3 days before the first race. "
+                        "Optional: pick bird $50, sprint series $100 and PrimaLac 400 $200 per bird.",
+        "prize_note_es": "Los premios dependen de las palomas activadas; se retiene el 15 % de las inscripciones "
+                         "para gastos. La web no publica el total.",
+        "prize_note_en": "Payouts are based on activated birds; 15% of entry fees is held for race expenses. The "
+                         "website does not publish the total.",
+        "events": [
+            {"kind": "intake", "date": "2026-03-01", "date_to": "2026-06-12"},
+            {"kind": "activation", "distance_miles": 100},
+            {"kind": "race", "distance_miles": 150},
+            {"kind": "race", "distance_miles": 200},
+            {"kind": "race", "distance_miles": 250},
+            {"kind": "race", "distance_miles": 300},
+            {"kind": "final", "distance_miles": 350},
+            {"kind": "race", "name": "PrimaLac 400 (opcional)", "distance_miles": 400},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.txdashforcasholr.com/", "https://www.txdashforcasholr.com/rules"],
+            "notes": "Reglas 2026. El lugar sale de la dirección postal (PO Box en Seguin, Texas); la web no dice "
+                     "dónde está el palomar. Sin fechas de carreras ni capacidad. La serie sprint (56, 56, 71 y "
+                     "100 millas) no se carga como evento. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "alabama-slammer",
+        "name": "Alabama Slammer OLR",
+        "country": "US", "region": "AL", "city": "Midland City",
+        "address": "11384 County Road 59", "postal_code": "36350",
+        "season": 2027,
+        "website": "https://alabamaslammerolr.com/",
+        "rules_url": "https://alabamaslammerolr.com/rules",
+        "public_email": "pigeondude34@yahoo.com", "public_phone": "+1 334 714 8946",
+        "manager": "Scott & Dale Daughtry",
+        "contact_email": "pigeondude34@yahoo.com", "language": "en",
+        "currency": "USD", "perch_fee": 125, "activation_fee": 300, "capacity": 500,
+        "intake_from": "2027-01-01", "intake_to": "2027-05-01",
+        "summary_es": "Derby one loft de los hermanos Daughtry en Midland City, Alabama. Las carreras se vuelan en "
+                      "octubre: 125, 150 y 200 millas y una final de 350.",
+        "summary_en": "One loft race run by the Daughtry brothers in Midland City, Alabama. Races are flown in "
+                      "October: 125, 150 and 200 miles and a 350-mile final.",
+        "fees_note_es": "Percha: $125 por paloma o 6 por $600. Inscripción: $300 por paloma, después de la carrera "
+                        "de activación de 100 millas y antes de la de 125.",
+        "fees_note_en": "Perch fee: $125 per bird or 6 for $600. Entry fee: $300 per bird, after the 100-mile "
+                        "activation race and before the 125-mile race.",
+        "prize_note_es": "La web no publica el total. Se retiene el 15 % de las inscripciones para gastos; la final "
+                         "se paga por la primera paloma que entra y luego por orden de marcaje.",
+        "prize_note_en": "The website does not publish the total. 15% of entry fees is held for race expenses; the "
+                         "final is paid on the first drop and then clocking order.",
+        "rules_es": "Anilla 2027 cerrada. Vacunas de paramixovirus y viruela, con 45 días o más. Palomar para 700 "
+                    "palomas; solo admiten 500, por orden de llegada.",
+        "rules_en": "2027 seamless band. PMV and pox vaccines, 45 days or older. Loft for 700 birds; only 500 "
+                    "entries accepted, first come, first served.",
+        "events": [
+            {"kind": "intake", "date": "2027-01-01", "date_to": "2027-05-01"},
+            {"kind": "activation", "distance_miles": 100},
+            {"kind": "race", "when": "octubre de 2027", "distance_miles": 125},
+            {"kind": "race", "when": "octubre de 2027", "distance_miles": 150},
+            {"kind": "race", "when": "octubre de 2027", "distance_miles": 200},
+            {"kind": "final", "when": "octubre de 2027", "distance_miles": 350},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://alabamaslammerolr.com/", "https://alabamaslammerolr.com/rules"],
+            "notes": "Reglas 2027. La portada todavía dice recepción del 15 de febrero al 31 de mayo; se usan las "
+                     "reglas (1 de enero al 1 de mayo). Carreras en octubre, sin día. Pista inicial: inventario "
+                     "hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "kankakee-perch",
+        "name": "Kankakee Perch",
+        "country": "US", "region": "IL", "city": "Chebanse",
+        "address": "5316 S. 2000W Rd.", "postal_code": "60922",
+        "season": 2027,
+        "website": "https://kankakeeperch.com/",
+        "rules_url": "https://kankakeeperch.com/rules/main-rules",
+        "public_email": "kankakeeperch@gmail.com", "public_phone": "+1 312 342 3976",
+        "manager": "Jose Lopez",
+        "contact_email": "kankakeeperch@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 100, "activation_fee": 250, "capacity": 1000,
+        "intake_from": "2027-02-15", "intake_to": "2027-05-15", "replacements_until": "2027-05-30",
+        "summary_es": "Derby one loft en Chebanse, Illinois, con cuatro carreras entre septiembre y octubre: 125, "
+                      "174 y 247 millas y una final de 347.",
+        "summary_en": "One loft race in Chebanse, Illinois, with four races between September and October: 125, "
+                      "174 and 247 miles and a 347-mile final.",
+        "fees_note_es": "Percha: $100 por paloma, 6 por $500 o 13 por $1,000; llega con la paloma y no se devuelve. "
+                        "Activación: $250 por paloma, después del entrenamiento de activación de 100 millas, con 7 "
+                        "días de plazo.",
+        "fees_note_en": "Perch fee: $100 per bird, 6 for $500 or 13 for $1,000; sent with the bird and "
+                        "non-refundable. Activation: $250 per bird, after the 100-mile activation training, within "
+                        "7 days.",
+        "prize_note_es": "La web no publica el total. Se retiene el 20 % de las inscripciones para gastos; la final "
+                         "se paga por la primera paloma que entra y luego por orden de marcaje.",
+        "prize_note_en": "The website does not publish the total. 20% of entry fees is held for race expenses; the "
+                         "final is paid on the first drop and then clocking order.",
+        "rules_es": "Vacuna contra paramixovirus al menos 14 días antes de llegar. Reemplazos del 15 al 30 de "
+                    "mayo. Las palomas sin activar después del plazo pueden quedar para el palomar.",
+        "rules_en": "PMV vaccine at least 14 days before arrival. Replacements from May 15 to May 30. Birds not "
+                    "activated after the deadline may become loft property.",
+        "events": [
+            {"kind": "intake", "date": "2027-02-15", "date_to": "2027-05-15"},
+            {"kind": "activation", "distance_miles": 100},
+            {"kind": "race", "when": "septiembre-octubre de 2027", "distance_miles": 125},
+            {"kind": "race", "when": "septiembre-octubre de 2027", "distance_miles": 174},
+            {"kind": "race", "when": "septiembre-octubre de 2027", "distance_miles": 247},
+            {"kind": "final", "when": "septiembre-octubre de 2027", "distance_miles": 347},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://kankakeeperch.com/", "https://kankakeeperch.com/rules/main-rules"],
+            "notes": "Reglas 2027 (la web también conserva las de 2026). Sin días de carrera ni total de premios. "
+                     "Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
     # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
     {
         "kind": "one_loft", "slug": "sooner-challenge", "name": "Sooner Challenge",
@@ -344,25 +599,6 @@ LISTINGS = [
             "notes": "Segunda lectura: su web solo tiene portada, venta de kits y un formulario de contacto. Las "
                      "carreras, los entrenamientos y el archivo están en WinCompanion, que no se lee de forma "
                      "automática. Sin costos ni email: avisarle con el mensaje del panel (fichas sin email).",
-        },
-    },
-    {
-        "kind": "one_loft",
-        "slug": "tar-heel-classic",
-        "name": "Tar Heel Classic One Loft Race",
-        "country": "US", "region": "NC", "city": "Rocky Mount",
-        "season": 2025,
-        "currency": "USD", "perch_fee": 150, "activation_fee": 375, "prize_total": 300000, "prize_basis": "entries",
-        "clocking": "Benzing One Loft Race",
-        "audit": {
-            "date": AUDITED, "complete": False,
-            "site_ok": False, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://auctions.bestpigeons.com/news-and-videos/tarheel-classic-one-loft-race_11261"],
-            "notes": "Los únicos datos legibles son de la temporada 2025 (final prevista el 30-11-2025): percha "
-                     "$150, activación $375 y $300,000 en premios calculados sobre 1000 activaciones. Su página "
-                     "actual está en WinCompanion, que no permite la lectura automática. Falta confirmar costos, "
-                     "fechas y contacto de la temporada 2027: leer la página en el navegador y completarla en el "
-                     "panel, o esperar a que responda el organizador.",
         },
     },
     {
@@ -439,6 +675,126 @@ LISTINGS = [
                      "web; el dossier enlazado es de 2026). Además la web se contradice: inscripción desde el 1 de "
                      "febrero en la portada y desde el 1 de marzo en info general, y fechas y sueltas distintas "
                      "en la tabla de premios. Preguntar al organizador antes de publicar.",
+        },
+    },
+    # ---------------------------------------------------------------- pistas de EE. UU. (ChatGPT/Muse) por completar
+    {
+        "kind": "club",
+        "slug": "gulfcoast-homing-club", "season": 2026,
+        "name": "Gulfcoast Homing Club",
+        "country": "US", "region": "FL",
+        "website": "https://www.gulfcoasthomingclub.com/",
+        "members": 200,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.gulfcoasthomingclub.com/", "https://www.gulfcoasthomingclub.com/discover/"],
+            "notes": "La web dice que el club está «35 millas al norte de Tampa» y que tiene 200 socios, pero no da "
+                     "ciudad, local ni cuota; el contacto es solo un formulario. Tiene el calendario de pichones "
+                     "2026 en PDF. Falta la ciudad del local y la afiliación (enlaza a AU e IF sin decir a cuál "
+                     "pertenece).",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "greater-atlanta-racing-pigeon-club", "season": 2026,
+        "name": "Greater Atlanta Racing Pigeon Club",
+        "country": "US", "region": "GA",
+        "website": "https://sites.google.com/view/garpc/home",
+        "affiliation": "AU · Dixie Southern RPA", "combine": "Peach State Combine",
+        "currency": "USD", "dues": 30,
+        "events": [
+            {"kind": "race", "name": "Thompson, GA", "date": "2026-09-19", "distance_miles": 100},
+            {"kind": "race", "name": "Thompson, GA", "date": "2026-09-26", "distance_miles": 100},
+            {"kind": "race", "name": "Kent's Corner, SC", "date": "2026-10-03", "distance_miles": 150},
+            {"kind": "race", "name": "Kent's Corner, SC (Dixie)", "date": "2026-10-10", "distance_miles": 150},
+            {"kind": "race", "name": "Lugoff, SC", "date": "2026-10-17", "distance_miles": 200},
+            {"kind": "race", "name": "Lugoff, SC (Dixie)", "date": "2026-10-24", "distance_miles": 200},
+            {"kind": "race", "name": "Florence, SC", "date": "2026-10-31", "distance_miles": 250},
+            {"kind": "race", "name": "Lumberton, NC (Dixie)", "date": "2026-11-07", "distance_miles": 300},
+            {"kind": "race", "name": "Selma, NC", "date": "2026-11-14", "distance_miles": 350},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": True, "calendar_ok": True, "contact_ok": False,
+            "sources": ["https://sites.google.com/view/garpc/home",
+                        "https://sites.google.com/view/garpc/membership-information/garpc-dues",
+                        "https://sites.google.com/view/garpc/race-information/garpc-race-schedule",
+                        "https://sites.google.com/view/garpc/contact-us"],
+            "notes": "Club fundado en 1984, afiliado a AU y Dixie Southern, vuela con el Peach State Combine. Cuota "
+                     "del club $30 (más $25 de AU; Dixie $3 y combine $2 si se vuela). Calendario de pichones 2026 "
+                     "confirmado (distancias aproximadas). La página de contacto está vacía y el enceste es en la "
+                     "casa de una socia: no se publica esa dirección. Falta un contacto del club y la ciudad.",
+        },
+    },
+    {
+        "kind": "club", "slug": "indianapolis-racing-pigeon-club", "season": 2026, "name": "Indianapolis Racing Pigeon Club",
+        "country": "US", "region": "IN", "city": "Indianapolis", "website": "https://indyrpc.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://indyrpc.com/"],
+            "notes": "Web sin actualizar desde noviembre de 2023. Los contactos son emails y teléfonos personales "
+                     "de dos socios y las reuniones son en una casa particular: no se cargan. Publicar solo si el "
+                     "club da un contacto propio y confirma que sigue activo.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "usa-pigeon-derby", "name": "USA Pigeon Derby",
+        "country": "US", "website": "https://usapigeonderby.com/", "season": 2026,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://usapigeonderby.com/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: según ese inventario, reglas 2026 "
+                     "con activación $400 y capacidad 7500, pero sin contacto y con el lugar (St. Cloud, FL) "
+                     "sacado de un directorio de terceros. Revisar su web.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "savers-one-loft-race", "name": "Savers One Loft Race",
+        "country": "US", "website": "https://www.saverspigeononeloft.com/", "season": 2026,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.saverspigeononeloft.com/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: percha $100 y activación $300 "
+                     "(2026), sin contacto y con el lugar (Brentwood, CA) sacado de terceros. Revisar su web.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "orlando-golden-classic", "season": 2025, "name": "Orlando Golden Classic",
+        "country": "US", "region": "FL", "website": "https://www.orlandogoldenclassic.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.orlandogoldenclassic.com/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: solo hay reglas de 2025 y no "
+                     "publica contacto. Esperar a las de 2026 o 2027.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "big-andys-one-loft-challenge", "season": 2025,
+        "name": "Big Andy's International One Loft Challenge",
+        "country": "US", "region": "FL", "website": "https://www.bigandysoneloftrace.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.bigandysoneloftrace.com/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: reglas de la temporada 11 "
+                     "(recepción 2025), palomar en Brooksville (FL), email y teléfono públicos. Falta la "
+                     "temporada 2026 o 2027.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "beaver-creek-olr", "season": 2026, "name": "Beaver Creek OLR",
+        "country": "US", "region": "IL", "website": "https://www.beavercreekoneloft.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.beavercreekoneloft.com/race-details"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: palomar en Winnebago (IL), pero "
+                     "las reglas no dicen de qué temporada son y no hay contacto. Revisar su web.",
         },
     },
 ]
