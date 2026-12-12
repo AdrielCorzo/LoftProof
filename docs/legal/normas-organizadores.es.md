@@ -1,6 +1,6 @@
 # Normas para one loft y clubes
 
-Versión 1 · 11 de diciembre de 2026
+Versión 2 · 12 de diciembre de 2026
 
 ## 1. A quién se aplican
 Estas normas son para quien organiza un derby one loft o dirige un club de palomas mensajeras que aparece en el directorio de LoftProof (loftproof.com). Se suman a los Términos de uso, la Política de privacidad y la Política de fuentes de datos y verificación.
@@ -14,6 +14,7 @@ Estas normas son para quien organiza un derby one loft o dirige un club de palom
 - Creamos una cuenta con tu email de contacto público para que la ficha sea tuya. Te avisamos por email con tu usuario y un enlace para crear tu contraseña.
 - El enlace solo llega a ese email y sirve hasta que creas la contraseña. No enviamos contraseñas escritas en un correo.
 - Eres responsable de tu contraseña y de lo que se haga con tu cuenta. Si el email de contacto no es tuyo o cambió, escríbenos.
+- Si tu one loft o tu club no publica un email, te avisamos por el medio de contacto público que tengas (teléfono o formulario) con un enlace. Ahí escribes tu email y con él creamos tu usuario.
 
 ## 4. Lo que puedes cambiar
 - Con tu cuenta puedes corregir y completar toda la información pública de tu ficha: costos, percha, activación, premios, fechas, calendario, reglas, dirección y contacto.
@@ -24,6 +25,7 @@ Estas normas son para quien organiza un derby one loft o dirige un club de palom
 ## 5. Resultados que subes
 - Desde tu ficha puedes subir los resultados de tus carreras, por años, en un archivo de Excel o CSV por carrera.
 - Al subirlos declaras que son los resultados oficiales de esa carrera y que tienes derecho a compartirlos.
+- Los datos de cada carrera los pones tú y eres responsable de que sean correctos: la fecha, la distancia, el punto de suelta y las palomas enviadas son obligatorios; la temperatura y los demás datos (viento, clima, hora de la suelta) son opcionales. LoftProof los muestra tal como los envías y no los mide ni los comprueba sobre el terreno.
 - Solo cuentan las carreras de 100 millas (161 km) o más. Los entrenamientos no se suben.
 - Revisamos cada archivo antes de importarlo. Hasta entonces no cuenta para ninguna puntuación. Podemos rechazarlo si no se puede leer, si no coincide con lo publicado o si hay dudas sobre él; te decimos el motivo.
 - Los resultados importados se muestran en LoftProof con el nombre de tu one loft o club y cuentan para la puntuación de las palomas y de sus familias. Las palomas que no estaban registradas se crean «sin reclamar», con el palomar que figura en tus resultados.

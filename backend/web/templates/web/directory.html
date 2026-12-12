@@ -36,6 +36,11 @@
     <button class="btn" type="submit" style="align-self:end">{% translate "Ver" %}</button>
   </form>
 
+  <aside class="dad" aria-label="{{ texts.organizer }}">
+    <p><b>{{ texts.organizer }}</b> {% blocktranslate trimmed %}Escríbenos a {{ CONTACT_EMAIL }} con el nombre y la web: lo añadimos gratis y te damos un usuario para mantener tu ficha al día.{% endblocktranslate %}</p>
+    <a class="btn" href="mailto:{{ CONTACT_EMAIL }}?subject={{ texts.subject|urlencode }}">{% translate "Escribir a LoftProof" %}</a>
+  </aside>
+
   {% if page.object_list %}
   <ul class="dlist">
     {% for item in page %}
@@ -71,13 +76,6 @@
     <p class="mut" style="margin-top:18px">{{ texts.empty }}</p>
   {% endif %}
 
-  <aside class="card dorg">
-    <h2>{{ texts.organizer }}</h2>
-    <p>{% blocktranslate trimmed %}Escríbenos con el nombre y la web. Revisamos la información, armamos la ficha y te damos un usuario para que la mantengas al día. Es gratis.{% endblocktranslate %}</p>
-    <a class="btn ghost" href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>
-    <p class="small" style="margin:12px 0 0"><a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a></p>
-  </aside>
-
   {% if questions %}
   <section class="faq qa" aria-labelledby="qa-h">
     <h2 id="qa-h">{% translate "Preguntas frecuentes" %}</h2>
@@ -87,7 +85,7 @@
 
   <aside class="trust" aria-label="{% translate 'Sobre esta página' %}">
     <p>{% blocktranslate trimmed with d=modified|date:"DATE_FORMAT" %}Equipo LoftProof · Última revisión: {{ d }}{% endblocktranslate %}</p>
-    <p>{% translate "Fuentes:" %} {% translate "la web oficial de cada organizador, enlazada en su ficha" %} · <a href="{% url 'web:policy' 'sources' %}">{% translate "Fuentes de datos y verificación" %}</a></p>
+    <p>{% translate "Fuentes:" %} {% translate "la web oficial de cada organizador, enlazada en su ficha" %} · <a href="{% url 'web:policy' 'sources' %}">{% translate "Fuentes de datos y verificación" %}</a> · <a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a></p>
     <p>{% translate "Sigue en:" %} <a href="{% url 'web:directory' 'one_loft' %}">{% translate "One loft" %}</a> · <a href="{% url 'web:directory' 'club' %}">{% translate "Clubes" %}</a> · <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a> · <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a></p>
   </aside>
   <p class="small mut" style="margin-top:16px">{% blocktranslate trimmed %}LoftProof no organiza estas carreras ni cobra por ellas. Los datos salen de la web de cada organizador y pueden cambiar: confírmalos siempre con el organizador antes de enviar palomas o dinero.{% endblocktranslate %}</p>

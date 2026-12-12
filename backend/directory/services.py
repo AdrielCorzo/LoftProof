@@ -108,6 +108,33 @@ def ensure_account(listing):
     return user
 
 
+def claim_email(listing, email):
+    """Una ficha sin email de contacto recibe el que escribe su organizador desde el enlace que se le pasó por
+    otro medio. Solo una vez: con email puesto, el enlace ya no deja cambiarlo."""
+    if listing.status == Listing.Status.REMOVED or listing.contact_email or listing.account_id:
+        raise DirectoryError("La ficha ya tiene un email de contacto.")
+    listing.contact_email = email.strip().lower()
+    if not listing.notified_at:
+        listing.notified_at = timezone.now()  # ya se le avisó por otro medio: no hace falta la bienvenida
+    listing.save(update_fields=["contact_email", "notified_at", "updated_at"])
+    append(action="directory.claim_email", object_type=listing._meta.label, object_id=str(listing.pk),
+           summary=f"«{listing.name}» puso su email de contacto desde el enlace del organizador")
+    return listing
+
+
+def invitation_text(listing) -> str:
+    """Mensaje para enviar por WhatsApp, SMS o el formulario de contacto a un organizador sin email público."""
+    from django.conf import settings
+
+    link = settings.SITE_URL + manage_path(listing)
+    return (f"Hello, this is LoftProof (loftproof.com). {listing.name} is now listed in our free directory of one "
+            f"loft races and clubs. Open this link, enter your email and you get a user to correct your listing "
+            f"and upload your results: {link}\n\n"
+            f"Hola, somos LoftProof (loftproof.com). {listing.name} ya aparece en nuestro directorio gratuito de "
+            f"one loft y clubes. Abre este enlace, escribe tu email y recibes un usuario para corregir tu ficha y "
+            f"subir tus resultados: {link}")
+
+
 def password_path(user) -> str:
     """Enlace para elegir contraseña. Vale también para una cuenta que todavía no tiene ninguna."""
     return reverse("web:password_reset_confirm", kwargs={

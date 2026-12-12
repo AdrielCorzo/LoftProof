@@ -81,6 +81,10 @@ hispana; se cambia en la ficha).
 - Cómo se para: desactivando el correo en el panel. Cada envío queda apuntado en la ficha y en el registro
   encadenado, así que ejecutarlo dos veces no repite ninguno. Los errores de envío se ven en la cola de correos.
 - Con la bienvenida se crea el usuario del organizador (sin contraseña hasta que la crea desde el enlace).
+- Fichas sin email (el organizador solo publica teléfono o un formulario): no reciben correos. En su página del
+  panel sale un mensaje listo, en inglés y español, con su enlace, para enviarlo por WhatsApp, SMS o su formulario.
+  Al abrirlo, el organizador escribe su email, se crea su usuario y le llega el enlace para la contraseña. La lista de
+  fichas se puede filtrar por «email de contacto: vacío».
 - Marcas que se sustituyen en el texto: `{nombre}`, `{tipo}`, `{lugar}`, `{fecha}` (última revisión), `{temporada}` y
   `{usuario}`.
 - Al pie de cada correo van siempre dos enlaces: «No recibir más correos sobre esta ficha» y «Eliminar mi ficha y mi

@@ -32,13 +32,15 @@ class AuditInline(admin.StackedInline):
 class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
     list_display = ("name", "kind", "country", "region", "city", "status", "partner", "needs_review", "reviewed_at",
                     "notified_at")
-    list_filter = ("kind", "status", "partner", "needs_review", "email_opt_out", "country")
+    list_filter = ("kind", "status", "partner", "needs_review", "email_opt_out",
+                   ("contact_email", admin.EmptyFieldListFilter), "country")
     search_fields = ("name", "city", "contact_email", "website")
     prepopulated_fields = {"slug": ("name",)}
     raw_id_fields = ("account",)
     inlines = (EventInline, AuditInline)
     actions = ("publish_selected", "unpublish_selected", "send_listed")
-    readonly_fields = ("status", "reviewed_at", "public_link", "organizer_link", "confirmed_at", "notified_at",
+    readonly_fields = ("status", "reviewed_at", "public_link", "organizer_link", "invitation", "confirmed_at",
+                       "notified_at",
                        "results_invited_at", "reminded_at", "removed_at", "created_at", "updated_at")
     fieldsets = (
         (None, {"fields": ("kind", "name", "slug", "season", "status", "reviewed_at", "public_link")}),
@@ -53,7 +55,7 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
         ("Club", {"fields": (("members", "dues"), "combine")}),
         ("Partner y revisión", {"fields": (("partner", "partner_since"), "needs_review", "confirmed_at")}),
         ("Organizador (privado)", {"fields": (("contact_email", "language"), "account", "email_opt_out",
-                                              "organizer_link",
+                                              "organizer_link", "invitation",
                                               ("notified_at", "results_invited_at", "reminded_at"), "removed_at")}),
         ("Fechas", {"fields": (("created_at", "updated_at"),)}),
     )
@@ -64,6 +66,14 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
             return "Se ve cuando esté publicada (acción «Publicar» de la lista, con una auditoría completa)."
         url = reverse("web:listing", args=[obj.kind, obj.slug])
         return format_html('<a href="{}" target="_blank" rel="noopener">{}</a>', url, url)
+
+    @admin.display(description="si no tiene email: mensaje para WhatsApp, SMS o su formulario")
+    def invitation(self, obj):
+        if not obj.pk or obj.status != Listing.Status.PUBLISHED:
+            return "Disponible cuando la ficha esté publicada."
+        if obj.contact_email:
+            return "Tiene email de contacto: recibe la bienvenida por correo."
+        return format_html('<textarea readonly rows="7" cols="90">{}</textarea>', services.invitation_text(obj))
 
     @admin.display(description="enlace del organizador")
     def organizer_link(self, obj):
@@ -165,8 +175,8 @@ class ResultsUploadAdmin(admin.ModelAdmin):
     list_filter = ("status", "tier", "race_date")
     search_fields = ("listing__name", "race_name")
     actions = ("import_selected", "reject_selected")
-    readonly_fields = ("listing", "uploaded_by", "race_name", "race_date", "tier", "distance_km", "birds_sent",
-                       "original_name", "file_link", "rows", "status", "race", "reviewed_by", "reviewed_at",
+    readonly_fields = ("listing", "uploaded_by", "race_name", "race_date", "tier", "distance_km", "release_point",
+                       "birds_sent", "temperature_c", "conditions", "original_name", "file_link", "rows", "status", "race", "reviewed_by", "reviewed_at",
                        "created_at")
     fields = readonly_fields + ("note",)
 

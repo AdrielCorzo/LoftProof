@@ -7218,3 +7218,90 @@ msgid ""
 msgstr ""
 "We received the file with %(rows)s birds. We will review it and let you know"
 " when it is imported."
+
+msgid "Punto de suelta"
+msgstr "Release point"
+
+msgid "La ciudad o el lugar desde donde se soltaron las palomas."
+msgstr "The town or place the birds were released from."
+
+msgid "Temperatura (opcional)"
+msgstr "Temperature (optional)"
+
+msgid "Otros datos (opcional)"
+msgstr "Other details (optional)"
+
+msgid "Viento, clima, hora de la suelta o lo que quieras anotar."
+msgstr "Wind, weather, release time or anything you want to note."
+
+msgid "Temperatura en °F (opcional)"
+msgstr "Temperature in °F (optional)"
+
+msgid "Temperatura en °C (opcional)"
+msgstr "Temperature in °C (optional)"
+
+msgid "Revisa la temperatura."
+msgstr "Check the temperature."
+
+msgid "Email del one loft o del club"
+msgstr "Email of the one loft race or club"
+
+msgid "Será tu usuario. Ahí te enviamos el enlace para crear la contraseña."
+msgstr ""
+"It will be your username. We send the link to create your password there."
+
+msgid ""
+"Los datos de cada carrera los pones tú y eres responsable de que sean "
+"correctos: la fecha, la distancia, el punto de suelta y las palomas enviadas"
+" son obligatorios; la temperatura y los demás datos, opcionales. LoftProof "
+"los muestra tal como los envías."
+msgstr ""
+"You enter the details of each race and you are responsible for their "
+"accuracy: the date, the distance, the release point and the birds sent are "
+"required; the temperature and other details are optional. LoftProof shows "
+"them as you send them."
+
+msgid "Crea tu usuario"
+msgstr "Create your user"
+
+msgid ""
+"Escribe el email del one loft o del club. Te enviamos un enlace para crear "
+"tu contraseña y desde ahí corriges la ficha y subes tus resultados. Es "
+"gratis."
+msgstr ""
+"Enter the email of the one loft race or club. We send you a link to create "
+"your password, and from there you correct the listing and upload your "
+"results. It is free."
+
+msgid "Crear mi usuario"
+msgstr "Create my user"
+
+#, python-format
+msgid ""
+"Escríbenos a %(CONTACT_EMAIL)s con el nombre y la web: lo añadimos gratis y "
+"te damos un usuario para mantener tu ficha al día."
+msgstr ""
+"Email us at %(CONTACT_EMAIL)s with the name and the website: we add it for "
+"free and give you a user to keep your listing up to date."
+
+msgid "Escribir a LoftProof"
+msgstr "Email LoftProof"
+
+msgid "¿Tu one loft no aparece en nuestro directorio?"
+msgstr "Is your one loft race missing from our directory?"
+
+msgid "Mi one loft no aparece en el directorio"
+msgstr "My one loft race is not in the directory"
+
+msgid "¿Tu club no aparece en nuestro directorio?"
+msgstr "Is your club missing from our directory?"
+
+msgid "Mi club no aparece en el directorio"
+msgstr "My club is not in the directory"
+
+msgid "Demasiados intentos. Prueba dentro de una hora."
+msgstr "Too many attempts. Try again in an hour."
+
+#, python-format
+msgid "Te enviamos un enlace a %(email)s para crear tu contraseña."
+msgstr "We sent a link to %(email)s to create your password."

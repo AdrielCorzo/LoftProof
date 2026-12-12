@@ -141,11 +141,14 @@ def uploads_today(listing):
     return listing.results_uploads.filter(created_at__gte=since).count()
 
 
-def save_upload(listing, user, *, race_name, race_date, tier, distance_km, birds_sent, data, filename, rows):
-    """Guarda el archivo para revisión y avisa al organizador de que llegó."""
+def save_upload(listing, user, *, race_name, race_date, tier, distance_km, birds_sent, data, filename, rows,
+                release_point="", temperature_c=None, conditions=""):
+    """Guarda el archivo para revisión y avisa al organizador de que llegó. La distancia, el punto de suelta, la
+    fecha y lo demás los declara el organizador: son responsabilidad suya."""
     upload = ResultsUpload(listing=listing, uploaded_by=user, race_name=race_name, race_date=race_date, tier=tier,
                            distance_km=distance_km, birds_sent=birds_sent, original_name=filename[:200],
-                           extension=extension_of(filename), rows=rows)
+                           extension=extension_of(filename), rows=rows, release_point=release_point[:120],
+                           temperature_c=temperature_c, conditions=conditions[:300])
     upload.file.save("resultados", ContentFile(data), save=False)
     upload.save()
     append(action="directory.results.upload", actor=user, object_type=upload._meta.label, object_id=str(upload.pk),

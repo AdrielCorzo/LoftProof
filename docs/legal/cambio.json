@@ -2,9 +2,10 @@
   "versiones": {
     "terms": 12,
     "privacy": 13,
-    "sources": 18
+    "sources": 18,
+    "organizers": 2
   },
   "importante": false,
-  "nota_es": "El organizador de un one loft o de un club recibe su usuario y un enlace para crear la contraseña, puede subir los resultados de sus carreras y tiene sus propias normas.",
-  "nota_en": "The organizer of a one loft race or a club gets a username and a link to create the password, can upload race results and has its own rules."
+  "nota_es": "El organizador de un one loft o de un club recibe su usuario y un enlace para crear la contraseña, puede subir los resultados de sus carreras y tiene sus propias normas. Es responsable de los datos de cada carrera que envía: fecha, distancia y punto de suelta.",
+  "nota_en": "The organizer of a one loft race or a club gets a username and a link to create the password, can upload race results and has its own rules. The organizer is responsible for the details of each race sent: date, distance and release point."
 }
