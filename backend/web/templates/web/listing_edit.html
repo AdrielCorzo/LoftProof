@@ -1,5 +1,6 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n static %}
 {% block title %}{% translate "Actualizar mi ficha" %}{% endblock %}
+{% block head %}<script src="{% static 'js/copy.js' %}" defer></script>{% endblock %}
 {% block main %}
 <div class="wrap mid">
   <h1>{{ listing.name }}</h1>
@@ -10,6 +11,22 @@
     <p style="margin:0 0 10px"><b>{% translate "¿Todo sigue igual?" %}</b> {% translate "Confírmalo y los palomeros verán que la ficha está al día." %}{% if listing.confirmed_at %} <span class="mut small">{% blocktranslate with d=listing.confirmed_at|date:"DATE_FORMAT" %}Última confirmación: {{ d }}{% endblocktranslate %}</span>{% endif %}</p>
     <button class="btn ghost" type="submit" name="confirm" value="1">{% translate "La ficha está al día" %}</button>
   </form>
+
+  <section id="pedigris" class="card" style="margin-top:12px" aria-labelledby="ped-h">
+    <h2 id="ped-h" style="margin-top:0">{% translate "El pedigrí de cada paloma que vuela contigo" %}</h2>
+    <p>{% blocktranslate trimmed %}Si tus participantes declaran en LoftProof sus parejas reproductoras y los pichones de cada pareja antes de la inscripción, cada paloma que vuela contigo queda registrada con sus padres reales. El ganador y las palomas que subastas llegan con los resultados de sus padres, hermanos y primos, y el dueño descarga gratis su pedigrí en PDF con un código que cualquier comprador puede comprobar.{% endblocktranslate %}</p>
+    {% if deadline %}<p class="small"><b>{% translate "Fecha límite:" %}</b> {% if deadline.kind == "intake" %}{% blocktranslate trimmed with d=deadline.date|date:"DATE_FORMAT" %}{{ d }}, el primer día en que recibes pichones.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with d=deadline.date|date:"DATE_FORMAT" r=deadline.region.name %}{{ d }}. Ese día empieza la temporada de pichones en {{ r }} y lo que se declare después no cuenta para el ranking de parejas.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    <details class="dres">
+      <summary class="btn">{% translate "Mensaje para tus participantes" %}</summary>
+      <p class="small" style="margin-top:14px">{% translate "Cópialo y envíalo por email, WhatsApp o al grupo de tus participantes. Lleva tu enlace de invitación para crear el palomar gratis." %}{% if referral_credits %} {% blocktranslate trimmed with m=referrals_per_month count n=referral_credits %}Por cada palomero que se registra con él recibes {{ n }} crédito (hasta {{ m }} palomeros al mes).{% plural %}Por cada palomero que se registra con él recibes {{ n }} créditos (hasta {{ m }} palomeros al mes).{% endblocktranslate %}{% endif %}</p>
+      <label for="msg-es" class="small"><b>Español</b></label>
+      <textarea id="msg-es" readonly rows="7" style="width:100%">{{ message_es }}</textarea>
+      <p><button class="btn ghost" type="button" data-copy="msg-es" data-done="{% translate 'Copiado' %}">{% translate "Copiar en español" %}</button></p>
+      <label for="msg-en" class="small"><b>English</b></label>
+      <textarea id="msg-en" readonly rows="7" style="width:100%">{{ message_en }}</textarea>
+      <p><button class="btn ghost" type="button" data-copy="msg-en" data-done="{% translate 'Copiado' %}">{% translate "Copiar en inglés" %}</button></p>
+    </details>
+  </section>
 
   <form method="post" novalidate>{% csrf_token %}
     {{ form.non_field_errors }}

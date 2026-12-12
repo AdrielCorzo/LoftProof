@@ -54,6 +54,7 @@ DIRECTORY_PASSWORD_LINK_DAYS = env_int("DIRECTORY_PASSWORD_LINK_DAYS", 30)  # lo
 DIRECTORY_RESULTS_MAX_MB = env_int("DIRECTORY_RESULTS_MAX_MB", 5)      # tamaño de un archivo de resultados
 DIRECTORY_RESULTS_PER_DAY = env_int("DIRECTORY_RESULTS_PER_DAY", 30)   # archivos de resultados por ficha y día
 DIRECTORY_RESULTS_INVITE_DAYS = env_int("DIRECTORY_RESULTS_INVITE_DAYS", 14)  # días tras la bienvenida
+DIRECTORY_PEDIGREE_INVITE_DAYS = env_int("DIRECTORY_PEDIGREE_INVITE_DAYS", 45)  # días antes de la recepción o del cierre
 
 # --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py
 BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", "/var/lib/loftproof/backup-status.json")

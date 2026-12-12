@@ -1,6 +1,6 @@
 # Normas para one loft y clubes
 
-Versión 2 · 12 de diciembre de 2026
+Versión 3 · 12 de diciembre de 2026
 
 ## 1. A quién se aplican
 Estas normas son para quien organiza un derby one loft o dirige un club de palomas mensajeras que aparece en el directorio de LoftProof (loftproof.com). Se suman a los Términos de uso, la Política de privacidad y la Política de fuentes de datos y verificación.
@@ -34,14 +34,20 @@ Estas normas son para quien organiza un derby one loft o dirige un club de palom
 ## 6. Partner
 «Partner» es la marca de los organizadores que comparten sus resultados con LoftProof. La ponemos al importar tus primeros resultados. No es una recomendación ni una garantía, y podemos quitarla si dejas de compartirlos o incumples estas normas.
 
-## 7. Correos
-Te escribimos para avisarte de que tu ficha está publicada, para invitarte a subir resultados y, como mucho una vez al año, para que la actualices. También te avisamos de lo que pasa con los archivos que subes. En cada correo puedes dejar de recibirlos.
+## 7. El mensaje para tus participantes
+- En tu ficha tienes un mensaje listo para pedir a tus participantes que declaren en LoftProof sus parejas reproductoras y sus pichones antes de la inscripción. Lleva tu enlace de invitación.
+- Lo envías tú, por el medio que quieras. LoftProof no escribe a tus participantes ni recibe sus contactos.
+- Cada palomero decide si se registra. Lo que declara es suyo y responde de que sea cierto, como dicen los Términos de uso.
+- Por cada palomero que se registra con tu enlace recibes créditos, con el mismo límite mensual que cualquier cuenta. Los créditos no son dinero, no se cambian por dinero y no se transfieren.
 
-## 8. Si no estás de acuerdo
+## 8. Correos
+Te escribimos para avisarte de que tu ficha está publicada, para invitarte a subir resultados y, como mucho una vez al año cada uno, para que la actualices y para recordarte, antes de la temporada, que pidas a tus participantes que declaren sus parejas y pichones. Entre dos correos pasan al menos 7 días. También te avisamos de lo que pasa con los archivos que subes. En cada correo puedes dejar de recibirlos.
+
+## 9. Si no estás de acuerdo
 - Si no estás de acuerdo con estas normas o no quieres aparecer, puedes eliminar tu ficha y tu cuenta tú mismo, desde el enlace que va al pie de nuestros correos o desde tu ficha.
 - También puedes escribirnos a contact@loftproof.com y lo hacemos nosotros: borramos la información de tu one loft o club y dejas de formar parte de loftproof.com.
 - Al eliminarla borramos los costos, las fechas, las carreras, el contacto, los archivos sin importar y la cuenta que creamos. Guardamos solo el nombre, el país y la web para no volver a darla de alta ni escribirte.
 - Si quieres que retiremos también los resultados que subiste y ya están importados, pídelo en el mismo mensaje.
 
-## 9. Cambios y contacto
+## 10. Cambios y contacto
 Publicaremos cada versión de estas normas con su fecha. Para cualquier duda, corrección o retirada: contact@loftproof.com.

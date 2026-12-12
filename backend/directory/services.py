@@ -1,11 +1,14 @@
 """Reglas del directorio: auditar y publicar una ficha, la cuenta del organizador, sus cambios, la baja de correos
 y la eliminación de la ficha y del perfil."""
+from dataclasses import dataclass
+from datetime import date
+
 from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone, translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
@@ -133,6 +136,79 @@ def invitation_text(listing) -> str:
             f"Hola, somos LoftProof (loftproof.com). {listing.name} ya aparece en nuestro directorio gratuito de "
             f"one loft y clubes. Abre este enlace, escribe tu email y recibes un usuario para corregir tu ficha y "
             f"subir tus resultados: {link}")
+
+
+# ---------------------------------------------------------------- pedigríes de los participantes
+@dataclass(frozen=True)
+class PedigreeDeadline:
+    """Hasta cuándo conviene que los participantes declaren parejas y pichones.
+
+    kind «intake»: el one loft empieza a recibir pichones ese día. kind «region»: ese día empieza la temporada de
+    pichones del país y lo declarado después no cuenta para el ranking de parejas (loft/deadlines.py)."""
+    date: date
+    kind: str
+    region: object = None
+
+
+def pedigree_deadline(listing, today=None, regions=None):
+    """La fecha límite más próxima que todavía no pasó, o None si no hay ninguna. `regions` es una caché
+    {país: región} para no repetir la consulta al recorrer muchas fichas."""
+    from pigeons.models import Region
+
+    today = today or timezone.localdate()
+    options = []
+    if listing.is_one_loft and listing.intake_from and listing.intake_from > today:
+        options.append(PedigreeDeadline(listing.intake_from, "intake"))
+    country = (listing.country or "").lower()
+    if regions is not None and country in regions:
+        region = regions[country]
+    else:
+        region = Region.available().filter(code=country).first() if country else None
+        if regions is not None:
+            regions[country] = region
+    if region is not None:
+        options.append(PedigreeDeadline(region.deadline(region.open_season(today)), "region", region))
+    return min(options, key=lambda option: option.date) if options else None
+
+
+def participants_link(listing, language) -> str:
+    """El registro gratis con el código de invitación del organizador: quien se registra con él le da créditos."""
+    with translation.override(language):
+        path = reverse("web:signup")
+    from django.conf import settings
+
+    code = listing.account.referral_code if listing.account_id and listing.account.referral_code else ""
+    return settings.SITE_URL + path + (f"?ref={code}" if code else "")
+
+
+def participants_texts(listing, today=None):
+    """(español, inglés): el mensaje que el organizador manda a sus participantes por email, WhatsApp o su grupo."""
+    deadline = pedigree_deadline(listing, today)
+    texts = []
+    for language in ("es", "en"):
+        link = participants_link(listing, language)
+        with translation.override(language):
+            when = formats.date_format(deadline.date, "DATE_FORMAT") if deadline else ""
+        if language == "es":
+            before = f" antes del {when}" if when else " antes de la inscripción"
+            start = (f"Antes de enviar tus pichones a {listing.name}" if listing.is_one_loft else
+                     f"Para la temporada de {listing.name}")
+            texts.append(
+                f"{start}: crea gratis tu palomar en LoftProof y declara tus "
+                f"parejas reproductoras y los pichones de cada pareja, con sus anillas,{before}. Así cada paloma que "
+                f"vuela con nosotros queda con su pedigrí real y, si gana o sale a subasta, ya están los resultados de "
+                f"sus padres, hermanos y primos. Si tienes los apuntes en una libreta, basta con una foto. {link}")
+        else:
+            before = f" before {when}" if when else " before entries close"
+            start = (f"Before you send your youngsters to {listing.name}" if listing.is_one_loft else
+                     f"For the {listing.name} season")
+            texts.append(
+                f"{start}: create your free loft on LoftProof and enter "
+                f"your breeding pairs and each pair's youngsters, with their band numbers,{before}. That way every "
+                f"bird that flies with us has its real pedigree on record, and if it wins or goes to auction, the "
+                f"results of its parents, siblings and cousins are already there. If your records are in a notebook, "
+                f"a photo is enough. {link}")
+    return tuple(texts)
 
 
 def password_path(user) -> str:

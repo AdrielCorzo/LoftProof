@@ -103,6 +103,7 @@ def listing_detail(request, kind, slug):
         "seo_title": title, "seo_description": description[:300], "json_ld": json_ld,
         "listing": listing, "events": events, "audit": audit, "trail": trail, "kind": kind,
         "is_one_loft": is_one_loft, "profile": listing.profile, "can_edit": services.can_edit(request.user, listing),
+        "deadline": services.pedigree_deadline(listing),
     })
 
 
@@ -280,8 +281,11 @@ def listing_edit(request, slug):
         services.organizer_saved(listing, request.user, changed)
         messages.success(request, _("Ficha guardada. Los palomeros ya ven los cambios."))
         return redirect(here)
+    message_es, message_en = services.participants_texts(listing)
     return render(request, "web/listing_edit.html", {
         "listing": listing, "form": form, "events": events, "is_one_loft": listing.is_one_loft,
+        "deadline": services.pedigree_deadline(listing), "message_es": message_es, "message_en": message_en,
+        "referral_credits": conf.CREDITS_REFERRAL, "referrals_per_month": conf.REFERRALS_PER_MONTH,
         "token": services.token_for(listing), "results_form": results_form,
         "uploads": list(listing.results_uploads.all()[:300]), "uploading": uploading,
         "min_miles": round(conf.RACE_MIN_DISTANCE_KM / 1.609344),

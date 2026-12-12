@@ -65,6 +65,13 @@
   </section>
   {% endif %}
 
+  <section class="card" style="margin-top:24px" aria-labelledby="pedigri-h">
+    <h2 id="pedigri-h" style="margin-top:0">{% if is_one_loft %}{% translate "¿Vas a enviar pichones a este derby?" %}{% else %}{% translate "¿Vuelas con este club?" %}{% endif %}</h2>
+    <p>{% if deadline %}{% blocktranslate trimmed with d=deadline.date|date:"DATE_FORMAT" %}Declara en LoftProof tus parejas reproductoras y sus pichones antes del {{ d }}.{% endblocktranslate %}{% else %}{% translate "Declara en LoftProof tus parejas reproductoras y sus pichones antes de la inscripción." %}{% endif %} {% blocktranslate trimmed %}Cada paloma que vuela aquí queda con su pedigrí real y, si gana o la vendes, ya están los resultados de sus padres, hermanos y primos. Guardar tus palomas es gratis y los apuntes de una libreta se suben con una foto.{% endblocktranslate %}</p>
+    {% if deadline.kind == "region" %}<p class="small mut">{% blocktranslate trimmed with r=deadline.region.name %}Lo que declares después de esa fecha no cuenta para el ranking de parejas de {{ r }}.{% endblocktranslate %}</p>{% endif %}
+    <p style="margin-bottom:0">{% if user.is_authenticated %}<a class="btn" href="{% url 'web:seasons' %}">{% translate "Declarar mis parejas y pichones" %}</a>{% else %}<a class="btn" href="{% url 'web:signup' %}">{% translate "Crear mi palomar gratis" %}</a>{% endif %}</p>
+  </section>
+
   {% if listing.rules or is_one_loft %}
   <section aria-labelledby="reglas-h">
     <h2 id="reglas-h">{% translate "¿Qué reglas tiene?" %}</h2>

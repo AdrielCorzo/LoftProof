@@ -3,9 +3,9 @@
     "terms": 12,
     "privacy": 13,
     "sources": 18,
-    "organizers": 2
+    "organizers": 3
   },
   "importante": false,
-  "nota_es": "El organizador de un one loft o de un club recibe su usuario y un enlace para crear la contraseña, puede subir los resultados de sus carreras y tiene sus propias normas. Es responsable de los datos de cada carrera que envía: fecha, distancia y punto de suelta.",
-  "nota_en": "The organizer of a one loft race or a club gets a username and a link to create the password, can upload race results and has its own rules. The organizer is responsible for the details of each race sent: date, distance and release point."
+  "nota_es": "Nuevo apartado sobre el mensaje para pedir a los participantes que declaren parejas y pichones antes de la inscripción, y un correo al año antes de la temporada para recordarlo.",
+  "nota_en": "New section on the message asking fanciers to enter their pairs and youngsters before entries close, and one email a year before the season to remind you."
 }

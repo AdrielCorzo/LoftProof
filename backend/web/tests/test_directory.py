@@ -1,13 +1,13 @@
 """Páginas del directorio: filtro por país, estado y ciudad, ficha, menú, buscadores y lo que hace el organizador."""
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user
 from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import formats, timezone, translation
 
 from accounts.models import User
 from directory import services
@@ -259,6 +259,26 @@ class OrganizerTests(TestCase):
         html = self.client.get("/one-loft/sunshine-classic/").content.decode()
         self.assertIn("$125", html)
         self.assertIn("Confirmada por el organizador el", html)
+
+    def test_panel_has_the_message_for_fanciers_with_the_invitation_link(self):
+        user = services.ensure_account(self.listing)
+        self.client.force_login(user)
+        html = self.client.get(reverse("web:listing_edit", args=["sunshine-classic"])).content.decode()
+        self.assertIn('id="pedigris"', html)
+        self.assertIn(f"/cuenta/registro/?ref={user.referral_code}", html)
+        self.assertIn("Antes de enviar tus pichones a Sunshine Classic", html)
+        self.assertIn("Before you send your youngsters to Sunshine Classic", html)
+        self.assertIn("js/copy", html)
+
+    def test_public_listing_asks_fanciers_to_enter_pairs_before_sending(self):
+        intake = timezone.localdate() + timedelta(days=20)
+        Listing.objects.filter(pk=self.listing.pk).update(intake_from=intake)
+        html = self.client.get("/one-loft/sunshine-classic/").content.decode()
+        self.assertIn("¿Vas a enviar pichones a este derby?", html)
+        self.assertIn("antes del %s." % formats.date_format(intake, "DATE_FORMAT"), html)
+        self.assertIn(reverse("web:signup"), html)
+        english = self.client.get("/en/one-loft/sunshine-classic/").content.decode()
+        self.assertIn("Sending youngsters to this one loft race?", english)
 
     def test_bad_values_are_rejected_and_confirm_changes_nothing(self):
         self.client.force_login(services.ensure_account(self.listing))

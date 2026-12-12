@@ -109,6 +109,7 @@ class Listing(models.Model):
     notified_at = models.DateTimeField("aviso de ficha publicada", null=True, blank=True)
     reminded_at = models.DateTimeField("último recordatorio anual", null=True, blank=True)
     results_invited_at = models.DateTimeField("invitación a subir resultados", null=True, blank=True)
+    pedigree_invited_at = models.DateTimeField("invitación a pedir los pedigríes", null=True, blank=True)
     removed_at = models.DateTimeField("eliminada el", null=True, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
     updated_at = models.DateTimeField("modificada", auto_now=True)
@@ -321,13 +322,15 @@ class OutreachEmail(models.Model):
         LISTED = "listed", "Ficha publicada (primer aviso)"
         YEARLY = "yearly", "Recordatorio anual para actualizar la ficha"
         RESULTS = "results", "Invitación a subir los resultados"
+        PEDIGREES = "pedigrees", "Pedigríes de los participantes antes de la inscripción"
 
     key = models.CharField("situación", max_length=10, choices=Key.choices, unique=True)
     active = models.BooleanField("activo", default=False,
                                  help_text="Sin marcar, este correo no se envía a nadie (ni a mano ni solo).")
     subject_es = models.CharField("asunto (ES)", max_length=150)
     body_es = models.TextField("texto (ES)", help_text="Una línea en blanco entre párrafos. Se sustituyen {nombre}, "
-                                                       "{tipo}, {lugar}, {fecha}, {temporada} y {usuario}.")
+                                                       "{tipo}, {lugar}, {fecha}, {temporada}, {usuario} y {cierre} "
+                                                       "(fecha límite para declarar parejas y pichones).")
     button_es = models.CharField("botón (ES)", max_length=40)
     subject_en = models.CharField("asunto (EN)", max_length=150)
     body_en = models.TextField("texto (EN)")

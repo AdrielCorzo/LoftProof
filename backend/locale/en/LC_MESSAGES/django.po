@@ -7444,3 +7444,86 @@ msgstr "One Excel or CSV file per race: we review it and import it."
 
 msgid "¿Quién eres?"
 msgstr "Who are you?"
+
+# Pedigríes de los participantes antes de la inscripción (directorio)
+msgid "¿Para qué sirve que los participantes suban su pedigrí antes de la inscripción?"
+msgstr "Why should fanciers upload their pedigrees before entries close?"
+
+msgid "Si cada palomero declara en LoftProof sus parejas reproductoras y sus pichones antes de enviarlos o de que empiece la temporada, cada paloma que vuela queda con sus padres reales, comprobados con lo que declararon otros criadores. El ganador y las palomas que se subastan llegan con su pedigrí y con los resultados de sus padres, hermanos y primos. Para el palomero es gratis."
+msgstr "If every fancier enters their breeding pairs and youngsters on LoftProof before sending them or before the season starts, every bird that flies is on record with its real parents, checked against what other breeders declared. The winner and the birds that go to auction arrive with their pedigree and the results of their parents, siblings and cousins. It is free for fanciers."
+
+msgid "El pedigrí de cada participante."
+msgstr "Every entrant's pedigree."
+
+msgid "Si tus participantes declaran parejas y pichones antes de la inscripción, el ganador y las palomas que subastas llegan con su pedigrí y los resultados de su familia."
+msgstr "If your fanciers enter their pairs and youngsters before entries close, the winner and the birds you auction arrive with their pedigree and their family's results."
+
+msgid "El pedigrí de cada paloma del club."
+msgstr "The pedigree of every club bird."
+
+msgid "Si tus socios declaran parejas y pichones antes de la temporada, cada ganadora llega con su pedigrí y los resultados de su familia."
+msgstr "If your members enter their pairs and youngsters before the season, every winner arrives with its pedigree and its family's results."
+
+msgid "¿Vas a enviar pichones a este derby?"
+msgstr "Sending youngsters to this one loft race?"
+
+msgid "¿Vuelas con este club?"
+msgstr "Do you fly with this club?"
+
+#, python-format
+msgid "Declara en LoftProof tus parejas reproductoras y sus pichones antes del %(d)s."
+msgstr "Enter your breeding pairs and their youngsters on LoftProof before %(d)s."
+
+msgid "Declara en LoftProof tus parejas reproductoras y sus pichones antes de la inscripción."
+msgstr "Enter your breeding pairs and their youngsters on LoftProof before entries close."
+
+msgid "Cada paloma que vuela aquí queda con su pedigrí real y, si gana o la vendes, ya están los resultados de sus padres, hermanos y primos. Guardar tus palomas es gratis y los apuntes de una libreta se suben con una foto."
+msgstr "Every bird that flies here is on record with its real pedigree and, if it wins or you sell it, the results of its parents, siblings and cousins are already there. Keeping your birds is free, and notebook records go up with a photo."
+
+#, python-format
+msgid "Lo que declares después de esa fecha no cuenta para el ranking de parejas de %(r)s."
+msgstr "Anything you enter after that date does not count toward the pair ranking for %(r)s."
+
+msgid "Declarar mis parejas y pichones"
+msgstr "Enter my pairs and youngsters"
+
+msgid "El pedigrí de cada paloma que vuela contigo"
+msgstr "The pedigree of every bird that flies with you"
+
+msgid "Si tus participantes declaran en LoftProof sus parejas reproductoras y los pichones de cada pareja antes de la inscripción, cada paloma que vuela contigo queda registrada con sus padres reales. El ganador y las palomas que subastas llegan con los resultados de sus padres, hermanos y primos, y el dueño descarga gratis su pedigrí en PDF con un código que cualquier comprador puede comprobar."
+msgstr "If your fanciers enter their breeding pairs and each pair's youngsters on LoftProof before entries close, every bird that flies with you is on record with its real parents. The winner and the birds you auction arrive with the results of their parents, siblings and cousins, and the owner downloads the pedigree as a PDF for free, with a code any buyer can check."
+
+msgid "Fecha límite:"
+msgstr "Deadline:"
+
+#, python-format
+msgid "%(d)s, el primer día en que recibes pichones."
+msgstr "%(d)s, the first day you receive youngsters."
+
+#, python-format
+msgid "%(d)s. Ese día empieza la temporada de pichones en %(r)s y lo que se declare después no cuenta para el ranking de parejas."
+msgstr "%(d)s. The young bird season starts that day in %(r)s, and anything entered after it does not count toward the pair ranking."
+
+msgid "Mensaje para tus participantes"
+msgstr "Message for your fanciers"
+
+msgid "Cópialo y envíalo por email, WhatsApp o al grupo de tus participantes. Lleva tu enlace de invitación para crear el palomar gratis."
+msgstr "Copy it and send it by email, WhatsApp or to your fanciers' group. It includes your invitation link to create a free loft."
+
+msgid "Copiado"
+msgstr "Copied"
+
+msgid "Copiar en español"
+msgstr "Copy in Spanish"
+
+msgid "Copiar en inglés"
+msgstr "Copy in English"
+
+msgid "Te escribimos pocas veces al año: para que revises la ficha y, antes de la temporada, para que pidas el pedigrí a tus participantes."
+msgstr "We write only a few times a year: to have you review the listing and, before the season, to remind you to ask your fanciers for their pedigrees."
+
+#, python-format
+msgid "Por cada palomero que se registra con él recibes %(n)s crédito (hasta %(m)s palomeros al mes)."
+msgid_plural "Por cada palomero que se registra con él recibes %(n)s créditos (hasta %(m)s palomeros al mes)."
+msgstr[0] "For every fancier who signs up with it you get %(n)s credit (up to %(m)s fanciers a month)."
+msgstr[1] "For every fancier who signs up with it you get %(n)s credits (up to %(m)s fanciers a month)."

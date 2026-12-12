@@ -148,9 +148,11 @@ class OutreachEmailAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
     @admin.display(description="llegaría ahora a")
     def would_reach(self, obj):
-        queryset = {OutreachEmail.Key.LISTED: outreach.pending_listed, OutreachEmail.Key.RESULTS: outreach.due_results,
-                    OutreachEmail.Key.YEARLY: outreach.due_yearly}[obj.key]()
-        return f"{queryset.count()} fichas (como mucho {settings.DIRECTORY_EMAILS_PER_RUN} correos al día)"
+        due = {OutreachEmail.Key.LISTED: outreach.pending_listed, OutreachEmail.Key.RESULTS: outreach.due_results,
+               OutreachEmail.Key.PEDIGREES: outreach.due_pedigrees,
+               OutreachEmail.Key.YEARLY: outreach.due_yearly}[obj.key]()
+        total = len(due) if isinstance(due, list) else due.count()
+        return f"{total} fichas (como mucho {settings.DIRECTORY_EMAILS_PER_RUN} correos al día)"
 
     @admin.display(description="antes de activarlo")
     def legal_note(self, obj):

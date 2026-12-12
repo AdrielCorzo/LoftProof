@@ -1,6 +1,6 @@
 # Rules for one loft races and clubs
 
-Version 2 · December 12, 2026
+Version 3 · December 12, 2026
 
 ## 1. Who these rules apply to
 These rules are for anyone who runs a one loft race or a racing pigeon club listed in the LoftProof directory (loftproof.com). They apply together with the Terms of Use, the Privacy Policy and the Data Sources and Verification Policy.
@@ -34,14 +34,20 @@ These rules are for anyone who runs a one loft race or a racing pigeon club list
 ## 6. Partner
 “Partner” is the badge for organizers that share their results with LoftProof. We add it when we import your first results. It is not a recommendation or a guarantee, and we may remove it if you stop sharing results or break these rules.
 
-## 7. Emails
-We write to tell you your listing is published, to invite you to upload results and, at most once a year, to ask you to update it. We also tell you what happens with the files you upload. You can stop receiving them from any email.
+## 7. The message for your fanciers
+- Your listing has a ready-made message asking your fanciers to enter their breeding pairs and youngsters on LoftProof before entries close. It includes your invitation link.
+- You send it yourself, through whatever channel you like. LoftProof does not write to your fanciers or receive their contact details.
+- Each fancier decides whether to sign up. What they enter is theirs and they are responsible for it being true, as the Terms of Use say.
+- For every fancier who signs up with your link you get credits, with the same monthly limit as any account. Credits are not money, cannot be exchanged for money and cannot be transferred.
 
-## 8. If you do not agree
+## 8. Emails
+We write to tell you your listing is published, to invite you to upload results and, at most once a year each, to ask you to update it and to remind you, before the season, to ask your fanciers to enter their pairs and youngsters. At least 7 days pass between two emails. We also tell you what happens with the files you upload. You can stop receiving them from any email.
+
+## 9. If you do not agree
 - If you do not agree with these rules or do not want to be listed, you can delete your listing and your account yourself, from the link at the bottom of our emails or from your listing.
 - You can also write to contact@loftproof.com and we will do it: we delete the information about your one loft race or club and you are no longer part of loftproof.com.
 - When it is deleted we remove the fees, dates, races, contact details, files not yet imported and the account we created. We keep only the name, the country and the website so that we do not list you or email you again.
 - If you also want us to remove results you uploaded that are already imported, ask for it in the same message.
 
-## 9. Changes and contact
+## 10. Changes and contact
 We will publish each version of these rules with its date. For any question, correction or removal: contact@loftproof.com.

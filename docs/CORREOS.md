@@ -60,7 +60,7 @@ Los cambios importantes de las políticas se avisan con una campaña de tipo «A
 
 ## Correos a organizadores del directorio
 
-Son tres y sus textos (ES y EN) se editan en Panel → Marketing y avisos → Correos a organizadores. **Empiezan
+Son cuatro y sus textos (ES y EN) se editan en Panel → Marketing y avisos → Correos a organizadores. **Empiezan
 desactivados**: mientras un correo no esté activo no sale ninguno, ni a mano ni con el temporizador. Cada organizador
 lo recibe en el idioma de su ficha (inglés por defecto en Estados Unidos y Canadá, español en los países de habla
 hispana; se cambia en la ficha).
@@ -69,8 +69,11 @@ hispana; se cambia en la ficha).
 |---|---|---|
 | Bienvenida: ficha publicada, usuario y enlace para crear la contraseña (`listed`) | Fichas publicadas con email de contacto que todavía no lo recibieron | Una sola vez por ficha |
 | Invitación a subir resultados (`results`) | Fichas que recibieron la bienvenida y no subieron ningún resultado | Una sola vez, 14 días después de la bienvenida (`DIRECTORY_RESULTS_INVITE_DAYS`) |
+| Pedigríes de los participantes antes de la inscripción (`pedigrees`) | Fichas que recibieron la bienvenida y tienen una fecha límite próxima: el día en que el one loft empieza a recibir pichones (`intake_from`) o el cierre de declaraciones de su país (primer día de la temporada de pichones de la región) | Una vez por temporada (300 días), 45 días antes de esa fecha (`DIRECTORY_PEDIGREE_INVITE_DAYS`). Si no hay ninguna fecha, no sale |
 | Recordatorio anual (`yearly`) | Fichas que ya recibieron la bienvenida | Cuando pasan 330 días del último correo, salvo que el organizador haya actualizado su ficha en los últimos 90 días |
 
+- Pedigríes de los participantes: el correo explica que, si los palomeros declaran sus parejas y pichones antes de la inscripción, cada paloma que vuela en el one loft o el club queda con sus padres reales y, si gana o sale a subasta, con los resultados de su familia. Su botón lleva a la sección «El pedigrí de cada paloma que vuela contigo» de la ficha (`#pedigris`), donde el organizador copia un mensaje en español y en inglés para sus participantes con su enlace de invitación (`/cuenta/registro/?ref=CÓDIGO`): cada palomero que se registra con él le da `CREDITS_REFERRAL` créditos, hasta `REFERRALS_PER_MONTH` al mes. La bienvenida lleva también un párrafo sobre esto.
+- Entre dos correos a la misma ficha pasan al menos 7 días: la invitación de pedigríes y el recordatorio anual se esperan entre sí y a la invitación de resultados.
 - Usuario y contraseña: la bienvenida dice cuál es el usuario (`{usuario}`, su email) y su botón abre la página donde
   crea la contraseña y acepta las Normas para one loft y clubes. El enlace vale 30 días
   (`DIRECTORY_PASSWORD_LINK_DAYS`) y un solo uso: en cuanto hay contraseña deja de servir. No se envía una contraseña
@@ -85,8 +88,8 @@ hispana; se cambia en la ficha).
   panel sale un mensaje listo, en inglés y español, con su enlace, para enviarlo por WhatsApp, SMS o su formulario.
   Al abrirlo, el organizador escribe su email, se crea su usuario y le llega el enlace para la contraseña. La lista de
   fichas se puede filtrar por «email de contacto: vacío».
-- Marcas que se sustituyen en el texto: `{nombre}`, `{tipo}`, `{lugar}`, `{fecha}` (última revisión), `{temporada}` y
-  `{usuario}`.
+- Marcas que se sustituyen en el texto: `{nombre}`, `{tipo}`, `{lugar}`, `{fecha}` (última revisión), `{temporada}`,
+  `{usuario}` y `{cierre}` (la fecha límite para declarar parejas y pichones).
 - Al pie de cada correo van siempre dos enlaces: «No recibir más correos sobre esta ficha» y «Eliminar mi ficha y mi
   usuario de LoftProof». Los dos piden un clic de confirmación en la página (un antivirus que abre el enlace no da de
   baja ni borra nada).
