@@ -586,6 +586,266 @@ LISTINGS = [
                      "Pista inicial: inventario hecho con ChatGPT/Muse.",
         },
     },
+    {
+        "kind": "one_loft",
+        "slug": "crooked-river-challenge",
+        "name": "Crooked River Challenge",
+        "country": "US", "region": "OR", "city": "Madras",
+        "address": "1522 SE Grizzly Rd", "postal_code": "97741",
+        "season": 2027,
+        "website": "https://www.crookedriverchallenge.com/",
+        "rules_url": "https://www.crookedriverchallenge.com/rules-1",
+        "public_email": "crookedriverchallenge@gmail.com", "public_phone": "+1 503 510 2661",
+        "manager": "Lucas Cramer",
+        "contact_email": "crookedriverchallenge@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 150, "activation_fee": 450, "capacity": 1200, "prize_basis": "entries",
+        "intake_from": "2027-03-01", "intake_to": "2027-05-07",
+        "clocking": "Benzing / Wincompanion",
+        "summary_es": "Derby one loft en Madras, Oregón, para 1200 palomas. Activación de 150 millas el 22 de "
+                      "septiembre y serie de 200, 250, 300 y 371 millas hasta el 20 de octubre.",
+        "summary_en": "One loft race in Madras, Oregon, for 1200 birds. 150-mile activation on September 22 and a "
+                      "series of 200, 250, 300 and 371 miles through October 20.",
+        "fees_note_es": "Percha: $150 por paloma, no se devuelve; solo se reserva prepagando desde el 1 de enero. "
+                        "Inscripción: $450 por paloma, después de la activación de 150 millas y antes de la de 200. "
+                        "Opcionales: serie sprint $150 y pick bird $100 por paloma.",
+        "fees_note_en": "Perch fee: $150 per bird, non-refundable; perches are only confirmed by prepaying from "
+                        "January 1. Entry fee: $450 per bird, after the 150-mile activation and before the 200-mile "
+                        "race. Optional: sprint series $150 and pick bird $100 per bird.",
+        "prize_note_es": "Premios según las inscripciones; se retiene el 15 % para gastos. La web reparte por "
+                         "porcentajes en cada carrera y no publica un total.",
+        "prize_note_en": "Prizes depend on entries; 15% is held for expenses. The website splits them by "
+                         "percentages in each race and does not publish a total.",
+        "rules_es": "Vacuna contra paramixovirus al menos 14 días antes de llegar.",
+        "rules_en": "PMV vaccine at least 14 days before arrival.",
+        "events": [
+            {"kind": "intake", "date": "2027-03-01", "date_to": "2027-05-07"},
+            {"kind": "activation", "date": "2027-09-22", "distance_miles": 150},
+            {"kind": "race", "date": "2027-09-29", "distance_miles": 200},
+            {"kind": "race", "date": "2027-10-06", "distance_miles": 250},
+            {"kind": "race", "date": "2027-10-13", "distance_miles": 300},
+            {"kind": "final", "date": "2027-10-20", "distance_miles": 371},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": True, "contact_ok": True,
+            "sources": ["https://www.crookedriverchallenge.com/rules-1"],
+            "notes": "Reglas 2027 con fechas (sujetas al clima). La web muestra dos emails (remarc80@ en la "
+                     "cabecera y crookedriverchallenge@ en envíos); se usa el del derby. Pista inicial: inventario "
+                     "hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "garden-state-classic",
+        "name": "Garden State Classic OLR",
+        "country": "US", "region": "NJ", "city": "Hammonton",
+        "address": "PO Box 14", "postal_code": "08037",
+        "season": 2026,
+        "website": "https://www.gardenstateclassicolr.com/",
+        "rules_url": "https://www.gardenstateclassicolr.com/rules",
+        "public_email": "gardenstateclassicolr@gmail.com", "public_phone": "+1 609 517 1981",
+        "manager": "Manuel Juárez (La Morita Loft)",
+        "contact_email": "gardenstateclassicolr@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 150, "activation_fee": 300,
+        "intake_from": "2026-02-18", "intake_to": "2026-05-18",
+        "summary_es": "Derby one loft en Hammonton, Nueva Jersey, de La Morita Loft. Cinco carreras desde "
+                      "mediados de octubre, con final de 350 millas y una opcional de 400.",
+        "summary_en": "One loft race in Hammonton, New Jersey, run by La Morita Loft. Five races from mid-October, "
+                      "with a 350-mile final and an optional 400-mile race.",
+        "fees_note_es": "Percha: $150 por paloma o 7 por $750. Activación: $300 por paloma, después de la carrera "
+                        "de activación y antes de la de 170 millas.",
+        "fees_note_en": "Perch fee: $150 per bird or 7 for $750. Activation: $300 per bird, after the activation "
+                        "race and before the 170-mile race.",
+        "prize_note_es": "La web no publica el total. La final se paga por la primera paloma que entra y luego por "
+                         "orden de marcaje; todo se paga en los 21 días siguientes a la final.",
+        "prize_note_en": "The website does not publish the total. The final is paid on the first drop and then "
+                         "clocking order; everything is paid within 21 days after the final.",
+        "rules_es": "Vacuna contra paramixovirus al menos 14 días antes de llegar; al llegar se vacunan otra vez.",
+        "rules_en": "PMV vaccine at least 14 days before arrival; birds are vaccinated again on arrival.",
+        "events": [
+            {"kind": "intake", "date": "2026-02-18", "date_to": "2026-05-18"},
+            {"kind": "race", "when": "desde mediados de octubre de 2026", "distance_miles": 115},
+            {"kind": "race", "distance_miles": 170},
+            {"kind": "race", "distance_miles": 235},
+            {"kind": "race", "distance_miles": 290},
+            {"kind": "final", "distance_miles": 350},
+            {"kind": "race", "name": "Optional 400", "distance_miles": 400},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.gardenstateclassicolr.com/", "https://www.gardenstateclassicolr.com/rules"],
+            "notes": "Reglas 2026. El lugar sale del apartado postal de envío (PO Box 14, Hammonton). Las reglas "
+                     "hablan de una «carrera de activación de 125 millas» pero la serie empieza en 115: se carga "
+                     "la serie tal cual y sin la activación. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "lucky-17-challenge",
+        "name": "Lucky 17 Challenge",
+        "country": "US", "region": "OK", "city": "Chandler",
+        "address": "890584 S. 3390 Road", "postal_code": "74834",
+        "season": 2027,
+        "website": "https://lucky17challenge.com/",
+        "rules_url": "https://lucky17challenge.com/rules",
+        "public_email": "okpigeon@yahoo.com", "public_phone": "+1 405 627 9298",
+        "manager": "Bob Roberson",
+        "contact_email": "okpigeon@yahoo.com", "language": "en",
+        "currency": "USD", "perch_fee": 100, "activation_fee": 200, "prize_basis": "entries",
+        "intake_from": "2027-02-01", "intake_to": "2027-06-01",
+        "summary_es": "Derby one loft de Bob Roberson en Chandler, Oklahoma. La serie empieza en octubre: 150, 200 "
+                      "y 250 millas y una final de 300 a 350.",
+        "summary_en": "One loft race run by Bob Roberson in Chandler, Oklahoma. The series starts in October: 150, "
+                      "200 and 250 miles and a final of 300 to 350.",
+        "fees_note_es": "Percha: $100 por paloma o 6 por $500. Activación: $200 por paloma, justo después del "
+                        "entrenamiento de activación de 100 millas y antes de la primera carrera; se devuelve si la "
+                        "paloma no llega a la primera carrera.",
+        "fees_note_en": "Perch fee: $100 per bird or 6 for $500. Activation: $200 per bird, right after the "
+                        "100-mile activation toss and before the first race; refunded if the bird does not make "
+                        "the first race.",
+        "prize_note_es": "Todo lo que queda de las inscripciones se paga en premios. La activación no da premios; la "
+                         "final se paga por la primera paloma que entra y luego por orden de marcaje.",
+        "prize_note_en": "All remaining race fees are paid out in prizes. The activation race pays no prizes; the "
+                         "final is paid on the first drop and then clocking order.",
+        "rules_es": "Vacunas de viruela y paramixovirus.",
+        "rules_en": "Pox and PMV vaccines.",
+        "events": [
+            {"kind": "intake", "date": "2027-02-01", "date_to": "2027-06-01"},
+            {"kind": "activation", "distance_miles": 100},
+            {"kind": "race", "when": "desde octubre de 2027", "distance_miles": 150},
+            {"kind": "race", "distance_miles": 200},
+            {"kind": "race", "distance_miles": 250},
+            {"kind": "final", "name": "300-350 millas"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://lucky17challenge.com/", "https://lucky17challenge.com/rules"],
+            "notes": "Reglas 2027 (el inventario traía las de 2026: percha 11 por $500; ahora son 6 por $500). La "
+                     "portada dice «cinco carreras» en un sitio y «cuatro» en otro; se usan las reglas. Sin "
+                     "capacidad ni total de premios. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "cbr-one-loft-race",
+        "name": "CBR One Loft Race",
+        "country": "US", "region": "IL", "city": "Lynwood",
+        "address": "20430 Burnham Ave", "postal_code": "60411",
+        "season": 2026,
+        "website": "https://www.cbroneloftrace.com/",
+        "rules_url": "https://www.cbroneloftrace.com/rules",
+        "public_email": "cbroneloftrace@yahoo.com", "public_phone": "+1 708 753 9231",
+        "contact_email": "cbroneloftrace@yahoo.com", "language": "en",
+        "currency": "USD", "perch_fee": 50, "activation_fee": 325, "capacity": 1000, "prize_basis": "entries",
+        "intake_from": "2026-03-01", "intake_to": "2026-05-15", "replacements_until": "2026-06-15",
+        "summary_es": "Derby one loft en Lynwood, Illinois, al sur de Chicago. Cuatro carreras de 150, 200, 250 y "
+                      "350 millas por velocidad media.",
+        "summary_en": "One loft race in Lynwood, Illinois, south of Chicago. Four races of 150, 200, 250 and 350 "
+                      "miles by average speed.",
+        "fees_note_es": "Percha inicial: $50 por paloma (no se devuelve). Inscripción: $325 por paloma después de "
+                        "la carrera de activación de 125 millas; $75 son el resto de la percha y $250 van a premios. "
+                        "Opcional: Grizzle $200. Envío de vuelta: $60 la primera paloma y $15 cada otra.",
+        "fees_note_en": "Initial perch fee: $50 per bird (non-refundable). Race fee: $325 per bird after the "
+                        "125-mile activation race; $75 completes the perch fee and $250 goes to prizes. Optional: "
+                        "Grizzle $200. Return shipping: $60 for the first bird and $15 for each additional one.",
+        "prize_note_es": "Los $250 por paloma van a premios, menos un 15 % para gastos. La final se paga por la "
+                         "primera paloma que entra y luego por orden de marcaje.",
+        "prize_note_en": "The $250 per bird goes to prizes, less 15% for expenses. The final is paid on the first "
+                         "drop and then clocking order.",
+        "events": [
+            {"kind": "intake", "date": "2026-03-01", "date_to": "2026-05-15"},
+            {"kind": "activation", "distance_miles": 125},
+            {"kind": "race", "distance_miles": 150},
+            {"kind": "race", "distance_miles": 200},
+            {"kind": "race", "distance_miles": 250},
+            {"kind": "final", "distance_miles": 350},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.cbroneloftrace.com/", "https://www.cbroneloftrace.com/rules"],
+            "notes": "Reglas 2026. La descripción de la web dice «Chicago», pero la dirección de envío es Lynwood. "
+                     "Sin fechas de carreras ni responsable. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "blue-bucket-stampede",
+        "name": "Blue Bucket Stampede",
+        "country": "US", "region": "OR", "city": "Madras",
+        "address": "8961 NE Old Highway 97", "postal_code": "97741",
+        "season": 2026,
+        "website": "https://www.rueterfamilyloft.com/",
+        "rules_url": "https://www.rueterfamilyloft.com/2026-rules.html",
+        "public_phone": "+1 541 419 0590",
+        "manager": "Paul D. Rueter",
+        "currency": "USD", "perch_fee": 120, "activation_fee": 300, "capacity": 760, "prize_basis": "entries",
+        "intake_from": "2026-02-15", "intake_to": "2026-05-03",
+        "clocking": "TauRIS / Wincompanion",
+        "summary_es": "Derby one loft de la familia Rueter en Madras, Oregón, para 760 palomas. Serie de 150 a 350 "
+                      "millas entre agosto y octubre.",
+        "summary_en": "One loft race run by the Rueter family in Madras, Oregon, for 760 birds. A series from 150 "
+                      "to 350 miles between August and October.",
+        "fees_note_es": "Percha: $120 por paloma; enviando 6, la séptima gratis. No se devuelve. Inscripción (carrera "
+                        "A): $300 por paloma después del entrenamiento de 120 millas; se devuelve si la paloma no "
+                        "llega a la carrera de 200. Opcionales en la final: B $100 y C $200; pick bird $100.",
+        "fees_note_en": "Perch fee: $120 per bird; send 6 and the seventh is free. Non-refundable. Entry (A race): "
+                        "$300 per bird after the 120-mile toss; refunded if the bird does not make the 200-mile race. "
+                        "Optional on the final: B $100 and C $200; pick bird $100.",
+        "prize_note_es": "Se retiene el 8 % para gastos. Reparto: 3 % en 250 millas, 8 % al promedio de 2 palomas, "
+                         "13 % en 300, 28 % al promedio de velocidad y 40 % en la final.",
+        "prize_note_en": "8% is held for expenses. Split: 3% at 250 miles, 8% 2-bird average, 13% at 300, 28% "
+                         "average speed and 40% on the final.",
+        "events": [
+            {"kind": "intake", "date": "2026-02-15", "date_to": "2026-05-03"},
+            {"kind": "activation", "distance_miles": 120},
+            {"kind": "race", "date": "2026-08-28", "distance_miles": 150},
+            {"kind": "race", "date": "2026-09-04", "distance_miles": 200},
+            {"kind": "race", "date": "2026-09-11", "distance_miles": 250},
+            {"kind": "race", "date": "2026-09-18", "distance_miles": 300},
+            {"kind": "final", "date": "2026-10-02", "distance_miles": 350},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": True, "contact_ok": True,
+            "sources": ["https://www.rueterfamilyloft.com/", "https://www.rueterfamilyloft.com/2026-rules.html"],
+            "notes": "Reglas 2026 con fechas. La portada ya anuncia 2027 y da fechas algo distintas (27 de agosto, "
+                     "309 millas, 26 de octubre); se usan las reglas. El email está oculto: solo teléfono, así "
+                     "que no recibe la bienvenida por correo. Pista inicial: inventario hecho con ChatGPT/Muse.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "pingrong-racing-pigeon-association",
+        "name": "屏榮信鴿聯誼會 (Pingrong)",
+        "country": "TW", "region": "Pingtung County", "city": "Yanpu",
+        "address": "No. 85, Xinpu Road, Xin'er Village",
+        "season": 2026,
+        "website": "https://www.prxg.org/",
+        "rules_url": "https://www.prxg.org/Ruls.pdf",
+        "public_email": "service@prxg.org", "public_phone": "+886 8 793 2888",
+        "contact_email": "service@prxg.org", "language": "en",
+        "currency": "TWD",
+        "summary_es": "Club de carreras marítimas (海翔) en Yanpu, condado de Pingtung: los pichones se sueltan desde "
+                      "un barco y vuelven al palomar de cada socio. Organiza temporadas de verano e invierno a cinco "
+                      "sueltas.",
+        "summary_en": "Sea-racing club (海翔) in Yanpu, Pingtung County: young birds are released from a boat and "
+                      "fly back to each member's loft. It runs summer and winter seasons of five races.",
+        "events": [
+            {"kind": "race", "name": "冬季正五關 · 86 palomares, 562 palomas", "when": "invierno 115 (2026)"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["http://www.prxg.org/"],
+            "notes": "Web propia con dirección en el pie (n.º 85 de Xinpu Road; el inventario de ChatGPT/Muse decía "
+                     "315), teléfono y email del club. Temporada 115 del calendario de Taiwán (= 2026): invierno a "
+                     "cinco sueltas, la última con 86 palomares y 562 palomas. Los campos de cuotas de su web están "
+                     "vacíos. Es un club de carrera marítima, no un one loft.",
+        },
+    },
     # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
     {
         "kind": "one_loft", "slug": "sooner-challenge", "name": "Sooner Challenge",
@@ -795,6 +1055,112 @@ LISTINGS = [
             "sources": ["https://www.beavercreekoneloft.com/race-details"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: palomar en Winnebago (IL), pero "
                      "las reglas no dicen de qué temporada son y no hay contacto. Revisar su web.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "jerrys-one-loft-race", "name": "Jerry's One Loft Race", "season": 2026,
+        "country": "US", "region": "TX", "city": "Eagle Lake", "address": "1218 E Main St", "postal_code": "77434",
+        "website": "https://www.jerrys1loftrace.com/", "public_email": "nadiatorres192012@gmail.com",
+        "public_phone": "+1 346 775 0184", "contact_email": "nadiatorres192012@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 100, "capacity": 1500,
+        "intake_from": "2026-02-15", "intake_to": "2026-05-31", "replacements_until": "2026-06-10",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.jerrys1loftrace.com/", "https://www.jerrys1loftrace.com/rules/main-race"],
+            "notes": "Reglas 2026: percha $100 (6 por $500, 12 por $1,000), 1500 palomas, carreras en "
+                     "noviembre-diciembre. Falta la activación: hay un botón de pago pero la página no dice "
+                     "cuánto (el inventario de ChatGPT/Muse decía $300, sin confirmar).",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "golden-valley-one-loft-race", "name": "Golden Valley One Loft Race",
+        "season": 2027, "country": "US", "region": "AZ", "website": "https://goldenvalleyolr.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://goldenvalleyolr.com/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: recepción 2027 (1 de marzo a 31 "
+                     "de julio) pero reglas de 2025. Puede ser el mismo organizador que «Golden Valley Late Hatch "
+                     "Race» y «North Golden Valley OLR», que salen en WinCompanion: comprobar antes de crear otra.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "royal-cup-race", "name": "Royal Cup Race", "season": 2026,
+        "country": "US", "region": "CA", "website": "https://royalcupraceolr.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://royalcupraceolr.com/rules/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: reglas sin temporada ($200 "
+                     "percha, $400 activación) y sin contacto. Revisar su web.",
+        },
+    },
+    {
+        "kind": "club", "slug": "west-san-jose-racing-pigeon-club", "name": "West San Jose Racing Pigeon Club",
+        "season": 2026, "country": "US", "region": "CA", "city": "San Jose", "website": "https://www.wsrpc.com/",
+        "affiliation": "AU · CSRPO", "combine": "Bay Cities Combine", "currency": "USD", "dues": 230,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.wsrpc.com/membership.html"],
+            "notes": "Cuota anual $230 para quien vuela y $170 para quien no (incluye $30 de AU y $10 de CSRPO), "
+                     "antes del 31 de enero; la página no dice de qué año. Da una dirección en San Jose sin decir "
+                     "si es el local del club, y como contacto solo los teléfonos personales del presidente y el "
+                     "vicepresidente: no se cargan. Falta un contacto del club. Ojo: no confundir con «West Side "
+                     "Racing Pigeon Club», que sale en los pendientes.",
+        },
+    },
+    {
+        "kind": "club", "slug": "denver-international-ca-racing-pigeon-club",
+        "name": "Denver International CA Racing Pigeon Club", "season": 2026,
+        "country": "US", "region": "CO", "city": "Denver", "website": "https://www.denverica.com/",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.denverica.com/about-5"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: afiliado a AU, 44 socios en 2026 "
+                     "y calendario 2026 en PDF; sin cuota, local ni contacto del club. Revisar su web.",
+        },
+    },
+    # ---------------------------------------------------------------- pistas de Polonia y Taiwán por completar
+    {
+        "kind": "one_loft", "slug": "mwg-giewont", "name": "MWG Giewont", "season": 2027,
+        "country": "PL", "region": "Małopolskie", "city": "Pyzówka", "address": "Podhalańska 60c",
+        "postal_code": "34-404", "website": "https://mwggiewont.pl/", "public_email": "wggiewont@gmail.com",
+        "public_phone": "+48 539 878 655", "contact_email": "wggiewont@gmail.com", "language": "en",
+        "currency": "PLN",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://mwggiewont.pl/", "https://mwggiewont.pl/rules"],
+            "notes": "Dirección, email y teléfonos confirmados en su web; inscripciones de 2027 abiertas. Las "
+                     "reglas y el calendario se cargan con JavaScript y no se pudieron leer. El inventario de "
+                     "ChatGPT/Muse da 800 PLN o 200 EUR por paloma y una final FCI de 503 km, pero sacado de un "
+                     "agregador (oneloftracingworldleague.com): confirmar en su web.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "enduro-one-loft-race", "name": "Enduro One Loft Race", "season": 2026,
+        "country": "PL", "city": "Dąbrówka Osuchowska", "website": "https://www.enduroolr.com/", "currency": "PLN",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://enduroolr.com/wp-content/uploads/2025/11/Regulamin-2026.pdf"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse: reglamento 2026 con percha de 200 PLN y "
+                     "activación de 400 PLN, pero con fechas de recepción de 2025 (posible errata) y sin contacto. "
+                     "Su web no respondió aquí: revisarla.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "mwg-mazury", "name": "Międzynarodowy Wspólny Gołębnik Mazury", "season": 2027,
+        "country": "PL", "city": "Popowo", "website": "http://www.mwgmazury.cba.pl/", "currency": "PLN",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["http://www.mwgmazury.cba.pl/"],
+            "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: temporada 2027, palomar en Popowo "
+                     "(Grajewo), con email y teléfono, pero sin costos. Revisar su web.",
         },
     },
 ]

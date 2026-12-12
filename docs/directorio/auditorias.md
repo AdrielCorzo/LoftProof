@@ -67,3 +67,46 @@ Lo que se encontró:
   teléfonos de socios. Las webs propias que aparecieron (Calgary Racing Pigeon Club) no se pudieron leer. Se
   preparó un prompt para que ChatGPT o Muse hagan el inventario por país; lo que traigan se verifica aquí antes de
   cargarlo.
+
+## Inventario externo (ChatGPT/Muse) del 2026-12-12
+
+El usuario pasó inventarios hechos con ChatGPT y Muse para EE. UU. (dos versiones), China, Polonia y Taiwán. Se
+usan solo como pistas: cada ficha publicada se volvió a leer en la web oficial del organizador.
+
+**Publicadas tras verificar** (EE. UU.): Tar Heel Classic (ahora con web propia, en Enfield, NC), Naples Pigeon
+Derby, Texas Dash for Cash, Alabama Slammer (2027), Kankakee Perch (2027), Crooked River Challenge (2027), Garden
+State Classic, Lucky 17 Challenge (2027), CBR One Loft Race y Blue Bucket Stampede. Taiwán: el club 屏榮信鴿聯誼會
+(Pingrong), primer club del directorio. Hoosier Classic se actualizó (capacidad de 4500 palomas y teléfono de su
+página de contacto).
+
+**Correcciones sobre el inventario**: Lucky 17 ya publica las reglas de 2027 (6 palomas por $500, no 11); la
+dirección de Pingrong es el n.º 85 de Xinpu Road (no el 315); Jerry's no publica el importe de la activación (el
+inventario decía $300).
+
+**En auditoría**: Jerry's One Loft Race, Golden Valley, Royal Cup, USA Pigeon Derby, Savers, Orlando Golden
+Classic, Big Andy's y Beaver Creek; clubes Gulfcoast, Greater Atlanta, Indianapolis, West San Jose y Denver
+International (sin contacto propio del club o con solo teléfonos personales de socios, que no se cargan);
+Polonia: MWG Giewont (contacto confirmado, costos sin leer), Enduro y MWG Mazury.
+
+**No se cargó**: China (74 fichas). Ninguna trae web oficial, email ni costos: casi todo sale de un agregador
+(chinaxinge.com). Polonia: los 135 oddziały del PZHGP tienen web, pero solo 3 publican email y 2 teléfono; quedan
+pendientes de un contacto del club. Las demás pistas que solo salen en WinCompanion, TOPigeon, SpeedFancier o
+registros mercantiles tampoco se cargan.
+
+**Duplicados encontrados en los archivos**:
+
+- La versión 2 de EE. UU. contiene las 15 fichas de la versión 1 sin cambios; se usó solo la v2.
+- «Flying D Pigeon Futurity» (pendientes) es la ficha ya publicada «Flying D Franchise Futurity».
+- «Pacific Northwest Classic» y «Pacific Northwest Challenge» pueden ser la misma carrera; «Golden Valley One Loft
+  Race», «Golden Valley Late Hatch Race» y «North Golden Valley OLR» pueden ser del mismo organizador.
+- Calendario de Polonia: los eventos de Enduro salen dos veces (en polaco y en español), igual que la recepción de
+  MWG Kaszuby; los vuelos de Bruselas (27-06) y Sogel (19-07) de Włoszczowa salen con dos nombres del oddział.
+- Calendario de China: 孝感 (13-11-2025), 莒南 (05-10-2026) y 长沙南湖 (28-10-2025) tienen la misma carrera
+  dos veces.
+- Pendientes de Polonia: siete one loft repetidos (Kiełczew, Małopolska, Carpatia, Derby Kamionka, Rogowo, Roztocze
+  y SuperGolab); Champions Area OLR y MWG Giewont están a la vez en fichas y en pendientes.
+- Pendientes de China: varias asociaciones provinciales salen en dos filas (por ejemplo 青海, 江西/南昌, 甘肃/兰州,
+  贵州/贵阳) y 10 entidades están en fichas y en pendientes.
+- No son duplicados, aunque lo parezcan: las carreras «Race» y «B Race» del Gulfcoast del mismo día, los dos
+  sprints de 56 millas de Texas Dash y los de 103 millas de Crooked River, y los palomares de primavera y otoño
+  (春棚/秋棚) de un mismo organizador chino.
