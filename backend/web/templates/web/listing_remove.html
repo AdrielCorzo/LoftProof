@@ -1,0 +1,24 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Eliminar la ficha del directorio" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  {% if removed %}
+  <h1>{% translate "Ficha eliminada" %}</h1>
+  <p>{% blocktranslate %}{{ name }} ya no aparece en el directorio de LoftProof y no le escribiremos más.{% endblocktranslate %}</p>
+  {% if outcome == "deleted" or outcome == "closed" %}<p class="mut">{% translate "También borramos el usuario que habíamos creado con ese email." %}</p>
+  {% elif outcome == "kept" %}<p class="mut">{% translate "Tu cuenta de LoftProof sigue activa porque la usas para algo más (tu palomar o tus créditos). Si quieres cerrarla, escríbenos." %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>{% endif %}
+  <p class="small mut">{% translate "Guardamos solo el nombre y la web, para no volver a darla de alta." %}</p>
+  {% else %}
+  <h1>{% blocktranslate %}¿Eliminar la ficha de {{ name }}?{% endblocktranslate %}</h1>
+  <ul>
+    <li>{% translate "La ficha deja de verse en el directorio." %}</li>
+    <li>{% translate "Se borran sus costos, fechas, carreras y datos de contacto." %}</li>
+    <li>{% translate "Se borra el usuario que creamos con el email de contacto." %}</li>
+    <li>{% translate "No volvemos a escribirte." %}</li>
+  </ul>
+  <p class="mut">{% translate "No se puede deshacer. Si más adelante quieres volver a aparecer, escríbenos." %}</p>
+  <form method="post" style="margin-top:16px">{% csrf_token %}<button class="btn danger" type="submit">{% translate "Sí, eliminar la ficha y el usuario" %}</button></form>
+  <p style="margin-top:14px"><a href="{% url 'web:listing_manage' token %}">{% translate "Volver sin eliminar nada" %}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

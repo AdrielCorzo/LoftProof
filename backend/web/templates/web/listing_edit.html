@@ -1,0 +1,93 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Actualizar mi ficha" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <h1>{{ listing.name }}</h1>
+  <p class="mut" style="margin-top:6px">{{ listing.place }}{% if public_url %} · <a href="{{ public_url }}">{% translate "Ver la ficha pública" %}</a>{% endif %}</p>
+  {% if not listing.is_public %}<p class="card small">{% translate "Esta ficha todavía no se ve en el directorio: LoftProof la está revisando." %}</p>{% endif %}
+
+  <form method="post" class="card" style="margin-top:16px">{% csrf_token %}
+    <p style="margin:0 0 10px"><b>{% translate "¿Todo sigue igual?" %}</b> {% translate "Confírmalo y los palomeros verán que la ficha está al día." %}{% if listing.confirmed_at %} <span class="mut small">{% blocktranslate with d=listing.confirmed_at|date:"DATE_FORMAT" %}Última confirmación: {{ d }}{% endblocktranslate %}</span>{% endif %}</p>
+    <button class="btn ghost" type="submit" name="confirm" value="1">{% translate "La ficha está al día" %}</button>
+  </form>
+
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}
+    <h2>{% translate "Datos de la temporada" %}</h2>
+    <div class="two">
+      {% include "web/_field.html" with field=form.season %}
+      {% if is_one_loft %}{% include "web/_field.html" with field=form.capacity %}{% else %}{% include "web/_field.html" with field=form.members %}{% endif %}
+    </div>
+    {% include "web/_field.html" with field=form.summary %}
+
+    {% if is_one_loft %}
+    <h2>{% translate "Costos por paloma" %}</h2>
+    <div class="three">
+      {% include "web/_field.html" with field=form.currency %}
+      {% include "web/_field.html" with field=form.perch_fee %}
+      {% include "web/_field.html" with field=form.activation_fee %}
+    </div>
+    {% include "web/_field.html" with field=form.fees_note %}
+    <h2>{% translate "Premios" %}</h2>
+    <div class="two">
+      {% include "web/_field.html" with field=form.prize_total %}
+      {% include "web/_field.html" with field=form.prize_basis %}
+    </div>
+    {% include "web/_field.html" with field=form.prize_note %}
+    <h2>{% translate "Recepción de palomas" %}</h2>
+    <div class="three">
+      {% include "web/_field.html" with field=form.intake_from %}
+      {% include "web/_field.html" with field=form.intake_to %}
+      {% include "web/_field.html" with field=form.replacements_until %}
+    </div>
+    {% else %}
+    <h2>{% translate "El club" %}</h2>
+    <div class="two">
+      {% include "web/_field.html" with field=form.affiliation %}
+      {% include "web/_field.html" with field=form.combine %}
+      {% include "web/_field.html" with field=form.currency %}
+      {% include "web/_field.html" with field=form.dues %}
+    </div>
+    {% endif %}
+
+    <h2>{% translate "Calendario" %}</h2>
+    <p class="mut small">{% translate "Las carreras y fechas de la temporada. Deja en blanco las filas que no uses; marca «Quitar» para borrar una." %}</p>
+    {{ events.management_form }}{{ events.non_form_errors }}
+    {% for row in events %}
+    <fieldset class="rowcard{% if row.errors %} err{% endif %}">
+      <legend>{% if row.instance.pk %}{{ row.instance.label }}{% else %}{% translate "Fecha nueva" %}{% endif %}</legend>
+      {{ row.id }}{{ row.non_field_errors }}
+      <div class="three">
+        {% include "web/_field.html" with field=row.kind %}
+        {% include "web/_field.html" with field=row.date %}
+        {% include "web/_field.html" with field=row.distance %}
+        {% include "web/_field.html" with field=row.name %}
+        {% include "web/_field.html" with field=row.when %}
+        {% include "web/_field.html" with field=row.note %}
+      </div>
+      {% if row.instance.pk %}<label class="check small" style="margin:0 0 10px">{{ row.DELETE }} {% translate "Quitar" %}</label>{% endif %}
+    </fieldset>
+    {% endfor %}
+
+    <h2>{% translate "Reglas" %}</h2>
+    {% include "web/_field.html" with field=form.rules %}
+    {% include "web/_field.html" with field=form.rules_url %}
+
+    <h2>{% translate "Dónde están y contacto" %}</h2>
+    <div class="two">
+      {% include "web/_field.html" with field=form.address %}
+      {% include "web/_field.html" with field=form.postal_code %}
+      {% include "web/_field.html" with field=form.website %}
+      {% include "web/_field.html" with field=form.results_url %}
+      {% include "web/_field.html" with field=form.public_email %}
+      {% include "web/_field.html" with field=form.public_phone %}
+      {% include "web/_field.html" with field=form.manager %}
+      {% if is_one_loft %}{% include "web/_field.html" with field=form.affiliation %}{% include "web/_field.html" with field=form.clocking %}{% endif %}
+    </div>
+    <p class="mut small">{% blocktranslate with place=listing.place %}El lugar de la ficha es {{ place }}. Para cambiar de ciudad, estado o nombre, escríbenos.{% endblocktranslate %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
+    <button class="btn" type="submit" style="margin-top:8px">{% translate "Guardar la ficha" %}</button>
+  </form>
+
+  <p class="small mut" style="margin-top:28px"><a href="{% url 'web:listing_optout' token %}">{% translate "No recibir más correos" %}</a> · <a href="{% url 'web:listing_remove' token %}">{% translate "Eliminar mi ficha y mi usuario" %}</a></p>
+</div>
+{% endblock %}

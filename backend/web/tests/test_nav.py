@@ -79,7 +79,7 @@ class NavTests(TestCase):
         self.assertNotIn("has-tabs", html)
         tools = html[html.index('<div class="tools">'):html.index("</header>")]
         self.assertLess(tools.index(reverse("web:login")), tools.index(reverse("web:signup")))
-        self.assertEqual(links(html, "nav"), ["Ranking", "Preguntas frecuentes"])
+        self.assertEqual(links(html, "nav"), ["Ranking", "One loft", "Clubes", "Preguntas frecuentes"])
 
     def test_menu_is_translated_to_english(self):
         self.addCleanup(translation.activate, "es")

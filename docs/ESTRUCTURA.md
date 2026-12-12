@@ -77,6 +77,13 @@
 | La lista de créditos puestos a mano | Panel → Créditos y pagos → «Créditos puestos a mano» (`backend/credits/admin.py`, ManualAdjustmentAdmin) |
 | La actividad de una cuenta (todo lo que hizo) | Panel → Cuentas → «Actividad» (`backend/accounts/activity.py` y `backend/templates/admin/accounts/user/activity.html`) |
 | Las búsquedas guardadas y su borrado al año | `backend/accounts/activity.py` (log_search, purge_searches); plazo en `SEARCH_LOG_DAYS` |
+| El directorio de one loft (/one-loft/) y de clubes (/clubes/): filtro por país, estado y ciudad, y la ficha de cada uno | `backend/web/views_directory.py`, `backend/web/directory.py` y `backend/web/templates/web/directory.html`, `listing.html` |
+| Qué guarda una ficha (costos, fechas, calendario, auditorías) y sus reglas (publicar, cuenta del organizador, baja, eliminar) | `backend/directory/models.py` y `backend/directory/services.py` |
+| Cómo se ve cada país en el directorio (nombre de sus regiones, estados, moneda, millas o km, aviso propio) | `backend/directory/countries.py` |
+| Las fichas auditadas que se cargan en cada despliegue | `backend/directory/listings.py` (`python manage.py cargar_directorio`); registro en `docs/directorio/auditorias.md` |
+| Añadir o auditar una ficha a mano, publicarla o marcarla como partner | Panel → Directorio → Fichas del directorio (la auditoría va dentro de la ficha; «Publicar» es una acción de la lista) |
+| Los correos a organizadores (texto, activarlos, prueba) y cuándo salen | Panel → Marketing y avisos → Correos a organizadores; `backend/directory/outreach.py` |
+| Lo que hace el organizador con su ficha (entrar, corregirla, baja de correos, eliminarla) | `backend/web/views_directory.py`, `backend/web/forms_directory.py` y `backend/web/templates/web/listing_*.html` |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
 | Colores del panel | `backend/static/admin_loftproof/admin.css` |

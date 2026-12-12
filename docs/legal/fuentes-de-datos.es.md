@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 16 · 11 de diciembre de 2026
+Versión 17 · 11 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -92,3 +92,11 @@ Limitamos las búsquedas y las consultas por cuenta y por conexión para impedir
 
 ## 10. Correcciones y retiradas
 Si eres titular de una fuente, criador o persona mencionada y quieres corregir o retirar información, escribe a contact@loftproof.com indicando la carrera, la anilla o el dato concreto.
+
+## 11. Directorio de one loft y clubes
+- Cada ficha se arma con la información que el organizador publica en su web oficial: lugar, costos, fechas, carreras y contacto. Anotamos las fuentes y la fecha de la revisión, que se ven en la ficha.
+- Una ficha solo se publica si la revisión está completa: la web oficial confirma el lugar, un contacto público y, en un one loft, los costos de la temporada. Lo que el organizador no publica se deja vacío; no estimamos nada.
+- Solo leemos de forma automática las webs que lo permiten en su robots.txt. Si una web no lo permite, la ficha se completa a mano o con lo que nos envía el organizador.
+- El organizador puede corregir y actualizar su ficha con su usuario. Mostramos cuándo la confirmó y la volvemos a revisar.
+- «Partner» es el organizador que comparte sus resultados con LoftProof.
+- Si el organizador pide eliminar su ficha, la retiramos y borramos sus datos; puede hacerlo él mismo desde el enlace de nuestros correos.

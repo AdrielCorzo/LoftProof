@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "loft",
     "credits",
     "notify",
+    "directory",
     "web",
     "api",
 ]

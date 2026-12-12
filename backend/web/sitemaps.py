@@ -5,6 +5,7 @@ enlaces hreflang. /sitemap.xml es el índice; cada sección se reparte en págin
 - palomas: las fichas con contenido propio. Una ficha sin resultados de la paloma ni de su familia sería una página
   vacía para Google (contenido escaso): no se lista hasta que tenga resultados. Las que el equipo sacó del ranking
   tampoco. Las fichas nuevas entran solas en cuanto cumplen la condición.
+- directorio: las listas de one loft y clubes de cada lugar con fichas publicadas, y cada ficha.
 
 Para añadir una página nueva que se indexe: su nombre en seo.INDEXABLE (y en seo.PAGES con su título) y en
 StaticPagesSitemap.items()."""
@@ -96,4 +97,41 @@ class PigeonSitemap(_Bilingual):
         return self.items().aggregate(last=Max("modified"))["last"]
 
 
-SITEMAPS = {"paginas": StaticPagesSitemap, "palomas": PigeonSitemap}
+class DirectorySitemap(_Bilingual):
+    """El directorio: las listas de cada lugar que tiene fichas y la ficha de cada one loft y club publicados."""
+
+    changefreq = "weekly"
+
+    def items(self):
+        from directory.models import Listing
+
+        places, items = set(), []
+        listings = list(Listing.objects.filter(status=Listing.Status.PUBLISHED).order_by("kind", "id"))
+        for listing in listings:
+            for place in ((), (listing.country,), (listing.country, listing.region_slug),
+                          (listing.country, listing.region_slug, listing.city_slug)):
+                if all(place) and (listing.kind, place) not in places:
+                    places.add((listing.kind, place))
+                    items.append(((listing.kind, *place), listing.reviewed_at, 0.7))
+        items += [(listing, listing.reviewed_at, 0.6) for listing in listings]
+        for kind in Listing.Kind.values:  # la raíz de cada directorio existe aunque todavía no tenga fichas
+            if (kind, ()) not in places:
+                items.append(((kind,), None, 0.7))
+        return items
+
+    def location(self, item):
+        from . import directory
+
+        target = item[0]
+        if isinstance(target, tuple):
+            return directory.index_url(*target)
+        return reverse("web:listing", args=[target.kind, target.slug])
+
+    def lastmod(self, item):
+        return item[1]
+
+    def priority(self, item):
+        return item[2]
+
+
+SITEMAPS = {"paginas": StaticPagesSitemap, "palomas": PigeonSitemap, "directorio": DirectorySitemap}

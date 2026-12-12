@@ -154,6 +154,23 @@ La API la usa la aplicación propia de LoftProof (p. ej. un frontend en `https:/
 | Disputas | Por la API solo actúan las partes; lo que decide LoftProof se hace en el panel | — | `api/views_account.py` |
 | Fuera de buscadores | `/api/` está bloqueada en robots.txt y sus respuestas llevan `noindex` | — | `web/views_seo.py` |
 
+## 2 decies. Directorio de one loft y clubes
+
+Las fichas son información pública del organizador. Lo privado es el email al que le escribimos y su cuenta.
+
+| Protección | Qué hace | Regla | Código |
+|---|---|---|---|
+| Nada se publica sin auditar | Una ficha solo pasa a «Publicada» si su última auditoría está completa (web oficial, lugar, contacto y, en un one loft, costos). Los borradores y las eliminadas dan 404 | — | `directory/services.py` (publish), `directory/models.py` (Audit) |
+| Correos desactivados por defecto | Los correos a organizadores no salen hasta que el administrador activa cada uno en el panel; con tope diario y sin repetirse | `DIRECTORY_EMAILS_PER_RUN` = 40 | `directory/outreach.py` |
+| Enlaces firmados | Los enlaces del correo (gestionar, baja, eliminar) van firmados con la clave del servidor; uno manipulado da 404. Los de entrar y eliminar caducan a los 400 días | `TOKEN_MAX_AGE` | `directory/services.py` |
+| La contraseña solo llega al buzón del organizador | Desde el enlace se pide un correo para elegir contraseña, que se envía únicamente al email de contacto de la ficha; caduca en 2 horas | `DIRECTORY_ACCESS_EMAILS_PER_HOUR` = 3 por ficha | `web/views_directory.py` (listing_access) |
+| Baja y eliminación con confirmación | Abrir el enlace no hace nada: hay que pulsar el botón (POST con CSRF). Así un antivirus que abre enlaces no borra fichas | — | `web/views_directory.py` |
+| Eliminar borra de verdad | Se borran costos, fechas, contacto y auditorías; queda solo nombre, país y web para no volver a darla de alta ni escribirle. La cuenta que creó el directorio se borra; si la cuenta es de un criador con palomar o créditos, se conserva | — | `directory/services.py` (remove) |
+| Cada organizador, su ficha | Solo la cuenta enlazada a la ficha puede editarla; a los demás les da 404. No puede cambiar el nombre, el lugar, el estado ni la marca de partner | — | `web/views_directory.py` (listing_edit), `web/forms_directory.py` |
+| Cambios del organizador, a revisión | Lo que cambia se ve al momento, queda marcado «pendiente de auditoría» y anotado en el registro encadenado | — | `directory/services.py` (organizer_saved) |
+| El email de contacto no se muestra | La ficha solo enseña el email y el teléfono que el organizador publica; el de contacto es privado | — | `web/templates/web/listing.html` |
+| Páginas del organizador fuera de buscadores | `/directorio/` está bloqueado en robots.txt y sale con `noindex` | — | `web/views_seo.py`, `web/seo.py` |
+
 ## 3. Disputas
 
 | Protección | Qué hace | Regla | Código |

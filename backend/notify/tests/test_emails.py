@@ -40,6 +40,7 @@ def job_for(user, contains=""):
 
 CATALOG = [
     emails.activation, lambda: emails.welcome(5), emails.welcome, emails.password_reset, emails.password_changed,
+    lambda: emails.organizer_access("Sunshine Classic"),
     lambda: emails.account_in_review("images"), lambda: emails.account_in_review("conflicts", 3),
     emails.account_in_review, emails.account_suspended, emails.account_reactivated, emails.uploads_paused,
     lambda: emails.credits_added(10, 15), lambda: emails.credits_added(1, 1), lambda: emails.credits_removed(4, 6),

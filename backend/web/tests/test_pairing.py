@@ -223,7 +223,7 @@ class PairingTests(TestCase):
         for number in range(20):
             hen = self.bird(f"BE-22-60000{number:02d}", "H", self.abuelo, self.otra, owner=self.ana)
             services.track(self.ana, hen)
-        with self.assertNumQueries(16):  # no crece con el número de candidatas
+        with self.assertNumQueries(17):  # no crece con el número de candidatas
             self.client.get(self.url(macho="BE-21-2000001"))
 
     # ------------------------------------------------------------ menú e idioma

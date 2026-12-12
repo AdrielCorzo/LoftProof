@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 11 · 11 de diciembre de 2026
+Versión 12 · 11 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.com.
@@ -20,6 +20,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Datos técnicos: dirección IP, dispositivo, navegador y registros de acceso y de seguridad.
 - Datos de fuentes públicas: nombres de criadores y palomares, y resultados publicados por carreras, derbies y federaciones.
 - Datos que otros usuarios aportan sobre ti: por ejemplo, cuando te indican como criador o como dueño anterior de una paloma.
+- Directorio de one loft y clubes: el nombre del one loft o del club, dónde está, su web, sus costos y fechas, y el contacto que el propio organizador publica (email, teléfono y responsable). Guardamos además, sin mostrarlo, el email al que le escribimos.
 
 ## 3. Para qué los usamos y con qué base legal
 - Prestar el servicio y gestionar tu cuenta: ejecución del contrato.
@@ -31,6 +32,7 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 
 ## 4. Datos que no obtenemos de ti
 Parte de la información procede de fuentes públicas (resultados de carreras, clasificaciones, catálogos de subastas) o de otros usuarios. Que un dato sea público no lo excluye de la protección de datos: lo tratamos igualmente conforme a esta Política. Cuando informarte de forma individual sea imposible o exija un esfuerzo desproporcionado, esta Política es la información pública sobre ese tratamiento: qué datos usamos, de qué fuentes, para qué y cómo oponerte. Si tenemos tu contacto, te avisaremos dentro del plazo legal.
+El directorio de one loft y clubes se arma con la información que cada organizador publica en su web.
 
 ## 5. Inteligencia artificial y decisiones automatizadas
 - Usamos inteligencia artificial para leer fotos de pedigríes y de registros del palomar, copiar las anillas tal como están escritas y resumir casos para el administrador. Antes de enviarla a la IA, reducimos la foto y le quitamos los metadatos (como la ubicación). La IA copia solo lo que está escrito y deja en blanco lo que no se lee claro; tú revisas, completas y confirmas antes de guardar.
@@ -59,12 +61,14 @@ Nuestros servidores y algunos proveedores están en Estados Unidos. Cuando trans
 - Tus búsquedas: hasta 12 meses; después se borran solas.
 - Copias de seguridad: hacemos una copia diaria de la base de datos y de las fotos y la conservamos hasta 8 semanas. Si borramos un dato, desaparece de las copias cuando estas caducan.
 - Fotos de registros que no se pudieron leer: no se guardan.
+- Fichas del directorio de one loft y clubes: mientras estén publicadas. Si el organizador pide eliminar la suya, borramos sus datos y el usuario que creamos para él y conservamos solo el nombre, el país y la web, para no volver a darla de alta ni escribirle.
 
 ## 9. Tus derechos
 Puedes pedir acceso, rectificación, supresión, limitación y portabilidad de tus datos, y oponerte a su tratamiento, incluido el de datos obtenidos de fuentes públicas. Si resides en California, tienes derecho a saber qué datos tenemos, a pedir que los eliminemos o corrijamos y a no ser discriminado por ejercer tus derechos. Desde tu cuenta puedes descargar tu palomar en un archivo CSV (por año o completo) y corregir el nombre y el sexo de tus palomas. Para lo demás, escríbenos a contact@loftproof.com; respondemos dentro del plazo legal. También puedes reclamar ante tu autoridad de protección de datos.
 
 ## 10. Si apareces en LoftProof sin tener cuenta
 Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públicos o porque otro usuario te mencionó. Las palomas que aparecen en resultados y que nadie ha registrado se muestran «sin reclamar», con el palomar que figura en la fuente; pueden aparecer también en el ranking de parejas. Puedes pedirnos acceso, corrección u oposición escribiendo a contact@loftproof.com, o crear una cuenta gratuita y reclamar tus palomas.
+Si tu one loft o tu club aparece en el directorio: armamos la ficha con lo que publicas en tu web y creamos un usuario con tu email de contacto público para que la corrijas y la mantengas al día. Te avisamos por email y después te escribimos como mucho una vez al año para que la actualices. En cada correo y en tu ficha puedes dejar de recibir esos correos o eliminar la ficha y el usuario; no hace falta que nos escribas.
 
 ## 11. Menores
 LoftProof no está dirigido a menores de 18 años y no recogemos sus datos a sabiendas.

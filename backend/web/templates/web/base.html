@@ -64,6 +64,9 @@
             <p class="who"><b>{{ user.display_name }}</b>{% if user.loft_name or user.name %}<span class="mut small">{{ user.email }}</span>{% endif %}</p>
             <a href="{% url 'web:credits' %}">{% translate "Mis créditos" %} <b class="credits-n">{{ user.credits }}</b></a>
             <a href="{% url 'web:pairing' %}"{% if nav_active == 'pairing' %} aria-current="page"{% endif %}>{% translate "Emparejar" %}</a>
+            <a href="{% url 'web:directory' 'one_loft' %}"{% if nav_active == 'one_loft' %} aria-current="page"{% endif %}>{% translate "One loft" %}</a>
+            <a href="{% url 'web:directory' 'club' %}"{% if nav_active == 'club' %} aria-current="page"{% endif %}>{% translate "Clubes" %}</a>
+            {% for item in my_listings %}<a href="{% url 'web:listing_edit' item.slug %}">{% blocktranslate with name=item.name %}Mi ficha: {{ name }}{% endblocktranslate %}</a>{% endfor %}
             <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
             <div class="langrow"><span>{% translate "Idioma" %}</span>{% include "web/_lang.html" %}</div>
             <form class="out" method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">{% translate "Salir" %}</button></form>
@@ -73,6 +76,8 @@
     {% else %}
       <nav class="nav" aria-label="{% translate 'Principal' %}">
         <a href="{% url 'web:ranking' %}"{% if nav_active == 'ranking' %} aria-current="page"{% endif %}>{% translate "Ranking" %}</a>
+        <a href="{% url 'web:directory' 'one_loft' %}"{% if nav_active == 'one_loft' %} aria-current="page"{% endif %}>{% translate "One loft" %}</a>
+        <a href="{% url 'web:directory' 'club' %}"{% if nav_active == 'club' %} aria-current="page"{% endif %}>{% translate "Clubes" %}</a>
         <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
       </nav>
       <div class="tools">
@@ -109,6 +114,8 @@
   <div class="wrap">
     <nav aria-label="{% translate 'Legal' %}">
       <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a>
+      <a href="{% url 'web:directory' 'one_loft' %}">{% translate "One loft" %}</a>
+      <a href="{% url 'web:directory' 'club' %}">{% translate "Clubes" %}</a>
       <a href="{% url 'web:faq' %}">{% translate "Preguntas frecuentes" %}</a>
       <a href="{% url 'web:policy' 'terms' %}">{% translate "Términos de uso" %}</a>
       <a href="{% url 'web:policy' 'privacy' %}">{% translate "Política de privacidad" %}</a>

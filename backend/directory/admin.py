@@ -1,0 +1,152 @@
+from django.conf import settings
+from django.contrib import admin, messages
+from django.urls import reverse
+from django.utils.html import format_html
+
+from core.admin_mixins import LedgerAdminMixin
+
+from . import outreach, services
+from .models import Audit, Listing, ListingEvent, OutreachEmail
+
+
+class EventInline(admin.TabularInline):
+    model = ListingEvent
+    extra = 0
+    fields = ("position", "kind", "name", "date", "date_to", "when", "distance_km", "note")
+
+
+class AuditInline(admin.StackedInline):
+    model = Audit
+    extra = 0
+    fields = ("date", "result", ("site_ok", "place_ok", "contact_ok"), ("fees_ok", "calendar_ok"), "sources", "notes")
+    ordering = ("-date", "-id")
+
+    def has_change_permission(self, request, obj=None):
+        return False  # una auditoría hecha no se reescribe: se añade otra
+
+
+@admin.register(Listing)
+class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    list_display = ("name", "kind", "country", "region", "city", "status", "partner", "needs_review", "reviewed_at",
+                    "notified_at")
+    list_filter = ("kind", "status", "partner", "needs_review", "email_opt_out", "country")
+    search_fields = ("name", "city", "contact_email", "website")
+    prepopulated_fields = {"slug": ("name",)}
+    raw_id_fields = ("account",)
+    inlines = (EventInline, AuditInline)
+    actions = ("publish_selected", "unpublish_selected", "send_listed")
+    readonly_fields = ("status", "reviewed_at", "public_link", "organizer_link", "confirmed_at", "notified_at",
+                       "reminded_at", "removed_at", "created_at", "updated_at")
+    fieldsets = (
+        (None, {"fields": ("kind", "name", "slug", "season", "status", "reviewed_at", "public_link")}),
+        ("Dónde está", {"fields": (("country", "region", "city"), ("address", "postal_code"))}),
+        ("Contacto que se muestra", {"fields": ("website", "results_url", "rules_url", ("public_email", "public_phone"),
+                                               ("manager", "affiliation"))}),
+        ("Texto", {"fields": ("summary_es", "summary_en", "rules_es", "rules_en")}),
+        ("One loft: costos y premios", {"fields": (
+            ("capacity", "currency"), ("perch_fee", "activation_fee"), "fees_note_es", "fees_note_en",
+            ("prize_total", "prize_basis"), "prize_note_es", "prize_note_en",
+            ("intake_from", "intake_to", "replacements_until"), "clocking")}),
+        ("Club", {"fields": (("members", "dues"), "combine")}),
+        ("Partner y revisión", {"fields": (("partner", "partner_since"), "needs_review", "confirmed_at")}),
+        ("Organizador (privado)", {"fields": (("contact_email", "language"), "account", "email_opt_out",
+                                              "organizer_link", ("notified_at", "reminded_at"), "removed_at")}),
+        ("Fechas", {"fields": (("created_at", "updated_at"),)}),
+    )
+
+    @admin.display(description="ficha pública")
+    def public_link(self, obj):
+        if not obj.pk or not obj.is_public:
+            return "Se ve cuando esté publicada (acción «Publicar» de la lista, con una auditoría completa)."
+        url = reverse("web:listing", args=[obj.kind, obj.slug])
+        return format_html('<a href="{}" target="_blank" rel="noopener">{}</a>', url, url)
+
+    @admin.display(description="enlace del organizador")
+    def organizer_link(self, obj):
+        if not obj.pk or obj.status == Listing.Status.REMOVED:
+            return "—"
+        return settings.SITE_URL + services.manage_path(obj)
+
+    def save_formset(self, request, form, formset, change):
+        instances = formset.save(commit=False)
+        for obj in formset.deleted_objects:
+            obj.delete()
+        for obj in instances:
+            if isinstance(obj, Audit) and obj.auditor_id is None:
+                obj.auditor = request.user
+            obj.save()
+        formset.save_m2m()
+
+    @admin.action(description="Publicar (necesita una auditoría completa)")
+    def publish_selected(self, request, queryset):
+        for listing in queryset:
+            try:
+                services.publish(listing, by=request.user)
+                self.message_user(request, f"«{listing.name}» publicada.", messages.SUCCESS)
+            except services.DirectoryError as exc:
+                self.message_user(request, f"«{listing.name}»: {exc}", messages.ERROR)
+
+    @admin.action(description="Retirar del directorio (vuelve a auditoría)")
+    def unpublish_selected(self, request, queryset):
+        for listing in queryset:
+            services.unpublish(listing, by=request.user)
+        self.message_user(request, "Hecho.", messages.SUCCESS)
+
+    @admin.action(description="Enviar el aviso de ficha publicada al organizador")
+    def send_listed(self, request, queryset):
+        for listing in queryset:
+            reason = outreach.send(listing, OutreachEmail.Key.LISTED, by=request.user)
+            if reason:
+                self.message_user(request, f"«{listing.name}»: no se envió, {reason}.", messages.WARNING)
+            else:
+                self.message_user(request, f"«{listing.name}»: aviso en cola para {listing.contact_email}.",
+                                  messages.SUCCESS)
+
+
+@admin.register(Audit)
+class AuditAdmin(admin.ModelAdmin):
+    list_display = ("listing", "date", "result", "site_ok", "place_ok", "fees_ok", "calendar_ok", "contact_ok",
+                    "auditor")
+    list_filter = ("result", "date")
+    search_fields = ("listing__name",)
+    raw_id_fields = ("listing", "auditor")
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(OutreachEmail)
+class OutreachEmailAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    list_display = ("__str__", "active", "would_reach", "updated_at")
+    actions = ("send_test",)
+    readonly_fields = ("key", "would_reach", "legal_note", "updated_at")
+    fieldsets = (
+        (None, {"fields": ("key", "active", "would_reach", "legal_note")}),
+        ("Español", {"fields": ("subject_es", "body_es", "button_es")}),
+        ("English", {"fields": ("subject_en", "body_en", "button_en")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="llegaría ahora a")
+    def would_reach(self, obj):
+        queryset = outreach.pending_listed() if obj.key == OutreachEmail.Key.LISTED else outreach.due_yearly()
+        return f"{queryset.count()} fichas (como mucho {settings.DIRECTORY_EMAILS_PER_RUN} correos al día)"
+
+    @admin.display(description="antes de activarlo")
+    def legal_note(self, obj):
+        if settings.MAIL_POSTAL_ADDRESS:
+            return f"Dirección postal al pie de los correos: {settings.MAIL_POSTAL_ADDRESS}"
+        return ("Falta la dirección postal al pie (MAIL_POSTAL_ADDRESS en /etc/loftproof/loftproof.env). En Estados "
+                "Unidos la ley CAN-SPAM la exige en los correos comerciales; vale un apartado de correos.")
+
+    @admin.action(description="Enviarme una prueba a mi email")
+    def send_test(self, request, queryset):
+        for tpl in queryset:
+            ok = outreach.send_test(tpl, request.user.email, request.user.language)
+            self.message_user(request, f"Prueba de «{tpl}» {'enviada a' if ok else 'NO enviada a'} {request.user.email}.",
+                              messages.SUCCESS if ok else messages.ERROR)

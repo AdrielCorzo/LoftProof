@@ -11,6 +11,9 @@ Objetivo: que Google y Bing indexen las páginas públicas de loftproof.com y qu
 | Ranking con filtros o `?p=` | `/ranking/?…` | No (`noindex, follow`) | No | No |
 | Ficha de paloma con resultados | `/paloma/<anilla>/` y `/en/…` | Sí (`noai, noimageai`) | Sí | No (403) |
 | Ficha de paloma sin resultados | igual | Sí, pero no se lista | No | No (403) |
+| Directorio de one loft y de clubes (raíz, país, estado, ciudad) | `/one-loft/…`, `/clubes/…` y `/en/…` | Sí; con `?p=` no | Sí (`sitemap-directorio.xml`) | No |
+| Ficha de un one loft o de un club publicada | `/one-loft/<ficha>/`, `/clubes/<ficha>/` | Sí | Sí | No |
+| Páginas del organizador (enlace del correo) | `/directorio/ficha/…` | No (y fuera de robots.txt) | No | No |
 | Preguntas frecuentes | `/preguntas/` | No (`noindex`) | No | Sí (para citar la fórmula) |
 | Políticas, registro, cuenta, parejas, buscador… | — | No | No | No |
 

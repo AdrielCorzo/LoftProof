@@ -1,7 +1,11 @@
 from django.contrib.auth.views import LogoutView, PasswordResetCompleteView, PasswordResetDoneView
-from django.urls import path
+from django.urls import path, register_converter
 
-from . import views, views_credits, views_loft, views_pairing
+from . import views, views_credits, views_directory, views_loft, views_pairing
+from .directory import CountryConverter, KindConverter
+
+register_converter(KindConverter, "dirkind")
+register_converter(CountryConverter, "cc")
 
 app_name = "web"
 
@@ -11,6 +15,18 @@ urlpatterns = [
     path("pareja/<str:sire>/<str:dam>/", views.pair_detail, name="pair"),
     path("regiones/", views.regions_view, name="regions"),
     path("preguntas/", views.faq, name="faq"),
+    # Directorio de one loft (/one-loft/) y de clubes (/clubes/): por país, estado y ciudad, y la ficha de cada uno.
+    path("<dirkind:kind>/", views_directory.index, name="directory"),
+    path("<dirkind:kind>/<cc:country>/", views_directory.index, name="directory_country"),
+    path("<dirkind:kind>/<cc:country>/<slug:region>/", views_directory.index, name="directory_region"),
+    path("<dirkind:kind>/<cc:country>/<slug:region>/<slug:city>/", views_directory.index, name="directory_city"),
+    path("<dirkind:kind>/<slug:slug>/", views_directory.listing_detail, name="listing"),
+    # El organizador, desde el enlace de su correo (sin cuenta) y con su cuenta.
+    path("directorio/ficha/<str:token>/", views_directory.listing_manage, name="listing_manage"),
+    path("directorio/ficha/<str:token>/acceso/", views_directory.listing_access, name="listing_access"),
+    path("directorio/ficha/<str:token>/baja/", views_directory.listing_optout, name="listing_optout"),
+    path("directorio/ficha/<str:token>/eliminar/", views_directory.listing_remove, name="listing_remove"),
+    path("cuenta/directorio/<slug:slug>/", views_directory.listing_edit, name="listing_edit"),
     path("cuenta/registro/", views.signup, name="signup"),
     path("cuenta/entrar/", views.ThrottledLoginView.as_view(), name="login"),
     path("cuenta/salir/", LogoutView.as_view(), name="logout"),

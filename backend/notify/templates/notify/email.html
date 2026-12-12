@@ -17,8 +17,9 @@
       <p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#566270;word-break:break-all">{{ url }}</p>{% endif %}
     </td></tr>
     <tr><td class="lp-pad" style="padding:16px 24px;border-top:1px solid #e3e8ed;font-size:13px;line-height:1.5;color:#566270">
-      LoftProof · <a href="mailto:{{ contact }}" style="color:#08705e">{{ contact }}</a><br>{{ reason }}
+      LoftProof · <a href="mailto:{{ contact }}" style="color:#08705e">{{ contact }}</a>{% if postal %}<br>{{ postal }}{% endif %}<br>{{ reason }}
       {% if unsubscribe %}<br><a href="{{ unsubscribe }}" style="color:#566270">{% translate "Darme de baja de las novedades" %}</a>{% endif %}
+      {% for label, link in links %}<br><a href="{{ link }}" style="color:#566270">{{ label }}</a>{% endfor %}
     </td></tr>
   </table>
 </td></tr></table>

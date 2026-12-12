@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{% translate "Correos del directorio" %}{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  {% if done %}
+  <h1>{% translate "Listo: no te escribimos más sobre esta ficha" %}</h1>
+  <p class="mut">{% blocktranslate with name=listing.name %}La ficha de {{ name }} sigue en el directorio. Si también quieres quitarla, puedes eliminarla.{% endblocktranslate %}</p>
+  {% if listing.status != "removed" %}<p><a href="{% url 'web:listing_remove' token %}">{% translate "Eliminar mi ficha y mi usuario" %}</a></p>{% endif %}
+  {% else %}
+  <h1>{% translate "¿Dejar de recibir correos sobre esta ficha?" %}</h1>
+  <p class="mut">{% blocktranslate with name=listing.name %}No volveremos a escribir al email de contacto de {{ name }}. La ficha sigue en el directorio.{% endblocktranslate %}</p>
+  <form method="post" style="margin-top:16px">{% csrf_token %}<button class="btn" type="submit">{% translate "Sí, no enviarme más correos" %}</button></form>
+  {% endif %}
+</div>
+{% endblock %}

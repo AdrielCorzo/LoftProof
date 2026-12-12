@@ -43,6 +43,7 @@ servidor vacía cada minuto (`manage.py enviar_correos`).
 | Compra de créditos con tarjeta pagada | Sí | Sí | `purchase_paid` | `credits/payments.py` (fulfill) |
 | Alguien se registra con tu código de invitación | Sí | Sí | `referral` | `credits/services.py` (grant_referral) |
 | Pedido de dueño aprobado o rechazado | Sí | Sí | `claim_approved`, `claim_rejected` | `loft/admin.py` |
+| El organizador de una ficha del directorio pide entrar | Sí, al momento, al email de contacto de la ficha | No | `organizer_access` | `web/views_directory.py` (listing_access) |
 | Novedades y avisos de servicio que escribe el administrador | Según la campaña | Según la campaña | El de la campaña (ES y EN) | Panel → Marketing y avisos → Campañas |
 
 Los cambios importantes de las políticas se avisan con una campaña de tipo «Aviso de servicio».
@@ -54,3 +55,29 @@ Los cambios importantes de las políticas se avisan con una campaña de tipo «A
 2. Llama a `notify(cuenta, emails.la_funcion, url=…, email=True)` (correo y aviso) o a `email_user(…)` (solo correo).
 3. Añade el inglés en `django.po`, compila (`compilemessages`) y apúntalo en la tabla de arriba.
 4. Añádelo a `CATALOG` en `backend/notify/tests/test_emails.py`: la prueba falla si le falta el inglés.
+
+## Correos a organizadores del directorio
+
+Son dos y sus textos (ES y EN) se editan en Panel → Marketing y avisos → Correos a organizadores. **Empiezan
+desactivados**: mientras un correo no esté activo no sale ninguno, ni a mano ni con el temporizador.
+
+| Correo | A quién | Cuándo |
+|---|---|---|
+| Ficha publicada (`listed`) | Fichas publicadas con email de contacto que todavía no lo recibieron | Una sola vez por ficha |
+| Recordatorio anual (`yearly`) | Fichas que ya recibieron el primero | Cuando pasan 330 días del último correo, salvo que el organizador haya actualizado su ficha en los últimos 90 días |
+
+- Qué lo dispara: el temporizador diario `loftproof-directory` (`manage.py correos_directorio`, hacia las 10:40) o la
+  acción «Enviar el aviso de ficha publicada» en la lista de fichas.
+- Tope: `DIRECTORY_EMAILS_PER_RUN` correos al día (40), para no dañar la reputación del remitente.
+- Cómo se para: desactivando el correo en el panel. Cada envío queda apuntado en la ficha y en el registro
+  encadenado, así que ejecutarlo dos veces no repite ninguno. Los errores de envío se ven en la cola de correos.
+- Con el primer aviso se crea el usuario del organizador (sin contraseña: la elige desde el enlace, que solo llega al
+  email de contacto). El idioma es el de la ficha.
+- Marcas que se sustituyen en el texto: `{nombre}`, `{tipo}`, `{lugar}`, `{fecha}` (última revisión) y `{temporada}`.
+- Al pie de cada correo van siempre dos enlaces: «No recibir más correos sobre esta ficha» y «Eliminar mi ficha y mi
+  usuario de LoftProof». Los dos piden un clic de confirmación en la página (un antivirus que abre el enlace no da de
+  baja ni borra nada).
+- Dirección postal: en Estados Unidos la ley CAN-SPAM la exige en correos comerciales como estos. Se pone con
+  `MAIL_POSTAL_ADDRESS` en `/etc/loftproof/loftproof.env` (vale un apartado de correos) y sale al pie de todos los
+  correos. El panel avisa mientras falte.
+

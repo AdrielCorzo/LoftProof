@@ -27,6 +27,7 @@ Guías rápidas: [`docs/ESTRUCTURA.md`](docs/ESTRUCTURA.md) (dónde está cada c
 | `pedigrees` | Subida de pedigrí: foto reducida y sin metadatos → lectura con IA → revisión y declaración de veracidad → verificación contra el registro → guardar. Disputas y regla de los 3 conflictos. |
 | `loft` | Palomar por años: parejas numeradas con sus pichones, palomas del palomar y otras; subida por foto con control de nitidez y lectura con IA; todas las palomas que fueron del criador con notas privadas (vendida, regalada, perdida, muerta, otro); pedidos de dueño de palomas importadas. |
 | `notify` | Avisos en la web (campana), cola de correos y campañas de marketing con baja en un clic. |
+| `directory` | Directorio de one loft y clubes por país, estado y ciudad: fichas con costos, fechas y calendario, auditoría antes de publicar, cuenta del organizador y correos a organizadores (desactivados hasta que se activen en el panel). |
 | `web` | Web pública en español e inglés: inicio, registro (abierto, con código de invitación opcional), acceso con límite de intentos, mi cuenta, subida, ficha de paloma y políticas. |
 | `core` | `/healthz` y el acceso a la IA de Claude: Haiku por defecto, Sonnet solo como respaldo. |
 
@@ -44,6 +45,8 @@ Comandos útiles (dentro de `backend/`). En el servidor, como root, se escriben 
 - `python manage.py revisar_web URL`: primera revisión de una web de resultados nueva: qué dice su robots.txt, dónde están sus términos y si sus tablas traen anillas. No guarda nada.
 - `python manage.py rastrear_fuente --fuente ID [--temporada VALOR | --todas] [--encolar]`: encuentra las carreras de más de 100 millas (final, hot spots y demás carreras; nunca entrenamientos) de una fuente por temporadas. La distancia mínima se cambia con `RACE_MIN_DISTANCE_KM` en `/etc/loftproof/loftproof.env`. Con `--reimportar` vuelve a importar las carreras ya cargadas de esas temporadas (por ejemplo, tras mejorar la lectura de anillas). Sin `--encolar` solo enseña lo que haría.
 - `python manage.py rastrear_activas [--encolar] [--ultimas N]`: busca carreras nuevas en las temporadas más recientes (2 por defecto) de todas las fuentes activas con permiso y rastreo configurado, y las encola. Lo hace solo un temporizador cada día (`loftproof-crawl`, hacia las 6:15); sin `--encolar` es una simulación. Una fuente desactivada no se toca. Lo dudoso se avisa en el registro (`journalctl -u loftproof-crawl`). El histórico completo sigue siendo a mano con `rastrear_fuente --todas --encolar`.
+- `python manage.py cargar_directorio [--simular]`: carga las fichas auditadas de `directory/listings.py` y publica las completas (lo hace `deploy.sh`). No toca las que el organizador ya actualizó ni las que pidió eliminar, y no envía correos.
+- `python manage.py correos_directorio [--max N]`: encola los correos a organizadores (aviso de ficha publicada y recordatorio anual). Lo hace solo un temporizador cada día; con los correos desactivados en el panel no envía nada.
 - `python manage.py cargar_politicas`: crea la versión 1 de las políticas desde `docs/legal` (solo si no existen).
 
 ### Dependencias

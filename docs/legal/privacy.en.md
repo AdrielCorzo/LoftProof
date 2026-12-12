@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 11 · December 11, 2026
+Version 12 · December 11, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.com.
@@ -20,6 +20,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Technical data: IP address, device, browser, and access and security logs.
 - Data from public sources: names of breeders and lofts, and results published by races, one loft races and federations.
 - Data other users provide about you: for example, when they name you as the breeder or a previous owner of a pigeon.
+- One loft race and club directory: the name of the one loft race or club, where it is, its website, its fees and dates, and the contact details the organizer itself publishes (email, phone and contact person). We also keep, without showing it, the email address we write to.
 
 ## 3. Why we use it and on what legal basis
 - Providing the service and managing your account: performance of the contract.
@@ -31,6 +32,7 @@ LoftProof is the controller of your data. For any privacy question, write to con
 
 ## 4. Data we do not get from you
 Some information comes from public sources (race results, rankings, auction catalogues) or from other users. Being public does not take data outside data protection law: we still process it under this Policy. Where informing you individually is impossible or would take disproportionate effort, this Policy is the public information about that processing: what data we use, from which sources, why and how to object. If we have your contact details, we will notify you within the legal deadline.
+The one loft race and club directory is built from the information each organizer publishes on its website.
 
 ## 5. Artificial intelligence and automated decisions
 - We use artificial intelligence to read photos of pedigrees and loft records, copy rings exactly as written and summarize cases for the admin. Before sending a photo to the AI we reduce it and strip its metadata (such as location). The AI copies only what is written and leaves blank anything it cannot read clearly; you review, complete and confirm before saving.
@@ -59,12 +61,14 @@ Our servers and some providers are in the United States. When we transfer data f
 - Your searches: up to 12 months; after that they are deleted automatically.
 - Backups: we make a daily backup of the database and photos and keep it for up to 8 weeks. If we delete data, it disappears from backups when they expire.
 - Record photos that could not be read: not kept.
+- Directory listings: while they are published. If the organizer asks to delete its listing, we delete its details and the user we created for it and keep only the name, the country and the website, so that we do not list it or email it again.
 
 ## 9. Your rights
 You can request access, rectification, erasure, restriction and portability of your data, and object to its processing, including data obtained from public sources. If you live in California, you have the right to know what data we hold, to ask us to delete or correct it, and not to be discriminated against for exercising your rights. From your account you can download your loft as a CSV file (by year or complete) and correct the name and sex of your pigeons. For anything else, write to contact@loftproof.com; we reply within the legal deadline. You can also complain to your data protection authority.
 
 ## 10. If you appear on LoftProof without an account
 Your name or your loft's name may appear because it is in public results or because another user mentioned you. Pigeons that appear in results and that nobody has registered are shown as “unclaimed”, with the loft named in the source; they may also appear in the breeding pair ranking. You can ask us for access, correction or to object by writing to contact@loftproof.com, or create a free account and claim your pigeons.
+If your one loft race or your club appears in the directory: we build the listing from what you publish on your website and create a user with your public contact email so you can correct it and keep it up to date. We let you know by email and after that we write at most once a year so you can update it. In every email and on your listing you can stop receiving those emails or delete the listing and the user; you do not need to write to us.
 
 ## 11. Minors
 LoftProof is not aimed at people under 18 and we do not knowingly collect their data.

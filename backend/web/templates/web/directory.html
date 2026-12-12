@@ -1,0 +1,94 @@
+{% extends "web/base.html" %}{% load i18n static %}
+{% block title %}{{ h1 }}{% endblock %}
+{% block head %}<script src="{% static 'js/directory.js' %}" defer></script>{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="{% translate 'Ruta de navegación' %}">
+    <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a>
+    {% for name, url in trail %}<span aria-hidden="true">›</span> {% if forloop.last %}<span aria-current="page">{{ name }}</span>{% else %}<a href="{{ url }}">{{ name }}</a>{% endif %}{% endfor %}
+  </nav>
+  <h1>{{ h1 }}</h1>
+  {% if is_one_loft %}
+  <p class="answer">{% blocktranslate trimmed %}El directorio de derbies one loft de LoftProof reúne los derbies que revisamos uno por uno con lo que publica cada organizador: cuántas palomas acepta, cuánto cuesta la percha, cuánto se paga después de la carrera de activación, qué premios reparte y en qué fechas recibe los pichones.{% endblocktranslate %}</p>
+  {% else %}
+  <p class="answer">{% blocktranslate trimmed %}El directorio de clubes de LoftProof reúne los clubes de palomas mensajeras que revisamos uno por uno con lo que publica cada club: dónde está, a qué federación pertenece, con qué combine vuela y cuál es su calendario de carreras.{% endblocktranslate %}</p>
+  {% endif %}
+  <ul class="keys" aria-label="{% translate 'Ideas clave' %}">
+    <li>{% blocktranslate count n=total %}{{ n }} ficha revisada{% plural %}{{ n }} fichas revisadas{% endblocktranslate %}</li>
+    <li>{% blocktranslate count n=country_total %}{{ n }} país{% plural %}{{ n }} países{% endblocktranslate %}</li>
+    <li>{% translate "Cada ficha con la fecha de su revisión" %}</li>
+    <li>{% translate "Gratis para palomeros y organizadores" %}</li>
+  </ul>
+
+  <form method="get" action="{{ form_action }}" class="fgrid dfil" role="search" aria-label="{% translate 'Elegir país, estado y ciudad' %}" data-autosubmit>
+    <label>{% translate "País" %}<select name="pais">
+      <option value="">{% translate "Todos los países" %}</option>
+      {% for code, name, n in countries %}<option value="{{ code }}"{% if code == country %} selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+    </select></label>
+    <label>{{ region_label }}<select name="estado"{% if not regions %} disabled{% endif %}>
+      <option value="">{% if country %}{% translate "Todos" %}{% else %}{% translate "Elige antes un país" %}{% endif %}</option>
+      {% for slug, name, n in regions %}<option value="{{ slug }}"{% if slug == region %} selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+    </select></label>
+    <label>{% translate "Ciudad" %}<select name="ciudad"{% if not cities %} disabled{% endif %}>
+      <option value="">{% if region %}{% translate "Todas" %}{% else %}{% translate "Elige antes un estado" %}{% endif %}</option>
+      {% for slug, name, n in cities %}<option value="{{ slug }}"{% if slug == city %} selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+    </select></label>
+    <button class="btn" type="submit" style="align-self:end">{% translate "Ver" %}</button>
+  </form>
+
+  {% if page.object_list %}
+  <ul class="dlist">
+    {% for item in page %}
+    <li class="dcard">
+      <div class="dhead">
+        <h2><a href="{% url 'web:listing' item.kind item.slug %}">{{ item.name }}</a></h2>
+        <p class="mut small">{{ item.place }}</p>
+        <p class="dbadges">{% if item.partner %}<span class="chip partner">{% translate "Partner" %}</span>{% endif %}<span class="chip ok">{% translate "Revisada por LoftProof" %}</span>{% if item.confirmed_at %}<span class="chip">{% translate "Confirmada por el organizador" %}</span>{% endif %}</p>
+      </div>
+      <dl class="dfacts">
+        {% if is_one_loft %}
+          {% if item.capacity %}<div><dt>{% translate "Palomas que acepta" %}</dt><dd>{{ item.capacity|floatformat:"0g" }}</dd></div>{% endif %}
+          {% if item.perch_fee is not None %}<div><dt>{% translate "Percha" %}</dt><dd>{{ item.perch_text }}</dd></div>{% endif %}
+          {% if item.activation_fee is not None %}<div><dt>{% if item.perch_fee is not None %}{% translate "Activación" %}{% else %}{% translate "Inscripción" %}{% endif %}</dt><dd>{{ item.activation_text }}</dd></div>{% endif %}
+          {% if item.prize_total %}<div><dt>{% translate "Premios" %}</dt><dd>{{ item.prize_text }}</dd></div>{% endif %}
+        {% else %}
+          {% if item.affiliation %}<div><dt>{% translate "Federación" %}</dt><dd>{{ item.affiliation }}</dd></div>{% endif %}
+          {% if item.combine %}<div><dt>{% translate "Combine" %}</dt><dd>{{ item.combine }}</dd></div>{% endif %}
+          {% if item.members %}<div><dt>{% translate "Socios" %}</dt><dd>{{ item.members }}</dd></div>{% endif %}
+        {% endif %}
+        <div><dt>{% translate "Temporada" %}</dt><dd>{{ item.season }}</dd></div>
+      </dl>
+      <a class="btn ghost" href="{% url 'web:listing' item.kind item.slug %}">{% translate "Ver la ficha" %}<span class="sr-only">: {{ item.name }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if page.has_previous or page.has_next %}<div class="pager">
+    {% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">← {% translate "Anteriores" %}</a>{% endif %}
+    <span class="mut small">{% blocktranslate with n=page.number %}Página {{ n }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?p={{ page.next_page_number }}">{% translate "Más" %} →</a>{% endif %}
+  </div>{% endif %}
+  {% else %}
+    <p class="mut" style="margin-top:18px">{{ texts.empty }}</p>
+  {% endif %}
+
+  <aside class="card dorg">
+    <h2>{{ texts.organizer }}</h2>
+    <p>{% blocktranslate trimmed %}Escríbenos con el nombre y la web. Revisamos la información, armamos la ficha y te damos un usuario para que la mantengas al día. Es gratis.{% endblocktranslate %}</p>
+    <a class="btn ghost" href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>
+  </aside>
+
+  {% if questions %}
+  <section class="faq qa" aria-labelledby="qa-h">
+    <h2 id="qa-h">{% translate "Preguntas frecuentes" %}</h2>
+    {% for n, q, a in questions %}<details><summary><h3>{{ q }}</h3></summary><div class="ans"><p>{{ a }}</p></div></details>{% endfor %}
+  </section>
+  {% endif %}
+
+  <aside class="trust" aria-label="{% translate 'Sobre esta página' %}">
+    <p>{% blocktranslate trimmed with d=modified|date:"DATE_FORMAT" %}Equipo LoftProof · Última revisión: {{ d }}{% endblocktranslate %}</p>
+    <p>{% translate "Fuentes:" %} {% translate "la web oficial de cada organizador, enlazada en su ficha" %} · <a href="{% url 'web:policy' 'sources' %}">{% translate "Fuentes de datos y verificación" %}</a></p>
+    <p>{% translate "Sigue en:" %} <a href="{% url 'web:directory' 'one_loft' %}">{% translate "One loft" %}</a> · <a href="{% url 'web:directory' 'club' %}">{% translate "Clubes" %}</a> · <a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a> · <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a></p>
+  </aside>
+  <p class="small mut" style="margin-top:16px">{% blocktranslate trimmed %}LoftProof no organiza estas carreras ni cobra por ellas. Los datos salen de la web de cada organizador y pueden cambiar: confírmalos siempre con el organizador antes de enviar palomas o dinero.{% endblocktranslate %}</p>
+</div>
+{% endblock %}
