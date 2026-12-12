@@ -37,7 +37,7 @@ class RegionDatesTests(TestCase):
         self.assertEqual(region.open_season(date(2027, 8, 1)), 2028)
 
     def test_southern_hemisphere_flies_the_next_year(self):
-        south = Region.objects.create(code="za", name_es="Sudáfrica", name_en="South Africa", breeding_start_month=7,
+        south = Region.objects.create(code="sur", name_es="Sur", name_en="South", breeding_start_month=7,
                                       breeding_start_offset=0, breeding_end_month=10, young_start_month=5,
                                       young_start_offset=1, young_end_month=10, young_end_day=31)
         self.assertEqual(south.deadline(2026), date(2027, 5, 1))
@@ -298,13 +298,14 @@ class FaqAndPoliciesTests(TestCase):
     def test_faq_explains_regions_deadlines_and_complete_loft(self):
         cache.clear()
         page = self.client.get(reverse("web:faq"))
-        for text in ("¿Qué tengo que declarar y hasta cuándo?", "Estados Unidos", "31 de julio",
+        for text in ("¿Qué tengo que declarar y hasta cuándo?", "Estados Unidos", "Hay una región por país",
+                     reverse("web:regions"), "fecha provisional",
                      "¿Qué es el ranking principal y el palomar completo?", "al menos el 90 %",
                      "¿Qué pasa con los pichones que se pierden?", "Ningún criador sube resultados"):
             self.assertContains(page, text)
         page = self.client.get("/en" + reverse("web:faq"))
         self.assertContains(page, "What do I have to declare, and by when?")
-        self.assertContains(page, "July 31")
+        self.assertContains(page, "/en/regiones/")
 
     def test_english_ranking_page(self):
         cache.clear()

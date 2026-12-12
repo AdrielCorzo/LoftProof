@@ -5,6 +5,7 @@ import math
 from datetime import timedelta
 
 from django.conf import settings
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.translation import gettext as _
@@ -57,24 +58,6 @@ def distance_labels(params):
             "a": _num(mid), "b": _num(long_ - 1), "ka": km(mid), "kb": km(long_)}),
         (_("Fondo"), _("%(a)s millas o más (desde %(ka)s km)") % {"a": _num(long_), "ka": km(long_)}),
     ]
-
-
-def region_rows():
-    """Una fila por región disponible: cría, temporada de pichones y último día para declarar."""
-    from django.utils.formats import date_format
-
-    from pigeons.models import Region
-
-    def md(day):
-        return date_format(day, "MONTH_DAY_FORMAT")
-
-    rows = []
-    for region in Region.available():
-        year = region.open_season(timezone.localdate())
-        breeding, young = region.breeding(year), region.young_season(year)
-        rows.append((region.name, f"{md(breeding[0])} – {md(breeding[1])}", f"{md(young[0])} – {md(young[1])}",
-                     md(region.deadline(year) - timedelta(days=1))))
-    return rows
 
 
 def pairing_answer():
@@ -232,9 +215,9 @@ def items(params):
             "<p class='formula'>{f}</p><p class='formula'>{f2}</p>"
             "<h3>{st}</h3><ul><li><b>{s1}</b> {s1b}</li><li><b>{s2}</b> {s2b}</li></ul>"
             "<h3>{xt}</h3><p>{x}</p><p>{g}</p><p>{races}</p>",
-            a=_("Una pareja es un macho y una hembra que un criador declaró en su palomar para una región (por "
-                "ahora, Estados Unidos). Cada región tiene su ranking. La puntuación sale de los resultados de su "
-                "familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, "
+            a=_("Una pareja es un macho y una hembra que un criador declaró en su palomar para una región (el "
+                "país donde vuelan sus pichones). Cada región tiene su ranking. La puntuación sale de los "
+                "resultados de su familia en carreras y derbies: hijos, hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, "
                 "además de los resultados propios del macho y de la hembra. Solo cuentan las palomas declaradas "
                 "como pichón de su pareja antes de que empiece la temporada de pichones de la región, y solo sus "
                 "carreras posteriores a esa declaración."),
@@ -282,14 +265,16 @@ def items(params):
                     "región) o solo como adultas."),
         )),
         (_("¿Qué tengo que declarar y hasta cuándo?"), format_html(
-            "<p>{a}</p><table class='ftable'><thead><tr><th>{h1}</th><th>{h2}</th><th>{h3}</th><th>{h4}</th></tr>"
-            "</thead><tbody>{rows}</tbody></table><ul><li>{b}</li><li>{c}</li><li>{d}</li><li>{e}</li></ul>",
+            "<p>{a}</p><p>{r} <a href='{url}'>{link}</a></p><ul><li>{b}</li><li>{c}</li><li>{d}</li><li>{p}</li>"
+            "<li>{e}</li></ul>",
             a=_("En «Mi palomar», en el año de las anillas de los pichones, añade cada pareja reproductora con la "
                 "región donde van a volar sus pichones y, dentro de la pareja, sus pichones. Tiene que estar todo "
                 "antes de que empiece la temporada de pichones de la región: tu panel muestra las fechas y los días "
                 "que faltan."),
-            h1=_("Región"), h2=_("Cría"), h3=_("Vuelos de pichones"), h4=_("Último día para declarar"),
-            rows=format_html_join("", "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>", region_rows()),
+            r=_("Hay una región por país y cada una cierra el día en que empieza allí la temporada de pichones."),
+            url=reverse("web:regions"), link=_("Ver las fechas de todas las regiones"),
+            p=_("Donde pone «fecha provisional», el inicio de la temporada es una estimación por el calendario "
+                "habitual del país y puede cambiar cuando lo confirmemos con su federación."),
             b=_("Lo que declares después queda en tu palomar, pero no suma al ranking de la región. Si cambias un "
                 "pichón de pareja, cuenta la fecha del cambio."),
             c=_("Las adultas cuentan si las declaraste a tiempo cuando eran pichones. Una paloma que no se declaró "

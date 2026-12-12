@@ -249,12 +249,14 @@ def next_pair_number(season: Season) -> int:
     return (season.pairs.aggregate(m=Max("number"))["m"] or 0) + 1
 
 
-def pick_region(region=None) -> Region:
-    """La región elegida (tiene que estar disponible) o la primera disponible."""
+def pick_region(region=None, user=None) -> Region:
+    """La región elegida (tiene que estar disponible) o, si no se elige, la habitual del criador."""
     if region is not None and not isinstance(region, Region):
         region = Region.available().filter(code=str(region)).first()
     if region is None:
-        region = Region.default()
+        from .deadlines import home_region
+
+        region = home_region(user)
     if region is None or not region.active:
         raise LoftError(_("Elige una región disponible para esta pareja."))
     return region
@@ -264,8 +266,8 @@ def pick_region(region=None) -> Region:
 def add_pair(season: Season, number: int | None, sire_ring: str, dam_ring: str, region=None) -> tuple[Pair, dict]:
     """Crea la pareja (o devuelve la que ya existe con esos dos). Devuelve (pareja, resultados por paloma).
 
-    region: dónde vuelan sus pichones (código o Region); por defecto, la primera disponible."""
-    region = pick_region(region)
+    region: dónde vuelan sus pichones (código o Region); por defecto, la región habitual del criador."""
+    region = pick_region(region, season.user)
     user = season.user
     if ring_key(clean_ring(sire_ring)) == ring_key(clean_ring(dam_ring)):
         raise LoftError(_("El macho y la hembra no pueden ser la misma paloma."))

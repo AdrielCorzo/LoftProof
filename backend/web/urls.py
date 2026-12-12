@@ -9,6 +9,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("ranking/", views.ranking_view, name="ranking"),
     path("pareja/<str:sire>/<str:dam>/", views.pair_detail, name="pair"),
+    path("regiones/", views.regions_view, name="regions"),
     path("preguntas/", views.faq, name="faq"),
     path("cuenta/registro/", views.signup, name="signup"),
     path("cuenta/entrar/", views.ThrottledLoginView.as_view(), name="login"),

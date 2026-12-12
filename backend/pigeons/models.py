@@ -230,14 +230,30 @@ class Region(models.Model):
 
     Cierre de declaraciones de la cosecha de un año = primer día de la temporada de pichones."""
 
+    class Continent(models.TextChoices):
+        NORTH_AMERICA = "na", _("América del Norte y el Caribe")
+        SOUTH_AMERICA = "sa", _("América del Sur")
+        EUROPE = "eu", _("Europa")
+        ASIA = "as", _("Asia y Oriente Medio")
+        AFRICA = "af", _("África")
+        OCEANIA = "oc", _("Oceanía")
+
     code = models.SlugField("código", max_length=20, unique=True, help_text="Sale en la dirección: ?region=us.")
     name_es = models.CharField("nombre en español", max_length=80)
     name_en = models.CharField("nombre en inglés", max_length=80)
+    continent = models.CharField("continente", max_length=2, choices=Continent.choices, blank=True,
+                                 help_text="Agrupa las regiones en los desplegables y en la página de fechas.")
+    dates_verified = models.BooleanField(
+        "fechas confirmadas", default=False,
+        help_text="Márcalo cuando el inicio de la temporada de pichones esté comprobado con el calendario de la "
+                  "federación o de los clubes del país. Sin marcar, la web avisa de que la fecha es provisional.")
     countries = models.CharField("países (orientativo)", max_length=200, blank=True,
                                  help_text="Códigos de 2 letras separados por comas. Solo informativo.")
     active = models.BooleanField("disponible", default=False,
                                  help_text="Solo las disponibles se pueden elegir al declarar parejas y en el ranking.")
-    position = models.PositiveSmallIntegerField("orden", default=0)
+    position = models.PositiveSmallIntegerField(
+        "orden", default=0, help_text="La de orden más bajo es la región por defecto. En las listas, las de orden "
+                                      "menor que 10 salen primero en su continente; las demás, por nombre.")
     breeding_start_month = models.PositiveSmallIntegerField("cría: mes de inicio", default=12)
     breeding_start_day = models.PositiveSmallIntegerField("cría: día de inicio", default=1)
     breeding_start_offset = models.SmallIntegerField(
@@ -330,6 +346,20 @@ class Region(models.Model):
     @classmethod
     def available(cls):
         return cls.objects.filter(active=True).order_by("position", "code")
+
+    @classmethod
+    def grouped(cls, regions):
+        """[(nombre del continente, [regiones])] en el orden de Continent; las que no tienen, al final.
+
+        Dentro de cada continente van primero las de orden menor que 10 (para fijar alguna arriba desde el
+        panel) y el resto por nombre en el idioma de la página."""
+        labels = dict(cls.Continent.choices)
+        groups = {code: [] for code in labels}
+        for region in regions:
+            groups.setdefault(region.continent if region.continent in labels else "", []).append(region)
+        return [(labels.get(code, _("Otras regiones")),
+                 sorted(rows, key=lambda r: (min(r.position, 10), r.name.casefold(), r.code)))
+                for code, rows in groups.items() if rows]
 
     @classmethod
     def default(cls):

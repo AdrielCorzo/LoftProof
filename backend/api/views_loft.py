@@ -12,6 +12,7 @@ from loft import deadlines, quality, services
 from loft.models import LoftBird, Pair, RecordUpload, RingSeries, Season, SeasonBird
 from loft.services import LoftError
 from pedigrees import images
+from pigeons.models import Region
 from web.forms_loft import BirdForm, BirdRowFormSet, PairForm, PairRowFormSet, RingSeriesForm, YearForm, YoungForm
 from web.search import search
 from web.views_loft import PROBLEM_TIPS, apply_rows, seasons_summary
@@ -60,7 +61,7 @@ def seasons(request):
     return ok({
         "results": [s.season_summary(row) for row in seasons_summary(request.user)],
         "birds_by_status": {value: counts.get(value, 0) for value in LoftBird.Status.values},
-        "deadlines": [s.region_dates(d) for d in deadlines.for_dashboard()],
+        "deadlines": [s.region_dates(d) for d in deadlines.for_dashboard(request.user)],
     })
 
 
@@ -377,7 +378,11 @@ def record_confirm(request, public_id):
     bird_rows = [f.cleaned_data for f in bird_fs if f.cleaned_data and not f.cleaned_data.get("skip") and not f.is_blank()]
     if not pair_rows and not bird_rows:
         raise ApiError(400, "empty", _("No hay nada que guardar: rellena al menos una fila o descarta la foto."))
-    errors, summary, notices = apply_rows(upload.season, pair_rows, bird_rows)
+    region = str(data.get("region") or "").strip().lower()[:20]
+    if region and not Region.available().filter(code=region).exists():
+        message = _("Elige una región disponible para esta pareja.")
+        raise ApiError(400, "invalid", message, {"region": [message]})
+    errors, summary, notices = apply_rows(upload.season, pair_rows, bird_rows, region=region)
     if errors:
         raise ApiError(400, "not_saved", errors[0], extra={"errors": errors})
     upload.status, upload.attested_at = RecordUpload.Status.SAVED, timezone.now()

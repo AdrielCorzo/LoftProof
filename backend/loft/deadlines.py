@@ -1,5 +1,5 @@
-"""Fechas de cada región para el panel del criador: cría, temporada de pichones, adultas y cierre de
-declaraciones, con los días que faltan.
+"""Fechas de cada región: cría, temporada de pichones, adultas y cierre de declaraciones, con los días que
+faltan. El panel enseña las regiones del criador; la página «Regiones», todas.
 
 La hora de corte es la medianoche (hora del sitio, settings.TIME_ZONE) del primer día de la temporada
 de pichones: lo declarado antes cuenta para el ranking de la región; lo de después, no.
@@ -55,15 +55,51 @@ def dates_for(region: Region, year: int | None = None, today: date | None = None
                        young=young, old=region.old_season(old_year), today=today)
 
 
-def for_dashboard(today: date | None = None) -> list[RegionDates]:
-    """Una tarjeta por región disponible con la cosecha que todavía se puede declarar."""
-    return [dates_for(region, today=today) for region in Region.available()]
+def home_region(user) -> Region | None:
+    """La región habitual de un criador: la de su última pareja, la de su país o la de por defecto."""
+    if user is not None and user.is_authenticated:
+        from .models import Pair
+
+        last = (Pair.objects.filter(season__user=user, region__active=True).select_related("region")
+                .order_by("-created_at", "-pk").first())
+        if last:
+            return last.region
+        country = (getattr(user, "country", "") or "").lower()
+        region = Region.available().filter(code=country).first() if country else None
+        if region:
+            return region
+    return Region.default()
+
+
+DASHBOARD_REGIONS = 6
+
+
+def for_dashboard(user=None, today: date | None = None) -> list[RegionDates]:
+    """Las regiones del criador (las de sus parejas, o la habitual si no tiene), con la cosecha que todavía
+    se puede declarar. Las fechas de todas las regiones están en la página «Regiones»."""
+    regions = []
+    if user is not None and user.is_authenticated:
+        from .models import Pair
+
+        ids = (Pair.objects.filter(season__user=user, region__active=True).order_by()
+               .values_list("region_id", flat=True).distinct())
+        regions = list(Region.objects.filter(pk__in=list(ids)))
+    if not regions:
+        regions = [r for r in [home_region(user)] if r]
+    cards = sorted((dates_for(region, today=today) for region in regions), key=lambda d: (d.deadline, d.region.code))
+    return cards[:DASHBOARD_REGIONS]
+
+
+def for_all(today: date | None = None) -> list[tuple[str, list[RegionDates]]]:
+    """Todas las regiones disponibles por continente, cada una con su próxima fecha de cierre."""
+    return [(label, [dates_for(region, today=today) for region in regions])
+            for label, regions in Region.grouped(Region.available())]
 
 
 def for_season(season, today: date | None = None) -> list[RegionDates]:
     """Las regiones de las parejas de ese año (o la de por defecto si no tiene parejas)."""
     ids = set(season.pairs.filter(region__isnull=False).values_list("region_id", flat=True))
-    regions = list(Region.objects.filter(pk__in=ids)) if ids else [r for r in [Region.default()] if r]
+    regions = list(Region.objects.filter(pk__in=ids)) if ids else [r for r in [home_region(season.user)] if r]
     return [dates_for(region, season.year, today) for region in regions]
 
 

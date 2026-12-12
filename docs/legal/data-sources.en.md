@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 15 · December 11, 2026
+Version 16 · December 11, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -48,7 +48,7 @@ The 0–100 score is calculated with a method published on the platform (“FAQ�
 - Each pigeon has an overall score, with all its races, and one for each distance: sprint, middle distance and long distance. The cut-offs follow the AU (American Racing Pigeon Union): middle distance from 250 miles, long distance from 350 miles, and sprint below 250 miles. The distance is the one the source publishes; races without a published distance only count in the overall score.
 
 ### Breeding pair ranking
-- The ranking is by region. Each region's breeding, young bird season and old bird season dates are published on the platform. For now only the United States is available; other regions will open later.
+- The ranking is by region. Each region's breeding, young bird season and old bird season dates are published on the platform. There is one region per country. In some of them the start of the young bird season is an estimate based on the country's usual calendar: it is shown as a "provisional date" and may change once we confirm it against the calendar of its federation or clubs.
 - A pair enters the ranking of the region where a breeder declared it. Only pigeons declared as youngsters of their pair (with the same parents recorded in LoftProof) before the first day of that region's young bird season count, and only their races after the declaration. An adult pigeon counts if it was declared on time as a youngster; otherwise it never counts. Anything declared later stays in the breeder's loft but does not add to the ranking.
 - A youngster declared on time that its breeder marks as lost or dead, and that has no results, counts as a lost pigeon in its pair's "all offspring" score.
 - Its score comes from the results of that family: the pair's own offspring count most; then offspring of only one of them, siblings, parents and their own results; and with less weight, grandchildren, nephews and nieces, half-siblings, grandparents, uncles and aunts, and cousins.

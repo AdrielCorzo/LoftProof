@@ -3,6 +3,7 @@
     <b>{% blocktranslate with r=d.region.name y=d.year %}{{ r }} · pichones {{ y }}{% endblocktranslate %}</b>
     {% if d.is_open %}<span class="chip verified">{% translate "Abierto" %}</span>{% else %}<span class="chip bad">{% translate "Cerrado" %}</span>{% endif %}
   </div>
+  {% if not d.region.dates_verified %}<p class="small" style="margin:6px 0 0"><span class="chip pend">{% translate "Fecha provisional" %}</span> {% translate "Es una estimación: puede cambiar cuando la confirmemos con el calendario del país." %}</p>{% endif %}
   {% if d.is_open %}
     <p class="left" style="margin:8px 0 2px"><b data-countdown="{{ d.deadline_iso }}" data-day="{% translate 'día' %}" data-days="{% translate 'días' %}" data-hours="h" data-minutes="min" data-done="{% translate 'Cerrado' %}">{% blocktranslate count n=d.days_left %}Falta {{ n }} día{% plural %}Faltan {{ n }} días{% endblocktranslate %}</b></p>
     <p class="small" style="margin:0">{% blocktranslate trimmed with last=d.last_day|date:"DATE_FORMAT" y=d.year %}Declara tus parejas y los pichones de {{ y }} hasta el {{ last }}. Después de esa fecha quedan en tu palomar, pero no suman al ranking de la región.{% endblocktranslate %}</p>
