@@ -79,7 +79,37 @@ class NavTests(TestCase):
         self.assertNotIn("has-tabs", html)
         tools = html[html.index('<div class="tools">'):html.index("</header>")]
         self.assertLess(tools.index(reverse("web:login")), tools.index(reverse("web:signup")))
-        self.assertEqual(links(html, "nav"), ["Ranking", "One loft", "Clubes", "Preguntas frecuentes"])
+        self.assertEqual(links(html, "nav"), ["Ranking", "One loft", "Clubes"])
+        # En el móvil el menú general va en la segunda fila, antes de Entrar y Crear cuenta.
+        self.assertLess(tools.index('class="gmenu"'), tools.index(reverse("web:login")))
+
+    def test_general_menu_lists_public_pages_for_visitors(self):
+        html = self.client.get(reverse("web:home")).content.decode()
+        menu = re.search(r'<nav class="gpanel".*?</nav>', html, re.S).group(0)
+        for name, args in [("web:directory", ["one_loft"]), ("web:directory", ["club"]), ("web:ranking", []),
+                           ("web:regions", []), ("web:verify_form", []), ("web:faq", []),
+                           ("web:policy", ["organizers"])]:
+            self.assertIn('href="%s"' % reverse(name, args=args), menu)
+        # Buscar y Emparejar piden cuenta: a un visitante no se le ofrecen.
+        self.assertNotIn(reverse("web:search"), menu)
+        self.assertNotIn(reverse("web:pairing"), menu)
+
+    def test_general_menu_for_accounts_and_current_page(self):
+        self.login()
+        html = self.client.get(reverse("web:directory", args=["club"])).content.decode()
+        tools = html[html.index('<div class="tools">'):html.index("</header>")]
+        self.assertLess(tools.index('class="gmenu"'), tools.index('class="btn cta"'))
+        menu = re.search(r'<nav class="gpanel".*?</nav>', html, re.S).group(0)
+        self.assertIn(reverse("web:search"), menu)
+        self.assertIn(reverse("web:pairing"), menu)
+        current = re.findall(r'<a href="([^"]+)" aria-current="page">', menu)
+        self.assertEqual(current, [reverse("web:directory", args=["club"])])
+
+    def test_general_menu_in_english(self):
+        self.addCleanup(translation.activate, "es")
+        html = self.client.get("/en/").content.decode()
+        self.assertIn("<span class=\"gm-t\">Menu</span>", html)
+        self.assertIn("One loft races by country, state and city", html)
 
     def test_menu_is_translated_to_english(self):
         self.addCleanup(translation.activate, "es")

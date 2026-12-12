@@ -5,7 +5,7 @@ from django.utils import timezone
 from legal.models import PolicyVersion
 from legal.services import pending_for
 
-from . import seo
+from . import menu, seo
 
 
 # Qué parte del menú se marca como actual según la página (nombre de la ruta en web/urls.py).
@@ -56,6 +56,7 @@ def site(request):
         "POLICY_KINDS": PolicyVersion.Kind.choices,
         "unread_notifications": unread,
         "my_listings": my_listings,
+        "general_menu": menu.sections(request),
         "needs_activation": bool(user is not None and user.is_authenticated and settings.EMAIL_VERIFICATION_REQUIRED
                                  and not user.email_verified),
         "pending_policies": pending,

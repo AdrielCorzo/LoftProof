@@ -7305,3 +7305,142 @@ msgstr "Too many attempts. Try again in an hour."
 #, python-format
 msgid "Te enviamos un enlace a %(email)s para crear tu contraseña."
 msgstr "We sent a link to %(email)s to create your password."
+
+# Menú general y portada por tipo de usuario (palomero, one loft, club)
+msgid "Armamos la ficha con lo que publicas en tu web oficial."
+msgstr "We build your listing from what you publish on your official website."
+
+msgid "Ayuda"
+msgstr "Help"
+
+msgid "Añadir mi club"
+msgstr "Add my club"
+
+msgid "Añadir mi one loft"
+msgstr "Add my one loft race"
+
+msgid "Clubes de palomas mensajeras cerca de ti"
+msgstr "Racing pigeon clubs near you"
+
+msgid "Con tu usuario cambias la información pública y el calendario cuando quieras."
+msgstr "With your login you update the public information and the race schedule whenever you want."
+
+msgid "Consanguinidad de una pareja antes de unirla"
+msgstr "Inbreeding of a pair before you mate them"
+
+msgid "Derbies por país, estado y ciudad"
+msgstr "One loft races by country, state and city"
+
+msgid "Directorio"
+msgstr "Directory"
+
+msgid "Dueño de one loft"
+msgstr "One loft owner"
+
+msgid "Editar mi ficha"
+msgstr "Edit my listing"
+
+msgid "Fechas por región"
+msgstr "Dates by region"
+
+msgid "Gratis"
+msgstr "Free"
+
+msgid "Hasta cuándo se declaran parejas y pichones"
+msgstr "Deadlines to declare pairs and youngsters"
+
+msgid "Herramientas"
+msgstr "Tools"
+
+msgid "La mantienes tú."
+msgstr "You keep it up to date."
+
+msgid "Las carreras de tus socios."
+msgstr "Your members' races."
+
+msgid "Las mejores parejas reproductoras por país"
+msgstr "The best breeding pairs by country"
+
+msgid "Los palomeros buscan clubes por país, estado y ciudad para saber con quién volar. Tu ficha les muestra dónde está el club, con qué federación y combine vuela y su calendario de carreras, revisado por LoftProof."
+msgstr "Fanciers look for clubs by country, state and city to find out who to fly with. Your listing shows them where the club is, which federation and combine it flies with and its race schedule, reviewed by LoftProof."
+
+msgid "Los palomeros buscan derbies one loft por país, estado y ciudad antes de enviar sus pichones. Tu ficha les muestra cuántas palomas aceptas, la percha, lo que se paga después de la carrera de activación, los premios y las fechas, revisado por LoftProof."
+msgstr "Fanciers look for one loft races by country, state and city before they send their youngsters. Your listing shows them how many birds you accept, the perch fee, what is paid after the activation race, the prizes and the dates, reviewed by LoftProof."
+
+msgid "Los resultados importados pasan a la ficha de cada paloma que voló en tu club."
+msgstr "Imported results go to the profile of every bird that flew in your club."
+
+msgid "Los resultados importados pasan a la ficha de cada paloma que voló en tu derby."
+msgstr "Imported results go to the profile of every bird that flew in your race."
+
+msgid "Menú"
+msgstr "Menu"
+
+msgid "Menú general"
+msgstr "Main menu"
+
+msgid "Mi club en LoftProof"
+msgstr "My club on LoftProof"
+
+msgid "Mi club en el directorio"
+msgstr "My club in the directory"
+
+msgid "Mi derby en el directorio"
+msgstr "My race in the directory"
+
+msgid "Mi one loft en LoftProof"
+msgstr "My one loft race on LoftProof"
+
+msgid "Mi palomar y pedigríes"
+msgstr "My loft and pedigrees"
+
+msgid "Organizador de club"
+msgstr "Club organizer"
+
+msgid "Palomero"
+msgstr "Fancier"
+
+msgid "Para clubes de palomas mensajeras"
+msgstr "For racing pigeon clubs"
+
+msgid "Para organizadores con ficha en el directorio"
+msgstr "For organizers listed in the directory"
+
+msgid "Para organizadores de one loft"
+msgstr "For one loft organizers"
+
+msgid "País · Estado · Ciudad"
+msgstr "Country · State · City"
+
+msgid "Por anilla, criador o país"
+msgstr "By ring, breeder or country"
+
+msgid "Puntuación, créditos y verificación"
+msgstr "Score, credits and verification"
+
+msgid "Rankings"
+msgstr "Rankings"
+
+msgid "Revisada por LoftProof."
+msgstr "Reviewed by LoftProof."
+
+msgid "Si un PDF de LoftProof es auténtico"
+msgstr "Whether a LoftProof PDF is genuine"
+
+msgid "Sube tus resultados."
+msgstr "Upload your results."
+
+msgid "Tu club en el directorio de LoftProof"
+msgstr "Your club in the LoftProof directory"
+
+msgid "Tu derby one loft en el directorio de LoftProof"
+msgstr "Your one loft race in the LoftProof directory"
+
+msgid "Tus carreras en cada paloma."
+msgstr "Your races on every bird."
+
+msgid "Un Excel o CSV por carrera: lo revisamos y lo importamos."
+msgstr "One Excel or CSV file per race: we review it and import it."
+
+msgid "¿Quién eres?"
+msgstr "Who are you?"

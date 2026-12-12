@@ -152,7 +152,13 @@ def home(request):
         seo.website(request, description), seo.organization(request),
         seo.webpage(request, title, description, modified), seo.faq_page(questions)))
     top_region, top_rows, top_listing = ranking.top()
+    # Vistas de «Dueño de one loft» y «Organizador de club»: quien ya gestiona una ficha va directo a editarla.
+    org = {}
+    if request.user.is_authenticated:
+        for listing in request.user.listings.exclude(status="removed").only("slug", "kind").order_by("id"):
+            org.setdefault(str(listing.kind), listing)
     return render(request, "web/home.html", {
+        "org_one_loft": org.get("one_loft"), "org_club": org.get("club"),
         "stats": home_data.stats(), "top": top_rows, "top_region": top_region,
         "top_open": top_listing == ranking.OPEN, "zones": home_data.zones(),
         "young": young, "young_season": young_season, "weights": home_data.kinship_weights(),

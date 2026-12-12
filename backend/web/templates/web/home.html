@@ -1,6 +1,7 @@
 {% extends "web/base.html" %}{% load i18n static loftproof %}
 {% block title %}{% translate "Inicio" %}{% endblock %}
-{% block head %}<script type="application/ld+json">{{ json_ld }}</script>{% endblock %}
+{% block head %}<script type="application/ld+json">{{ json_ld }}</script>
+  <script src="{% static 'js/roles.js' %}" defer></script>{% endblock %}
 {% block main %}
 {# Iconos de esta página (trazo, heredan el color del texto) #}
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -14,50 +15,145 @@
   <symbol id="h-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4"/></symbol>
   <symbol id="h-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="h-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="h-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.3A6.5 6.5 0 0 1 21.5 20"/></symbol>
+  <symbol id="h-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="h-up" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v5h16v-5"/></symbol>
 </svg>
 
-{# 1. Portada: la promesa principal y el registro #}
+{% comment %}1. Portada: primero se elige quién eres (palomero, dueño de one loft u organizador de club) y la portada
+muestra lo tuyo. Pestañas sin JavaScript (radios); static/js/roles.js solo recuerda la elección y abre la de
+?soy=one-loft o ?soy=club.{% endcomment %}
 <section class="hero hx">
-  <div class="wrap hgrid">
-    <div class="htext">
-      <p class="eyebrow">{% translate "Para colombófilos" %} · {% translate "Gratis para empezar" %}</p>
-      {# SEO-GEO: el H1 es la búsqueda exacta y debajo va la respuesta, en 40-60 palabras y con cifras #}
-      <h1>{% translate "Pedigrí de palomas mensajeras y palomar digital" %}</h1>
-      <p class="answer">{% blocktranslate trimmed with n=min_field %}LoftProof es un palomar digital para colombófilos: guarda pichones, parejas y pedigríes por años, verifica cada padre y madre con lo que declararon otros criadores y puntúa cada pareja de 0 a 100 con los resultados de su familia en carreras de al menos {{ n }} palomas.{% endblocktranslate %}</p>
-      <p>{% translate "Guarda cada temporada organizada por años y no pierdas nunca más un apunte. ¿Tienes libretas de años anteriores? Hazles una foto y la IA las pasa a limpio." %}</p>
-      <div class="row" style="margin-top:22px">
-        {% if user.is_authenticated %}
-          <a class="btn big" href="{% url 'web:seasons' %}">{% translate "Ir a mi palomar" %}</a>
-          <a class="btn ghost" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
-        {% else %}
-          <a class="btn big" href="{% url 'web:signup' %}">{% translate "Crear mi palomar gratis" %}</a>
-          <a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver el ranking" %}</a>
-        {% endif %}
-      </div>
-      <ul class="ticks" aria-label="{% translate 'Ideas clave' %}">
-        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Subir tus palomas es gratis" %}</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Puntuación familiar de 0 a 100" %}</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Pedigrí de 4 generaciones en PDF" %}</li>
-        {% if welcome_credits %}<li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% blocktranslate count n=welcome_credits %}{{ n }} crédito de regalo al activar la cuenta{% plural %}{{ n }} créditos de regalo al activar la cuenta{% endblocktranslate %}</li>{% endif %}
-        <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "En el móvil y en el ordenador" %}</li>
-      </ul>
+  <div class="wrap roles">
+    <input class="sr-only" type="radio" name="soy" id="r1" value="palomero" checked>
+    <input class="sr-only" type="radio" name="soy" id="r2" value="one-loft">
+    <input class="sr-only" type="radio" name="soy" id="r3" value="club">
+    <p class="rq" aria-hidden="true">{% translate "¿Quién eres?" %}</p>
+    <div class="rpick">
+      <label for="r1"><svg class="ico" aria-hidden="true"><use href="#i-loft"/></svg><b>{% translate "Palomero" %}</b><small>{% translate "Mi palomar y pedigríes" %}</small></label>
+      <label for="r2"><svg class="ico" aria-hidden="true"><use href="#h-flag"/></svg><b>{% translate "Dueño de one loft" %}</b><small>{% translate "Mi derby en el directorio" %}</small></label>
+      <label for="r3"><svg class="ico" aria-hidden="true"><use href="#h-users"/></svg><b>{% translate "Organizador de club" %}</b><small>{% translate "Mi club en el directorio" %}</small></label>
     </div>
-    <figure class="hphoto">
-      <img src="{% static 'img/palomas-1200.jpg' %}"
-           srcset="{% static 'img/palomas-720.jpg' %} 720w, {% static 'img/palomas-1200.jpg' %} 1200w"
-           sizes="(max-width: 860px) 92vw, 540px" width="1200" height="900" fetchpriority="high"
-           alt="{% translate 'Pareja de palomas mensajeras con su pichón en el palomar' %}">
-      <div class="float f1" aria-hidden="true">
-        <svg class="ico" ><use href="#h-shield"/></svg>
-        <span><b>{% translate "Pedigrí verificado" %}</b><small>{% translate "Padre y madre comprobados" %}</small></span>
+    <div class="rpanes">
+    {# Palomero #}
+    <div class="rp hgrid">
+      <div class="htext">
+        <p class="eyebrow">{% translate "Para colombófilos" %} · {% translate "Gratis para empezar" %}</p>
+        {# SEO-GEO: el H1 es la búsqueda exacta y debajo va la respuesta, en 40-60 palabras y con cifras #}
+        <h1>{% translate "Pedigrí de palomas mensajeras y palomar digital" %}</h1>
+        <p class="answer">{% blocktranslate trimmed with n=min_field %}LoftProof es un palomar digital para colombófilos: guarda pichones, parejas y pedigríes por años, verifica cada padre y madre con lo que declararon otros criadores y puntúa cada pareja de 0 a 100 con los resultados de su familia en carreras de al menos {{ n }} palomas.{% endblocktranslate %}</p>
+        <p>{% translate "Guarda cada temporada organizada por años y no pierdas nunca más un apunte. ¿Tienes libretas de años anteriores? Hazles una foto y la IA las pasa a limpio." %}</p>
+        <div class="row" style="margin-top:22px">
+          {% if user.is_authenticated %}
+            <a class="btn big" href="{% url 'web:seasons' %}">{% translate "Ir a mi palomar" %}</a>
+            <a class="btn ghost" href="{% url 'web:upload_start' %}">{% translate "Subir un pedigrí" %}</a>
+          {% else %}
+            <a class="btn big" href="{% url 'web:signup' %}">{% translate "Crear mi palomar gratis" %}</a>
+            <a class="btn ghost" href="{% url 'web:ranking' %}">{% translate "Ver el ranking" %}</a>
+          {% endif %}
+        </div>
+        <ul class="ticks" aria-label="{% translate 'Ideas clave' %}">
+          <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Subir tus palomas es gratis" %}</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Puntuación familiar de 0 a 100" %}</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "Pedigrí de 4 generaciones en PDF" %}</li>
+          {% if welcome_credits %}<li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% blocktranslate count n=welcome_credits %}{{ n }} crédito de regalo al activar la cuenta{% plural %}{{ n }} créditos de regalo al activar la cuenta{% endblocktranslate %}</li>{% endif %}
+          <li><svg class="ico" aria-hidden="true"><use href="#h-check"/></svg>{% translate "En el móvil y en el ordenador" %}</li>
+        </ul>
       </div>
-      <div class="float f2" aria-hidden="true">
-        <svg class="gauge" viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" pathLength="100" class="g-bg"/><path d="M10 62a50 50 0 0 1 100 0" pathLength="100" class="g-val" style="stroke-dasharray:87.5 100"/></svg>
-        <span class="gnum">{{ 87.5|floatformat:2 }}</span>
-        <small>{% translate "Puntuación familiar · ejemplo" %}</small>
+      <figure class="hphoto">
+        <img src="{% static 'img/palomas-1200.jpg' %}"
+             srcset="{% static 'img/palomas-720.jpg' %} 720w, {% static 'img/palomas-1200.jpg' %} 1200w"
+             sizes="(max-width: 860px) 92vw, 540px" width="1200" height="900" fetchpriority="high"
+             alt="{% translate 'Pareja de palomas mensajeras con su pichón en el palomar' %}">
+        <div class="float f1" aria-hidden="true">
+          <svg class="ico" ><use href="#h-shield"/></svg>
+          <span><b>{% translate "Pedigrí verificado" %}</b><small>{% translate "Padre y madre comprobados" %}</small></span>
+        </div>
+        <div class="float f2" aria-hidden="true">
+          <svg class="gauge" viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" pathLength="100" class="g-bg"/><path d="M10 62a50 50 0 0 1 100 0" pathLength="100" class="g-val" style="stroke-dasharray:87.5 100"/></svg>
+          <span class="gnum">{{ 87.5|floatformat:2 }}</span>
+          <small>{% translate "Puntuación familiar · ejemplo" %}</small>
+        </div>
+        <figcaption>{% translate "Padre, madre y pichón: el vínculo que verificamos" %}</figcaption>
+      </figure>
+    </div>
+
+    {# Dueño de one loft #}
+    <div class="rp hgrid">
+      <div class="htext">
+        <p class="eyebrow">{% translate "Para organizadores de one loft" %} · {% translate "Gratis" %}</p>
+        <h2 class="h1">{% translate "Tu derby one loft en el directorio de LoftProof" %}</h2>
+        <p class="answer">{% translate "Los palomeros buscan derbies one loft por país, estado y ciudad antes de enviar sus pichones. Tu ficha les muestra cuántas palomas aceptas, la percha, lo que se paga después de la carrera de activación, los premios y las fechas, revisado por LoftProof." %}</p>
+        <ul class="rben">
+          <li><svg class="ico" aria-hidden="true"><use href="#h-shield"/></svg><span><b>{% translate "Revisada por LoftProof." %}</b> {% translate "Armamos la ficha con lo que publicas en tu web oficial." %}</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-edit"/></svg><span><b>{% translate "La mantienes tú." %}</b> {% translate "Con tu usuario cambias la información pública y el calendario cuando quieras." %}</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-up"/></svg><span><b>{% translate "Sube tus resultados." %}</b> {% translate "Un Excel o CSV por carrera: lo revisamos y lo importamos." %}</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-file"/></svg><span><b>{% translate "Tus carreras en cada paloma." %}</b> {% translate "Los resultados importados pasan a la ficha de cada paloma que voló en tu derby." %}</span></li>
+        </ul>
+        <div class="row" style="margin-top:22px">
+          {% if org_one_loft %}
+            <a class="btn big" href="{% url 'web:listing_edit' org_one_loft.slug %}">{% translate "Editar mi ficha" %}</a>
+          {% else %}
+            {% translate "Mi one loft en LoftProof" as subj %}<a class="btn big" href="mailto:{{ CONTACT_EMAIL }}?subject={{ subj|urlencode }}">{% translate "Añadir mi one loft" %}</a>
+          {% endif %}
+          <a class="btn ghost" href="{% url 'web:directory' 'one_loft' %}">{% translate "Ver los one loft" %}</a>
+        </div>
+        <p class="rnote">{% blocktranslate trimmed %}Escríbenos a {{ CONTACT_EMAIL }} con el nombre y la web: lo añadimos gratis y te damos un usuario para mantener tu ficha al día.{% endblocktranslate %} <a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a></p>
       </div>
-      <figcaption>{% translate "Padre, madre y pichón: el vínculo que verificamos" %}</figcaption>
-    </figure>
+      <figure class="hficha" aria-hidden="true">
+        <div class="fcard">
+          <div class="fhead"><span class="fi"><svg class="ico"><use href="#h-flag"/></svg></span><span><b>{% translate "Derby one loft" %}</b><small>{% translate "País · Estado · Ciudad" %}</small></span></div>
+          <p class="dbadges"><span class="chip partner">{% translate "Partner" %}</span><span class="chip ok">{% translate "Revisada por LoftProof" %}</span></p>
+          <dl class="frows">
+            <div><dt>{% translate "Palomas que acepta" %}</dt><dd><i style="width:40%"></i></dd></div>
+            <div><dt>{% translate "Percha por paloma (perch fee)" %}</dt><dd><i style="width:55%"></i></dd></div>
+            <div><dt>{% translate "Activación por paloma" %}</dt><dd><i style="width:48%"></i></dd></div>
+            <div><dt>{% translate "Premios en total" %}</dt><dd><i style="width:70%"></i></dd></div>
+            <div><dt>{% translate "Recibe palomas" %}</dt><dd><i style="width:60%"></i></dd></div>
+          </dl>
+        </div>
+        <figcaption>{% translate "Ejemplo ilustrativo" %}</figcaption>
+      </figure>
+    </div>
+
+    {# Organizador de club #}
+    <div class="rp hgrid">
+      <div class="htext">
+        <p class="eyebrow">{% translate "Para clubes de palomas mensajeras" %} · {% translate "Gratis" %}</p>
+        <h2 class="h1">{% translate "Tu club en el directorio de LoftProof" %}</h2>
+        <p class="answer">{% translate "Los palomeros buscan clubes por país, estado y ciudad para saber con quién volar. Tu ficha les muestra dónde está el club, con qué federación y combine vuela y su calendario de carreras, revisado por LoftProof." %}</p>
+        <ul class="rben">
+          <li><svg class="ico" aria-hidden="true"><use href="#h-shield"/></svg><span><b>{% translate "Revisada por LoftProof." %}</b> {% translate "Armamos la ficha con lo que publicas en tu web oficial." %}</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-edit"/></svg><span><b>{% translate "La mantienes tú." %}</b> {% translate "Con tu usuario cambias la información pública y el calendario cuando quieras." %}</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-up"/></svg><span><b>{% translate "Sube tus resultados." %}</b> {% translate "Un Excel o CSV por carrera: lo revisamos y lo importamos." %}</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#h-file"/></svg><span><b>{% translate "Las carreras de tus socios." %}</b> {% translate "Los resultados importados pasan a la ficha de cada paloma que voló en tu club." %}</span></li>
+        </ul>
+        <div class="row" style="margin-top:22px">
+          {% if org_club %}
+            <a class="btn big" href="{% url 'web:listing_edit' org_club.slug %}">{% translate "Editar mi ficha" %}</a>
+          {% else %}
+            {% translate "Mi club en LoftProof" as subj %}<a class="btn big" href="mailto:{{ CONTACT_EMAIL }}?subject={{ subj|urlencode }}">{% translate "Añadir mi club" %}</a>
+          {% endif %}
+          <a class="btn ghost" href="{% url 'web:directory' 'club' %}">{% translate "Ver los clubes" %}</a>
+        </div>
+        <p class="rnote">{% blocktranslate trimmed %}Escríbenos a {{ CONTACT_EMAIL }} con el nombre y la web: lo añadimos gratis y te damos un usuario para mantener tu ficha al día.{% endblocktranslate %} <a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a></p>
+      </div>
+      <figure class="hficha" aria-hidden="true">
+        <div class="fcard">
+          <div class="fhead"><span class="fi"><svg class="ico"><use href="#h-users"/></svg></span><span><b>{% translate "Club de palomas mensajeras" %}</b><small>{% translate "País · Estado · Ciudad" %}</small></span></div>
+          <p class="dbadges"><span class="chip partner">{% translate "Partner" %}</span><span class="chip ok">{% translate "Revisada por LoftProof" %}</span></p>
+          <dl class="frows">
+            <div><dt>{% translate "Dirección" %}</dt><dd><i style="width:70%"></i></dd></div>
+            <div><dt>{% translate "Federación" %}</dt><dd><i style="width:45%"></i></dd></div>
+            <div><dt>{% translate "Combine con el que vuela" %}</dt><dd><i style="width:52%"></i></dd></div>
+            <div><dt>{% translate "Socios" %}</dt><dd><i style="width:30%"></i></dd></div>
+            <div><dt>{% translate "Cuota anual" %}</dt><dd><i style="width:38%"></i></dd></div>
+          </dl>
+        </div>
+        <figcaption>{% translate "Ejemplo ilustrativo" %}</figcaption>
+      </figure>
+    </div>
+    </div>
   </div>
 </section>
 

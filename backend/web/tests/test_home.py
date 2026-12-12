@@ -72,3 +72,31 @@ class HomeTests(TestCase):
         self.assertContains(page, "Racing pigeon pedigrees and digital loft")
         self.assertContains(page, "pedigree verified?</h2>")
         self.assertContains(page, "Top young birds of 2026")
+
+    def test_role_picker_has_three_views(self):
+        page = self.client.get("/")
+        self.assertContains(page, 'name="soy" id="r', count=3)
+        for value in ("palomero", "one-loft", "club"):
+            self.assertContains(page, 'value="%s"' % value)
+        self.assertContains(page, "Dueño de one loft")
+        self.assertContains(page, "Organizador de club")
+        self.assertContains(page, "Tu derby one loft en el directorio de LoftProof")
+        self.assertContains(page, "Tu club en el directorio de LoftProof")
+        self.assertContains(page, "<h1>", count=1)  # el H1 de SEO sigue siendo el del palomero
+        self.assertContains(page, 'value="palomero" checked')
+        # Sin ficha propia: el organizador escribe para que la armemos.
+        self.assertContains(page, "Añadir mi one loft")
+        self.assertContains(page, "Añadir mi club")
+
+    def test_organizer_goes_straight_to_edit_own_listing(self):
+        from accounts.models import User
+        from directory.models import Listing
+
+        user = User.objects.create_user(email="org@example.com", password="x-clave-larga-123", name="Org")
+        Listing.objects.create(kind=Listing.Kind.ONE_LOFT, name="Derby Sol", slug="derby-sol", country="US",
+                               season=2027, account=user)
+        self.client.force_login(user)
+        page = self.client.get("/")
+        self.assertContains(page, 'href="/cuenta/directorio/derby-sol/">Editar mi ficha')
+        self.assertNotContains(page, "Añadir mi one loft")
+        self.assertContains(page, "Añadir mi club")
