@@ -1,6 +1,6 @@
 """Ranking de parejas reproductoras (macho × hembra) por región, pensado para millones de palomas.
 
-- Región: cada ranking es de una región (por ahora solo Estados Unidos). Solo cuentan las palomas
+- Región: cada ranking es de una región (una por país). Solo cuentan las palomas
   declaradas a tiempo en esa región (pigeons/pairs.py).
 - Por años: year = 0 es el ranking actual (esta temporada y las 2 anteriores, −10 % por temporada);
   cualquier otro, el año de las carreras.

@@ -1,0 +1,42 @@
+{% extends "web/base.html" %}{% load i18n static %}
+{% block title %}{% translate "Regiones y fechas para declarar" %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  {% include "web/_crumbs.html" with here=_("Regiones") ranking=True %}
+  <h1>{% translate "Regiones y fechas para declarar" %}</h1>
+  <p class="answer">{% blocktranslate trimmed count n=total %}Hay {{ n }} región, una por país. Declara cada pareja en el país donde van a volar sus pichones, antes de que empiece allí la temporada de pichones: lo que llegue después queda en tu palomar, pero no suma al ranking.{% plural %}Hay {{ n }} regiones, una por país. Declara cada pareja en el país donde van a volar sus pichones, antes de que empiece allí la temporada de pichones: lo que llegue después queda en tu palomar, pero no suma al ranking.{% endblocktranslate %}</p>
+  <p class="small mut" style="margin:10px 0 0"><span class="chip pend">{% translate "Fecha provisional" %}</span> {% blocktranslate trimmed with email=CONTACT_EMAIL %}Es una estimación por el calendario habitual del país y puede cambiar cuando la confirmemos. Si conoces el calendario de tu federación, escríbenos a {{ email }}.{% endblocktranslate %}</p>
+  {% if groups %}
+  <label class="field regfind" for="regfind"><span>{% translate "Buscar un país" %}</span>
+    <input id="regfind" type="search" autocomplete="off" placeholder="{% translate 'Por ejemplo: Bélgica' %}" data-region-filter></label>
+  <p class="mut" hidden data-region-empty>{% translate "No hay ninguna región con ese nombre." %}</p>
+  {% for label, rows in groups %}
+  <section class="reggroup" data-region-group>
+    <h2>{{ label }}</h2>
+    <ul class="reglist">
+      {% for d in rows %}
+      <li data-region-name="{{ d.region.name_es }} {{ d.region.name_en }} {{ d.region.code }}">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <b>{{ d.region.name }}</b>
+          {% if not d.region.dates_verified %}<span class="chip pend">{% translate "Fecha provisional" %}</span>{% endif %}
+        </div>
+        <p class="regleft"><b data-countdown="{{ d.deadline_iso }}" data-day="{% translate 'día' %}" data-days="{% translate 'días' %}" data-hours="h" data-minutes="min" data-done="{% translate 'Cerrado' %}">{% blocktranslate count n=d.days_left %}Falta {{ n }} día{% plural %}Faltan {{ n }} días{% endblocktranslate %}</b></p>
+        <p class="small" style="margin:0">{% blocktranslate trimmed with y=d.year last=d.last_day|date:"DATE_FORMAT" %}Pichones {{ y }}: declara hasta el {{ last }}.{% endblocktranslate %}</p>
+        <dl class="dates small">
+          <dt>{% translate "Cría" %}</dt><dd>{{ d.breeding.0|date:"j M Y" }} – {{ d.breeding.1|date:"j M Y" }}</dd>
+          <dt>{% translate "Vuelos de pichones" %}</dt><dd>{{ d.young.0|date:"j M Y" }} – {{ d.young.1|date:"j M Y" }}</dd>
+          <dt>{% translate "Vuelos de adultas" %}</dt><dd>{{ d.old.0|date:"j M Y" }} – {{ d.old.1|date:"j M Y" }}</dd>
+        </dl>
+        <p class="small" style="margin:8px 0 0"><a href="{% url 'web:ranking' %}?region={{ d.region.code }}">{% translate "Ver su ranking" %}</a></p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  {% else %}
+    <p class="mut" style="margin-top:16px">{% translate "Todavía no hay ninguna región disponible." %}</p>
+  {% endif %}
+  <p class="small mut" style="margin-top:22px">{% if user.is_authenticated %}<a href="{% url 'web:seasons' %}">{% translate "Ir a mi palomar para declarar parejas" %}</a>{% else %}<a href="{% url 'web:signup' %}">{% translate "Crea tu cuenta gratis para declarar tus parejas" %}</a>{% endif %}</p>
+</div>
+<script src="{% static 'js/regions.js' %}" defer></script>
+{% endblock %}

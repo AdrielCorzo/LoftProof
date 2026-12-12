@@ -39,7 +39,7 @@ from pedigrees.services import SaveError, root_ring_problem, save_upload
 from pedigrees.verify import canonical, verify_tree
 from pigeons import tiebreak
 from pigeons.lookup import find_pigeon
-from pigeons.models import RANKING_FIELDS, RANKING_ORDER, Pigeon
+from pigeons.models import RANKING_FIELDS, RANKING_ORDER, Pigeon, Region
 from pigeons.rings import ring_country_year
 
 from . import seo, throttle
@@ -184,7 +184,7 @@ def ranking_view(request):
         "result": result, "active": active, "qs_no_page": params.urlencode(), "region": region,
         "open_link": open_params.urlencode(),
         "options": {"countries": filter_options()["countries"], "years": ranking.available_years(region),
-                    "regions": ranking.regions()},
+                    "regions": ranking.regions(), "region_groups": Region.grouped(ranking.regions())},
         "country_label": country_name(active["pais"]) if "pais" in active else "",
         "min_children": params_.pair_min_children, "returned_order": ranking.RETURNED,
         "open_listing": ranking.OPEN, "coverage_pct": round(params_.complete_coverage * 100),
@@ -258,6 +258,15 @@ def pair_detail(request, sire, dam):
         "breakdown": breakdown, "children": children, "min_children": params.pair_min_children,
         "coverage_pct": round(params.complete_coverage * 100), "seasons": params.pair_max_years + 1,
     })
+
+
+def regions_view(request):
+    """Todas las regiones del ranking con su temporada de pichones y los días que faltan para declarar."""
+    from loft import deadlines
+
+    groups = deadlines.for_all()
+    return render(request, "web/regions.html", {
+        "groups": groups, "total": sum(len(rows) for _label, rows in groups), "nav_active": "ranking"})
 
 
 def faq(request):
@@ -618,7 +627,7 @@ def dashboard(request):
     from loft.deadlines import for_dashboard
 
     context.update({
-        "seasons": seasons, "this_year": this_year, "deadlines": for_dashboard(),
+        "seasons": seasons, "this_year": this_year, "deadlines": for_dashboard(request.user),
         "has_this_year": any(s.year == this_year for s in seasons),
         "n_mine": LoftBird.objects.filter(user=request.user).count(),
         "recent": [r.pigeon for r in LoftBird.objects.filter(user=request.user)
@@ -702,7 +711,7 @@ def upload_hub(request):
     if request.user.is_authenticated:
         years = list(Season.objects.filter(user=request.user).order_by("-year").values_list("year", flat=True)[:8])
         reads_left = ai_reads_left(request.user)
-    open_dates = [d for d in deadlines.for_dashboard() if d.is_open]
+    open_dates = [d for d in deadlines.for_dashboard(request.user) if d.is_open]
     return render(request, "web/upload_hub.html", {
         "year_form": form, "years": years, "reads_left": reads_left, "this_year": this_year,
         "next_deadline": min(open_dates, key=lambda d: d.deadline) if open_dates else None,

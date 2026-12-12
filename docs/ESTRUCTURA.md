@@ -31,6 +31,8 @@
 | La página «Emparejar» (/emparejar/): consanguinidad de una pareja, antepasados comunes, perfil, historial y candidatas del palomar | `backend/web/views_pairing.py`, `backend/web/pairing.py` y `backend/web/templates/web/pairing.html` |
 | Cómo se calcula la consanguinidad (coeficiente de Wright), los tramos (baja, moderada, alta, muy alta) y el reparto por antepasado | `backend/pigeons/kinship.py`; generaciones y límites en `backend/config/security.py` (`PAIRING_…`) |
 | Regiones y sus fechas (cría, pichones, adultas; cierre = primer día de pichones) | Panel → Palomas y pedigríes → Regiones y temporadas; modelo `Region` en `backend/pigeons/models.py` |
+| Regiones iniciales (una por país), con la fuente o el motivo de cada fecha | `backend/pigeons/migrations/0015_regiones_del_mundo.py`; después se cambian desde el panel («fechas confirmadas» quita el aviso de fecha provisional) |
+| Región habitual de cada criador y tarjetas de cierre del panel; página pública «Regiones» (`/regiones/`) | `backend/loft/deadlines.py` (`home_region`, `for_dashboard`, `for_all`); `backend/web/templates/web/regions.html` |
 | Fechas y días que faltan en el panel del criador | `backend/loft/deadlines.py`, `backend/web/templates/web/_deadline.html` y `backend/static/js/countdown.js` |
 | Series de anillas y «palomar completo» | `backend/loft/services.py` (`add_ring_series`, `update_coverage`); el porcentaje se cambia en Parámetros de la puntuación |
 | Revisión de coherencia (pichones declarados después de correr, demasiados pichones, anillas de otro año…) | `backend/loft/coherence.py`; Panel → Revisión → Revisión de coherencia |

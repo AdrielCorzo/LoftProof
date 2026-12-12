@@ -84,7 +84,7 @@ results, updated_at}`
 | Ruta | Parámetros | Respuesta |
 |---|---|---|
 | GET `/home/` | — | `{stats, region, top_pairs: [PairScore], top_listing, zones, young_season, young: [PigeonMini + position], prices}` |
-| GET `/regions/` | — | regiones activas con `deadlines` (cierre de declaraciones, días que faltan, temporadas) |
+| GET `/regions/` | — | regiones activas (una por país) con `continent`, `continent_name`, `dates_verified` (false = fecha provisional) y `deadlines` (cierre de declaraciones, días que faltan, temporadas) |
 | GET `/ranking/pairs/` | `region, year (0 = actual), age (all\|young\|old), metric (score\|score_returned), listing (main\|open), country, limit, cursor` | `{results: [PairScore], years, filters, rules}`, 100 por página |
 | GET `/ranking/young/` | — | mejores pichones de la última temporada |
 | GET `/pairs/<sire>/<dam>/` | `region` | `{sire, dam, overall, scores, breakdown, children}` |
@@ -114,12 +114,12 @@ por un sanitizador antes de pintarlos.
 
 | Método y ruta | Cuerpo / parámetros | Respuesta |
 |---|---|---|
-| GET `/loft/seasons/` | — | `{results: [temporadas], birds_by_status, deadlines}` |
+| GET `/loft/seasons/` | — | `{results: [temporadas], birds_by_status, deadlines}` (`deadlines`: solo las regiones de las parejas del criador, o su región habitual) |
 | POST `/loft/seasons/` | `{year}` | 201 `{year}` |
 | GET `/loft/seasons/<year>/` | `tab (pairs\|young\|all\|other), cursor` | temporada + parejas con pichones (40) o palomas (60) |
 | POST `/loft/seasons/<year>/birds/` | `{ring, name?, sex?, category (loft\|other), attest: true}` | 201 |
 | DELETE `/loft/seasons/<year>/birds/<id>/` | — | `{removed}` |
-| POST `/loft/seasons/<year>/pairs/` | `{number?, sire, dam, region?, attest: true}` | 201 pareja |
+| POST `/loft/seasons/<year>/pairs/` | `{number?, sire, dam, region?, attest: true}` | 201 pareja. Sin `region`: la de su última pareja, la del país de la cuenta o la de por defecto |
 | DELETE `/loft/seasons/<year>/pairs/<id>/` | — | `{removed}` (los pichones siguen en el año) |
 | POST `/loft/seasons/<year>/pairs/<id>/young/` | `{rings: [...] o "a, b", attest: true}` | `{added, errors}` (máx. 40) |
 | POST `/loft/seasons/<year>/ring-series/` | `{prefix, first, last, attest: true}` | 201 serie |
@@ -127,7 +127,7 @@ por un sanitizador antes de pintarlos.
 | POST `/loft/seasons/<year>/records/` | multipart `photo` | 202 en cola, 201 leída, 422 foto no válida (`problem`, `problem_tip`) |
 | GET `/loft/records/<id>/` | — | `{status, outcome, problem, slow, data: {pairs, birds}}`. Consultar cada 3 s mientras `status = queued` |
 | GET `/loft/records/<id>/photo/` | — | JPEG |
-| POST `/loft/records/<id>/confirm/` | `{pairs: [{number, sire, dam, young: []}], birds: [{ring, name, sex, category}], attest: true}` | todo o nada: `{saved, notices}` |
+| POST `/loft/records/<id>/confirm/` | `{pairs: [{number, sire, dam, young: []}], birds: [{ring, name, sex, category}], region?, attest: true}` | todo o nada: `{saved, notices}` |
 | POST `/loft/records/<id>/discard/` | — | `{discarded}` |
 | GET `/loft/history/` | `q, situation (active\|sold\|gifted\|lost\|dead), cursor` | palomas que son o fueron tuyas con `loft_status` |
 

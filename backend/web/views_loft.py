@@ -97,7 +97,7 @@ def season_detail(request, year, bird_form=None, pair_form=None, young_forms=Non
         # «Emparejar» manda aquí con la pareja ya escrita (?macho=…&hembra=…).
         "pair_form": pair_form or PairForm(initial={
             "number": services.next_pair_number(season), "sire": request.GET.get("macho", "")[:40],
-            "dam": request.GET.get("hembra", "")[:40]}),
+            "dam": request.GET.get("hembra", "")[:40], "region": _home_code(request.user)}),
         "young_forms": young_forms or {},
         "counts": {
             "parejas": season.pairs.count(),
@@ -365,8 +365,14 @@ class _Rollback(Exception):
     pass
 
 
-def apply_rows(season, pair_rows, bird_rows):
-    """Guarda todo o nada. Devuelve (errores, resumen, avisos)."""
+def _home_code(user):
+    region = deadlines.home_region(user)
+    return region.code if region else ""
+
+
+def apply_rows(season, pair_rows, bird_rows, region=None):
+    """Guarda todo o nada. Devuelve (errores, resumen, avisos). region: la de las parejas (código); sin ella,
+    la habitual del criador."""
     errors, summary, notices = [], Counter(), []
     try:
         with transaction.atomic():
@@ -374,7 +380,8 @@ def apply_rows(season, pair_rows, bird_rows):
                 label = _("Pareja %(n)s") % {"n": row.get("number") or f"#{index}"}
                 try:
                     with transaction.atomic():
-                        pair, outcomes = services.add_pair(season, row.get("number"), row["sire"], row["dam"])
+                        pair, outcomes = services.add_pair(season, row.get("number"), row["sire"], row["dam"],
+                                                           region=region or None)
                         summary["pairs"] += 1
                         notices += [services.outcome_message(r, o) for r, o in
                                     ((pair.sire.ring, outcomes["sire"]), (pair.dam.ring, outcomes["dam"]))]
@@ -413,7 +420,7 @@ def record_review(request, public_id):
     post = request.POST if request.method == "POST" else None
     pair_fs = PairRowFormSet(post, prefix="pairs", initial=pairs_initial)
     bird_fs = BirdRowFormSet(post, prefix="birds", initial=birds_initial)
-    confirm = RecordConfirmForm(post)
+    confirm = RecordConfirmForm(post, initial={"region": _home_code(request.user)})
     apply_errors = []
     if post is not None and _can_write(request) and pair_fs.is_valid() and bird_fs.is_valid() and confirm.is_valid():
         pair_rows = [f.cleaned_data for f in pair_fs if f.cleaned_data and not f.cleaned_data.get("skip") and not f.is_blank()]
@@ -421,7 +428,8 @@ def record_review(request, public_id):
         if not pair_rows and not bird_rows:
             apply_errors = [_("No hay nada que guardar: rellena al menos una fila o descarta la foto.")]
         else:
-            apply_errors, summary, notices = apply_rows(season, pair_rows, bird_rows)
+            apply_errors, summary, notices = apply_rows(season, pair_rows, bird_rows,
+                                                        region=confirm.cleaned_data.get("region"))
             if not apply_errors:
                 upload.status, upload.attested_at = RecordUpload.Status.SAVED, timezone.now()
                 upload.save(update_fields=["status", "attested_at"])

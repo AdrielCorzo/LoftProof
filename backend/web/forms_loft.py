@@ -51,6 +51,13 @@ class BirdForm(AttestMixin):
         return checked_ring(self.cleaned_data.get("ring"))
 
 
+def region_choices(regions):
+    """Las regiones agrupadas por continente, para un desplegable con <optgroup>."""
+    from pigeons.models import Region
+
+    return [(str(label), [(r.code, r.name) for r in rows]) for label, rows in Region.grouped(regions)]
+
+
 class PairForm(AttestMixin):
     number = forms.IntegerField(label=_("Número"), min_value=1, max_value=9999)
     sire = forms.CharField(label=_("Macho (padre)"), max_length=40)
@@ -64,7 +71,7 @@ class PairForm(AttestMixin):
         ring_input(self.fields["sire"])
         ring_input(self.fields["dam"])
         self.regions = list(Region.available())
-        self.fields["region"].choices = [(r.code, r.name) for r in self.regions]
+        self.fields["region"].choices = region_choices(self.regions)
         if self.regions and not self.initial.get("region"):
             self.initial["region"] = self.regions[0].code
 
@@ -204,8 +211,16 @@ BirdRowFormSet = formset_factory(BirdRowForm, extra=1, max_num=220, absolute_max
 
 
 class RecordConfirmForm(forms.Form):
+    region = forms.ChoiceField(label=_("Región donde vuelan los pichones de estas parejas"), required=False)
     attest = forms.BooleanField(required=True, label="", error_messages={
         "required": _("Marca la casilla: comprueba cada dato con la foto antes de guardar.")})
+
+    def __init__(self, *args, **kwargs):
+        from pigeons.models import Region
+
+        super().__init__(*args, **kwargs)
+        self.regions = list(Region.available())
+        self.fields["region"].choices = region_choices(self.regions)
 
 
 class EditPigeonForm(forms.Form):
