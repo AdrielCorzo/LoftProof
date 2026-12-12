@@ -15,6 +15,11 @@ class PolicyVersion(models.Model):
         TERMS = "terms", "Términos de uso"
         PRIVACY = "privacy", "Política de privacidad"
         SOURCES = "sources", "Fuentes de datos y verificación"
+        ORGANIZERS = "organizers", "Normas para one loft y clubes"
+
+    # Las que acepta toda cuenta. Las normas de organizadores solo las acepta quien gestiona una ficha del
+    # directorio, al elegir su contraseña: a un criador nunca se le piden.
+    GENERAL = ("terms", "privacy", "sources")
 
     kind = models.CharField("política", max_length=10, choices=Kind.choices)
     version = models.PositiveSmallIntegerField("versión")

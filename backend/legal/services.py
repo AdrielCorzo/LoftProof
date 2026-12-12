@@ -42,7 +42,7 @@ def new_draft_from(policy: PolicyVersion) -> PolicyVersion:
 def pending_for(user):
     """Políticas cuya versión vigente con aceptación obligatoria la cuenta todavía no aceptó."""
     pending = []
-    for kind in PolicyVersion.Kind.values:
+    for kind in PolicyVersion.GENERAL:
         required = (
             PolicyVersion.objects.filter(kind=kind, published_at__isnull=False, requires_acceptance=True)
             .order_by("-version")

@@ -1,5 +1,6 @@
 """Directorio: auditar y publicar, correos a organizadores (desactivados por defecto), baja y eliminación."""
-from datetime import timedelta
+from datetime import date, timedelta
+import tempfile
 from io import StringIO
 
 from django.core import mail
@@ -9,12 +10,14 @@ from django.utils import timezone
 
 from accounts.models import User
 from directory import outreach, services
-from directory.models import Audit, Listing, OutreachEmail
+from directory import results
+from directory.models import Audit, Listing, OutreachEmail, ResultsUpload
 from legal.models import PolicyVersion
 from legal.services import accept
 from notify.models import EmailJob
 
 LOCMEM = "django.core.mail.backends.locmem.EmailBackend"
+MEDIA = tempfile.mkdtemp(prefix="loftproof-test-")
 
 
 def make_listing(slug="sunshine-classic", kind=Listing.Kind.ONE_LOFT, **extra):
@@ -71,9 +74,9 @@ class PublishTests(TestCase):
     def test_loader_publishes_only_complete_listings_and_can_run_twice(self):
         call_command("cargar_directorio", stdout=StringIO())
         call_command("cargar_directorio", stdout=StringIO())
-        self.assertEqual(Listing.objects.count(), 5)
+        self.assertEqual(Listing.objects.count(), 10)
         public = set(Listing.objects.filter(status="published").values_list("slug", flat=True))
-        self.assertEqual(public, {"victoria-falls-world-challenge", "california-challenge-race"})
+        self.assertEqual(public, {"victoria-falls-world-challenge", "california-challenge-race", "hoosier-classic"})
         falls = Listing.objects.get(slug="victoria-falls-world-challenge")
         self.assertEqual((falls.audits.count(), falls.events.count(), falls.notified_at), (1, 2, None))
         self.assertFalse(EmailJob.objects.exists())
@@ -94,10 +97,10 @@ class PublishTests(TestCase):
 class OutreachTests(TestCase):
     def test_emails_start_inactive_and_nothing_is_sent(self):
         listing = published()
-        self.assertEqual(list(OutreachEmail.objects.values_list("key", "active")), [("listed", False), ("yearly", False)])
+        self.assertEqual(list(OutreachEmail.objects.values_list("key", "active")), [("listed", False), ("results", False), ("yearly", False)])
         self.assertEqual(outreach.send(listing, "listed"), "el correo está desactivado")
         call_command("correos_directorio", stdout=StringIO())
-        self.assertEqual(outreach.run(), {"listed": 0, "yearly": 0})
+        self.assertEqual(outreach.run(), {"listed": 0, "results": 0, "yearly": 0})
         self.assertFalse(EmailJob.objects.exists())
         self.assertFalse(User.objects.filter(email="race@sunshine.example").exists())
 
@@ -112,10 +115,12 @@ class OutreachTests(TestCase):
         self.assertFalse(user.marketing_opt_in)
         job = EmailJob.objects.get()
         self.assertEqual((job.to_email, job.subject),
-                         ("race@sunshine.example", "Sunshine Classic is now listed in the LoftProof directory"))
+                         ("race@sunshine.example", "Sunshine Classic now has a listing and a user on LoftProof"))
         token = services.token_for(listing)
-        for path in (f"/en/directorio/ficha/{token}/", f"/en/directorio/ficha/{token}/baja/",
-                     f"/en/directorio/ficha/{token}/eliminar/"):
+        self.assertIn("Your username is race@sunshine.example.", job.text)
+        self.assertNotIn("password:", job.text.lower())  # nunca una contraseña escrita en el correo
+        for path in (f"/en/directorio/cuenta/{services.setup_token(listing, user)}/",
+                     f"/en/directorio/ficha/{token}/baja/", f"/en/directorio/ficha/{token}/eliminar/"):
             self.assertIn("https://loftproof.com" + path, job.text)
             self.assertIn("https://loftproof.com" + path, job.html)
         self.assertIn("Stop receiving emails about this listing", job.html)
@@ -132,8 +137,9 @@ class OutreachTests(TestCase):
         activate("listed")
         outreach.send(listing, "listed")
         job = EmailJob.objects.get()
-        self.assertEqual(job.subject, "Sunshine Classic ya tiene su ficha en el directorio de LoftProof")
-        self.assertIn("/directorio/ficha/", job.text)
+        self.assertEqual(job.subject, "Sunshine Classic ya tiene su ficha y su usuario en LoftProof")
+        self.assertIn("Tu usuario es race@sunshine.example.", job.text)
+        self.assertIn("/directorio/cuenta/", job.text)
         self.assertNotIn("/en/directorio/", job.text)
         self.assertIn("No recibir más correos sobre esta ficha", job.html)
 
@@ -145,7 +151,7 @@ class OutreachTests(TestCase):
         self.assertEqual(outreach.send(draft, "listed"), "la ficha no está publicada")
         self.assertEqual(outreach.send(opted, "listed"), "pidió no recibir correos")
         self.assertEqual(outreach.send(silent, "listed"), "no tiene email de contacto")
-        self.assertEqual(outreach.run(), {"listed": 0, "yearly": 0})
+        self.assertEqual(outreach.run(), {"listed": 0, "results": 0, "yearly": 0})
         self.assertFalse(EmailJob.objects.exists())
 
     @override_settings(DIRECTORY_EMAILS_PER_RUN=2)
@@ -167,10 +173,25 @@ class OutreachTests(TestCase):
                   confirmed_at=now - timedelta(days=10))
         published(slug="new-race", contact_email="new@example.com")  # aún sin el primer aviso
         self.assertEqual(list(outreach.due_yearly()), [due])
-        self.assertEqual(outreach.run(), {"listed": 0, "yearly": 1})
-        self.assertEqual(outreach.run(), {"listed": 0, "yearly": 0})
+        self.assertEqual(outreach.run(), {"listed": 0, "results": 0, "yearly": 1})
+        self.assertEqual(outreach.run(), {"listed": 0, "results": 0, "yearly": 0})
         job = EmailJob.objects.get()
         self.assertEqual(job.subject, "Sunshine Classic: is your listing still right for the new season?")
+
+    def test_results_invitation_two_weeks_after_the_welcome_and_only_once(self):
+        activate("results")
+        now = timezone.now()
+        due = published(slug="due-race", contact_email="due@example.com", notified_at=now - timedelta(days=15))
+        published(slug="new-race", contact_email="new@example.com", notified_at=now - timedelta(days=3))
+        sharing = published(slug="sharing-race", contact_email="s@example.com", notified_at=now - timedelta(days=40))
+        ResultsUpload.objects.create(listing=sharing, race_name="Final", race_date=date(2026, 10, 10),
+                                     distance_km=563, birds_sent=300, original_name="f.csv", extension=".csv")
+        self.assertEqual(list(outreach.due_results()), [due])
+        self.assertEqual(outreach.run()["results"], 1)
+        self.assertEqual(outreach.run()["results"], 0)
+        job = EmailJob.objects.get()
+        self.assertEqual(job.subject, "Sunshine Classic: upload your results and become a LoftProof Partner")
+        self.assertIn("/en/directorio/cuenta/", job.text)  # todavía no tiene contraseña: el botón la crea
 
     def test_admin_test_email_does_not_touch_any_listing(self):
         listing = published()
@@ -238,3 +259,99 @@ class RemovalTests(TestCase):
         self.assertEqual(services.listing_from_token(token), listing)
         self.assertIsNone(services.listing_from_token(token + "x"))
         self.assertIsNone(services.listing_from_token("nada"))
+
+
+CSV = "Pos;Band;Bird;Loft\n1;AU 26 ARPU 1001;Rayo;Loft Uno\n2;AU 26 ARPU 1002;;Loft Dos\n3;AU 26 ARPU 1003;Luna;Loft Uno\n"
+
+
+def xlsx(rows):
+    """Un .xlsx mínimo, como los que guarda Excel: textos en línea y números."""
+    import zipfile
+    from io import BytesIO
+
+    def cell(ref, value):
+        if isinstance(value, (int, float)):
+            return f'<c r="{ref}"><v>{float(value)}</v></c>'
+        return f'<c r="{ref}" t="inlineStr"><is><t>{value}</t></is></c>'
+
+    body = "".join(f'<row r="{r}">' + "".join(cell(f"{chr(65 + c)}{r}", v) for c, v in enumerate(row)) + "</row>"
+                   for r, row in enumerate(rows, start=1))
+    sheet = ('<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+             f"<sheetData>{body}</sheetData></worksheet>")
+    out = BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        archive.writestr("xl/worksheets/sheet1.xml", sheet)
+    return out.getvalue()
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class ResultsTests(TestCase):
+    def setUp(self):
+        self.listing = published()
+        self.user = services.ensure_account(self.listing)
+
+    def upload(self, data=CSV.encode(), name="final.csv", miles=350):
+        rows = results.read_rows(data, name)
+        return results.save_upload(self.listing, self.user, race_name="Final", race_date=date(2026, 10, 10),
+                                   tier="final", distance_km=round(miles * 1.609344, 1), birds_sent=400, data=data,
+                                   filename=name, rows=len(rows))
+
+    def test_reads_csv_and_excel_even_with_a_title_row(self):
+        rows = results.read_rows(CSV.encode(), "final.csv")
+        self.assertEqual([(r.rank, r.ring, r.loft) for r in rows][:2],
+                         [(1, "AU 26 ARPU 1001", "Loft Uno"), (2, "AU 26 ARPU 1002", "Loft Dos")])
+        book = xlsx([["Sunshine Classic · Final"], [], ["Position", "Band", "Loft"], [1, "AU 26 ARPU 1001", "Loft Uno"],
+                     [2, "AU 26 ARPU 1002", "Loft Dos"]])
+        rows = results.read_rows(book, "final.xlsx")
+        self.assertEqual([(r.rank, r.ring) for r in rows], [(1, "AU 26 ARPU 1001"), (2, "AU 26 ARPU 1002")])
+
+    def test_rejects_what_is_not_a_results_sheet(self):
+        self.assertEqual(results.read_rows(b"hola;mundo\n1;2\n", "x.csv"), [])
+        for data, name in ((b"MZ\x00\x00binario", "final.xlsx"), (b"\x00\x01\x02", "final.csv"),
+                           (CSV.encode(), "final.exe"), (CSV.encode(), "final.xls")):
+            with self.assertRaises(results.UnreadableFile):
+                results.read_rows(data, name)
+
+    def test_upload_waits_for_review_and_does_not_count(self):
+        from races.models import Race
+
+        upload = self.upload()
+        self.assertEqual((upload.status, upload.rows, upload.extension), ("received", 3, ".csv"))
+        self.assertFalse(Race.objects.exists())
+        self.listing.refresh_from_db()
+        self.assertFalse(self.listing.partner)
+        self.assertEqual(EmailJob.objects.get().subject, "We received the results for Final")
+
+    def test_import_creates_the_race_marks_partner_and_cannot_repeat(self):
+        from pigeons.models import Pigeon
+        from races.models import Race, Result
+
+        upload = self.upload()
+        race, stats = results.import_upload(upload)
+        self.assertEqual((race.name, race.permission, race.field_size, race.country, race.tier),
+                         ("Sunshine Classic · Final", "organizer", 400, "US", "final"))
+        self.assertEqual((stats["results"], Result.objects.filter(race=race).count()), (3, 3))
+        self.assertEqual(Pigeon.objects.filter(owner__isnull=True).count(), 3)  # sin reclamar
+        upload.refresh_from_db()
+        self.listing.refresh_from_db()
+        self.assertEqual((upload.status, upload.race, self.listing.partner), ("imported", race, True))
+        with self.assertRaises(services.DirectoryError):
+            results.import_upload(upload)
+        again = self.upload()
+        with self.assertRaises(services.DirectoryError):  # la misma carrera subida dos veces
+            results.import_upload(again)
+        self.assertEqual(Race.objects.count(), 1)
+
+    def test_reject_tells_the_organizer_why(self):
+        upload = results.reject_upload(self.upload(), "Faltan las anillas de 40 palomas.")
+        self.assertEqual((upload.status, upload.note), ("rejected", "Faltan las anillas de 40 palomas."))
+        self.assertTrue(any("Faltan las anillas de 40 palomas." in j.text for j in EmailJob.objects.all()))
+
+    def test_removing_the_listing_deletes_files_not_imported(self):
+        upload = self.upload()
+        path = upload.file.path
+        services.remove(self.listing)
+        import os
+
+        self.assertFalse(os.path.exists(path))
+        self.assertFalse(ResultsUpload.objects.exists())

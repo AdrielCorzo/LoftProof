@@ -30,6 +30,8 @@ CATEGORIES = (
             ("pedigrees.Dispute", "Las resuelven los palomeros; a ti te llegan tras 3 meses o si no hay acuerdo."),
             ("pedigrees.PedigreeUpload", "Cada pedigrí subido: foto, lectura de la IA y tokens gastados."),
             ("loft.OwnershipClaim", "Criadores que piden figurar como dueños de palomas importadas de resultados."),
+            ("directory.ResultsUpload", "Resultados que suben los one loft y clubes (Excel o CSV). Descarga el "
+                                        "archivo, compruébalo e impórtalo o recházalo con un motivo."),
             ("loft.CoherenceReview", "Pichones declarados después de correr, demasiados por pareja, anillas de otro "
                                      "año, pichones en dos parejas y padres que no coinciden."),
         ),

@@ -7,11 +7,16 @@ from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from accounts.models import User
 from directory import services
 from directory.models import Listing, ListingEvent
-from directory.tests.test_directory import audited, make_listing, published
+from directory import outreach
+from directory.models import OutreachEmail, ResultsUpload
+from directory.tests.test_directory import CSV, MEDIA, audited, make_listing, published
+from legal.models import PolicyAcceptance
+from notify.models import EmailJob
 
 LOCMEM = "django.core.mail.backends.locmem.EmailBackend"
 PASSWORD = "paloma-mensajera-77"
@@ -23,6 +28,7 @@ def meta(html, name):
 
 class DirectoryPagesTests(TestCase):
     def setUp(self):
+        self.addCleanup(translation.activate, "es")  # las páginas /en/ dejan el inglés activado
         self.ocala = published(prize_total=50000, prize_basis="entries", capacity=400,
                                summary_es="Derby de prueba en Florida.", fees_note_es="Paga 5 y envía 6.")
         ListingEvent.objects.create(listing=self.ocala, kind="final", date=date(2027, 10, 9), distance_km=563.3)
@@ -133,9 +139,10 @@ class DirectoryPagesTests(TestCase):
         self.assertIn("sitemap-directorio.xml", self.client.get("/sitemap.xml").content.decode())
 
 
-@override_settings(EMAIL_BACKEND=LOCMEM)
+@override_settings(EMAIL_BACKEND=LOCMEM, MEDIA_ROOT=MEDIA)
 class OrganizerTests(TestCase):
     def setUp(self):
+        self.addCleanup(translation.activate, "es")
         cache.clear()
         self.listing = published()
         self.token = services.token_for(self.listing)
@@ -234,3 +241,143 @@ class OrganizerTests(TestCase):
         listing = Listing.objects.get(pk=self.listing.pk)
         self.assertIsNotNone(listing.confirmed_at)
         self.assertFalse(listing.needs_review)
+
+    # ------------------------------------------------------------ bienvenida: usuario y contraseña
+    def welcome_link(self):
+        OutreachEmail.objects.filter(key="listed").update(active=True)
+        outreach.send(self.listing, "listed")
+        return re.search(r"https://loftproof\.com(/en/directorio/cuenta/\S+)", EmailJob.objects.get().text).group(1)
+
+    def test_welcome_link_creates_the_password_accepts_the_rules_and_opens_the_listing(self):
+        from django.core.management import call_command
+        from io import StringIO
+
+        call_command("cargar_politicas", stdout=StringIO())
+        link = self.welcome_link()
+        page = self.client.get(link)
+        self.assertContains(page, "race@sunshine.example")
+        self.assertContains(page, "/en/politicas/organizers/")
+        bad = self.client.post(link, {"new_password1": PASSWORD, "new_password2": PASSWORD})  # sin aceptar las normas
+        self.assertEqual(bad.status_code, 200)
+        self.assertFalse(User.objects.get(email="race@sunshine.example").has_usable_password())
+        done = self.client.post(link, {"new_password1": PASSWORD, "new_password2": PASSWORD, "accept": "on"})
+        self.assertRedirects(done, "/en/cuenta/directorio/sunshine-classic/")
+        user = User.objects.get(email="race@sunshine.example")
+        self.assertTrue(user.check_password(PASSWORD))
+        self.assertTrue(user.email_verified)
+        self.assertEqual(get_user(self.client), user)
+        kinds = set(PolicyAcceptance.objects.filter(user=user).values_list("policy__kind", flat=True))
+        self.assertEqual(kinds, {"terms", "privacy", "sources", "organizers"})
+        # El enlace ya no sirve para cambiar la contraseña: es de un solo uso.
+        self.client.logout()
+        again = self.client.post(link, {"new_password1": "otra-clave-larga-99", "new_password2": "otra-clave-larga-99",
+                                        "accept": "on"})
+        self.assertEqual(again.status_code, 302)
+        self.assertIn("/cuenta/entrar/", again.url)
+        self.assertTrue(User.objects.get(pk=user.pk).check_password(PASSWORD))
+
+    def test_welcome_link_expires_and_cannot_be_forged(self):
+        link = self.welcome_link()
+        self.assertEqual(self.client.get(link[:-6] + "abcde/").status_code, 404)
+        with override_settings(DIRECTORY_PASSWORD_LINK_DAYS=0):
+            import time
+
+            time.sleep(1.1)
+            response = self.client.get(link)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("/en/directorio/ficha/"))
+
+    def test_organizer_rules_are_not_asked_of_breeders(self):
+        from django.core.management import call_command
+        from io import StringIO
+
+        from legal.services import pending_for
+
+        call_command("cargar_politicas", stdout=StringIO())
+        breeder = User.objects.create_user("ana@example.com", PASSWORD, name="Ana", loft_name="Loft Ana")
+        self.assertEqual({p.kind for p in pending_for(breeder)}, {"terms", "privacy", "sources"})
+        self.assertContains(self.client.get("/politicas/organizers/"), "Normas para one loft y clubes")
+
+    # ------------------------------------------------------------ resultados
+    def results_data(self, **changes):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        data = {"results": "1", "race_name": "Final 350", "race_date": "2026-10-10", "tier": "final",
+                "distance": "350", "birds_sent": "400", "declare": "on",
+                "file": SimpleUploadedFile("final.csv", CSV.encode(), content_type="text/csv")}
+        data.update(changes)
+        return data
+
+    def test_organizer_uploads_results_from_the_panel(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_login(services.ensure_account(self.listing))
+        edit = reverse("web:listing_edit", args=["sunshine-classic"])
+        self.assertContains(self.client.get(edit), "Subir resultados")
+        response = self.client.post(edit, self.results_data())
+        self.assertRedirects(response, edit + "#resultados")
+        upload = ResultsUpload.objects.get()
+        self.assertEqual((upload.race_name, upload.rows, upload.status, float(upload.distance_km)),
+                         ("Final 350", 3, "received", 563.3))
+        page = self.client.get(edit).content.decode()
+        self.assertIn("Final 350", page)
+        self.assertIn("En revisión", page)
+        self.assertEqual(Listing.objects.get(pk=self.listing.pk).perch_fee, 100)  # la ficha no cambia
+        bad = [({"distance": "60"}, "100 millas"), ({"declare": ""}, "resultados oficiales"),
+               ({"race_date": "2031-01-01"}, "todavía no se corrió"), ({"birds_sent": "2"}, "no pueden ser menos"),
+               ({"file": SimpleUploadedFile("final.xls", b"x")}, "formato antiguo"),
+               ({"file": SimpleUploadedFile("final.csv", b"hola;mundo\n1;2\n")}, "columna de anilla"),
+               ({"file": SimpleUploadedFile("final.pdf", b"%PDF")}, "Excel (.xlsx) o CSV")]
+        for change, message in bad:
+            response = self.client.post(edit, self.results_data(**change))
+            self.assertContains(response, message, msg_prefix=str(change))
+        self.assertEqual(ResultsUpload.objects.count(), 1)
+
+    def test_results_upload_is_only_for_the_organizer(self):
+        other = User.objects.create_user("otro@example.com", PASSWORD, name="Otro", loft_name="Otro Loft")
+        self.client.force_login(other)
+        edit = reverse("web:listing_edit", args=["sunshine-classic"])
+        self.assertEqual(self.client.post(edit, self.results_data()).status_code, 404)
+        self.assertFalse(ResultsUpload.objects.exists())
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class ResultsAdminTests(TestCase):
+    def setUp(self):
+        from directory import results
+
+        self.listing = published()
+        self.organizer = services.ensure_account(self.listing)
+        self.upload = results.save_upload(
+            self.listing, self.organizer, race_name="Final", race_date=date(2026, 10, 10), tier="final",
+            distance_km=563.3, birds_sent=400, data=CSV.encode(), filename="final.csv", rows=3)
+        self.admin = User.objects.create_superuser("admin@example.com", PASSWORD, name="Admin")
+        self.base = reverse("admin:directory_resultsupload_changelist")
+
+    def test_only_staff_download_the_file(self):
+        url = reverse("admin:directory_results_file", args=[self.upload.pk])
+        self.client.force_login(self.organizer)
+        self.assertNotEqual(self.client.get(url).status_code, 200)
+        self.client.force_login(self.admin)
+        response = self.client.get(url)
+        self.assertEqual(b"".join(response.streaming_content), CSV.encode())
+        self.assertEqual(self.client.get(reverse("admin:directory_resultsupload_change", args=[self.upload.pk])).status_code, 200)
+
+    def test_import_and_reject_from_the_panel(self):
+        from directory import results
+        from races.models import Race
+
+        self.client.force_login(self.admin)
+        other = results.save_upload(
+            self.listing, self.organizer, race_name="Hot spot 1", race_date=date(2026, 9, 12), tier="hotspot",
+            distance_km=320, birds_sent=500, data=CSV.encode(), filename="hs1.csv", rows=3)
+        self.client.post(self.base, {"action": "reject_selected", "_selected_action": [other.pk]})
+        self.assertEqual(ResultsUpload.objects.get(pk=other.pk).status, "received")  # sin motivo no se rechaza
+        ResultsUpload.objects.filter(pk=other.pk).update(note="El archivo es de otra carrera.")
+        self.client.post(self.base, {"action": "reject_selected", "_selected_action": [other.pk]})
+        self.assertEqual(ResultsUpload.objects.get(pk=other.pk).status, "rejected")
+        self.client.post(self.base, {"action": "import_selected", "_selected_action": [self.upload.pk]})
+        self.assertEqual(ResultsUpload.objects.get(pk=self.upload.pk).status, "imported")
+        self.assertEqual(Race.objects.get().organizer, "Sunshine Classic")
+        self.assertTrue(Listing.objects.get(pk=self.listing.pk).partner)
+        self.assertContains(self.client.get("/one-loft/sunshine-classic/"), "Partner: comparte sus resultados")

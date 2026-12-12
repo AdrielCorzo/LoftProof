@@ -3,6 +3,7 @@
 Cada ficha la revisa LoftProof con la información pública del organizador (una auditoría con fecha y fuentes) antes
 de publicarla. «Partner» es el organizador que además comparte sus resultados con LoftProof.
 """
+import uuid
 from datetime import timedelta
 
 from django.conf import settings
@@ -107,6 +108,7 @@ class Listing(models.Model):
     email_opt_out = models.BooleanField("no quiere correos", default=False)
     notified_at = models.DateTimeField("aviso de ficha publicada", null=True, blank=True)
     reminded_at = models.DateTimeField("último recordatorio anual", null=True, blank=True)
+    results_invited_at = models.DateTimeField("invitación a subir resultados", null=True, blank=True)
     removed_at = models.DateTimeField("eliminada el", null=True, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
     updated_at = models.DateTimeField("modificada", auto_now=True)
@@ -318,13 +320,14 @@ class OutreachEmail(models.Model):
     class Key(models.TextChoices):
         LISTED = "listed", "Ficha publicada (primer aviso)"
         YEARLY = "yearly", "Recordatorio anual para actualizar la ficha"
+        RESULTS = "results", "Invitación a subir los resultados"
 
     key = models.CharField("situación", max_length=10, choices=Key.choices, unique=True)
     active = models.BooleanField("activo", default=False,
                                  help_text="Sin marcar, este correo no se envía a nadie (ni a mano ni solo).")
     subject_es = models.CharField("asunto (ES)", max_length=150)
     body_es = models.TextField("texto (ES)", help_text="Una línea en blanco entre párrafos. Se sustituyen {nombre}, "
-                                                       "{tipo}, {lugar}, {fecha} y {temporada}.")
+                                                       "{tipo}, {lugar}, {fecha}, {temporada} y {usuario}.")
     button_es = models.CharField("botón (ES)", max_length=40)
     subject_en = models.CharField("asunto (EN)", max_length=150)
     body_en = models.TextField("texto (EN)")
@@ -338,3 +341,58 @@ class OutreachEmail(models.Model):
 
     def __str__(self):
         return self.get_key_display()
+
+
+def results_path(instance, filename):
+    return f"directory/results/{timezone.now():%Y}/{instance.public_id}{instance.extension}"
+
+
+class ResultsUpload(models.Model):
+    """Los resultados de una carrera que sube el organizador (Excel o CSV). No cuentan hasta que el equipo los
+    revisa y los importa."""
+
+    class Status(models.TextChoices):
+        RECEIVED = "received", "Recibido, falta revisar"
+        IMPORTED = "imported", "Importado"
+        REJECTED = "rejected", "Rechazado"
+
+    class Tier(models.TextChoices):  # los mismos valores que races.Race.Tier
+        FINAL = "final", _("Final")
+        HOTSPOT = "hotspot", _("Hot spot")
+        CLUB = "club", _("Carrera")
+        NATIONAL = "national", _("Nacional")
+
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="results_uploads",
+                                verbose_name="ficha")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="+", verbose_name="lo subió")
+    race_name = models.CharField("carrera", max_length=120)
+    race_date = models.DateField("fecha de la carrera", db_index=True)
+    tier = models.CharField("tipo", max_length=10, choices=Tier.choices, default=Tier.CLUB)
+    distance_km = models.DecimalField("distancia (km)", max_digits=7, decimal_places=1)
+    birds_sent = models.PositiveIntegerField("palomas enviadas")
+    file = models.FileField("archivo", upload_to=results_path)
+    original_name = models.CharField("nombre del archivo", max_length=200)
+    extension = models.CharField(max_length=6, editable=False)
+    rows = models.PositiveIntegerField("filas con anilla", default=0)
+    status = models.CharField("estado", max_length=10, choices=Status.choices, default=Status.RECEIVED, db_index=True)
+    note = models.CharField("motivo (lo ve el organizador)", max_length=300, blank=True)
+    race = models.ForeignKey("races.Race", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                             verbose_name="carrera creada")
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="+", verbose_name="lo revisó")
+    reviewed_at = models.DateTimeField("revisado", null=True, blank=True)
+    created_at = models.DateTimeField("subido", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "resultados subidos por un organizador"
+        verbose_name_plural = "resultados subidos por organizadores"
+        ordering = ["-race_date", "-id"]
+
+    def __str__(self):
+        return f"{self.listing} · {self.race_name} ({self.race_date:%Y-%m-%d})"
+
+    @property
+    def distance(self):
+        return countries.distance(self.distance_km, self.listing.country)

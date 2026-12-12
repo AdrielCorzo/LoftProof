@@ -1,6 +1,6 @@
 # Terms of Use
 
-Version 11 · December 11, 2026
+Version 12 · December 11, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
@@ -36,7 +36,7 @@ You keep ownership of your content. You grant us a worldwide, non-exclusive, roy
 - Race and one loft race results come from public sources whose site allows importing them, from agreements with organizers, or from data the organizers upload themselves. The details are in the Data Sources and Verification Policy.
 - We show that information as its source publishes it and do not guarantee that it is accurate or complete. If you spot an error, or you own a source and want us to remove data, write to us.
 - The one loft race and club directory shows information that each organizer publishes on its website, reviewed by LoftProof on the date shown on each listing. LoftProof does not run those races, does not charge for them and is not responsible for their fees, prizes or date changes: always confirm the details with the organizer before sending birds or money.
-- The organizer can correct its listing with its user; what it publishes is its own responsibility. “Partner” means it shares its results with LoftProof; it is not a recommendation or a guarantee.
+- The organizer can correct its listing with its user and upload its race results, which LoftProof reviews before importing them; what it publishes or uploads is its own responsibility. Its rules are in the Rules for one loft races and clubs. “Partner” means it shares its results with LoftProof; it is not a recommendation or a guarantee.
 
 ## 7. Verification, disputes and decisions
 - The statuses "verified", "no evidence yet" and "disputed" describe the evidence available in the system. They are not a judgment on anyone's honesty.

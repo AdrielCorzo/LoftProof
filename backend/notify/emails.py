@@ -17,6 +17,7 @@ BUTTON_CREDITS = gettext_lazy("Ver mis créditos")
 BUTTON_PIGEON = gettext_lazy("Ver la paloma")
 BUTTON_CASE = gettext_lazy("Abrir el caso")
 BUTTON_PASSWORD = gettext_lazy("Elegir mi contraseña")
+BUTTON_LISTING = gettext_lazy("Abrir mi ficha")
 
 
 def credits_text(n) -> str:
@@ -61,6 +62,24 @@ def organizer_access(listing_name):
             _("Con este enlace eliges la contraseña de tu usuario de LoftProof. Después podrás corregir y actualizar "
               "la ficha de %(name)s en el directorio. El enlace caduca en %(hours)s horas.\n\n"
               "Si no lo pediste tú, ignora este correo: no cambia nada.") % {"name": listing_name, "hours": hours})
+
+
+def results_received(race, rows):
+    return (_("Recibimos los resultados de %(race)s") % {"race": race},
+            _("Leímos %(rows)s palomas con anilla en el archivo. Lo revisamos y, cuando esté importado, te "
+              "avisamos. Hasta entonces esos resultados no cuentan en LoftProof.") % {"rows": rows})
+
+
+def results_imported(race, results):
+    return (_("Los resultados de %(race)s ya están en LoftProof") % {"race": race},
+            _("Importamos %(results)s resultados. Cada paloma tiene ya su puesto y cuenta para la puntuación de su "
+              "familia. Tu ficha muestra la marca «Partner».") % {"results": results})
+
+
+def results_rejected(race, reason):
+    return (_("No pudimos importar los resultados de %(race)s") % {"race": race},
+            _("Motivo: %(reason)s\n\nPuedes corregir el archivo y subirlo de nuevo desde tu ficha. Si necesitas "
+              "ayuda, escríbenos a %(contact)s.") % {"reason": reason, "contact": _contact()})
 
 
 def password_changed():

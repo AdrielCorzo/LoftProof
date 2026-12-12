@@ -14,16 +14,18 @@ class LegalTests(TestCase):
         self.user = User.objects.create_user("ana@example.com", "clave-segura-123", name="Ana")
 
     def test_loads_three_published_policies_once(self):
-        self.assertEqual(PolicyVersion.objects.filter(published_at__isnull=False).count(), 3)
+        self.assertEqual(PolicyVersion.objects.filter(published_at__isnull=False).count(), 4)
         call_command("cargar_politicas", verbosity=0)
-        self.assertEqual(PolicyVersion.objects.count(), 3)
+        self.assertEqual(PolicyVersion.objects.count(), 4)
+        rules = PolicyVersion.current("organizers")  # las normas de organizadores no se piden a los criadores
+        self.assertEqual((rules.version, rules.requires_acceptance), (1, False))
         terms = PolicyVersion.current("terms")
         self.assertEqual(terms.title_es, "Términos de uso")
         self.assertTrue(terms.body_es.startswith("## 1."))
         self.assertEqual(terms.placeholders(), [])
         self.assertIn("contact@loftproof.com", terms.body_es)
         self.assertNotIn("operado por", terms.body_es)
-        self.assertEqual(LedgerEntry.objects.filter(action="policy.publish").count(), 3)
+        self.assertEqual(LedgerEntry.objects.filter(action="policy.publish").count(), 4)
 
     def test_changed_docs_publish_a_minor_version(self):
         import shutil
@@ -112,7 +114,7 @@ class PlannedChangeTests(TestCase):
             call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
         call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
         plan = json.loads((real / "cambio.json").read_text(encoding="utf-8"))
-        for kind in PolicyVersion.Kind.values:
+        for kind in PolicyVersion.GENERAL:
             current = PolicyVersion.current(kind)
             self.assertEqual(current.version, plan["versiones"][kind], kind)
             self.assertEqual(current.requires_acceptance, plan["importante"])
@@ -147,7 +149,7 @@ class PlannedChangeTests(TestCase):
         from legal.services import new_draft_from, publish
 
         call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
-        for kind in PolicyVersion.Kind.values:  # el servidor ya estaba en la versión anterior a la planificada
+        for kind in PolicyVersion.GENERAL:  # el servidor ya estaba en la versión anterior a la planificada
             current = PolicyVersion.current(kind)
             plan = json.loads((Path(settings.LEGAL_DOCS_DIR) / "cambio.json").read_text(encoding="utf-8"))
             while current.version < plan["versiones"][kind] - 2:
@@ -161,7 +163,7 @@ class PlannedChangeTests(TestCase):
             draft.save()
             publish(draft)
         call_command("cargar_politicas", verbosity=0, stdout=open("/dev/null", "w"))
-        for kind in PolicyVersion.Kind.values:
+        for kind in PolicyVersion.GENERAL:
             current = PolicyVersion.current(kind)
             self.assertEqual(current.version, plan["versiones"][kind])
             self.assertEqual(current.requires_acceptance, plan["importante"])

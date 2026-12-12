@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 12 · 11 de diciembre de 2026
+Versión 13 · 11 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.com.
@@ -68,7 +68,7 @@ Puedes pedir acceso, rectificación, supresión, limitación y portabilidad de t
 
 ## 10. Si apareces en LoftProof sin tener cuenta
 Tu nombre o el de tu palomar pueden figurar porque aparecen en resultados públicos o porque otro usuario te mencionó. Las palomas que aparecen en resultados y que nadie ha registrado se muestran «sin reclamar», con el palomar que figura en la fuente; pueden aparecer también en el ranking de parejas. Puedes pedirnos acceso, corrección u oposición escribiendo a contact@loftproof.com, o crear una cuenta gratuita y reclamar tus palomas.
-Si tu one loft o tu club aparece en el directorio: armamos la ficha con lo que publicas en tu web y creamos un usuario con tu email de contacto público para que la corrijas y la mantengas al día. Te avisamos por email y después te escribimos como mucho una vez al año para que la actualices. En cada correo y en tu ficha puedes dejar de recibir esos correos o eliminar la ficha y el usuario; no hace falta que nos escribas.
+Si tu one loft o tu club aparece en el directorio: armamos la ficha con lo que publicas en tu web y creamos un usuario con tu email de contacto público para que la corrijas y la mantengas al día. Te avisamos por email con tu usuario y un enlace para crear la contraseña (no enviamos contraseñas escritas), te invitamos a subir tus resultados y después te escribimos como mucho una vez al año para que la actualices. Los archivos de resultados que subes se guardan en privado para revisarlos. Las reglas completas están en las Normas para one loft y clubes. En cada correo y en tu ficha puedes dejar de recibir esos correos o eliminar la ficha y el usuario; también puedes escribirnos y lo hacemos nosotros.
 
 ## 11. Menores
 LoftProof no está dirigido a menores de 18 años y no recogemos sus datos a sabiendas.

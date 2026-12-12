@@ -403,7 +403,7 @@ def create_account(request, form):
             welcome = credits_services.grant_welcome(user)
             credits_services.grant_referral(user)
         ip_addr, agent = _client_meta(request)
-        for kind in PolicyVersion.Kind.values:
+        for kind in PolicyVersion.GENERAL:
             policy = PolicyVersion.current(kind)
             if policy:
                 accept(user, policy, ip=ip_addr, user_agent=agent)

@@ -83,6 +83,8 @@
 | Las fichas auditadas que se cargan en cada despliegue | `backend/directory/listings.py` (`python manage.py cargar_directorio`); registro en `docs/directorio/auditorias.md` |
 | Añadir o auditar una ficha a mano, publicarla o marcarla como partner | Panel → Directorio → Fichas del directorio (la auditoría va dentro de la ficha; «Publicar» es una acción de la lista) |
 | Los correos a organizadores (texto, activarlos, prueba) y cuándo salen | Panel → Marketing y avisos → Correos a organizadores; `backend/directory/outreach.py` |
+| Resultados que sube el organizador (leer Excel o CSV, guardarlos para revisión, importarlos o rechazarlos) | `backend/directory/results.py`; se revisan en Panel → Revisión → Resultados subidos por organizadores |
+| Las Normas para one loft y clubes | `docs/legal/normas-organizadores.es.md` y `organizer-rules.en.md` (se publican como las demás políticas; solo las acepta el organizador, al crear su contraseña) |
 | Lo que hace el organizador con su ficha (entrar, corregirla, baja de correos, eliminarla) | `backend/web/views_directory.py`, `backend/web/forms_directory.py` y `backend/web/templates/web/listing_*.html` |
 | La organización del panel | `backend/core/admin_categories.py` |
 | La portada del panel | `backend/core/admin_dashboard.py` y `backend/templates/admin/index.html` |
