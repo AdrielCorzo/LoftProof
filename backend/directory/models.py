@@ -109,6 +109,7 @@ class Listing(models.Model):
     notified_at = models.DateTimeField("aviso de ficha publicada", null=True, blank=True)
     reminded_at = models.DateTimeField("último recordatorio anual", null=True, blank=True)
     results_invited_at = models.DateTimeField("invitación a subir resultados", null=True, blank=True)
+    pedigree_invited_at = models.DateTimeField("invitación a pedir los pedigríes", null=True, blank=True)
     removed_at = models.DateTimeField("eliminada el", null=True, blank=True)
     created_at = models.DateTimeField("creada", auto_now_add=True)
     updated_at = models.DateTimeField("modificada", auto_now=True)
@@ -321,13 +322,15 @@ class OutreachEmail(models.Model):
         LISTED = "listed", "Ficha publicada (primer aviso)"
         YEARLY = "yearly", "Recordatorio anual para actualizar la ficha"
         RESULTS = "results", "Invitación a subir los resultados"
+        PEDIGREES = "pedigrees", "Pedigríes de los participantes antes de la inscripción"
 
     key = models.CharField("situación", max_length=10, choices=Key.choices, unique=True)
     active = models.BooleanField("activo", default=False,
                                  help_text="Sin marcar, este correo no se envía a nadie (ni a mano ni solo).")
     subject_es = models.CharField("asunto (ES)", max_length=150)
     body_es = models.TextField("texto (ES)", help_text="Una línea en blanco entre párrafos. Se sustituyen {nombre}, "
-                                                       "{tipo}, {lugar}, {fecha}, {temporada} y {usuario}.")
+                                                       "{tipo}, {lugar}, {fecha}, {temporada}, {usuario} y {cierre} "
+                                                       "(fecha límite para declarar parejas y pichones).")
     button_es = models.CharField("botón (ES)", max_length=40)
     subject_en = models.CharField("asunto (EN)", max_length=150)
     body_en = models.TextField("texto (EN)")
@@ -409,3 +412,72 @@ class ResultsUpload(models.Model):
         if self.listing.profile.miles:
             return f"{float(self.temperature_c) * 9 / 5 + 32:.0f} °F"
         return f"{float(self.temperature_c):.0f} °C"
+
+
+class ListingRace(models.Model):
+    """Una carrera que corrió en un one loft o un club del directorio. Une los resultados con la ficha: con ella
+    se cuentan las palomas con pedigrí de la ficha y el organizador Partner ve gratis las palomas de sus carreras."""
+
+    class Source(models.TextChoices):
+        UPLOAD = "upload", "Resultados que subió el organizador"
+        AUTO = "auto", "Mismo organizador o misma página de resultados"
+        MANUAL = "manual", "Unida a mano en el panel"
+
+    race = models.OneToOneField("races.Race", on_delete=models.CASCADE, related_name="listing_link",
+                                verbose_name="carrera")
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="race_links", verbose_name="ficha")
+    source = models.CharField("cómo se unió", max_length=8, choices=Source.choices, default=Source.MANUAL)
+    created_at = models.DateTimeField("unida", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "carrera de una ficha"
+        verbose_name_plural = "carreras de las fichas"
+        ordering = ["-race__date"]
+
+    def __str__(self):
+        return f"{self.listing} · {self.race}"
+
+
+class EntryList(models.Model):
+    """La lista de inscritos de un one loft para una temporada (Excel o CSV con la anilla y el palomar). Sirve para
+    que el organizador vea qué palomas tienen padre y madre en LoftProof y para avisar a sus dueños con cuenta.
+    No se publica. Del archivo solo se guardan las anillas y los palomares."""
+
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="entry_lists", verbose_name="ficha")
+    season = models.PositiveSmallIntegerField("temporada")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="+", verbose_name="la subió")
+    original_name = models.CharField("nombre del archivo", max_length=200)
+    rows = models.PositiveIntegerField("palomas", default=0)
+    owners_notified = models.PositiveIntegerField("dueños avisados", default=0)
+    created_at = models.DateTimeField("subida", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "lista de inscritos"
+        verbose_name_plural = "listas de inscritos"
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.listing} · {self.season} ({self.rows} palomas)"
+
+
+class Entry(models.Model):
+    """Una paloma de una lista de inscritos."""
+
+    entry_list = models.ForeignKey(EntryList, on_delete=models.CASCADE, related_name="entries",
+                                   verbose_name="lista")
+    ring = models.CharField("anilla tal como aparece", max_length=60)
+    ring_key = models.CharField("clave de la anilla", max_length=60, blank=True, db_index=True)
+    loft = models.CharField("palomar", max_length=120, blank=True)
+    pigeon = models.ForeignKey("pigeons.Pigeon", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                               verbose_name="paloma")
+    notified_at = models.DateTimeField("se avisó al dueño", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "paloma inscrita"
+        verbose_name_plural = "palomas inscritas"
+        ordering = ["loft", "ring"]
+
+    def __str__(self):
+        return self.ring
+

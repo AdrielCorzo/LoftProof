@@ -1,6 +1,6 @@
 # Términos de uso
 
-Versión 12 · 11 de diciembre de 2026
+Versión 13 · 12 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
@@ -72,6 +72,7 @@ El software, el diseño, la marca LoftProof y la base de datos nos pertenecen a 
 - Algunas funciones se pagan con créditos. 1 crédito equivale a 1 dólar estadounidense (USD). El precio de cada función se muestra antes de cobrarla.
 - Ver toda la información de una paloma (árbol, parientes con su puntuación, resultados de la paloma y de su familia) cuesta 1 crédito y queda desbloqueada durante 30 días. Si de una paloma no tenemos más información que la ficha básica, te lo indicamos y no se cobra.
 - Tus palomas y las de tu palomar se ven completas sin pagar: toda la información que hayas subido, organizada por años, y su pedigrí de 4 generaciones en pantalla.
+- El organizador de un one loft o de un club Partner del directorio ve sin pagar la información completa de las palomas que corrieron en sus carreras. Descargar su pedigrí en PDF cuesta lo mismo que a cualquier cuenta.
 - Descargar el pedigrí de una paloma en PDF cuesta 3 créditos; volver a descargarlo en los 7 días siguientes es gratis. El PDF incluye un árbol de 4 generaciones y, en las páginas siguientes, los resultados de la paloma y de sus parientes. Incluye los vínculos verificados y los que todavía no tienen prueba, cada uno con su estado y una explicación de lo que significa. Recoge los datos que teníamos ese día y no es un certificado de ascendencia, salud ni rendimiento.
 - Cada pedigrí descargado lleva un código de verificación. Cualquier persona puede comprobarlo en loftproof.com y ver la fecha, la paloma y sus ascendientes, pero no quién lo descargó.
 - Al crear tu cuenta (o al activarla con el enlace del email, si te lo pedimos) te regalamos 5 créditos de bienvenida, una sola vez por persona. Abrir varias cuentas para conseguirlos es un uso prohibido y podemos anular esos créditos.

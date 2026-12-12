@@ -170,6 +170,11 @@ def questions(kind):
         (_("¿Qué significa «Partner»?"),
          _("Un partner es un organizador que confirmó su ficha y comparte sus resultados con LoftProof. Esos "
            "resultados cuentan para la puntuación de las palomas y de sus familias.")),
+        (_("¿Para qué sirve que los participantes suban su pedigrí antes de la inscripción?"),
+         _("Si cada palomero declara en LoftProof sus parejas reproductoras y sus pichones antes de enviarlos o de "
+           "que empiece la temporada, cada paloma que vuela queda con sus padres reales, comprobados con lo que "
+           "declararon otros criadores. El ganador y las palomas que se subastan llegan con su pedigrí y con los "
+           "resultados de sus padres, hermanos y primos. Para el palomero es gratis.")),
         (_("¿Cuesta aparecer en el directorio?"),
          _("No. Aparecer es gratis para el organizador y consultar el directorio es gratis para el palomero. "
            "LoftProof no organiza las carreras ni cobra por ellas.")),

@@ -1,4 +1,5 @@
 """Correos automáticos: que cada situación envíe el suyo, en el idioma guardado de la cuenta."""
+from datetime import date
 import re
 
 from django.core import mail
@@ -55,6 +56,11 @@ CATALOG = [
     lambda: emails.case_no_agreement("AU 25 100", "Loft Ana"), lambda: emails.case_escalated("AU 25 100"),
     *[lambda o=outcome, s=sire: emails.case_closed("AU 25 100", "AU 22 7", o, s)
       for outcome in Dispute.Outcome.values for sire in (True, False)],
+    lambda: emails.deadline_weekly("Puerto Rico", "1 de agosto de 2027", 21),
+    lambda: emails.deadline_weekly("Puerto Rico", "1 de agosto de 2027", 1),
+    lambda: emails.deadline_last("Puerto Rico", "1 de agosto de 2027"),
+    lambda: emails.deadline_one_week("Puerto Rico", "1 de agosto de 2027"),
+    lambda: emails.entry_without_parents("Sunshine Classic", "AU 26 ARPU 11", 3, date(2027, 4, 15)),
 ]
 
 

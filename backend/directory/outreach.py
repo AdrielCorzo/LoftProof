@@ -1,5 +1,6 @@
 """Correos a los organizadores de las fichas: la bienvenida (ficha publicada, usuario y enlace para crear la
-contraseña), la invitación a subir resultados y el recordatorio anual.
+contraseña), la invitación a subir resultados, la de pedir a los participantes que declaren parejas y pichones antes
+de la inscripción y el recordatorio anual.
 
 Los textos se editan en el panel (Marketing y avisos → Correos a organizadores) y empiezan desactivados: mientras
 un correo no esté activo, no sale ninguno. Cada correo lleva al pie los enlaces para dejar de recibirlos y para
@@ -7,7 +8,7 @@ eliminar la ficha y el usuario.
 
 Qué lo dispara: el temporizador diario (`manage.py correos_directorio`) o la acción «Enviar el aviso de ficha
 publicada» del panel. Se detiene desactivando el correo. No se repite: cada envío queda apuntado en la ficha
-(notified_at, results_invited_at, reminded_at) dentro de la misma transacción que lo encola.
+(notified_at, results_invited_at, pedigree_invited_at, reminded_at) dentro de la misma transacción que lo encola.
 """
 from datetime import timedelta
 
@@ -27,10 +28,20 @@ from .models import Listing, OutreachEmail
 
 REMIND_EVERY_DAYS = 330      # un recordatorio por temporada
 SKIP_IF_CONFIRMED_DAYS = 90  # quien acaba de actualizar su ficha no necesita recordatorio
+PEDIGREES_EVERY_DAYS = 300   # la invitación a pedir los pedigríes, una vez por temporada
+QUIET_DAYS = 7               # entre dos correos a la misma ficha
+
+# Adónde lleva el botón cuando el organizador ya tiene contraseña: la sección de su ficha que le toca.
+ANCHORS = {OutreachEmail.Key.RESULTS: "#resultados", OutreachEmail.Key.PEDIGREES: "#pedigris"}
 
 
 def template(key):
     return OutreachEmail.objects.filter(key=key).first()
+
+
+def _deadline_text(listing):
+    deadline = services.pedigree_deadline(listing)
+    return formats.date_format(deadline.date, "DATE_FORMAT") if deadline else ""
 
 
 def _fill(text, listing, user=None):
@@ -42,6 +53,8 @@ def _fill(text, listing, user=None):
         "{fecha}": formats.date_format(listing.reviewed_at, "DATE_FORMAT") if listing.reviewed_at else "",
         "{temporada}": str(listing.season),
     }
+    if "{cierre}" in text:
+        values["{cierre}"] = _deadline_text(listing)
     for mark, value in values.items():
         text = text.replace(mark, value)
     return text
@@ -80,6 +93,12 @@ def blocker(listing, tpl):
         return "todavía no recibió el primer aviso"
     if tpl.key == OutreachEmail.Key.RESULTS and listing.results_invited_at:
         return "ya recibió la invitación"
+    if tpl.key == OutreachEmail.Key.PEDIGREES:
+        if listing.pedigree_invited_at and listing.pedigree_invited_at > timezone.now() - timedelta(
+                days=PEDIGREES_EVERY_DAYS):
+            return "ya recibió la invitación esta temporada"
+        if services.pedigree_deadline(listing) is None:
+            return "no hay fecha de recepción ni cierre de declaraciones en su país"
     return ""
 
 
@@ -97,13 +116,16 @@ def send(listing, key, by=None):
         subject, body, button = texts(tpl, listing, user)
         optout = services.optout_path(listing)
         why, links = _footer(listing, optout, services.remove_path(listing))
-        text, html = render_email(subject, body, services.entry_path(listing, user), button,
+        url = services.entry_path(listing, user)
+        if user.has_usable_password():
+            url += ANCHORS.get(key, "")
+        text, html = render_email(subject, body, url, button,
                                   greeting=_("Hola, %(name)s:") % {"name": listing.name}, reason=why, links=links)
         unsubscribe = absolute(localized(optout, lang))
     EmailJob.objects.create(user=user, to_email=listing.contact_email, subject=subject, text=text, html=html,
                             unsubscribe_url=unsubscribe)
     stamp = {OutreachEmail.Key.LISTED: "notified_at", OutreachEmail.Key.YEARLY: "reminded_at",
-             OutreachEmail.Key.RESULTS: "results_invited_at"}[key]
+             OutreachEmail.Key.RESULTS: "results_invited_at", OutreachEmail.Key.PEDIGREES: "pedigree_invited_at"}[key]
     setattr(listing, stamp, timezone.now())
     listing.save(update_fields=[stamp, "updated_at"])
     append(action=f"directory.email.{key}", actor=by, object_type=listing._meta.label, object_id=str(listing.pk),
@@ -125,6 +147,7 @@ def due_yearly(now=None):
             .exclude(contact_email="").annotate(last_email=last_email)
             .filter(last_email__lte=now - timedelta(days=REMIND_EVERY_DAYS))
             .filter(Q(confirmed_at__isnull=True) | Q(confirmed_at__lte=now - timedelta(days=SKIP_IF_CONFIRMED_DAYS)))
+            .filter(Q(pedigree_invited_at__isnull=True) | Q(pedigree_invited_at__lte=now - timedelta(days=QUIET_DAYS)))
             .order_by("id"))
 
 
@@ -139,17 +162,44 @@ def due_results(now=None):
             .exclude(contact_email="").order_by("id"))
 
 
+def due_pedigrees(now=None):
+    """Fichas a las que toca la invitación a pedir los pedigríes de los participantes: su fecha límite (el día en
+    que el one loft empieza a recibir pichones o el cierre de declaraciones de su país) llega en los próximos
+    DIRECTORY_PEDIGREE_INVITE_DAYS días, no la recibieron esta temporada y no les escribimos en la última semana.
+    Devuelve una lista: la fecha se calcula ficha por ficha."""
+    now = now or timezone.now()
+    today = timezone.localdate(now)
+    quiet = now - timedelta(days=QUIET_DAYS)
+    horizon = today + timedelta(days=settings.DIRECTORY_PEDIGREE_INVITE_DAYS)
+    candidates = (Listing.objects.filter(status=Listing.Status.PUBLISHED, email_opt_out=False,
+                                         notified_at__lte=quiet)
+                  .exclude(contact_email="")
+                  .filter(Q(pedigree_invited_at__isnull=True)
+                          | Q(pedigree_invited_at__lte=now - timedelta(days=PEDIGREES_EVERY_DAYS)))
+                  .filter(Q(results_invited_at__isnull=True) | Q(results_invited_at__lte=quiet))
+                  .filter(Q(reminded_at__isnull=True) | Q(reminded_at__lte=quiet))
+                  .order_by("id"))
+    regions = {}
+    due = []
+    for listing in candidates:
+        deadline = services.pedigree_deadline(listing, today, regions)
+        if deadline is not None and deadline.date <= horizon:
+            due.append(listing)
+    return due
+
+
 def run(limit=None):
-    """Lo que hace el temporizador diario: primeros avisos y recordatorios anuales, hasta `limit` correos.
-    Devuelve {situación: enviados}. Con el correo desactivado no hace nada."""
+    """Lo que hace el temporizador diario: primeros avisos, invitaciones y recordatorios anuales, hasta `limit`
+    correos. Devuelve {situación: enviados}. Con el correo desactivado no hace nada."""
     limit = settings.DIRECTORY_EMAILS_PER_RUN if limit is None else limit
-    sent = {OutreachEmail.Key.LISTED: 0, OutreachEmail.Key.RESULTS: 0, OutreachEmail.Key.YEARLY: 0}
-    for key, queryset in ((OutreachEmail.Key.LISTED, pending_listed()), (OutreachEmail.Key.RESULTS, due_results()),
-                          (OutreachEmail.Key.YEARLY, due_yearly())):
+    sent = {OutreachEmail.Key.LISTED: 0, OutreachEmail.Key.RESULTS: 0, OutreachEmail.Key.PEDIGREES: 0,
+            OutreachEmail.Key.YEARLY: 0}
+    for key, due in ((OutreachEmail.Key.LISTED, pending_listed), (OutreachEmail.Key.RESULTS, due_results),
+                     (OutreachEmail.Key.PEDIGREES, due_pedigrees), (OutreachEmail.Key.YEARLY, due_yearly)):
         tpl = template(key)
         if tpl is None or not tpl.active:
             continue
-        for listing in queryset[:max(0, limit - sum(sent.values()))]:
+        for listing in due()[:max(0, limit - sum(sent.values()))]:
             if not send(listing, key):
                 sent[key] += 1
     return sent
@@ -157,9 +207,12 @@ def run(limit=None):
 
 def send_test(tpl, to_email, language):
     """Una prueba al administrador con una ficha de ejemplo. Los enlaces del pie no eliminan nada."""
-    sample = (Listing.objects.filter(status=Listing.Status.PUBLISHED).order_by("id").first()
-              or Listing(kind=Listing.Kind.ONE_LOFT, name="Example Classic One Loft Race", country="US", region="FL",
-                         city="Ocala", season=timezone.localdate().year, reviewed_at=timezone.localdate()))
+    example = Listing(kind=Listing.Kind.ONE_LOFT, name="Example Classic One Loft Race", country="US", region="FL",
+                      city="Ocala", season=timezone.localdate().year, reviewed_at=timezone.localdate(),
+                      intake_from=timezone.localdate() + timedelta(days=30))
+    sample = Listing.objects.filter(status=Listing.Status.PUBLISHED).order_by("id").first() or example
+    if tpl.key == OutreachEmail.Key.PEDIGREES and services.pedigree_deadline(sample) is None:
+        sample = example
     sample.language = "en" if language == "en" else "es"
     with translation.override(sample.language):
         subject, body, button = texts(tpl, sample)

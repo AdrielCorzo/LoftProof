@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version 13 · December 11, 2026
+Version 14 · December 12, 2026
 
 ## 1. Controller
 LoftProof is the controller of your data. For any privacy question, write to contact@loftproof.com.
@@ -21,6 +21,8 @@ LoftProof is the controller of your data. For any privacy question, write to con
 - Data from public sources: names of breeders and lofts, and results published by races, one loft races and federations.
 - Data other users provide about you: for example, when they name you as the breeder or a previous owner of a pigeon.
 - One loft race and club directory: the name of the one loft race or club, where it is, its website, its fees and dates, and the contact details the organizer itself publishes (email, phone and contact person). We also keep, without showing it, the email address we write to.
+- One loft race entry lists: the organizer can upload the list of birds entered in its race. We only keep each bird's band number and loft name. It is not published: we use it to tell the organizer how many entered birds have a sire and dam on LoftProof and to notify owners with an account about their entered birds without parents. The organizer declares that it may share the list.
+- Deadline reminder: the date of the last one we sent you and whether you have it turned on. We send it based on the region of your last pair or your country, and you can turn it off from the email itself or under Notifications.
 
 ## 3. Why we use it and on what legal basis
 - Providing the service and managing your account: performance of the contract.
@@ -41,7 +43,7 @@ The one loft race and club directory is built from the information each organize
 - Verification compares your information with existing records. The preventive hold on an account because of conflicts is automatic, but an admin reviews every case before any final decision. You have the right to obtain human intervention, to express your point of view and to contest the decision.
 
 ## 6. Who we share data with
-- Other users and the public: each pigeon's basic page (ring, name, loft, link status and score) and the breeding pair ranking are visible on the platform, also without an account. Its tree, relatives and results are seen by accounts that unlock the pigeon with a credit or download its pedigree, as well as its owner and whoever has it in their loft. Your email and contact details are not shown.
+- Other users and the public: each pigeon's basic page (ring, name, loft, link status and score) and the breeding pair ranking are visible on the platform, also without an account. Its tree, relatives and results are seen by accounts that unlock the pigeon with a credit or download its pedigree, as well as its owner, whoever has it in their loft and the Partner organizer of the one loft race or club in whose races it flew. The public page of each one loft race or club shows how many of the birds that flew there have a sire and dam on LoftProof, without saying which. Your email and contact details are not shown.
 - Search engines and AI assistants: the home page, the ranking and each pigeon's basic page may appear in Google, Bing and other search engines. AI assistants that cite the source with a link (for example ChatGPT, Claude or Perplexity search) may only read the home page, the ranking and the FAQ; pigeon pages are off limits to them. We block robots that collect data to train AI.
 - The public verification page of a pedigree shows the pigeon, its ancestors and the download date, but not who downloaded it.
 - Only you can see your loft by year, your pairs that do not count as a declaration, each pigeon's status and your private notes. The LoftProof team may access them only to give you support, resolve a dispute or comply with the law.
@@ -61,6 +63,7 @@ Our servers and some providers are in the United States. When we transfer data f
 - Your searches: up to 12 months; after that they are deleted automatically.
 - Backups: we make a daily backup of the database and photos and keep it for up to 8 weeks. If we delete data, it disappears from backups when they expire.
 - Record photos that could not be read: not kept.
+- Entry lists: while the one loft race's listing is in the directory. If the listing is deleted, they are deleted.
 - Directory listings: while they are published. If the organizer asks to delete its listing, we delete its details and the user we created for it and keep only the name, the country and the website, so that we do not list it or email it again.
 
 ## 9. Your rights

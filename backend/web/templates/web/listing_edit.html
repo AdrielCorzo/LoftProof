@@ -1,5 +1,6 @@
-{% extends "web/base.html" %}{% load i18n %}
+{% extends "web/base.html" %}{% load i18n static %}
 {% block title %}{% translate "Actualizar mi ficha" %}{% endblock %}
+{% block head %}<script src="{% static 'js/copy.js' %}" defer></script>{% endblock %}
 {% block main %}
 <div class="wrap mid">
   <h1>{{ listing.name }}</h1>
@@ -10,6 +11,22 @@
     <p style="margin:0 0 10px"><b>{% translate "¿Todo sigue igual?" %}</b> {% translate "Confírmalo y los palomeros verán que la ficha está al día." %}{% if listing.confirmed_at %} <span class="mut small">{% blocktranslate with d=listing.confirmed_at|date:"DATE_FORMAT" %}Última confirmación: {{ d }}{% endblocktranslate %}</span>{% endif %}</p>
     <button class="btn ghost" type="submit" name="confirm" value="1">{% translate "La ficha está al día" %}</button>
   </form>
+
+  <section id="pedigris" class="card" style="margin-top:12px" aria-labelledby="ped-h">
+    <h2 id="ped-h" style="margin-top:0">{% translate "El pedigrí de cada paloma que vuela contigo" %}</h2>
+    <p>{% blocktranslate trimmed %}Si tus participantes declaran en LoftProof sus parejas reproductoras y los pichones de cada pareja antes de la inscripción, cada paloma que vuela contigo queda registrada con sus padres reales. El ganador y las palomas que subastas llegan con los resultados de sus padres, hermanos y primos, y el dueño puede descargar su pedigrí en PDF con un código que cualquier comprador comprueba.{% endblocktranslate %}</p>
+    {% if deadline %}<p class="small"><b>{% translate "Fecha límite:" %}</b> {% if deadline.kind == "intake" %}{% blocktranslate trimmed with d=deadline.date|date:"DATE_FORMAT" %}{{ d }}, el primer día en que recibes pichones.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with d=deadline.date|date:"DATE_FORMAT" r=deadline.region.name %}{{ d }}. Ese día empieza la temporada de pichones en {{ r }} y lo que se declare después no cuenta para el ranking de parejas.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    <details class="dres">
+      <summary class="btn">{% translate "Mensaje para tus participantes" %}</summary>
+      <p class="small" style="margin-top:14px">{% translate "Cópialo y envíalo por email, WhatsApp o al grupo de tus participantes. Lleva tu enlace de invitación para crear el palomar gratis." %}{% if referral_credits %} {% blocktranslate trimmed with m=referrals_per_month count n=referral_credits %}Por cada palomero que se registra con él recibes {{ n }} crédito (hasta {{ m }} palomeros al mes).{% plural %}Por cada palomero que se registra con él recibes {{ n }} créditos (hasta {{ m }} palomeros al mes).{% endblocktranslate %}{% endif %}</p>
+      <label for="msg-es" class="small"><b>Español</b></label>
+      <textarea id="msg-es" readonly rows="7" style="width:100%">{{ message_es }}</textarea>
+      <p><button class="btn ghost" type="button" data-copy="msg-es" data-done="{% translate 'Copiado' %}">{% translate "Copiar en español" %}</button></p>
+      <label for="msg-en" class="small"><b>English</b></label>
+      <textarea id="msg-en" readonly rows="7" style="width:100%">{{ message_en }}</textarea>
+      <p><button class="btn ghost" type="button" data-copy="msg-en" data-done="{% translate 'Copiado' %}">{% translate "Copiar en inglés" %}</button></p>
+    </details>
+  </section>
 
   <form method="post" novalidate>{% csrf_token %}
     {{ form.non_field_errors }}
@@ -124,6 +141,45 @@
     {% endfor %}
     {% else %}<p class="small mut" style="margin-top:10px">{% translate "Todavía no subiste ningún resultado." %}</p>{% endif %}
   </section>
+
+  {% if entries_form %}
+  <section id="inscritos" aria-labelledby="ins-h">
+    <h2 id="ins-h">{% translate "Lista de inscritos" %}</h2>
+    <p class="mut">{% blocktranslate trimmed %}Sube la lista de palomas inscritas y te decimos cuántas tienen padre y madre en LoftProof. A los dueños con cuenta que tienen palomas sin padres les avisamos nosotros, una vez por temporada. A los demás puedes enviarles el mensaje de arriba.{% endblocktranslate %}</p>
+    <details class="dres"{% if sending_entries %} open{% endif %}>
+      <summary class="btn">{% translate "Subir la lista de inscritos" %}</summary>
+      <form method="post" enctype="multipart/form-data" style="margin-top:14px" novalidate>{% csrf_token %}
+        <input type="hidden" name="entries" value="1">
+        {{ entries_form.non_field_errors }}
+        <div class="two">
+          {% include "web/_field.html" with field=entries_form.season %}
+          {% include "web/_field.html" with field=entries_form.file %}
+        </div>
+        <label class="check">{{ entries_form.declare }} <span>{% translate "Es la lista de inscritos de mi one loft y puedo compartirla con LoftProof para comprobar los pedigríes. No se publica." %}</span></label>
+        {{ entries_form.declare.errors }}
+        <button class="btn" type="submit">{% translate "Enviar la lista" %}</button>
+      </form>
+    </details>
+    {% if entry_report %}
+    <h3>{% blocktranslate trimmed with y=entry_list.season d=entry_list.created_at|date:"DATE_FORMAT" %}Temporada {{ y }} · lista subida el {{ d }}{% endblocktranslate %}</h3>
+    <dl class="dtable">
+      <div><dt>{% translate "Palomas inscritas" %}</dt><dd>{{ entry_report.total|floatformat:"0g" }}</dd></div>
+      <div><dt>{% translate "Con padre y madre en LoftProof" %}</dt><dd>{{ entry_report.counts.parents|floatformat:"0g" }} ({{ entry_report.percent }} %)</dd></div>
+      <div><dt>{% translate "En LoftProof, sin padre o madre" %}</dt><dd>{{ entry_report.counts.no_parents|floatformat:"0g" }}</dd></div>
+      <div><dt>{% translate "Todavía no están en LoftProof" %}</dt><dd>{{ entry_report.counts.missing|floatformat:"0g" }}</dd></div>
+      {% if entry_list.owners_notified %}<div><dt>{% translate "Dueños con cuenta avisados" %}</dt><dd>{{ entry_list.owners_notified }}</dd></div>{% endif %}
+    </dl>
+    {% if entry_report.lofts %}
+    <details style="margin-top:10px">
+      <summary>{% translate "Palomas sin pedigrí, por palomar" %}</summary>
+      <ul class="list small">{% for loft, rings in entry_report.lofts %}
+        <li><b>{{ loft }}</b>: {% for ring, status in rings %}{{ ring }}{% if status == "missing" %} <span class="mut">({% translate "no está en LoftProof" %})</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</li>
+      {% endfor %}</ul>
+    </details>
+    {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
 
   <p class="small mut" style="margin-top:28px"><a href="{% url 'web:policy' 'organizers' %}">{% translate "Normas para one loft y clubes" %}</a> · <a href="{% url 'web:listing_optout' token %}">{% translate "No recibir más correos" %}</a> · <a href="{% url 'web:listing_remove' token %}">{% translate "Eliminar mi ficha y mi usuario" %}</a></p>
 </div>

@@ -20,7 +20,7 @@ from races.ingest import import_rows, recalc_scores
 from races.models import Race
 from races.parse import HEADERS, _key, to_rows
 
-from .models import Listing, ResultsUpload
+from .models import Listing, ListingRace, ResultsUpload
 from .services import DirectoryError
 
 EXTENSIONS = (".xlsx", ".csv", ".txt")
@@ -192,6 +192,8 @@ def import_upload(upload, by=None):
         stats, touched = import_rows(race, rows)
         original = duplicates.check(race)
         inferred = [] if original else lost.infer_lost(race)
+        ListingRace.objects.get_or_create(race=race, defaults={"listing": listing,
+                                                               "source": ListingRace.Source.UPLOAD})
         upload.status, upload.race = ResultsUpload.Status.IMPORTED, race
         upload.reviewed_by, upload.reviewed_at = by, timezone.now()
         upload.save(update_fields=["status", "race", "reviewed_by", "reviewed_at"])

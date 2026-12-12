@@ -5,7 +5,8 @@ from directory.models import OutreachEmail
 
 
 class Command(BaseCommand):
-    help = ("Encola los correos a organizadores del directorio: el aviso de ficha publicada y el recordatorio anual. "
+    help = ("Encola los correos a organizadores del directorio: el aviso de ficha publicada, las invitaciones a subir "
+            "resultados y a pedir los pedigríes de los participantes, y el recordatorio anual. "
             "Lo ejecuta un temporizador cada día. Con los correos desactivados en el panel no envía nada.")
 
     def add_arguments(self, parser):
@@ -18,4 +19,5 @@ class Command(BaseCommand):
         sent = outreach.run(limit=options["max"])
         self.stdout.write(f"Bienvenidas: {sent[OutreachEmail.Key.LISTED]}; "
                           f"invitaciones a subir resultados: {sent[OutreachEmail.Key.RESULTS]}; "
+                          f"invitaciones a pedir los pedigríes: {sent[OutreachEmail.Key.PEDIGREES]}; "
                           f"recordatorios anuales: {sent[OutreachEmail.Key.YEARLY]}.")

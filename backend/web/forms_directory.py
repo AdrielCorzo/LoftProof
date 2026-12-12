@@ -255,6 +255,47 @@ class ResultsForm(forms.Form):
         return data
 
 
+class EntriesForm(forms.Form):
+    """La lista de inscritos de un one loft: un Excel o CSV con la anilla (y el palomar, si lo tiene)."""
+
+    season = forms.IntegerField(label=_("Temporada"), min_value=2000, max_value=2100)
+    file = forms.FileField(label=_("Lista de inscritos"),
+                           widget=forms.ClearableFileInput(attrs={"accept": ".xlsx,.csv,.txt"}),
+                           help_text=_("Excel (.xlsx) o CSV con una columna de anilla y, si la tienes, otra con el "
+                                       "palomar. Solo guardamos esas dos columnas."))
+    declare = forms.BooleanField(label="", required=True, error_messages={
+        "required": _("Marca la casilla para confirmar que puedes compartir la lista.")})
+
+    def __init__(self, *args, listing, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.listing, self.parsed = listing, []
+        self.fields["season"].initial = listing.season
+
+    def clean_file(self):
+        from directory.entries import lists_today
+
+        upload = self.cleaned_data["file"]
+        if extension_of(upload.name) not in EXTENSIONS:
+            raise forms.ValidationError(_("Sube un archivo de Excel (.xlsx) o CSV."))
+        if upload.size > settings.DIRECTORY_RESULTS_MAX_MB * 1024 * 1024:
+            raise forms.ValidationError(_("El archivo pesa más de %(mb)s MB.") % {"mb": settings.DIRECTORY_RESULTS_MAX_MB})
+        try:
+            rows = read_rows(upload.read(), upload.name)
+        except UnreadableFile:
+            raise forms.ValidationError(_("No pudimos abrir el archivo. Guárdalo como .xlsx o como CSV y súbelo de "
+                                          "nuevo."))
+        if not rows:
+            raise forms.ValidationError(_("No encontramos una columna de anilla. La primera fila debe llevar los "
+                                          "títulos: anilla y palomar."))
+        if len(rows) > settings.DIRECTORY_ENTRIES_MAX_ROWS:
+            raise forms.ValidationError(_("La lista tiene más de %(n)s palomas. Escríbenos y la cargamos nosotros.")
+                                        % {"n": settings.DIRECTORY_ENTRIES_MAX_ROWS})
+        if lists_today(self.listing) >= settings.DIRECTORY_ENTRIES_PER_DAY:
+            raise forms.ValidationError(_("Ya subiste muchas listas hoy. Sigue mañana o escríbenos."))
+        self.parsed = rows
+        return upload
+
+
 class ClaimForm(forms.Form):
     """El organizador de una ficha sin email de contacto escribe el suyo para recibir su usuario."""
 

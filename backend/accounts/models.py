@@ -81,6 +81,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     email_verified = models.BooleanField("email confirmado", default=False)
     language = models.CharField("idioma", max_length=2, default="es")
     marketing_opt_in = models.BooleanField("acepta novedades por email", default=False)
+    deadline_reminders = models.BooleanField(
+        "recordatorios del cierre de declaraciones", default=True,
+        help_text="Correo semanal hasta el cierre de declaraciones de su país (loft/reminders.py).")
+    deadline_reminded_on = models.DateField("último recordatorio del cierre (fecha prevista)", null=True, blank=True,
+                                            editable=False)
     upload_blocked_until = models.DateTimeField("subidas bloqueadas hasta", null=True, blank=True)
     upload_blocks = models.PositiveSmallIntegerField("bloqueos por fotos no válidas", default=0)
     referral_code = models.CharField("código de invitación", max_length=12, unique=True, null=True, blank=True,

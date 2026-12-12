@@ -1,11 +1,11 @@
 {
   "versiones": {
-    "terms": 12,
-    "privacy": 13,
+    "terms": 13,
+    "privacy": 14,
     "sources": 18,
-    "organizers": 2
+    "organizers": 3
   },
   "importante": false,
-  "nota_es": "El organizador de un one loft o de un club recibe su usuario y un enlace para crear la contraseña, puede subir los resultados de sus carreras y tiene sus propias normas. Es responsable de los datos de cada carrera que envía: fecha, distancia y punto de suelta.",
-  "nota_en": "The organizer of a one loft race or a club gets a username and a link to create the password, can upload race results and has its own rules. The organizer is responsible for the details of each race sent: date, distance and release point."
+  "nota_es": "Los organizadores Partner ven gratis las palomas que corrieron en sus carreras; los one loft pueden subir su lista de inscritos; mensaje para pedir a los participantes que declaren parejas y pichones antes de la inscripción, y recordatorio del cierre de declaraciones a los palomeros.",
+  "nota_en": "Partner organizers see the pigeons that flew in their races for free; one loft races can upload their entry list; a message to ask fanciers to enter pairs and youngsters before entries close, and a deadline reminder to fanciers."
 }

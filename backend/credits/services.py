@@ -155,14 +155,16 @@ def has_more_info(pigeon) -> bool:
 
 
 def is_free_for(user, pigeon) -> bool:
-    """El dueño, quien la tiene o tuvo en su palomar y el administrador no pagan."""
+    """El dueño, quien la tiene o tuvo en su palomar y el administrador no pagan. El organizador de un one loft o
+    club Partner tampoco, con las palomas que corrieron en sus carreras."""
     if not user or not user.is_authenticated:
         return False
     if user.is_superuser or pigeon.owner_id == user.pk:
         return True
+    from directory.races import partner_flew
     from loft.models import LoftBird
 
-    return LoftBird.objects.filter(user=user, pigeon=pigeon).exists()
+    return LoftBird.objects.filter(user=user, pigeon=pigeon).exists() or partner_flew(user, pigeon)
 
 
 def access_until(user, pigeon):

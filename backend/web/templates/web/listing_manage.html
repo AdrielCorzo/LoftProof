@@ -34,7 +34,7 @@
   <section class="card" style="margin-top:12px">
     <h2 style="margin-top:0">{% translate "Correos" %}</h2>
     {% if listing.email_opt_out %}<p class="mut">{% translate "Ya no te enviamos correos sobre esta ficha." %}</p>
-    {% else %}<p>{% translate "Como mucho te escribimos una vez al año para que revises la ficha." %}</p>
+    {% else %}<p>{% translate "Te escribimos pocas veces al año: para que revises la ficha y, antes de la temporada, para que pidas el pedigrí a tus participantes." %}</p>
     <a class="btn ghost" href="{% url 'web:listing_optout' token %}">{% translate "No recibir más correos" %}</a>{% endif %}
   </section>
 

@@ -1,8 +1,16 @@
 {% extends "web/base.html" %}{% load i18n %}
-{% block title %}{% translate "Baja de novedades" %}{% endblock %}
+{% block title %}{% if deadline %}{% translate "Baja del recordatorio del cierre" %}{% else %}{% translate "Baja de novedades" %}{% endif %}{% endblock %}
 {% block main %}
 <div class="wrap narrow">
+  {% if deadline %}
   {% if done %}
+  <h1>{% translate "Listo: ya no recibirás el recordatorio del cierre" %}</h1>
+  <p class="mut">{% translate "Puedes volver a activarlo en Avisos, dentro de tu cuenta." %}</p>
+  {% else %}
+  <h1>{% translate "¿Dejar de recibir el recordatorio del cierre de declaraciones?" %}</h1>
+  <form method="post" style="margin-top:16px">{% csrf_token %}<button class="btn" type="submit">{% translate "Sí, darme de baja" %}</button></form>
+  {% endif %}
+  {% elif done %}
   <h1>{% translate "Listo: ya no recibirás novedades" %}</h1>
   <p class="mut">{% translate "Los avisos sobre tus palomas, tus casos y tu cuenta se siguen enviando." %}</p>
   {% else %}

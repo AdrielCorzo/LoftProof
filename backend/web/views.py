@@ -592,7 +592,8 @@ class PasswordChangedView(PasswordResetConfirmView):
 def notifications(request):
     if request.method == "POST":
         request.user.marketing_opt_in = request.POST.get("marketing") == "on"
-        request.user.save(update_fields=["marketing_opt_in"])
+        request.user.deadline_reminders = request.POST.get("deadline") == "on"
+        request.user.save(update_fields=["marketing_opt_in", "deadline_reminders"])
         messages.success(request, _("Preferencias guardadas."))
         return redirect("web:notifications")
     page = Paginator(request.user.notifications.all(), 30).get_page(request.GET.get("p"))
@@ -615,6 +616,20 @@ def unsubscribe(request, token):
         user.save(update_fields=["marketing_opt_in"])
         done = True
     return render(request, "web/unsubscribe.html", {"done": done})
+
+
+def deadline_unsubscribe(request, token):
+    """Baja del recordatorio del cierre de declaraciones. Pide un clic: un antivirus que abre el enlace no da de baja."""
+    from loft import reminders
+
+    user = reminders.read_unsubscribe(token)
+    if user is None:
+        raise Http404
+    done = False
+    if request.method == "POST":
+        reminders.opt_out(user)
+        done = True
+    return render(request, "web/unsubscribe.html", {"done": done, "deadline": True})
 
 
 @login_required
