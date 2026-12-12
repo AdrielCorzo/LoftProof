@@ -8,8 +8,8 @@ from core.admin_mixins import LedgerAdminMixin
 from django.http import FileResponse, Http404
 from django.urls import path
 
-from . import outreach, results, services
-from .models import Audit, Listing, ListingEvent, OutreachEmail, ResultsUpload
+from . import outreach, races, results, services
+from .models import Audit, EntryList, Listing, ListingEvent, ListingRace, OutreachEmail, ResultsUpload
 
 
 class EventInline(admin.TabularInline):
@@ -38,10 +38,10 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     raw_id_fields = ("account",)
     inlines = (EventInline, AuditInline)
-    actions = ("publish_selected", "unpublish_selected", "send_listed")
+    actions = ("publish_selected", "unpublish_selected", "send_listed", "find_races")
     readonly_fields = ("status", "reviewed_at", "public_link", "organizer_link", "invitation", "confirmed_at",
-                       "notified_at",
-                       "results_invited_at", "reminded_at", "removed_at", "created_at", "updated_at")
+                       "notified_at", "results_invited_at", "pedigree_invited_at", "reminded_at", "removed_at",
+                       "created_at", "updated_at")
     fieldsets = (
         (None, {"fields": ("kind", "name", "slug", "season", "status", "reviewed_at", "public_link")}),
         ("Dónde está", {"fields": (("country", "region", "city"), ("address", "postal_code"))}),
@@ -56,7 +56,8 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
         ("Partner y revisión", {"fields": (("partner", "partner_since"), "needs_review", "confirmed_at")}),
         ("Organizador (privado)", {"fields": (("contact_email", "language"), "account", "email_opt_out",
                                               "organizer_link", "invitation",
-                                              ("notified_at", "results_invited_at", "reminded_at"), "removed_at")}),
+                                              ("notified_at", "results_invited_at", "pedigree_invited_at",
+                                               "reminded_at"), "removed_at")}),
         ("Fechas", {"fields": (("created_at", "updated_at"),)}),
     )
 
@@ -115,6 +116,54 @@ class ListingAdmin(LedgerAdminMixin, admin.ModelAdmin):
             else:
                 self.message_user(request, f"«{listing.name}»: aviso en cola para {listing.contact_email}.",
                                   messages.SUCCESS)
+
+
+    @admin.action(description="Buscar sus carreras (mismo organizador o página de resultados)")
+    def find_races(self, request, queryset):
+        total = sum(races.link_listing(listing, by=request.user) for listing in queryset)
+        self.message_user(request, f"Carreras unidas: {total}. Las que no se encuentren solas se unen en "
+                                   f"Directorio → Carreras de las fichas.", messages.SUCCESS)
+
+
+@admin.register(ListingRace)
+class ListingRaceAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    """Qué carreras corrieron en cada ficha. Se añaden a mano las que no se unen solas."""
+
+    list_display = ("race", "listing", "source", "created_at")
+    list_filter = ("source", "listing__kind")
+    search_fields = ("listing__name", "race__name", "race__organizer")
+    autocomplete_fields = ("race", "listing")
+    readonly_fields = ("created_at",)
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.source = ListingRace.Source.MANUAL
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(EntryList)
+class EntryListAdmin(admin.ModelAdmin):
+    """Listas de inscritos que suben los one loft. Solo lectura: se suben desde la ficha del organizador."""
+
+    list_display = ("listing", "season", "rows", "owners_notified", "parents", "created_at")
+    list_filter = ("season",)
+    search_fields = ("listing__name",)
+    readonly_fields = ("listing", "season", "uploaded_by", "original_name", "rows", "owners_notified", "parents",
+                       "created_at")
+    fields = readonly_fields
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="con padre y madre")
+    def parents(self, obj):
+        from . import entries
+
+        report = entries.report(obj)
+        return f"{report['counts']['parents']} de {report['total']} ({report['percent']} %)"
 
 
 @admin.register(Audit)

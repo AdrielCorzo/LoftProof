@@ -55,6 +55,12 @@ DIRECTORY_RESULTS_MAX_MB = env_int("DIRECTORY_RESULTS_MAX_MB", 5)      # tamaño
 DIRECTORY_RESULTS_PER_DAY = env_int("DIRECTORY_RESULTS_PER_DAY", 30)   # archivos de resultados por ficha y día
 DIRECTORY_RESULTS_INVITE_DAYS = env_int("DIRECTORY_RESULTS_INVITE_DAYS", 14)  # días tras la bienvenida
 DIRECTORY_PEDIGREE_INVITE_DAYS = env_int("DIRECTORY_PEDIGREE_INVITE_DAYS", 45)  # días antes de la recepción o del cierre
+DIRECTORY_ENTRIES_MAX_ROWS = env_int("DIRECTORY_ENTRIES_MAX_ROWS", 20000)  # filas de una lista de inscritos
+DIRECTORY_ENTRIES_PER_DAY = env_int("DIRECTORY_ENTRIES_PER_DAY", 10)  # listas de inscritos por ficha y día
+
+# --- Recordatorio del cierre de declaraciones a palomeros ---------------------------------- loft/reminders.py
+DEADLINE_REMINDER_WEEKS = env_int("DEADLINE_REMINDER_WEEKS", 0)  # semanas antes del cierre en que empieza (0 = sin tope)
+DEADLINE_REMINDERS_PER_RUN = env_int("DEADLINE_REMINDERS_PER_RUN", 1000)  # correos por día, como mucho
 
 # --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py
 BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", "/var/lib/loftproof/backup-status.json")

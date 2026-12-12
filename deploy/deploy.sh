@@ -431,8 +431,9 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
-# Correos a organizadores del directorio: el aviso de ficha publicada y el recordatorio anual. Mientras estén
-# desactivados en el panel (Marketing y avisos → Correos a organizadores) no envía nada.
+# Directorio, cada día: une a cada ficha las carreras de su organizador, envía los correos a organizadores y el
+# recordatorio del cierre de declaraciones a los palomeros. Los correos apagados en el panel (Marketing y avisos)
+# no envían nada. El guion inicial hace que, si un paso falla, los demás sigan.
 cat > /etc/systemd/system/loftproof-directory.service <<EOF
 [Unit]
 Description=LoftProof: correos a organizadores del directorio
@@ -443,8 +444,10 @@ Type=oneshot
 User=$APP_USER
 EnvironmentFile=$ENV_FILE
 WorkingDirectory=$BACKEND
-ExecStart=$VENV/bin/python manage.py correos_directorio
-TimeoutStartSec=10min
+ExecStart=-$VENV/bin/python manage.py unir_carreras
+ExecStart=-$VENV/bin/python manage.py correos_directorio
+ExecStart=$VENV/bin/python manage.py recordatorios_cierre
+TimeoutStartSec=20min
 Nice=10
 EOF
 cat > /etc/systemd/system/loftproof-directory.timer <<EOF

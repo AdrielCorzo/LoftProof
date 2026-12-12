@@ -32,13 +32,15 @@ These rules are for anyone who runs a one loft race or a racing pigeon club list
 - Uploading false or altered results is grounds for removing the listing, closing the account and deleting those results.
 
 ## 6. Partner
-“Partner” is the badge for organizers that share their results with LoftProof. We add it when we import your first results. It is not a recommendation or a guarantee, and we may remove it if you stop sharing results or break these rules.
+“Partner” is the badge for organizers that share their results with LoftProof. We add it when we import your first results. While you are a Partner you see the full information on the pigeons that flew in your races for free; downloading their pedigree as a PDF costs the same as for any account. It is not a recommendation or a guarantee, and we may remove it if you stop sharing results or break these rules.
 
-## 7. The message for your fanciers
+## 7. Your fanciers and their pedigrees
 - Your listing has a ready-made message asking your fanciers to enter their breeding pairs and youngsters on LoftProof before entries close. It includes your invitation link.
-- You send it yourself, through whatever channel you like. LoftProof does not write to your fanciers or receive their contact details.
+- You send it yourself, through whatever channel you like. LoftProof does not receive your fanciers' contact details and only writes to those who already have an account, as explained below.
 - Each fancier decides whether to sign up. What they enter is theirs and they are responsible for it being true, as the Terms of Use say.
-- For every fancier who signs up with your link you get credits, with the same monthly limit as any account. Credits are not money, cannot be exchanged for money and cannot be transferred.
+- For every fancier who signs up with your link you get credits, with the same monthly limit as any account. Sign-ups from the button on your public listing also count. Credits are not money, cannot be exchanged for money and cannot be transferred.
+- If you run a one loft race, you can upload each season's entry list (band number and loft). By uploading it you declare that you may share it with LoftProof. It is not published: we tell you how many birds have a sire and dam on LoftProof and which do not, and once per season we notify owners with an account about their birds without parents. Knowing whether a bird has parents does not give you access to who they are.
+- Your public listing shows how many of the birds that flew in your races have a sire and dam on LoftProof, without saying which.
 
 ## 8. Emails
 We write to tell you your listing is published, to invite you to upload results and, at most once a year each, to ask you to update it and to remind you, before the season, to ask your fanciers to enter their pairs and youngsters. At least 7 days pass between two emails. We also tell you what happens with the files you upload. You can stop receiving them from any email.

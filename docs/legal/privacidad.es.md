@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión 13 · 11 de diciembre de 2026
+Versión 14 · 12 de diciembre de 2026
 
 ## 1. Responsable
 LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta sobre privacidad escríbenos a contact@loftproof.com.
@@ -21,6 +21,8 @@ LoftProof es responsable del tratamiento de tus datos. Para cualquier consulta s
 - Datos de fuentes públicas: nombres de criadores y palomares, y resultados publicados por carreras, derbies y federaciones.
 - Datos que otros usuarios aportan sobre ti: por ejemplo, cuando te indican como criador o como dueño anterior de una paloma.
 - Directorio de one loft y clubes: el nombre del one loft o del club, dónde está, su web, sus costos y fechas, y el contacto que el propio organizador publica (email, teléfono y responsable). Guardamos además, sin mostrarlo, el email al que le escribimos.
+- Listas de inscritos de los one loft: el organizador puede subir la lista de palomas inscritas en su derby. De ella guardamos solo la anilla y el nombre del palomar de cada paloma. No se publica: la usamos para decirle al organizador cuántas palomas inscritas tienen padre y madre en LoftProof y para avisar a los dueños con cuenta de sus palomas inscritas sin padres. El organizador declara que puede compartirla.
+- Recordatorio del cierre de declaraciones: la fecha del último que te enviamos y si lo tienes activado. Te lo enviamos según la región de tu última pareja o la de tu país, y lo puedes desactivar desde el propio correo o desde Avisos.
 
 ## 3. Para qué los usamos y con qué base legal
 - Prestar el servicio y gestionar tu cuenta: ejecución del contrato.
@@ -41,7 +43,7 @@ El directorio de one loft y clubes se arma con la información que cada organiza
 - La verificación compara tu información con los registros existentes. La detención preventiva de una cuenta por conflictos es automática, pero un administrador revisa cada caso antes de tomar una decisión definitiva. Tienes derecho a obtener intervención humana, a expresar tu punto de vista y a impugnar la decisión.
 
 ## 6. Con quién compartimos datos
-- Con otros usuarios y con el público: la ficha básica de cada paloma (anilla, nombre, palomar, estado del vínculo y puntuación) y el ranking de parejas reproductoras son visibles en la plataforma, también sin cuenta. Su árbol, sus parientes y sus resultados los ven las cuentas que desbloquean la paloma con un crédito o descargan su pedigrí, además de su dueño y quien la tiene en su palomar. Tu email y tus datos de contacto no se muestran.
+- Con otros usuarios y con el público: la ficha básica de cada paloma (anilla, nombre, palomar, estado del vínculo y puntuación) y el ranking de parejas reproductoras son visibles en la plataforma, también sin cuenta. Su árbol, sus parientes y sus resultados los ven las cuentas que desbloquean la paloma con un crédito o descargan su pedigrí, además de su dueño, quien la tiene en su palomar y el organizador Partner del one loft o del club en cuyas carreras corrió. La ficha pública de cada one loft o club muestra cuántas de las palomas que corrieron en él tienen padre y madre en LoftProof, sin decir cuáles. Tu email y tus datos de contacto no se muestran.
 - Buscadores y asistentes de IA: el inicio, el ranking y la ficha básica de cada paloma pueden aparecer en Google, Bing y otros buscadores. Los asistentes de IA que citan la fuente con un enlace (por ejemplo, la búsqueda de ChatGPT, Claude o Perplexity) solo pueden leer el inicio, el ranking y las preguntas frecuentes; las fichas de las palomas no. Bloqueamos a los robots que recogen datos para entrenar IA.
 - La página pública de verificación de un pedigrí muestra la paloma, sus ascendientes y la fecha de la descarga, pero no quién lo descargó.
 - Solo tú ves tu palomar por años, tus parejas que no cuentan como declaración, la situación de cada paloma y tus notas privadas. El equipo de LoftProof puede acceder a ellos únicamente para darte soporte, resolver una disputa o cumplir la ley.
@@ -61,6 +63,7 @@ Nuestros servidores y algunos proveedores están en Estados Unidos. Cuando trans
 - Tus búsquedas: hasta 12 meses; después se borran solas.
 - Copias de seguridad: hacemos una copia diaria de la base de datos y de las fotos y la conservamos hasta 8 semanas. Si borramos un dato, desaparece de las copias cuando estas caducan.
 - Fotos de registros que no se pudieron leer: no se guardan.
+- Listas de inscritos: mientras la ficha del one loft esté en el directorio. Si se elimina la ficha, se borran.
 - Fichas del directorio de one loft y clubes: mientras estén publicadas. Si el organizador pide eliminar la suya, borramos sus datos y el usuario que creamos para él y conservamos solo el nombre, el país y la web, para no volver a darla de alta ni escribirle.
 
 ## 9. Tus derechos

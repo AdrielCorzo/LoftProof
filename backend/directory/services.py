@@ -171,13 +171,21 @@ def pedigree_deadline(listing, today=None, regions=None):
     return min(options, key=lambda option: option.date) if options else None
 
 
+def referral_code(listing) -> str:
+    """El código de invitación del organizador, si su cuenta puede recibir créditos por invitar; si no, «»."""
+    account = listing.account if listing.account_id else None
+    if account is None or not account.is_active or account.status != User.Status.ACTIVE:
+        return ""
+    return account.referral_code or ""
+
+
 def participants_link(listing, language) -> str:
     """El registro gratis con el código de invitación del organizador: quien se registra con él le da créditos."""
     with translation.override(language):
         path = reverse("web:signup")
     from django.conf import settings
 
-    code = listing.account.referral_code if listing.account_id and listing.account.referral_code else ""
+    code = referral_code(listing)
     return settings.SITE_URL + path + (f"?ref={code}" if code else "")
 
 
@@ -352,6 +360,8 @@ def remove(listing, by=None):
     listing.save()
     listing.events.all().delete()
     listing.audits.all().delete()
+    listing.entry_lists.all().delete()  # las listas de inscritos llevan nombres de palomares de terceros
+    listing.race_links.all().delete()  # las carreras y sus resultados se quedan, sin la ficha
     for upload in listing.results_uploads.filter(race__isnull=True):  # los archivos sin importar se borran
         upload.file.delete(save=False)
         upload.delete()

@@ -45,6 +45,8 @@ servidor vacía cada minuto (`manage.py enviar_correos`).
 | Pedido de dueño aprobado o rechazado | Sí | Sí | `claim_approved`, `claim_rejected` | `loft/admin.py` |
 | El organizador sube los resultados de una carrera | Sí | Sí | `results_received` | `directory/results.py` (save_upload) |
 | El equipo importa o rechaza esos resultados | Sí | Sí | `results_imported`, `results_rejected` (con el motivo) | `directory/results.py` |
+| Un one loft sube su lista de inscritos y hay palomas tuyas sin padre o madre | Sí | Sí | `entry_without_parents` | `directory/entries.py` (notify_owners), una vez por temporada y ficha |
+| Recordatorio del cierre de declaraciones (ver abajo) | Sí | No | `deadline_weekly`, `deadline_last`, `deadline_one_week` | `loft/reminders.py` (run) |
 | El organizador de una ficha del directorio pide entrar | Sí, al momento, al email de contacto de la ficha | No | `organizer_access` | `web/views_directory.py` (listing_access) |
 | Novedades y avisos de servicio que escribe el administrador | Según la campaña | Según la campaña | El de la campaña (ES y EN) | Panel → Marketing y avisos → Campañas |
 
@@ -96,4 +98,28 @@ hispana; se cambia en la ficha).
 - Dirección postal: en Estados Unidos la ley CAN-SPAM la exige en correos comerciales como estos. Se pone con
   `MAIL_POSTAL_ADDRESS` en `/etc/loftproof/loftproof.env` (vale un apartado de correos) y sale al pie de todos los
   correos. El panel avisa mientras falte.
+
+## Recordatorio del cierre de declaraciones a palomeros
+
+Correo automático `deadline` (Panel → Marketing y avisos → Correos automáticos a palomeros). **Empieza apagado**.
+Lo envía cada día el temporizador del directorio (`manage.py recordatorios_cierre`), como mucho
+`DEADLINE_REMINDERS_PER_RUN` correos al día (1000).
+
+- A quién: cuentas activas de criadores y competidores que no lo desactivaron. Región: la de su última pareja o, si
+  no tiene parejas, la de su país. Solo regiones disponibles y con «fechas confirmadas» marcado.
+- Quien todavía no subió nada a su palomar: uno cada semana (a 7, 14, 21… días del cierre) y el último el día anterior.
+  `DEADLINE_REMINDER_WEEKS` limita cuántas semanas antes empieza; con 0 empieza en cuanto la región tiene la fecha.
+- Quien ya subió algo (palomas, parejas o pichones): solo el de una semana antes.
+- No se repite: la cuenta guarda la fecha prevista del último (`deadline_reminded_on`). Si el temporizador no corre un
+  día, el siguiente lo recupera dentro de la misma semana.
+- Baja: enlace propio al pie y en la cabecera `List-Unsubscribe` (`/avisos/cierre/baja/<token>/`, pide un clic), o la
+  casilla en Avisos. No toca la baja de novedades.
+- Prueba: acción «Enviarme una prueba a mi email» en el panel (envía los 3 correos).
+
+## Lista de inscritos de un one loft
+
+El organizador sube desde su ficha (`#inscritos`) un Excel o CSV por temporada. Se guardan solo la anilla y el
+palomar. El informe dice cuántas tienen padre y madre en LoftProof y cuáles no, por palomar. A los dueños con cuenta
+de palomas inscritas sin padres se les avisa una vez por temporada y ficha (`entry_without_parents`). Límites:
+`DIRECTORY_ENTRIES_MAX_ROWS` (20 000 filas) y `DIRECTORY_ENTRIES_PER_DAY` (10 listas al día).
 

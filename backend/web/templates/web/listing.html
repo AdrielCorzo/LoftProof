@@ -65,11 +65,22 @@
   </section>
   {% endif %}
 
+  {% if stats %}
+  <section aria-labelledby="enlp-h">
+    <h2 id="enlp-h">{% if is_one_loft %}{% translate "¿Cuántas palomas de este derby tienen pedigrí?" %}{% else %}{% translate "¿Cuántas palomas de este club tienen pedigrí?" %}{% endif %}</h2>
+    <dl class="dtable">
+      <div><dt>{% translate "Palomas que corrieron sus carreras" %}<span class="small mut">{% translate "Las que tenemos registradas en LoftProof" %}</span></dt><dd>{{ stats.total|floatformat:"0g" }}</dd></div>
+      <div><dt>{% translate "Con padre y madre en LoftProof" %}</dt><dd>{{ stats.with_parents|floatformat:"0g" }} ({{ stats.percent }} %)</dd></div>
+      {% if stats.top %}<div><dt>{% blocktranslate with n=top %}Entre las {{ n }} primeras de sus finales{% endblocktranslate %}</dt><dd>{% blocktranslate trimmed count n=stats.top_with_parents with t=stats.top %}{{ n }} de {{ t }} con pedigrí{% plural %}{{ n }} de {{ t }} con pedigrí{% endblocktranslate %}</dd></div>{% endif %}
+    </dl>
+  </section>
+  {% endif %}
+
   <section class="card" style="margin-top:24px" aria-labelledby="pedigri-h">
     <h2 id="pedigri-h" style="margin-top:0">{% if is_one_loft %}{% translate "¿Vas a enviar pichones a este derby?" %}{% else %}{% translate "¿Vuelas con este club?" %}{% endif %}</h2>
     <p>{% if deadline %}{% blocktranslate trimmed with d=deadline.date|date:"DATE_FORMAT" %}Declara en LoftProof tus parejas reproductoras y sus pichones antes del {{ d }}.{% endblocktranslate %}{% else %}{% translate "Declara en LoftProof tus parejas reproductoras y sus pichones antes de la inscripción." %}{% endif %} {% blocktranslate trimmed %}Cada paloma que vuela aquí queda con su pedigrí real y, si gana o la vendes, ya están los resultados de sus padres, hermanos y primos. Guardar tus palomas es gratis y los apuntes de una libreta se suben con una foto.{% endblocktranslate %}</p>
     {% if deadline.kind == "region" %}<p class="small mut">{% blocktranslate trimmed with r=deadline.region.name %}Lo que declares después de esa fecha no cuenta para el ranking de parejas de {{ r }}.{% endblocktranslate %}</p>{% endif %}
-    <p style="margin-bottom:0">{% if user.is_authenticated %}<a class="btn" href="{% url 'web:seasons' %}">{% translate "Declarar mis parejas y pichones" %}</a>{% else %}<a class="btn" href="{% url 'web:signup' %}">{% translate "Crear mi palomar gratis" %}</a>{% endif %}</p>
+    <p style="margin-bottom:0">{% if user.is_authenticated %}<a class="btn" href="{% url 'web:seasons' %}">{% translate "Declarar mis parejas y pichones" %}</a>{% else %}<a class="btn" href="{% url 'web:signup' %}{% if ref_code %}?ref={{ ref_code|urlencode }}{% endif %}">{% translate "Crear mi palomar gratis" %}</a>{% endif %}</p>
   </section>
 
   {% if listing.rules or is_one_loft %}

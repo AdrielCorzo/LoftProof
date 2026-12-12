@@ -18,6 +18,8 @@ BUTTON_PIGEON = gettext_lazy("Ver la paloma")
 BUTTON_CASE = gettext_lazy("Abrir el caso")
 BUTTON_PASSWORD = gettext_lazy("Elegir mi contraseña")
 BUTTON_LISTING = gettext_lazy("Abrir mi ficha")
+BUTTON_DECLARE = gettext_lazy("Declarar mis parejas y pichones")
+BUTTON_REVIEW_LOFT = gettext_lazy("Revisar mi palomar")
 
 
 def credits_text(n) -> str:
@@ -116,6 +118,56 @@ def account_reactivated():
 def uploads_paused():
     return (_("Subidas en pausa durante 1 hora"),
             _("Varias fotos seguidas no eran pedigríes de palomas. Podrás volver a subir dentro de una hora."))
+
+
+# ---------------------------------------------------------------- cierre de declaraciones (loft/reminders.py)
+def _deadline_why(region, when):
+    return _("El %(when)s empieza la temporada de pichones en %(region)s. Las parejas reproductoras y los pichones "
+             "que declares antes de ese día cuentan para el ranking de parejas de %(region)s; lo que declares "
+             "después, no.") % {"when": when, "region": region}
+
+
+def deadline_weekly(region, when, days):
+    """Cada semana hasta el cierre, a quien todavía no subió nada a su palomar."""
+    subject = ngettext("Queda %(days)s día para declarar tus parejas en %(region)s",
+                       "Quedan %(days)s días para declarar tus parejas en %(region)s", days) % {
+                           "days": days, "region": region}
+    return subject, "\n\n".join([
+        _deadline_why(region, when),
+        _("Guardar tus palomas es gratis. Si tienes los apuntes en una libreta, hazles una foto y la IA los pasa a "
+          "limpio; lo que no se lea bien queda en blanco para que lo confirmes tú."),
+        _("Si vas a enviar pichones a un one loft, así llegan con su pedigrí real y, si ganan o se venden, con los "
+          "resultados de su familia.")])
+
+
+def deadline_last(region, when):
+    """El último, el día antes del cierre, a quien todavía no subió nada."""
+    return (_("Hoy es el último día para declarar tus parejas en %(region)s") % {"region": region},
+            _deadline_why(region, when) + "\n\n" + _(
+                "Hoy es el último día. Con una foto de tus apuntes basta: lo que no se lea bien lo completas después."))
+
+
+def deadline_one_week(region, when):
+    """El único que recibe quien ya subió algo: una semana antes del cierre."""
+    return (_("Queda una semana para declarar tus pichones en %(region)s") % {"region": region},
+            _deadline_why(region, when) + "\n\n" + _(
+                "Revisa que estén todas tus parejas de este año y los pichones de cada una, con sus anillas. Si te "
+                "falta alguna, súbela antes del cierre."))
+
+
+def entry_without_parents(derby, rings, more=0, deadline=None):
+    """Un one loft subió su lista de inscritos y aparecen palomas tuyas sin padre o madre en el registro."""
+    from django.utils import formats
+
+    listed = rings + (" " + _("y %(n)s más") % {"n": more} if more else "")
+    body = _("%(derby)s subió a LoftProof su lista de inscritos y en ella están estas palomas tuyas sin padre o "
+             "madre en el registro: %(rings)s.") % {"derby": derby, "rings": listed}
+    when = ""
+    if deadline:
+        when = " " + _("Hazlo antes del %(date)s.") % {"date": formats.date_format(deadline, "DATE_FORMAT")}
+    body += "\n\n" + _("Si declaras sus padres, cada una corre con su pedigrí real y, si gana o se subasta, ya están "
+                        "los resultados de su familia. Basta con una foto del pedigrí o de tus apuntes.") + when
+    return _("%(derby)s: declara los padres de tus palomas inscritas") % {"derby": derby}, body
 
 
 # ---------------------------------------------------------------- créditos

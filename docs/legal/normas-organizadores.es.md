@@ -32,13 +32,15 @@ Estas normas son para quien organiza un derby one loft o dirige un club de palom
 - Subir resultados falsos o alterados es motivo para retirar la ficha, cerrar la cuenta y eliminar esos resultados.
 
 ## 6. Partner
-«Partner» es la marca de los organizadores que comparten sus resultados con LoftProof. La ponemos al importar tus primeros resultados. No es una recomendación ni una garantía, y podemos quitarla si dejas de compartirlos o incumples estas normas.
+«Partner» es la marca de los organizadores que comparten sus resultados con LoftProof. La ponemos al importar tus primeros resultados. Mientras seas Partner ves sin pagar la información completa de las palomas que corrieron en tus carreras; descargar su pedigrí en PDF cuesta lo mismo que a cualquier cuenta. No es una recomendación ni una garantía, y podemos quitarla si dejas de compartirlos o incumples estas normas.
 
-## 7. El mensaje para tus participantes
+## 7. Tus participantes y sus pedigríes
 - En tu ficha tienes un mensaje listo para pedir a tus participantes que declaren en LoftProof sus parejas reproductoras y sus pichones antes de la inscripción. Lleva tu enlace de invitación.
-- Lo envías tú, por el medio que quieras. LoftProof no escribe a tus participantes ni recibe sus contactos.
+- Lo envías tú, por el medio que quieras. LoftProof no recibe los contactos de tus participantes y solo escribe a los que ya tienen cuenta, como se explica abajo.
 - Cada palomero decide si se registra. Lo que declara es suyo y responde de que sea cierto, como dicen los Términos de uso.
-- Por cada palomero que se registra con tu enlace recibes créditos, con el mismo límite mensual que cualquier cuenta. Los créditos no son dinero, no se cambian por dinero y no se transfieren.
+- Por cada palomero que se registra con tu enlace recibes créditos, con el mismo límite mensual que cualquier cuenta. También cuentan los que se registran desde el botón de tu ficha pública. Los créditos no son dinero, no se cambian por dinero y no se transfieren.
+- Si tienes un one loft, puedes subir la lista de inscritos de cada temporada (anilla y palomar). Al subirla declaras que puedes compartirla con LoftProof. No se publica: te decimos cuántas palomas tienen padre y madre en LoftProof y cuáles no, y avisamos una vez por temporada a los dueños con cuenta de sus palomas sin padres. Saber si una paloma tiene padres no te da acceso a quiénes son.
+- Tu ficha pública muestra cuántas de las palomas que corrieron en tus carreras tienen padre y madre en LoftProof, sin decir cuáles.
 
 ## 8. Correos
 Te escribimos para avisarte de que tu ficha está publicada, para invitarte a subir resultados y, como mucho una vez al año cada uno, para que la actualices y para recordarte, antes de la temporada, que pidas a tus participantes que declaren sus parejas y pichones. Entre dos correos pasan al menos 7 días. También te avisamos de lo que pasa con los archivos que subes. En cada correo puedes dejar de recibirlos.

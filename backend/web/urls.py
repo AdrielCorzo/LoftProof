@@ -41,6 +41,7 @@ urlpatterns = [
     path("cuenta/activar/<str:token>/", views.activate, name="activate"),
     path("avisos/", views.notifications, name="notifications"),
     path("avisos/baja/<str:token>/", views.unsubscribe, name="unsubscribe"),
+    path("avisos/cierre/baja/<str:token>/", views.deadline_unsubscribe, name="deadline_unsubscribe"),
     path("cuenta/", views.dashboard, name="dashboard"),
     path("buscar/", views.search_view, name="search"),
     path("emparejar/", views_pairing.pairing_view, name="pairing"),

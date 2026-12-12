@@ -459,3 +459,128 @@ class PedigreeDeadlineTests(TestCase):
         self.assertIn("antes de la inscripción", spanish)
         self.assertTrue(english.endswith("https://loftproof.com/en/cuenta/registro/"))
 
+
+
+class ListingRacesTests(TestCase):
+    """Carreras de cada ficha, acceso gratis del Partner y contador de pedigríes."""
+
+    def setUp(self):
+        from pigeons.models import Pigeon
+        from races.models import Race, Result
+
+        self.listing = published(results_url="https://sunshine.example/results/")
+        self.user = services.ensure_account(self.listing)
+        self.sire = Pigeon.objects.create(ring="US-24-ARPU-1", sex="M")
+        self.dam = Pigeon.objects.create(ring="US-24-ARPU-2", sex="H")
+        self.winner = Pigeon.objects.create(ring="US-26-ARPU-10", sire=self.sire, dam=self.dam)
+        self.orphan = Pigeon.objects.create(ring="US-26-ARPU-11")
+        self.final = Race.objects.create(name="Sunshine Final", date=date(2026, 11, 1), country="US", tier="final",
+                                         field_size=300, organizer="Sunshine Classic")
+        self.page = Race.objects.create(name="Hot spot 1", date=date(2026, 10, 1), country="US", field_size=300,
+                                        source_url="https://www.sunshine.example/results/hs1")
+        self.other = Race.objects.create(name="Other Final", date=date(2026, 11, 2), country="US", field_size=300,
+                                         organizer="Other Race", source_url="https://other.example/results/")
+        Result.objects.create(race=self.final, pigeon=self.winner, rank=1)
+        Result.objects.create(race=self.final, pigeon=self.orphan, rank=2)
+        Result.objects.create(race=self.other, pigeon=self.sire, rank=1)
+
+    def test_races_are_linked_by_organizer_or_results_page_only_once(self):
+        from directory import races
+        from directory.models import ListingRace
+
+        self.assertEqual(races.link_all(), 2)
+        self.assertEqual(races.link_all(), 0)
+        self.assertEqual(set(ListingRace.objects.values_list("race__name", flat=True)),
+                         {"Sunshine Final", "Hot spot 1"})
+
+    def test_partner_sees_free_only_the_birds_of_its_races(self):
+        from credits.services import is_free_for
+        from directory import races
+
+        races.link_all()
+        self.assertFalse(is_free_for(self.user, self.winner))  # todavía no es Partner
+        Listing.objects.filter(pk=self.listing.pk).update(partner=True)
+        self.assertTrue(is_free_for(self.user, self.winner))
+        self.assertFalse(is_free_for(self.user, self.sire))  # corrió en otro derby
+        stranger = User.objects.create_user("otro@example.com", "paloma-mensajera-77", name="Otro")
+        self.assertFalse(is_free_for(stranger, self.winner))
+
+    def test_pedigree_stats_count_birds_with_both_parents(self):
+        from django.core.cache import cache
+        from directory import races
+
+        cache.clear()
+        self.assertIsNone(races.pedigree_stats(self.listing))
+        races.link_all()
+        cache.clear()
+        self.assertEqual(races.pedigree_stats(self.listing),
+                         {"total": 2, "with_parents": 1, "top": 2, "top_with_parents": 1, "percent": 50})
+
+    def test_organizer_results_are_linked_on_import(self):
+        from directory.models import ListingRace
+
+        rows = results.read_rows(CSV.encode(), "final.csv")
+        upload = results.save_upload(self.listing, self.user, race_name="Final", race_date=date(2026, 10, 10),
+                                     tier="final", distance_km=563.3, birds_sent=400, data=CSV.encode(),
+                                     filename="final.csv", rows=len(rows))
+        race, _stats = results.import_upload(upload)
+        self.assertEqual(ListingRace.objects.get(race=race).source, "upload")
+
+    def test_removing_the_listing_unlinks_its_races(self):
+        from directory import races
+        from directory.models import ListingRace
+
+        races.link_all()
+        services.remove(self.listing)
+        self.assertFalse(ListingRace.objects.exists())
+
+
+@override_settings(EMAIL_BACKEND=LOCMEM)
+class EntryListTests(TestCase):
+    ENTRIES = "Band;Loft\nUS 26 ARPU 10;Loft Uno\nUS 26 ARPU 11;Loft Uno\nUS 26 ARPU 11;Loft Uno\nUS 26 ZZZ 99;Loft Dos\n"
+
+    def setUp(self):
+        from pigeons.models import Pigeon
+
+        self.listing = published(intake_from=timezone.localdate() + timedelta(days=20))
+        self.user = services.ensure_account(self.listing)
+        self.owner = User.objects.create_user("ana@example.com", "paloma-mensajera-77", name="Ana",
+                                              loft_name="Loft Uno")
+        sire = Pigeon.objects.create(ring="US-24-ARPU-1", sex="M")
+        dam = Pigeon.objects.create(ring="US-24-ARPU-2", sex="H")
+        self.with_parents = Pigeon.objects.create(ring="US-26-ARPU-10", owner=self.owner, sire=sire, dam=dam)
+        self.orphan = Pigeon.objects.create(ring="US-26-ARPU-11", owner=self.owner)
+
+    def save(self):
+        from directory import entries
+
+        rows = results.read_rows(self.ENTRIES.encode(), "inscritos.csv")
+        return entries.save_list(self.listing, self.user, 2027, rows, "inscritos.csv")
+
+    def test_report_and_owner_notice_once_per_season(self):
+        from directory import entries
+        from pigeons.models import Pigeon
+
+        entry_list = self.save()
+        self.assertEqual((entry_list.rows, entry_list.owners_notified), (3, 1))
+        report = entries.report(entry_list)
+        self.assertEqual(report["counts"], {"parents": 1, "no_parents": 1, "missing": 1})
+        self.assertEqual(report["percent"], 33)
+        self.assertEqual(report["lofts"], [("Loft Dos", [("US 26 ZZZ 99", "missing")]),
+                                           ("Loft Uno", [("US 26 ARPU 11", "no_parents")])])
+        job = EmailJob.objects.get(to_email="ana@example.com")
+        self.assertEqual(job.subject, "Sunshine Classic: declara los padres de tus palomas inscritas")
+        self.assertIn("US-26-ARPU-11", job.text)
+        self.assertNotIn("US-26-ARPU-10", job.text)
+        # La misma temporada no se vuelve a avisar.
+        self.assertEqual(self.save().owners_notified, 0)
+        # Una paloma que llega después al registro aparece en el informe.
+        Pigeon.objects.create(ring="US-26-ZZZ-99")
+        self.assertEqual(entries.report(entry_list)["counts"], {"parents": 1, "no_parents": 2, "missing": 0})
+
+    def test_removing_the_listing_deletes_its_entry_lists(self):
+        from directory.models import Entry
+
+        self.save()
+        services.remove(self.listing)
+        self.assertFalse(Entry.objects.exists())

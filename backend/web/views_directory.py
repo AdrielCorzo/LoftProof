@@ -9,15 +9,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
-from directory import services
+from directory import entries, races, services
 from directory.models import Listing
 from notify import emails
 from notify.services import email_user
 
 from . import directory, seo, throttle
-from .forms_directory import ClaimForm, EventFormSet, ListingForm, ResultsForm, SetupForm
+from .forms_directory import ClaimForm, EntriesForm, EventFormSet, ListingForm, ResultsForm, SetupForm
 
 
 def _absolute(request, path):
@@ -103,7 +104,9 @@ def listing_detail(request, kind, slug):
         "seo_title": title, "seo_description": description[:300], "json_ld": json_ld,
         "listing": listing, "events": events, "audit": audit, "trail": trail, "kind": kind,
         "is_one_loft": is_one_loft, "profile": listing.profile, "can_edit": services.can_edit(request.user, listing),
-        "deadline": services.pedigree_deadline(listing),
+        "deadline": services.pedigree_deadline(listing), "stats": races.pedigree_stats(listing),
+        "ref_code": services.referral_code(listing),
+        "top": races.TOP,
     })
 
 
@@ -256,6 +259,20 @@ def listing_edit(request, slug):
         services.confirm(listing, request.user)
         messages.success(request, _("Gracias: quedó anotado que la ficha está al día."))
         return redirect(here)
+    sending_entries = posted and "entries" in request.POST and listing.is_one_loft
+    entries_form = EntriesForm(request.POST if sending_entries else None, request.FILES if sending_entries else None,
+                               listing=listing) if listing.is_one_loft else None
+    if sending_entries and entries_form.is_valid():
+        entry_list = entries.save_list(listing, request.user, entries_form.cleaned_data["season"],
+                                       entries_form.parsed, entries_form.cleaned_data["file"].name)
+        text = _("Recibimos la lista con %(rows)s palomas.") % {"rows": entry_list.rows}
+        if entry_list.owners_notified:
+            text += " " + ngettext(
+                "Avisamos a %(n)s palomero con cuenta que tiene palomas inscritas sin padres.",
+                "Avisamos a %(n)s palomeros con cuenta que tienen palomas inscritas sin padres.",
+                entry_list.owners_notified) % {"n": entry_list.owners_notified}
+        messages.success(request, text)
+        return redirect(here + "#inscritos")
     uploading = posted and "results" in request.POST
     results_form = ResultsForm(request.POST if uploading else None, request.FILES if uploading else None,
                                listing=listing)
@@ -269,7 +286,7 @@ def listing_edit(request, slug):
         messages.success(request, _("Recibimos el archivo con %(rows)s palomas. Lo revisamos y te avisamos cuando "
                                     "esté importado.") % {"rows": results_form.rows})
         return redirect(here + "#resultados")
-    editing = posted and not uploading
+    editing = posted and not uploading and not sending_entries
     form = ListingForm(request.POST if editing else None, instance=listing)
     events = EventFormSet(request.POST if editing else None, instance=listing, form_kwargs={"miles": miles})
     if editing and form.is_valid() and events.is_valid():
@@ -282,10 +299,13 @@ def listing_edit(request, slug):
         messages.success(request, _("Ficha guardada. Los palomeros ya ven los cambios."))
         return redirect(here)
     message_es, message_en = services.participants_texts(listing)
+    latest = listing.entry_lists.first() if listing.is_one_loft else None
     return render(request, "web/listing_edit.html", {
         "listing": listing, "form": form, "events": events, "is_one_loft": listing.is_one_loft,
         "deadline": services.pedigree_deadline(listing), "message_es": message_es, "message_en": message_en,
         "referral_credits": conf.CREDITS_REFERRAL, "referrals_per_month": conf.REFERRALS_PER_MONTH,
+        "entries_form": entries_form, "sending_entries": sending_entries, "entry_list": latest,
+        "entry_report": entries.report(latest) if latest else None,
         "token": services.token_for(listing), "results_form": results_form,
         "uploads": list(listing.results_uploads.all()[:300]), "uploading": uploading,
         "min_miles": round(conf.RACE_MIN_DISTANCE_KM / 1.609344),

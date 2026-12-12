@@ -1,6 +1,6 @@
 # Terms of Use
 
-Version 12 · December 11, 2026
+Version 13 · December 12, 2026
 
 ## 1. Acceptance of these Terms
 LoftProof is an online service ("LoftProof" or "we"). By creating an account and ticking the acceptance box, you enter into a contract with us on these Terms. If you do not agree, do not use the service. You must be 18 or older.
@@ -72,6 +72,7 @@ The software, the design, the LoftProof brand and the database belong to us or o
 - Some features are paid with credits. 1 credit equals 1 US dollar (USD). The price of each feature is shown before you are charged.
 - Viewing all the information on a pigeon (tree, relatives with their scores, results of the pigeon and its family) costs 1 credit and stays unlocked for 30 days. If we have no more information on a pigeon than its basic page, we tell you and do not charge.
 - Your pigeons and those in your loft are shown in full for free: all the information you have uploaded, organized by year, and their 4-generation pedigree on screen.
+- The organizer of a Partner one loft race or club in the directory sees the full information on the pigeons that flew in its races for free. Downloading their pedigree as a PDF costs the same as for any account.
 - Downloading a pigeon's pedigree as PDF costs 3 credits; downloading it again within the next 7 days is free. The PDF includes a 4-generation tree and, on the following pages, the results of the pigeon and its relatives. It includes verified links and links that do not have proof yet, each with its status and an explanation of what it means. It reflects the data we had that day and is not a certificate of ancestry, health or performance.
 - Each downloaded pedigree carries a verification code. Anyone can check it on loftproof.com and see the date, the pigeon and its ancestors, but not who downloaded it.
 - When you create your account (or activate it with the email link, if we ask you to) we give you 5 welcome credits, once per person. Opening several accounts to get them is a prohibited use and we may cancel those credits.

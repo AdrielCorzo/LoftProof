@@ -92,3 +92,29 @@ class Campaign(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class AutoEmail(models.Model):
+    """Interruptor de un correo automático a palomeros. Empieza apagado: mientras lo esté, no sale ninguno.
+    Los textos están en notify/emails.py (español) y en django.po (inglés)."""
+
+    class Key(models.TextChoices):
+        DEADLINE = "deadline", "Recordatorio del cierre de declaraciones de parejas y pichones"
+
+    key = models.CharField("correo", max_length=20, choices=Key.choices, unique=True)
+    active = models.BooleanField("activo", default=False,
+                                 help_text="Sin marcar, este correo no se envía a nadie.")
+    updated_at = models.DateTimeField("modificado", auto_now=True)
+
+    class Meta:
+        verbose_name = "correo automático a palomeros"
+        verbose_name_plural = "correos automáticos a palomeros"
+        ordering = ["key"]
+
+    def __str__(self):
+        return self.get_key_display()
+
+    @classmethod
+    def is_active(cls, key):
+        return cls.objects.filter(key=key, active=True).exists()
+

@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 
 from core.admin_mixins import LargeTableAdminMixin, LedgerAdminMixin
 
-from .models import Campaign, EmailJob, Notification
+from .models import AutoEmail, Campaign, EmailJob, Notification
 from .services import _texts, campaign_recipients, send_campaign, send_now
 
 
@@ -76,3 +76,44 @@ class NotificationAdmin(ReadOnlyAdmin):
     list_filter = ("kind",)
     search_fields = ("=user__email",)
     list_select_related = ("user",)
+
+
+@admin.register(AutoEmail)
+class AutoEmailAdmin(LedgerAdminMixin, admin.ModelAdmin):
+    """Correos automáticos a palomeros: solo se encienden o se apagan. Los textos están en notify/emails.py."""
+
+    list_display = ("__str__", "active", "would_reach", "updated_at")
+    fields = ("key", "active", "would_reach", "how")
+    readonly_fields = ("key", "would_reach", "how")
+    actions = ("send_test",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="hoy llegaría a")
+    def would_reach(self, obj):
+        from loft import reminders
+
+        counts = reminders.reach()
+        return (f"{counts['weekly']} semanales, {counts['one_week']} de una semana antes y {counts['last']} del "
+                f"último día (como mucho {settings.DEADLINE_REMINDERS_PER_RUN} correos al día)")
+
+    @admin.display(description="cómo funciona")
+    def how(self, obj):
+        weeks = settings.DEADLINE_REMINDER_WEEKS
+        start = f"desde {weeks} semanas antes del cierre" if weeks else "desde que la región tiene la fecha confirmada"
+        return (f"Sale cada día con el temporizador del directorio. A quien no subió nada a su palomar: uno por "
+                f"semana {start} y el último el día anterior al cierre. A quien ya subió algo: solo el de una semana "
+                f"antes. Solo regiones con las fechas confirmadas (Regiones y temporadas). Cada palomero puede darse "
+                f"de baja desde el correo o desde Avisos.")
+
+    @admin.action(description="Enviarme una prueba a mi email (los 3 correos)")
+    def send_test(self, request, queryset):
+        from loft import reminders
+
+        sent = reminders.send_test(request.user.email, request.user.language)
+        self.message_user(request, f"Pruebas enviadas a {request.user.email}: {sent} de 3.",
+                          messages.SUCCESS if sent == 3 else messages.ERROR)

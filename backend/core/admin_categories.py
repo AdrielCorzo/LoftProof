@@ -79,6 +79,10 @@ CATEGORIES = (
             ("directory.Listing", "Fichas de one loft y clubes: costos, fechas, calendario, auditorías y organizador. "
                                   "Se publican con la acción «Publicar» de la lista."),
             ("directory.Audit", "Cada revisión de una ficha: qué se confirmó, con qué fuentes y cuándo."),
+            ("directory.ListingRace", "Qué carreras corrieron en cada ficha. Se unen solas las del mismo organizador; "
+                                      "las demás, aquí a mano."),
+            ("directory.EntryList", "Listas de inscritos que suben los one loft, con cuántas palomas tienen padres en "
+                                    "LoftProof."),
         ),
     ),
     Category(
@@ -108,7 +112,10 @@ CATEGORIES = (
         models=(
             ("notify.Campaign", "Escribir una campaña (ES/EN), probarla y enviarla."),
             ("directory.OutreachEmail", "Correos a los organizadores de las fichas del directorio: aviso de ficha "
-                                        "publicada y recordatorio anual. Desactivados hasta que los actives."),
+                                        "publicada, invitaciones y recordatorio anual. Desactivados hasta que los "
+                                        "actives."),
+            ("notify.AutoEmail", "Correos automáticos a palomeros, como el recordatorio del cierre de declaraciones. "
+                                 "Apagados hasta que los enciendas."),
             ("notify.EmailJob", "Cola de correos: enviados, pendientes y errores."),
             ("notify.Notification", "Avisos que ve cada cuenta en su campana."),
         ),

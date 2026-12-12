@@ -335,7 +335,7 @@ def items(params):
             "ficha básica de cada paloma (anilla, nombre, palomar y puntuación) es pública; su árbol, sus parientes "
             "y sus resultados los ven quienes la desbloquean con un crédito, además de ti si es tuya."))),
         (_("¿Qué cuesta usar LoftProof?"), format_html(
-            "<p>{}</p><ul><li>{}</li><li>{}</li><li>{}</li></ul>",
+            "<p>{}</p><ul><li>{}</li><li>{}</li><li>{}</li></ul><p>{}</p>",
             _("Subir tus palomas, buscar, ver la ficha básica y el ranking son gratis. Algunas funciones se pagan "
               "con créditos: 1 crédito = 1 dólar."),
             _("Ver toda la información de una paloma (árbol, parientes con su puntuación y resultados de la "
@@ -345,7 +345,9 @@ def items(params):
                 "n": settings.CREDITS_PEDIGREE, "d": settings.PEDIGREE_REDOWNLOAD_DAYS},
             _("Tus palomas y las de tu palomar se ven completas sin pagar, con su pedigrí de 4 generaciones. "
               "Al crear tu cuenta te regalamos %(n)s créditos para probar. Si de una paloma no tenemos más "
-              "información que la ficha básica, te lo decimos y no se cobra.") % {"n": settings.CREDITS_WELCOME})),
+              "información que la ficha básica, te lo decimos y no se cobra.") % {"n": settings.CREDITS_WELCOME},
+            _("Los organizadores Partner de un one loft o de un club ven gratis la información completa de las "
+              "palomas que corrieron en sus carreras."))),
         (_("¿Cómo gano créditos invitando a otros palomeros?"), format_html("<p>{}</p>", _(
             "En «Créditos» tienes tu código de invitación y un enlace para compartir. Cuando otro palomero crea su "
             "cuenta con tu código (y la activa, si se lo pedimos), te regalamos %(n)s créditos. El código es "

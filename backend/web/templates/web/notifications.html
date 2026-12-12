@@ -21,6 +21,8 @@
   <form method="post" class="card">{% csrf_token %}
     <label class="check"><input type="checkbox" name="marketing"{% if user.marketing_opt_in %} checked{% endif %}>
       <span>{% translate "Quiero recibir novedades de LoftProof por email (opcional)." %}</span></label>
+    <label class="check"><input type="checkbox" name="deadline"{% if user.deadline_reminders %} checked{% endif %}>
+      <span>{% translate "Recordarme por email el cierre de declaraciones de parejas y pichones de mi país." %}</span></label>
     <p class="small mut">{% translate "Los avisos sobre tus palomas, tus casos y tu cuenta se envían siempre." %}</p>
     <button class="btn" type="submit">{% translate "Guardar" %}</button>
   </form>
