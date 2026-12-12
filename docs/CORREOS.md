@@ -108,7 +108,8 @@ Lo envía cada día el temporizador del directorio (`manage.py recordatorios_cie
 - A quién: cuentas activas de criadores y competidores que no lo desactivaron. Región: la de su última pareja o, si
   no tiene parejas, la de su país. Solo regiones disponibles y con «fechas confirmadas» marcado.
 - Quien todavía no subió nada a su palomar: uno cada semana (a 7, 14, 21… días del cierre) y el último el día anterior.
-  `DEADLINE_REMINDER_WEEKS` limita cuántas semanas antes empieza; con 0 empieza en cuanto la región tiene la fecha.
+  Empieza 8 semanas antes del cierre (`DEADLINE_REMINDER_WEEKS`; con 0 no hay tope y saldría todo el año, lo que
+  lleva los correos a spam).
 - Quien ya subió algo (palomas, parejas o pichones): solo el de una semana antes.
 - No se repite: la cuenta guarda la fecha prevista del último (`deadline_reminded_on`). Si el temporizador no corre un
   día, el siguiente lo recupera dentro de la misma semana.

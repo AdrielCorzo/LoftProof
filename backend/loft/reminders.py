@@ -4,8 +4,8 @@ A quién: cuentas activas de criadores y competidores que no lo desactivaron, co
 si no tienen parejas, la de su país. Solo regiones disponibles y con las fechas confirmadas en el panel.
 
 Cuándo, contando hacia atrás desde el cierre (primer día de la temporada de pichones, loft/deadlines.py):
-- Quien todavía no subió nada a su palomar: uno cada semana (7, 14, 21… días antes) y el último el día anterior.
-  DEADLINE_REMINDER_WEEKS limita cuántas semanas antes empieza (0 = desde que la región tiene la fecha).
+- Quien todavía no subió nada a su palomar: uno cada semana durante las DEADLINE_REMINDER_WEEKS semanas anteriores
+  al cierre (8; 0 = sin tope) y el último el día anterior. Con tope, nadie recibe correos todo el año.
 - Quien ya subió algo (palomas, parejas o pichones): solo el de una semana antes, el penúltimo.
 
 Qué lo dispara: el temporizador diario del directorio (`manage.py recordatorios_cierre`). Se detiene apagando el

@@ -59,7 +59,7 @@ DIRECTORY_ENTRIES_MAX_ROWS = env_int("DIRECTORY_ENTRIES_MAX_ROWS", 20000)  # fil
 DIRECTORY_ENTRIES_PER_DAY = env_int("DIRECTORY_ENTRIES_PER_DAY", 10)  # listas de inscritos por ficha y día
 
 # --- Recordatorio del cierre de declaraciones a palomeros ---------------------------------- loft/reminders.py
-DEADLINE_REMINDER_WEEKS = env_int("DEADLINE_REMINDER_WEEKS", 0)  # semanas antes del cierre en que empieza (0 = sin tope)
+DEADLINE_REMINDER_WEEKS = env_int("DEADLINE_REMINDER_WEEKS", 8)  # semanas antes del cierre en que empieza (0 = sin tope)
 DEADLINE_REMINDERS_PER_RUN = env_int("DEADLINE_REMINDERS_PER_RUN", 1000)  # correos por día, como mucho
 
 # --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py

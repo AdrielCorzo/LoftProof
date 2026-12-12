@@ -66,8 +66,8 @@ class RunTests(TestCase):
         full = EmailJob.objects.get(to_email="lleno@example.com")
         self.assertEqual(full.subject, "Queda una semana para declarar tus pichones en Estados Unidos")
         self.assertEqual(reminders.run(self.deadline - timedelta(days=1)), 1)  # el último, solo al vacío
-        # El día del cierre empieza la cuenta de la temporada siguiente, solo para quien no subió nada.
-        self.assertEqual(reminders.run(self.deadline), 1)
+        # El día del cierre la temporada siguiente queda a más de 8 semanas: no sale nada.
+        self.assertEqual(reminders.run(self.deadline), 0)
         self.assertEqual(EmailJob.objects.filter(to_email="lleno@example.com").count(), 1)
 
     def test_unverified_dates_send_nothing(self):
