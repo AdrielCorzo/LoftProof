@@ -846,6 +846,209 @@ LISTINGS = [
                      "vacíos. Es un club de carrera marítima, no un one loft.",
         },
     },
+    {
+        "kind": "one_loft",
+        "slug": "northern-premier-one-loft-race",
+        "name": "Northern Premier One Loft Race",
+        "country": "GB", "region": "Greater Manchester", "city": "Salford",
+        "season": 2027,
+        "website": "https://northernpremieroneloftrace.com/",
+        "rules_url": "https://northernpremieroneloftrace.com/rules/",
+        "public_email": "johncrehan@hotmail.co.uk", "public_phone": "+44 7932 552626",
+        "contact_email": "johncrehan@hotmail.co.uk", "language": "en",
+        "currency": "GBP", "activation_fee": 1000, "capacity": 250,
+        "prize_total": 120000, "prize_basis": "entries",
+        "intake_from": "2027-02-01", "intake_to": "2027-04-01", "replacements_until": "2027-05-01",
+        "summary_es": "One loft en Salford con 250 plazas, tres hot spots y una gran final que se vuela junto a la "
+                      "carrera de pichones del Midlands National Flying Club.",
+        "summary_en": "One loft race in Salford with 250 places, three hotspots and a grand final flown with the "
+                      "Midlands National Flying Club young bird race.",
+        "fees_note_es": "£1.000 por paloma: £500 de depósito al reservar y £500 al entregarla. Máximo 10 palomas por "
+                        "participante. El palomar no publica su dirección exacta; la da a los inscritos.",
+        "fees_note_en": "£1,000 per bird: £500 deposit when booking and £500 on delivery. Maximum 10 birds per "
+                        "entrant. The exact loft address is given only to confirmed entrants.",
+        "prize_note_es": "£120.000 calculados sobre 250 palomas pagadas; si entran menos, los premios bajan en "
+                         "proporción. Las 100 primeras se subastan con un 20 % de comisión y el resto se reparte "
+                         "50/50.",
+        "prize_note_en": "£120,000 based on 250 paid entries; with fewer entries prizes drop in proportion. The top "
+                         "100 birds are auctioned at 20% commission and the rest is split 50/50.",
+        "events": [
+            {"kind": "intake", "date": "2027-02-01", "date_to": "2027-04-01"},
+            {"kind": "final", "name": "Gran final con la carrera de pichones del MNFC", "when": "temporada 2027"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://northernpremieroneloftrace.com/rules/"],
+            "notes": "Reglas 2027 leídas en su web: precio, capacidad, fondo de premios según inscripciones, fechas "
+                     "de recepción y reemplazos, contacto del organizador. Faltan las fechas de los hot spots.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "internationales-upland-derby",
+        "name": "Internationales Upland-Derby",
+        "country": "DE", "region": "Hessen", "city": "Willingen",
+        "postal_code": "34508",
+        "season": 2027,
+        "website": "https://uplandderby.de/",
+        "public_email": "info@upland-derby.de", "contact_email": "info@upland-derby.de", "language": "en",
+        "currency": "EUR", "activation_fee": 120,
+        "summary_es": "Derby del club «Die Upländer» en Willingen (Hesse). La final 2027 es del 10 al 12 de "
+                      "septiembre en el Weltcuport de Willingen.",
+        "summary_en": "Derby run by the club «Die Upländer» in Willingen (Hesse). The 2027 final is 10–12 September "
+                      "at the Willingen Weltcuport.",
+        "fees_note_es": "120 € por paloma. La inscripción 2027 está completa desde el 5 de mayo de 2026.",
+        "fees_note_en": "€120 per bird. 2027 entries have been full since 5 May 2026.",
+        "events": [
+            {"kind": "final", "name": "Final · Weltcuport Willingen", "date": "2027-09-10", "date_to": "2027-09-12"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": True, "contact_ok": True,
+            "sources": ["https://uplandderby.de/", "https://uplandderby.de/Ueber-uns/Impressum/"],
+            "notes": "Portada: temporada 2027, 120 € por paloma, cupo lleno. Impressum: club «Die Upländer», 34508 "
+                     "Willingen, info@upland-derby.de. El único teléfono es el del presidente y no se guarda.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "sans-peur-herent",
+        "name": "Sans Peur Herent",
+        "country": "BE", "region": "Vlaams-Brabant", "city": "Herent",
+        "address": "Tildonksesteenweg 155a", "postal_code": "3020",
+        "season": 2026,
+        "website": "https://www.sanspeurherent.be/",
+        "public_email": "sanspeurherent@hotmail.com", "contact_email": "sanspeurherent@hotmail.com", "language": "en",
+        "affiliation": "KBDB/RFCB", "currency": "EUR",
+        "summary_es": "Sociedad colombófila de Herent (Brabante flamenco) con local propio y calendario de vuelos "
+                      "2026 publicado en su web.",
+        "summary_en": "Pigeon racing club in Herent (Flemish Brabant) with its own clubhouse and a 2026 race "
+                      "calendar on its website.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.sanspeurherent.be/"],
+            "notes": "Local en Tildonksesteenweg 155a y email del club en su web. El inventario decía "
+                     "info@sanspeurherent.be; la web da sanspeurherent@hotmail.com y es el que se usa. El "
+                     "calendario 2026 es un PDF que no se leyó. Sin teléfono del club.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "land-van-aalst-lede",
+        "name": "Koninklijke Duivenmaatschappij Land van Aalst",
+        "country": "BE", "region": "Oost-Vlaanderen", "city": "Lede",
+        "address": "Langeweestraat 51", "postal_code": "9340",
+        "season": 2026,
+        "website": "https://www.lva-lede.be/",
+        "public_email": "info@lva-lede.be", "public_phone": "+32 468 32 84 00",
+        "contact_email": "info@lva-lede.be", "language": "en",
+        "affiliation": "KBDB/RFCB", "combine": "Fondclub Denderstreek", "currency": "EUR",
+        "summary_es": "Sociedad de Lede (Flandes Oriental). Temporada 2026 con primera carrera desde Noyon y fondo "
+                      "hasta Barcelona, Argenton y La Souterraine.",
+        "summary_en": "Club in Lede (East Flanders). 2026 season opened from Noyon, with long-distance races to "
+                      "Barcelona, Argenton and La Souterraine.",
+        "events": [
+            {"kind": "race", "name": "Noyon (primera carrera)", "date": "2026-04-12"},
+            {"kind": "race", "name": "Barcelona", "date": "2026-07-03"},
+            {"kind": "race", "name": "Argenton", "date": "2026-08-15"},
+            {"kind": "race", "name": "La Souterraine", "date": "2026-08-29"},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": True, "contact_ok": True,
+            "sources": ["https://www.lva-lede.be/", "https://www.lva-lede.be/contact",
+                        "https://www.lva-lede.be/_downloads/ce0f14476b28ac2745f82b98c8d2f723"],
+            "notes": "Contacto: local, email y teléfono del local. Primera carrera 2026 en su portada; fechas de "
+                     "fondo según el programa del Fondclub Denderstreek citado en el inventario.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "union-1506-mont-saint-guibert",
+        "name": "Club Colombophile de Mont-Saint-Guibert Union 1506",
+        "country": "BE", "region": "Brabant wallon", "city": "Mont-Saint-Guibert",
+        "season": 2026,
+        "website": "https://www.union1506.be/",
+        "rules_url": "https://www.union1506.be/wafx_res/Files/ITI_2026_D_170526.pdf",
+        "public_email": "mont.st.guibert@union1506.be", "contact_email": "mont.st.guibert@union1506.be",
+        "language": "en", "affiliation": "RFCB/KBDB (01506)", "currency": "EUR",
+        "summary_es": "Sociedad de Mont-Saint-Guibert (Brabante valón). Enceste con reserva previa y vuelos de "
+                      "velocidad a gran fondo (Barcelona, Perpiñán).",
+        "summary_en": "Club in Mont-Saint-Guibert (Walloon Brabant). Basketing by prior booking and races from "
+                      "sprint to extreme distance (Barcelona, Perpignan).",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.union1506.be/"],
+            "notes": "Nombre y email del club en su web. No publica la dirección del local; solo la ciudad. El "
+                     "único teléfono de la página es de una venta de pichones de un particular y no se guarda. El "
+                     "itinerario 2026 es un PDF que no se leyó.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "npo-duivensportbond",
+        "name": "Nederlandse Postduivenhouders Organisatie (NPO)",
+        "country": "NL", "region": "Gelderland", "city": "Arnhem",
+        "address": "Postbus 60102", "postal_code": "6800 JC",
+        "season": 2026,
+        "website": "https://www.duivensportbond.nl/",
+        "public_email": "info@duivensportbond.nl", "public_phone": "+31 85 273 8210",
+        "contact_email": "info@duivensportbond.nl", "language": "en", "currency": "EUR",
+        "summary_es": "Federación nacional de Países Bajos. Los colombófilos entran por su club y su afdeling; la "
+                      "NPO fija el programa nacional (Pau, Barcelona, Bergerac…).",
+        "summary_en": "The Dutch national federation. Fanciers join through their club and afdeling; the NPO sets "
+                      "the national programme (Pau, Barcelona, Bergerac…).",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.duivensportbond.nl/digitalisering"],
+            "notes": "Federación, no club local: se lista como club porque es el contacto oficial del país. "
+                     "Apartado de correos, email y teléfono de la oficina en su web. Cuota 2026/2027 no publicada "
+                     "en la página leída.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "rpra",
+        "name": "The Royal Pigeon Racing Association (RPRA)",
+        "country": "GB", "region": "Gloucestershire", "city": "Stonehouse",
+        "address": "Unit 35-41, Upper Mills Trading Estate", "postal_code": "GL10 2BJ",
+        "season": 2026,
+        "website": "https://www.rpra.org/",
+        "public_phone": "+44 1452 713529", "language": "en", "currency": "GBP",
+        "summary_es": "Federación nacional de Inglaterra y Gales: anillas, registro de socios y reglamento oficial.",
+        "summary_en": "National body for England and Wales: rings, membership and the official rule book.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.rpra.org/contact-us/"],
+            "notes": "Federación, no club local. Oficina y teléfono en su página de contacto. Los emails están "
+                     "ocultos y remiten a un formulario, así que no hay email para el aviso.",
+        },
+    },
+    {
+        "kind": "club",
+        "slug": "verband-deutscher-brieftaubenzuechter",
+        "name": "Verband Deutscher Brieftaubenzüchter e.V. (VDB)",
+        "country": "DE", "region": "Nordrhein-Westfalen", "city": "Essen",
+        "address": "Katernberger Str. 115", "postal_code": "45327",
+        "season": 2026,
+        "website": "https://www.brieftaube.de/",
+        "public_phone": "+49 201 872240", "language": "en", "currency": "EUR",
+        "summary_es": "Federación nacional alemana. Agrupa los Regionalverbände y las Reisevereinigungen del país.",
+        "summary_en": "The German national federation, grouping the country's regional associations and race "
+                      "unions.",
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.brieftaube.de/impressum"],
+            "notes": "Federación, no club local. Dirección y teléfono del Impressum. El impressum no da email "
+                     "general (el inventario decía verband@brieftaube.de; sin confirmar).",
+        },
+    },
     # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
     {
         "kind": "one_loft", "slug": "sooner-challenge", "name": "Sooner Challenge",
@@ -1161,6 +1364,132 @@ LISTINGS = [
             "sources": ["http://www.mwgmazury.cba.pl/"],
             "notes": "Pista del inventario hecho con ChatGPT/Muse, sin leer aquí: temporada 2027, palomar en Popowo "
                      "(Grajewo), con email y teléfono, pero sin costos. Revisar su web.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "frankenderby", "name": "Frankenderby", "season": 2027,
+        "country": "DE", "region": "Bayern", "city": "Leutenbach", "address": "Oberehrenbach 41",
+        "postal_code": "91359", "website": "https://www.frankenderby-steger.de/",
+        "public_email": "info@frankenderby-steger.de", "contact_email": "info@frankenderby-steger.de",
+        "currency": "EUR",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.frankenderby-steger.de/",
+                        "https://www.frankenderby-steger.de/pages/derby-infos/ausschreibung.php"],
+            "notes": "Taubensport Steger, Oberehrenbach 41, Leutenbach; email del derby. La Ausschreibung de la web "
+                     "es la de 2025 (140 € por paloma, premios según palomas entregadas, 50 % de reparto). La "
+                     "edición 2026 terminó; falta la de 2027.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "bremen-masters-olr", "name": "Bremen Masters OLR", "season": 2026,
+        "country": "DE", "region": "Niedersachsen", "city": "Grasberg", "postal_code": "28879",
+        "website": "https://www.bremenmastersolr.de/", "public_email": "info@bremenmastersolr.de",
+        "contact_email": "info@bremenmastersolr.de", "currency": "EUR", "capacity": 600,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.bremenmastersolr.de/"],
+            "notes": "Pista del inventario ChatGPT/Muse, sin leer aquí: Grasberg, 600 palomas en 100 equipos, "
+                     "email propio. Precio no publicado.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "uk-premier-one-loft-race", "name": "The UK Premier One Loft Race",
+        "season": 2026, "country": "GB", "region": "Worcestershire", "city": "Birtsmorton",
+        "postal_code": "WR13 6AS", "currency": "GBP",
+        "rules_url": "https://sturgeon-bassoon-lp8g.squarespace.com/s/2TheUKPremierOneLoftRaceRules2026.pdf",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://sturgeon-bassoon-lp8g.squarespace.com/s/2TheUKPremierOneLoftRaceRules2026.pdf"],
+            "notes": "Pista del inventario: reglas 2026 en PDF (£155 por paloma, mitad palomar y mitad premios, "
+                     "£30 de depósito). Sin email ni teléfono públicos localizados.",
+        },
+    },
+    {
+        "kind": "one_loft", "slug": "autumn-ace-pigeon-challenge", "name": "Autumn Ace Pigeon Challenge",
+        "season": 2026, "country": "GB", "region": "Cornwall", "city": "Liskeard", "postal_code": "PL14 5RN",
+        "website": "https://www.autumnaceolr.co.uk/", "public_email": "AutumnAcePigeons@Outlook.com",
+        "contact_email": "AutumnAcePigeons@Outlook.com", "currency": "GBP",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.autumnaceolr.co.uk/enter.html"],
+            "notes": "Pista del inventario: palomar en Pensilva (Liskeard) y email propio; precios 2026 sin "
+                     "publicar.",
+        },
+    },
+    {
+        "kind": "club", "slug": "scottish-national-flying-club", "name": "Scottish National Flying Club (SNFC)",
+        "season": 2026, "country": "GB", "region": "Scotland", "website": "https://snfc.online/",
+        "currency": "GBP", "dues": 45,
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": True, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://snfc.online/rules/"],
+            "notes": "Reglas: abierto a palomares de Escocia socios de la SHU, cuota £45 al año y £6 de entrada. El "
+                     "email está oculto y el único contacto es el teléfono personal de la secretaria (no se "
+                     "guarda). Falta un email del club y una sede.",
+        },
+    },
+    {
+        "kind": "club", "slug": "north-road-championship-club", "name": "North Road Championship Club (NRCC)",
+        "season": 2026, "country": "GB", "website": "https://www.nrcc.org.uk/", "currency": "GBP",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.nrcc.org.uk/where-we-are/"],
+            "notes": "Programa 2025 (Dunbar a Lerwick) y 30 % de premios garantizados en su web, pero sin email "
+                     "visible ni sede. El inventario daba admin@nrcc.org.uk y Dereham: sin confirmar.",
+        },
+    },
+    {
+        "kind": "club", "slug": "british-barcelona-club", "name": "British Barcelona Club", "season": 2027,
+        "country": "GB", "website": "https://britishbarcelonaclub.com/", "currency": "GBP",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://britishbarcelonaclub.com/", "https://britishbarcelonaclub.com/committee_rules.shtml"],
+            "notes": "La web enlaza el programa 2027 pero las páginas leídas no muestran email ni sede. El "
+                     "inventario daba secretary@britishbarcelonaclub.com (Southampton): sin confirmar.",
+        },
+    },
+    {
+        "kind": "club", "slug": "kbdb-rfcb", "name": "KBDB / RFCB (Bélgica)", "season": 2026,
+        "country": "BE", "region": "Vlaams-Brabant", "city": "Halle", "website": "https://www.kbdb.be/",
+        "currency": "EUR",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.kbdb.be/", "https://www.kbdb.be/contact"],
+            "notes": "Federación nacional. La página de contacto se carga con JavaScript y no se pudo leer. El "
+                     "inventario daba Gaasbeeksesteenweg 52-54, Halle, y nationaal@kbdb.be: sin confirmar.",
+        },
+    },
+    {
+        "kind": "club", "slug": "afdeling-zuidwest", "name": "Afdeling Zuidwest (NPO)", "season": 2026,
+        "country": "NL", "region": "Noord-Brabant", "city": "Rucphen", "website": "https://www.afdelingzuidwest.nl/",
+        "currency": "EUR",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["https://www.afdelingzuidwest.nl/"],
+            "notes": "La web no deja leer su robots.txt y no se abrió. El inventario daba el centro de transporte "
+                     "(Gastelsebaan 21a, Rucphen), secretariaat@afdelingzuidwest.nl y cuota 2026 de 34 €.",
+        },
+    },
+    {
+        "kind": "club", "slug": "de-luchtpost-boxtel", "name": "PV De Luchtpost (Boxtel)", "season": 2026,
+        "country": "NL", "region": "Noord-Brabant", "city": "Boxtel", "website": "http://www.deluchtpost.nl/",
+        "currency": "EUR",
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": False,
+            "sources": ["http://www.deluchtpost.nl/contact.htm"],
+            "notes": "La web no deja leer su robots.txt y no se abrió. El inventario daba clubgebouw en "
+                     "Molenwijkseweg 3A y pvdeluchtpost@hotmail.com.",
         },
     },
 ]

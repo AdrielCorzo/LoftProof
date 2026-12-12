@@ -110,3 +110,23 @@ registros mercantiles tampoco se cargan.
 - No son duplicados, aunque lo parezcan: las carreras «Race» y «B Race» del Gulfcoast del mismo día, los dos
   sprints de 56 millas de Texas Dash y los de 103 millas de Crooked River, y los palomares de primavera y otoño
   (春棚/秋棚) de un mismo organizador chino.
+
+## Alemania, Reino Unido, Bélgica y Países Bajos (2026-12-12)
+
+Inventarios de ChatGPT/Muse de DE, GB, BE y NL revisados contra la web oficial de cada uno.
+
+Publicados:
+
+- Northern Premier One Loft Race (Salford): reglas 2027, £1.000 por paloma, 250 plazas, £120.000 según inscripciones.
+- Internationales Upland-Derby (Willingen): 2027, 120 € por paloma, cupo lleno. El teléfono del presidente no se guarda.
+- Sans Peur Herent, Land van Aalst (Lede) y Union 1506 (Mont-Saint-Guibert): local o ciudad y email del club.
+- Federaciones con oficina propia: NPO (Arnhem), RPRA (Stonehouse) y VDB (Essen). Se listan como club porque son el contacto oficial del país.
+
+En auditoría: Frankenderby (la Ausschreibung publicada es de 2025), Bremen Masters, UK Premier, Autumn Ace, SNFC, NRCC, British Barcelona Club, KBDB, Afdeling Zuidwest y De Luchtpost Boxtel. El motivo de cada uno está en la nota de su auditoría.
+
+Sin cargar:
+
+- Unos 160 Regionalverbände y RV alemanes, 269 sociedades belgas y 476 entradas neerlandesas sin email propio del club. Van a la segunda vuelta de búsqueda de emails.
+- RV Wattenscheid 1919: solo publica la dirección y el teléfono privados del presidente.
+- Filipinas: 12 one loft y 12 clubes, todos sacados de Topigeon o YonaPro, sin web, email, sede ni costos. No hay perfil de país ni moneda PHP todavía; se cargarán cuando haya un dato oficial.
+- Ninguno de los inventarios de BE y NL trae one lofts activos (Chase the Ace, ONE LOFT ASBL y los históricos neerlandeses quedan fuera).
