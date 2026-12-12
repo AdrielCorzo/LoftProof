@@ -12,7 +12,7 @@ from . import botblock
 
 # Zonas con cuenta o sin interés para un buscador: ni se rastrean. (Las políticas, las preguntas y el registro sí se
 # rastrean, para que los buscadores lean su noindex.)
-PRIVATE = ["/cuenta/", "/pedigri/", "/avisos/", "/caso/", "/pareja/", "/buscar/", "/pagos/",
+PRIVATE = ["/cuenta/", "/pedigri/", "/avisos/", "/caso/", "/pareja/", "/buscar/", "/pagos/", "/directorio/",
            "/paloma/*/pedigri", "/paloma/*/desbloquear", "/paloma/*/foto", "/paloma/*/nota", "/paloma/*/editar",
            "/paloma/*/en-mi-palomar"]
 # Las rutas del inglés llevan /en/ delante. La API (/api/) es para la aplicación propia: nunca se rastrea.

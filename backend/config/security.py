@@ -47,6 +47,10 @@ SCRAPER_DELAY_SECONDS = env_int("SCRAPER_DELAY_SECONDS", 3)            # pausa m
 SCRAPER_MAX_DELAY_SECONDS = env_int("SCRAPER_MAX_DELAY_SECONDS", 60)   # si robots.txt pide más espera, no se lee esa web
 SCRAPER_ROBOTS_CACHE_MINUTES = env_int("SCRAPER_ROBOTS_CACHE_MINUTES", 60)  # cada cuánto se vuelve a pedir robots.txt
 
+# --- Directorio de one loft y clubes ------------------------------------- directory/outreach.py, web/views_directory.py
+DIRECTORY_EMAILS_PER_RUN = env_int("DIRECTORY_EMAILS_PER_RUN", 40)     # correos a organizadores por día, como mucho
+DIRECTORY_ACCESS_EMAILS_PER_HOUR = env_int("DIRECTORY_ACCESS_EMAILS_PER_HOUR", 3)  # enlaces de contraseña por ficha
+
 # --- Copias de seguridad ------------------------------------------------ deploy/backup.sh, core/admin_dashboard.py
 BACKUP_STATUS_FILE = env("BACKUP_STATUS_FILE", "/var/lib/loftproof/backup-status.json")
 BACKUP_MAX_AGE_HOURS = env_int("BACKUP_MAX_AGE_HOURS", 36)            # más tiempo sin copia → aviso en el panel

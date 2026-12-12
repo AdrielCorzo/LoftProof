@@ -1,0 +1,217 @@
+"""Directorio de one loft y clubes: las páginas públicas y lo que hace el organizador con su ficha."""
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.safestring import mark_safe
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from directory import services
+from directory.models import Listing
+from notify import emails
+from notify.services import email_user
+
+from . import directory, seo, throttle
+from .forms_directory import EventFormSet, ListingForm
+
+
+def _absolute(request, path):
+    return request.build_absolute_uri(path)
+
+
+# ---------------------------------------------------------------- páginas públicas
+def index(request, kind, country="", region="", city=""):
+    """El directorio de un lugar. Con el formulario (?pais=us&estado=fl&ciudad=ocala) se salta a su dirección."""
+    if any(name in request.GET for name in ("pais", "estado", "ciudad")):
+        pais, estado, ciudad = (request.GET.get(name, "").strip().lower()[:80] for name in ("pais", "estado", "ciudad"))
+        if len(pais) == 2 and pais.isalpha():
+            # El lugar más concreto que exista: si la ciudad no es de ese estado, se queda en el estado.
+            for place in ((estado, ciudad), (estado, ""), ("", "")):
+                if place[1] and not place[0]:
+                    continue
+                if directory.scope(kind, pais.upper(), *place) is not None:
+                    return redirect(directory.index_url(kind, pais.upper(), *place))
+        return redirect(directory.index_url(kind))
+    data = directory.scope(kind, country, region, city)
+    if data is None:
+        raise Http404
+    title, description, h1 = directory.meta(kind, data["place"])
+    page = Paginator(data["listings"], directory.PAGE_SIZE).get_page(request.GET.get("p"))
+    trail = directory.crumbs(kind, country, region, city, data)
+    questions = directory.questions(kind) if not (country or request.GET) else []
+    json_ld = ""
+    if seo.is_indexable(request):
+        items = [(_("Inicio"), _absolute(request, reverse("web:home")))]
+        items += [(name, _absolute(request, url)) for name, url in trail]
+        nodes = [seo.webpage(request, title, description, _modified(data["listings"]), breadcrumb=True),
+                 seo.breadcrumb_list(request, items)]
+        if questions:
+            nodes.append(seo.faq_page(questions))
+        json_ld = mark_safe(seo.graph(*nodes))
+    totals = directory.published(kind)
+    return render(request, "web/directory.html", {
+        "seo_title": title, "seo_description": description, "h1": h1, "json_ld": json_ld,
+        "kind": kind, "is_one_loft": kind == Listing.Kind.ONE_LOFT, "texts": directory.TEXTS[kind],
+        "page": page, "trail": trail, "questions": questions, "modified": _modified(data["listings"]),
+        "countries": data["countries"], "regions": data["regions"], "cities": data["cities"],
+        "region_label": data["region_label"], "place": data["place"],
+        "country": country.lower(), "region": region, "city": city,
+        "total": totals.count(), "country_total": len(data["countries"]),
+        "form_action": directory.index_url(kind),
+    })
+
+
+def _modified(listings):
+    from django.db.models import Max
+    from django.utils import timezone
+
+    return listings.aggregate(d=Max("reviewed_at"))["d"] or timezone.localdate()
+
+
+def listing_detail(request, kind, slug):
+    listing = get_object_or_404(Listing, kind=kind, slug=slug, status=Listing.Status.PUBLISHED)
+    events = list(listing.events.all())
+    audit = listing.audits.filter(result="complete").order_by("-date", "-id").first()
+    is_one_loft = listing.is_one_loft
+    if is_one_loft:
+        title = _("%(name)s: percha, activación y fechas (%(year)s)") % {"name": listing.name, "year": listing.season}
+        description = _("%(name)s, derby one loft en %(place)s: palomas que acepta, percha, activación, premios y "
+                        "calendario. Ficha revisada por LoftProof.") % {"name": listing.name, "place": listing.place}
+    else:
+        title = _("%(name)s: club de palomas mensajeras en %(place)s") % {"name": listing.name,
+                                                                         "place": listing.city or listing.region_name}
+        description = _("%(name)s, club de palomas mensajeras en %(place)s: dónde está, federación, combine y "
+                        "calendario. Ficha revisada por LoftProof.") % {"name": listing.name, "place": listing.place}
+    trail = directory.crumbs(kind, listing.country)
+    if listing.region_slug:
+        trail.append((listing.region_name, directory.index_url(kind, listing.country, listing.region_slug)))
+    json_ld = ""
+    if seo.is_indexable(request):
+        items = [(_("Inicio"), _absolute(request, reverse("web:home")))]
+        items += [(name, _absolute(request, url)) for name, url in trail]
+        items.append((listing.name, _absolute(request, request.path)))
+        json_ld = mark_safe(seo.graph(
+            seo.webpage(request, title, description, listing.reviewed_at or listing.updated_at.date(),
+                        breadcrumb=True),
+            seo.breadcrumb_list(request, items), _organization(request, listing)))
+    return render(request, "web/listing.html", {
+        "seo_title": title, "seo_description": description[:300], "json_ld": json_ld,
+        "listing": listing, "events": events, "audit": audit, "trail": trail, "kind": kind,
+        "is_one_loft": is_one_loft, "profile": listing.profile, "can_edit": services.can_edit(request.user, listing),
+    })
+
+
+def _organization(request, listing):
+    """La ficha como organización deportiva para los buscadores. Solo lo que se ve en la página."""
+    address = {"@type": "PostalAddress", "addressCountry": listing.country}
+    for key, value in (("streetAddress", listing.address), ("addressLocality", listing.city),
+                       ("addressRegion", listing.region_name), ("postalCode", listing.postal_code)):
+        if value:
+            address[key] = value
+    data = {"@type": "SportsOrganization", "@id": _absolute(request, request.path) + "#org", "name": listing.name,
+            "sport": "Pigeon racing", "address": address}
+    if listing.website:
+        data["url"] = listing.website
+    return data
+
+
+# ---------------------------------------------------------------- el organizador, desde el enlace de su correo
+def _from_token(token, max_age=None):
+    listing = services.listing_from_token(token, max_age=max_age)
+    if listing is None:
+        raise Http404
+    return listing
+
+
+def listing_manage(request, token):
+    listing = _from_token(token)
+    return render(request, "web/listing_manage.html", {"listing": listing, "token": token,
+                                                       "removed": listing.status == Listing.Status.REMOVED})
+
+
+@require_POST
+def listing_access(request, token):
+    """Envía al email de contacto de la ficha el enlace para elegir contraseña. Solo lo recibe quien lee ese buzón."""
+    listing = _from_token(token, max_age=services.TOKEN_MAX_AGE)
+    if listing.status == Listing.Status.REMOVED:
+        raise Http404
+    ident = f"listing-{listing.pk}"
+    if throttle.is_blocked("diraccess", ident, settings.DIRECTORY_ACCESS_EMAILS_PER_HOUR):
+        messages.error(request, _("Ya te enviamos el enlace varias veces. Prueba dentro de una hora."))
+        return redirect("web:listing_manage", token=token)
+    throttle.hit("diraccess", ident, 3600)
+    try:
+        user = services.ensure_account(listing)
+    except services.DirectoryError:
+        raise Http404
+    sent = email_user(user, lambda: emails.organizer_access(listing.name), url=services.password_path(user),
+                      button=emails.BUTTON_PASSWORD, now=True)
+    if sent:
+        messages.success(request, _("Te enviamos un enlace a %(email)s para elegir tu contraseña. Caduca en 2 horas.")
+                         % {"email": _masked(user.email)})
+    else:
+        messages.error(request, _("No pudimos enviar el correo. Prueba más tarde o escríbenos a %(contact)s.")
+                       % {"contact": settings.CONTACT_EMAIL})
+    return redirect("web:listing_manage", token=token)
+
+
+def _masked(email):
+    name, _at, domain = email.partition("@")
+    return f"{name[:1]}•••@{domain}"
+
+
+def listing_optout(request, token):
+    listing = _from_token(token)
+    done = listing.email_opt_out
+    if request.method == "POST" and not done:
+        services.opt_out(listing)
+        done = True
+    return render(request, "web/listing_optout.html", {"listing": listing, "done": done, "token": token})
+
+
+def listing_remove(request, token):
+    listing = _from_token(token, max_age=services.TOKEN_MAX_AGE)
+    removed = listing.status == Listing.Status.REMOVED
+    outcome = ""
+    name = listing.name
+    if request.method == "POST" and not removed:
+        mine = request.user.is_authenticated and listing.account_id == request.user.pk
+        outcome = services.remove(listing)
+        removed = True
+        if mine and outcome in ("deleted", "closed"):
+            logout(request)
+    return render(request, "web/listing_remove.html", {"listing": listing, "name": name, "removed": removed,
+                                                       "outcome": outcome, "token": token})
+
+
+# ---------------------------------------------------------------- el organizador, con su cuenta
+@login_required
+def listing_edit(request, slug):
+    listing = get_object_or_404(Listing.objects.exclude(status=Listing.Status.REMOVED), slug=slug,
+                                account=request.user)
+    miles = listing.profile.miles
+    if request.method == "POST" and "confirm" in request.POST:
+        services.confirm(listing, request.user)
+        messages.success(request, _("Gracias: quedó anotado que la ficha está al día."))
+        return redirect("web:listing_edit", slug=listing.slug)
+    form = ListingForm(request.POST or None, instance=listing)
+    events = EventFormSet(request.POST or None, instance=listing, form_kwargs={"miles": miles})
+    if request.method == "POST" and form.is_valid() and events.is_valid():
+        changed = set(form.changed_data)
+        form.save()
+        if events.has_changed():
+            events.save()
+            changed.add("calendario")
+        services.organizer_saved(listing, request.user, changed)
+        messages.success(request, _("Ficha guardada. Los palomeros ya ven los cambios."))
+        return redirect("web:listing_edit", slug=listing.slug)
+    return render(request, "web/listing_edit.html", {
+        "listing": listing, "form": form, "events": events, "is_one_loft": listing.is_one_loft,
+        "token": services.token_for(listing),
+        "public_url": reverse("web:listing", args=[listing.kind, listing.slug]) if listing.is_public else "",
+    })

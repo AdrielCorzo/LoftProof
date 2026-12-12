@@ -239,6 +239,7 @@ manage check --deploy --fail-level ERROR
 manage migrate --noinput
 manage collectstatic --noinput --verbosity 0
 manage cargar_politicas
+manage cargar_directorio   # fichas auditadas de one loft y clubes (no envía correos; se puede repetir)
 manage recalcular_parejas --primera-vez
 manage revisar_carreras   # entrenamientos, duplicadas y perdidas deducidas (se puede repetir)
 
@@ -430,6 +431,34 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
+# Correos a organizadores del directorio: el aviso de ficha publicada y el recordatorio anual. Mientras estén
+# desactivados en el panel (Marketing y avisos → Correos a organizadores) no envía nada.
+cat > /etc/systemd/system/loftproof-directory.service <<EOF
+[Unit]
+Description=LoftProof: correos a organizadores del directorio
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=$APP_USER
+EnvironmentFile=$ENV_FILE
+WorkingDirectory=$BACKEND
+ExecStart=$VENV/bin/python manage.py correos_directorio
+TimeoutStartSec=10min
+Nice=10
+EOF
+cat > /etc/systemd/system/loftproof-directory.timer <<EOF
+[Unit]
+Description=LoftProof: correos a organizadores del directorio, cada día
+
+[Timer]
+OnCalendar=*-*-* 10:40:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
 # Copia de seguridad: cada noche, base de datos + fotos (deploy/backup.sh).
 cat > /etc/systemd/system/loftproof-backup.service <<EOF
 [Unit]
@@ -462,6 +491,7 @@ systemctl enable --now loftproof-backup.timer >/dev/null
 systemctl enable --now loftproof-scores.timer >/dev/null
 systemctl enable --now loftproof-pairs.timer >/dev/null
 systemctl enable --now loftproof-crawl.timer >/dev/null
+systemctl enable --now loftproof-directory.timer >/dev/null
 # La primera copia se hace ahora mismo si todavía no hay ninguna.
 if [ ! -f /var/lib/loftproof/backup-status.json ]; then
   bash "$APP_DIR/deploy/backup.sh" || echo "Aviso: la primera copia de seguridad falló; revisa journalctl -u loftproof-backup."

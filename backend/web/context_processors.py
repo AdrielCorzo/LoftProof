@@ -19,19 +19,24 @@ NAV_SECTIONS = {
     "notifications": {"notifications"},
     "credits": {"credits", "credits_buy", "credits_return"},
 }
+DIRECTORY_ROUTES = {"directory", "directory_country", "directory_region", "directory_city", "listing"}
 
 
 def nav_active(request):
     match = getattr(request, "resolver_match", None)
     name = match.url_name if match is not None else None
+    if name in DIRECTORY_ROUTES:  # /one-loft/… o /clubes/…: se marca el directorio que se está viendo
+        return match.kwargs.get("kind", "")
     return next((section for section, names in NAV_SECTIONS.items() if name in names), "")
 
 
 def site(request):
-    pending, unread = [], 0
+    pending, unread, my_listings = [], 0, []
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:
         unread = user.notifications.filter(read_at__isnull=True).count()
+        # Fichas del directorio que gestiona esta cuenta (organizadores de un one loft o de un club).
+        my_listings = list(user.listings.exclude(status="removed").only("name", "slug").order_by("id")[:5])
         if not user.is_staff:
             pending = pending_for(user)
     indexable = seo.is_indexable(request)
@@ -50,6 +55,7 @@ def site(request):
         "CONTACT_EMAIL": settings.CONTACT_EMAIL,
         "POLICY_KINDS": PolicyVersion.Kind.choices,
         "unread_notifications": unread,
+        "my_listings": my_listings,
         "needs_activation": bool(user is not None and user.is_authenticated and settings.EMAIL_VERIFICATION_REQUIRED
                                  and not user.email_verified),
         "pending_policies": pending,

@@ -14,5 +14,8 @@ CONTACT_EMAIL = env("CONTACT_EMAIL", "contact@loftproof.com")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"LoftProof <{CONTACT_EMAIL}>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 SITE_URL = env("SITE_URL", "https://loftproof.com").rstrip("/")
+# Dirección postal al pie de los correos. En Estados Unidos la ley (CAN-SPAM) la exige en los correos comerciales,
+# como los que se envían a los organizadores del directorio; vale un apartado de correos. Vacío = no se pone.
+MAIL_POSTAL_ADDRESS = env("MAIL_POSTAL_ADDRESS", "").strip()
 # Activar la cuenta por email solo tiene sentido si el correo sale de verdad.
 EMAIL_VERIFICATION_REQUIRED = env_bool("EMAIL_VERIFICATION_REQUIRED", EMAIL_CONFIGURED)

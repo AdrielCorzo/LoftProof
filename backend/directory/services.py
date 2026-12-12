@@ -1,0 +1,211 @@
+"""Reglas del directorio: auditar y publicar una ficha, la cuenta del organizador, sus cambios, la baja de correos
+y la eliminación de la ficha y del perfil."""
+from django.contrib.auth.tokens import default_token_generator
+from django.core import signing
+from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+
+from accounts.models import User
+from ledger.services import append
+
+from .models import Audit, Listing
+
+TOKEN_SALT = "loftproof.directory"
+# El enlace para entrar o eliminar caduca; el de dejar de recibir correos, no (tiene que valer siempre).
+TOKEN_MAX_AGE = 60 * 60 * 24 * 400
+
+
+class DirectoryError(Exception):
+    """No se puede hacer lo pedido; el mensaje dice por qué."""
+
+
+# ---------------------------------------------------------------- auditoría y publicación
+def record_audit(listing, *, sources, result=Audit.Result.COMPLETE, notes="", auditor=None, date=None, **checks):
+    audit = Audit(listing=listing, sources=sources, notes=notes, auditor=auditor, result=result,
+                  date=date or timezone.localdate(), **checks)
+    audit.full_clean()
+    audit.save()
+    return audit
+
+
+def publish(listing, by=None):
+    """Publica la ficha. Solo si su última auditoría está completa."""
+    audit = listing.latest_audit
+    if listing.status == Listing.Status.REMOVED:
+        raise DirectoryError("El organizador pidió eliminar esta ficha: no se vuelve a publicar.")
+    if audit is None or not audit.is_complete:
+        raise DirectoryError("Falta una auditoría completa: sin ella la ficha no se publica.")
+    listing.status, listing.reviewed_at, listing.needs_review = Listing.Status.PUBLISHED, audit.date, False
+    listing.save(update_fields=["status", "reviewed_at", "needs_review", "updated_at"])
+    append(action="directory.publish", actor=by, object_type=listing._meta.label, object_id=str(listing.pk),
+           summary=f"Publicó la ficha «{listing.name}» (auditoría del {audit.date:%Y-%m-%d})")
+    return listing
+
+
+def unpublish(listing, by=None):
+    if listing.status != Listing.Status.PUBLISHED:
+        return listing
+    listing.status = Listing.Status.DRAFT
+    listing.save(update_fields=["status", "updated_at"])
+    append(action="directory.unpublish", actor=by, object_type=listing._meta.label, object_id=str(listing.pk),
+           summary=f"Retiró del directorio la ficha «{listing.name}»")
+    return listing
+
+
+# ---------------------------------------------------------------- enlaces del organizador
+def token_for(listing) -> str:
+    return signing.dumps(listing.pk, salt=TOKEN_SALT)
+
+
+def listing_from_token(token, max_age=None):
+    try:
+        pk = signing.loads(token, salt=TOKEN_SALT, max_age=max_age)
+    except signing.BadSignature:
+        return None
+    return Listing.objects.filter(pk=pk).first()
+
+
+def manage_path(listing) -> str:
+    return reverse("web:listing_manage", args=[token_for(listing)])
+
+
+def optout_path(listing) -> str:
+    return reverse("web:listing_optout", args=[token_for(listing)])
+
+
+def remove_path(listing) -> str:
+    return reverse("web:listing_remove", args=[token_for(listing)])
+
+
+# ---------------------------------------------------------------- cuenta del organizador
+def ensure_account(listing):
+    """La cuenta del organizador: la que ya tenga ese email o una nueva sin contraseña, que el organizador elige
+    desde el enlace que le llega a ese mismo email."""
+    if listing.account_id:
+        return listing.account
+    if not listing.contact_email:
+        raise DirectoryError("La ficha no tiene email de contacto.")
+    user = User.objects.filter(email=listing.contact_email).first()
+    created = user is None
+    if created:
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    listing.contact_email, None, name=listing.name[:120], loft_name=listing.name[:120],
+                    country=listing.country, role=User.Role.ORGANIZER, language=listing.language)
+        except IntegrityError:  # otra petición la creó a la vez
+            user, created = User.objects.get(email=listing.contact_email), False
+    listing.account, listing.account_created = user, created
+    listing.save(update_fields=["account", "account_created", "updated_at"])
+    if created:
+        append(action="directory.account", object_type=listing._meta.label, object_id=str(listing.pk),
+               summary=f"Creó la cuenta de organizador de la ficha «{listing.name}»")
+    return user
+
+
+def password_path(user) -> str:
+    """Enlace para elegir contraseña. Vale también para una cuenta que todavía no tiene ninguna."""
+    return reverse("web:password_reset_confirm", kwargs={
+        "uidb64": urlsafe_base64_encode(force_bytes(user.pk)), "token": default_token_generator.make_token(user)})
+
+
+def can_edit(user, listing) -> bool:
+    return bool(user.is_authenticated and listing.account_id == user.pk and listing.status != Listing.Status.REMOVED)
+
+
+def confirm(listing, user):
+    """El organizador dice que la ficha está al día (con o sin cambios)."""
+    listing.confirmed_at = timezone.now()
+    listing.save(update_fields=["confirmed_at", "updated_at"])
+    append(action="directory.confirm", actor=user, object_type=listing._meta.label, object_id=str(listing.pk),
+           summary=f"El organizador confirmó la ficha «{listing.name}»")
+    return listing
+
+
+def organizer_saved(listing, user, changed):
+    """Tras guardar el organizador su ficha: queda confirmada y, si cambió algo, pendiente de auditoría."""
+    listing.confirmed_at = timezone.now()
+    listing.needs_review = listing.needs_review or bool(changed)
+    listing.save(update_fields=["confirmed_at", "needs_review", "updated_at"])
+    append(action="directory.organizer_edit", actor=user, object_type=listing._meta.label, object_id=str(listing.pk),
+           summary=f"El organizador actualizó la ficha «{listing.name}»: {', '.join(sorted(changed)) or 'sin cambios'}",
+           data={"fields": sorted(changed)})
+    return listing
+
+
+# ---------------------------------------------------------------- baja y eliminación
+def opt_out(listing):
+    if not listing.email_opt_out:
+        listing.email_opt_out = True
+        listing.save(update_fields=["email_opt_out", "updated_at"])
+        append(action="directory.opt_out", object_type=listing._meta.label, object_id=str(listing.pk),
+               summary=f"«{listing.name}» pidió no recibir más correos del directorio")
+    return listing
+
+
+def _owns_something(user) -> bool:
+    """La cuenta se usa para algo más que la ficha: tiene palomas, palomar o créditos."""
+    from loft.models import LoftBird, Season
+    from pigeons.models import Pigeon
+
+    return (user.credits > 0 or user.is_staff or Pigeon.objects.filter(owner=user).exists()
+            or LoftBird.objects.filter(user=user).exists() or Season.objects.filter(user=user).exists())
+
+
+def _close_account(user):
+    """Borra la cuenta que creó el directorio. Si ya dejó rastro que no se puede borrar (aceptó las políticas),
+    se cierra y se le quitan el email y el nombre."""
+    try:
+        with transaction.atomic():
+            user.delete()
+        return "deleted"
+    except ProtectedError:
+        user.email = f"eliminada-{user.pk}@invalid.loftproof"
+        user.name, user.loft_name, user.phone = "", "", ""
+        user.is_active, user.status, user.marketing_opt_in = False, User.Status.CLOSED, False
+        user.set_unusable_password()
+        user.save()
+        return "closed"
+
+
+# Lo único que se guarda de una ficha eliminada: el nombre, el país y la web, para no volver a darla de alta ni a
+# escribirle. Todo lo demás se borra.
+_KEEP = {"id", "kind", "name", "slug", "country", "website", "season", "status", "currency", "language",
+         "email_opt_out", "removed_at", "created_at", "updated_at", "region_slug", "city_slug"}
+
+
+@transaction.atomic
+def remove(listing, by=None):
+    """Elimina la ficha del directorio y, si la cuenta la creó el directorio y no se usa para nada más, también
+    la cuenta. Devuelve qué pasó con la cuenta: «deleted», «closed», «kept» o «none»."""
+    listing = Listing.objects.select_for_update().get(pk=listing.pk)
+    if listing.status == Listing.Status.REMOVED:
+        return "none"
+    user, created = listing.account, listing.account_created
+    name = listing.name
+    for field in listing._meta.concrete_fields:
+        if field.name in _KEEP or field.primary_key:
+            continue
+        if field.is_relation:
+            setattr(listing, field.attname, None)
+        elif field.null:
+            setattr(listing, field.name, None)
+        elif field.get_internal_type() == "BooleanField":
+            setattr(listing, field.name, False)
+        else:
+            setattr(listing, field.name, "")
+    listing.status, listing.removed_at, listing.email_opt_out = Listing.Status.REMOVED, timezone.now(), True
+    listing.save()
+    listing.events.all().delete()
+    listing.audits.all().delete()
+    outcome = "none"
+    if user is not None:
+        other = user.listings.exclude(pk=listing.pk).exists()
+        outcome = _close_account(user) if created and not other and not _owns_something(user) else "kept"
+    append(action="directory.remove", actor=by, object_type=listing._meta.label, object_id=str(listing.pk),
+           summary=f"Se eliminó del directorio la ficha «{name}» a petición del organizador (cuenta: {outcome})")
+    return outcome

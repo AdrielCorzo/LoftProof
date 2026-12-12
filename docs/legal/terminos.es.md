@@ -1,6 +1,6 @@
 # Términos de uso
 
-Versión 10 · 11 de diciembre de 2026
+Versión 11 · 11 de diciembre de 2026
 
 ## 1. Aceptación de estos Términos
 LoftProof es un servicio en línea («LoftProof» o «nosotros»). Al crear una cuenta y marcar la casilla de aceptación celebras un contrato con nosotros sobre estos Términos. Si no estás de acuerdo, no uses el servicio. Debes tener 18 años o más.
@@ -35,6 +35,8 @@ Conservas la propiedad de tu contenido. Nos concedes una licencia mundial, no ex
 - Si una paloma de los resultados no está registrada, la creamos «sin reclamar», con el palomar que figura en la fuente. Puedes reclamarla añadiéndola a tu palomar o subiendo su pedigrí: pasa a tu nombre si el palomar de los resultados coincide con el de tu cuenta; si no coincide, un administrador revisa el pedido y puede pedirte evidencia. Reclamar una paloma que no es tuya es un uso prohibido.
 - Al guardar un pedigrí eliges cuáles de sus palomas tienes en tu palomar; las demás quedan solo en el pedigrí. Marcar una es declarar que está en tu palomar: si no tiene dueño pasa a tu nombre (o se reclama como se explica arriba). No puedes marcar las que son de otra cuenta ni las que están en disputa o tienen la anilla dudosa.
 - Mostramos esa información tal como la publica su fuente y no garantizamos que sea exacta ni completa. Si detectas un error, o eres titular de una fuente y quieres que retiremos datos, escríbenos.
+- El directorio de one loft y clubes muestra información que cada organizador publica en su web, revisada por LoftProof en la fecha que indica cada ficha. LoftProof no organiza esas carreras, no cobra por ellas ni responde de sus cobros, premios o cambios de fechas: confirma siempre los datos con el organizador antes de enviar palomas o dinero.
+- El organizador puede corregir su ficha con su usuario; lo que publique es responsabilidad suya. «Partner» indica que comparte sus resultados con LoftProof; no es una recomendación ni una garantía.
 
 ## 7. Verificación, disputas y decisiones
 - Los estados «verificado», «sin prueba todavía» y «en disputa» describen la evidencia disponible en el sistema. No son un juicio sobre la honradez de nadie.

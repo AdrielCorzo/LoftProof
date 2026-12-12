@@ -1,6 +1,7 @@
 """Qué páginas salen en buscadores, con qué título y descripción, y sus datos estructurados (JSON-LD).
 
-Solo se indexan el inicio, el ranking y la ficha de cada paloma (que sin cuenta muestra lo básico). Todo lo demás
+Se indexan el inicio, el ranking, la ficha de cada paloma (que sin cuenta muestra lo básico) y el directorio de
+one loft y clubes (sus listas por país, estado y ciudad, y cada ficha). Todo lo demás
 (políticas, preguntas, registro, cuenta, subidas, parejas, buscador, errores) sale con noindex, tanto en la cabecera
 X-Robots-Tag como en la etiqueta meta.
 
@@ -30,7 +31,9 @@ PAGES = {
                      "resultados de sus pichones en derbies one loft y carreras."),
     ),
 }
-INDEXABLE = {"home", "ranking", "pigeon"}
+# El directorio (one loft y clubes) solo publica información que el organizador ya tiene en su web: se indexa entero.
+DIRECTORY = {"directory", "directory_country", "directory_region", "directory_city", "listing"}
+INDEXABLE = {"home", "ranking", "pigeon"} | DIRECTORY
 INDEX_ROBOTS = "index,follow,max-image-preview:large,max-snippet:-1"
 # La ficha de paloma se indexa, pero sus datos no se ceden para entrenar IA (y los buscadores con IA no la leen:
 # web/botblock.py).

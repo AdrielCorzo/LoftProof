@@ -48,22 +48,32 @@ def greeting(user) -> str:
     return _("Hola, %(name)s:") % {"name": name} if name else ""
 
 
-def render_email(subject, body, url="", button="", unsubscribe="", greeting=""):
-    """Devuelve (texto, html) en el idioma activo. El HTML se adapta a móvil y a escritorio."""
+def render_email(subject, body, url="", button="", unsubscribe="", greeting="", reason="", links=()):
+    """Devuelve (texto, html) en el idioma activo. El HTML se adapta a móvil y a escritorio.
+
+    `reason` cambia la frase del pie («recibes este correo porque…») y `links` añade enlaces al pie, como
+    [(texto, dirección), …]: los usan los correos a organizadores del directorio."""
     language = (translation.get_language() or "es")[:2]
     paragraphs = [p.strip() for p in str(body).replace("\r", "").split("\n\n") if p.strip()]
-    reason = (_("Recibes las novedades de LoftProof porque aceptaste recibirlas.") if unsubscribe
-              else _("Recibes este correo porque tienes una cuenta en LoftProof."))
+    reason = str(reason) or (_("Recibes las novedades de LoftProof porque aceptaste recibirlas.") if unsubscribe
+                             else _("Recibes este correo porque tienes una cuenta en LoftProof."))
+    links = [(str(label), absolute(localized(link, language))) for label, link in links]
     context = {"subject": subject, "paragraphs": paragraphs, "url": absolute(localized(url, language)),
                "button": str(button or _("Abrir en LoftProof")), "unsubscribe": unsubscribe, "greeting": greeting,
                "preheader": paragraphs[0][:140] if paragraphs else "", "reason": reason, "lang": language,
-               "contact": settings.CONTACT_EMAIL, "site": settings.SITE_URL}
+               "contact": settings.CONTACT_EMAIL, "site": settings.SITE_URL, "links": links,
+               "postal": settings.MAIL_POSTAL_ADDRESS}
     text = "\n\n".join(([greeting] if greeting else []) + paragraphs)
     if context["url"]:
         text += f"\n\n{context['button']}: {context['url']}"
-    text += f"\n\nLoftProof · {settings.CONTACT_EMAIL}\n{reason}"
+    text += f"\n\nLoftProof · {settings.CONTACT_EMAIL}"
+    if settings.MAIL_POSTAL_ADDRESS:
+        text += f"\n{settings.MAIL_POSTAL_ADDRESS}"
+    text += f"\n{reason}"
     if unsubscribe:
         text += "\n" + _("Para no recibir más novedades: %(url)s") % {"url": unsubscribe}
+    for label, link in links:
+        text += f"\n{label}: {link}"
     return text, render_to_string("notify/email.html", context)
 
 
@@ -75,9 +85,9 @@ def _message(to, subject, text, html, unsubscribe="", connection=None):
     return msg
 
 
-def send_now(to, subject, body, url="", button="", greeting=""):
+def send_now(to, subject, body, url="", button="", greeting="", reason="", links=()):
     """Correo inmediato, en el idioma activo. Devuelve False si el servidor de correo falla."""
-    text, html = render_email(subject, body, url, button, greeting=greeting)
+    text, html = render_email(subject, body, url, button, greeting=greeting, reason=reason, links=links)
     try:
         _message(to, subject, text, html).send()
         return True

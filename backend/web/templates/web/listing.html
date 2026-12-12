@@ -1,0 +1,100 @@
+{% extends "web/base.html" %}{% load i18n %}
+{% block title %}{{ listing.name }}{% endblock %}
+{% block head %}{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
+{% block main %}
+<div class="wrap mid">
+  <nav class="crumbs" aria-label="{% translate 'Ruta de navegación' %}">
+    <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a>
+    {% for name, url in trail %}<span aria-hidden="true">›</span> <a href="{{ url }}">{{ name }}</a>{% endfor %}
+    <span aria-hidden="true">›</span> <span aria-current="page">{{ listing.name }}</span>
+  </nav>
+  <h1>{{ listing.name }}</h1>
+  <p class="mut" style="margin-top:6px">{% if is_one_loft %}{% translate "Derby one loft" %}{% else %}{% translate "Club de palomas mensajeras" %}{% endif %} · {{ listing.place }} · {% blocktranslate with y=listing.season %}Temporada {{ y }}{% endblocktranslate %}</p>
+  <p class="dbadges">{% if listing.partner %}<span class="chip partner">{% translate "Partner: comparte sus resultados" %}</span>{% endif %}<span class="chip ok">{% blocktranslate with d=listing.reviewed_at|date:"DATE_FORMAT" %}Revisada por LoftProof el {{ d }}{% endblocktranslate %}</span>{% if listing.confirmed_at %}<span class="chip">{% blocktranslate with d=listing.confirmed_at|date:"DATE_FORMAT" %}Confirmada por el organizador el {{ d }}{% endblocktranslate %}</span>{% endif %}</p>
+  {% if listing.review_is_old %}<p class="card dold small">{% translate "Esta ficha lleva más de una temporada sin revisarse. Las fechas y los costos pueden haber cambiado." %}</p>{% endif %}
+  {% if can_edit %}<p style="margin-top:12px"><a class="btn" href="{% url 'web:listing_edit' listing.slug %}">{% translate "Actualizar mi ficha" %}</a></p>{% endif %}
+  {% if listing.summary %}<p class="answer">{{ listing.summary|linebreaksbr }}</p>{% endif %}
+
+  {% if is_one_loft %}
+  <section aria-labelledby="costos-h">
+    <h2 id="costos-h">{% translate "¿Cuánto cuesta enviar una paloma?" %}</h2>
+    <dl class="dtable">
+      {% if listing.perch_fee is not None %}<div><dt>{% translate "Percha por paloma (perch fee)" %}<span class="small mut">{% translate "Se paga al enviar el pichón" %}</span></dt><dd>{{ listing.perch_text }}</dd></div>{% endif %}
+      {% if listing.activation_fee is not None %}<div><dt>{% if listing.perch_fee is not None %}{% translate "Activación por paloma" %}<span class="small mut">{% translate "Se paga después de la carrera de activación" %}</span>{% else %}{% translate "Inscripción por paloma" %}{% endif %}</dt><dd>{{ listing.activation_text }}</dd></div>{% endif %}
+      {% if listing.total_per_bird %}<div class="dsum"><dt>{% translate "Total por paloma activada" %}</dt><dd>{{ listing.total_per_bird }}</dd></div>{% endif %}
+      {% if listing.capacity %}<div><dt>{% translate "Palomas que acepta" %}</dt><dd>{{ listing.capacity|floatformat:"0g" }}</dd></div>{% endif %}
+      {% if listing.intake_from or listing.intake_to %}<div><dt>{% translate "Recibe palomas" %}</dt><dd>{% if listing.intake_from %}{{ listing.intake_from|date:"DATE_FORMAT" }}{% endif %}{% if listing.intake_to %} – {{ listing.intake_to|date:"DATE_FORMAT" }}{% endif %}</dd></div>{% endif %}
+      {% if listing.replacements_until %}<div><dt>{% translate "Reemplazos hasta" %}</dt><dd>{{ listing.replacements_until|date:"DATE_FORMAT" }}</dd></div>{% endif %}
+    </dl>
+    {% if listing.perch_fee is None and listing.activation_fee is None %}<p class="mut">{% translate "El organizador no publica los costos. Pregúntale antes de enviar palomas." %}</p>{% endif %}
+    {% if listing.fees_note %}<p>{{ listing.fees_note|linebreaksbr }}</p>{% endif %}
+  </section>
+
+  {% if listing.prize_total or listing.prize_note %}
+  <section aria-labelledby="premios-h">
+    <h2 id="premios-h">{% translate "¿Qué premios reparte?" %}</h2>
+    <dl class="dtable">
+      {% if listing.prize_total %}<div><dt>{% translate "Premios en total" %}</dt><dd>{{ listing.prize_text }}</dd></div>{% endif %}
+      {% if listing.prize_basis %}<div><dt>{% translate "Los premios son" %}</dt><dd>{% if listing.prize_basis == "guaranteed" %}{% translate "Garantizados" %}{% else %}{% translate "Según las palomas inscritas" %}{% endif %}</dd></div>{% endif %}
+    </dl>
+    {% if listing.prize_note %}<p>{{ listing.prize_note|linebreaksbr }}</p>{% endif %}
+  </section>
+  {% endif %}
+  {% else %}
+  <section aria-labelledby="club-h">
+    <h2 id="club-h">{% translate "¿Cómo es el club?" %}</h2>
+    <dl class="dtable">
+      {% if listing.affiliation %}<div><dt>{% translate "Federación" %}</dt><dd>{{ listing.affiliation }}</dd></div>{% endif %}
+      {% if listing.combine %}<div><dt>{% translate "Combine con el que vuela" %}</dt><dd>{{ listing.combine }}</dd></div>{% endif %}
+      {% if listing.members %}<div><dt>{% translate "Socios" %}</dt><dd>{{ listing.members }}</dd></div>{% endif %}
+      {% if listing.dues is not None %}<div><dt>{% translate "Cuota anual" %}</dt><dd>{{ listing.dues_text }}</dd></div>{% endif %}
+    </dl>
+  </section>
+  {% endif %}
+
+  {% if events %}
+  <section aria-labelledby="fechas-h">
+    <h2 id="fechas-h">{% if is_one_loft %}{% translate "¿Cuándo son las carreras?" %}{% else %}{% translate "¿Cuál es su calendario?" %}{% endif %}</h2>
+    <ol class="dcal">{% for e in events %}
+      <li>
+        <span class="dwhen">{% if e.date %}{{ e.date|date:"DATE_FORMAT" }}{% if e.date_to %} – {{ e.date_to|date:"DATE_FORMAT" }}{% endif %}{% elif e.when %}{{ e.when }}{% else %}{% translate "Fecha sin publicar" %}{% endif %}</span>
+        <span class="dwhat"><b>{{ e.label }}</b>{% if e.note %} <span class="small mut">{{ e.note }}</span>{% endif %}</span>
+        <span class="ddist">{{ e.distance }}</span>
+      </li>{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if listing.rules or is_one_loft %}
+  <section aria-labelledby="reglas-h">
+    <h2 id="reglas-h">{% translate "¿Qué reglas tiene?" %}</h2>
+    {% if listing.rules %}<p>{{ listing.rules|linebreaksbr }}</p>{% endif %}
+    {% if is_one_loft and profile.note %}<p class="mut">{{ profile.note }}</p>{% endif %}
+    {% if is_one_loft %}<p class="mut">{% translate "Si envías palomas desde otro país, confirma con el organizador los requisitos de importación, cuarentena y transporte." %}</p>{% endif %}
+    {% if listing.rules_url %}<p><a href="{{ listing.rules_url }}" rel="nofollow noopener" target="_blank">{% translate "Reglamento completo en la web del organizador" %}</a></p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="contacto-h">
+    <h2 id="contacto-h">{% translate "¿Dónde está y cómo se contacta?" %}</h2>
+    <dl class="dtable">
+      <div><dt>{% translate "Lugar" %}</dt><dd>{{ listing.place }}</dd></div>
+      {% if listing.address %}<div><dt>{% translate "Dirección" %}</dt><dd>{{ listing.address }}{% if listing.postal_code %}, {{ listing.postal_code }}{% endif %}</dd></div>{% endif %}
+      {% if listing.manager %}<div><dt>{% translate "Responsable" %}</dt><dd>{{ listing.manager }}</dd></div>{% endif %}
+      {% if listing.clocking %}<div><dt>{% translate "Sistema de marcaje" %}</dt><dd>{{ listing.clocking }}</dd></div>{% endif %}
+      {% if listing.website %}<div><dt>{% translate "Web" %}</dt><dd><a href="{{ listing.website }}" rel="nofollow noopener" target="_blank">{{ listing.website }}</a></dd></div>{% endif %}
+      {% if listing.results_url %}<div><dt>{% translate "Resultados" %}</dt><dd><a href="{{ listing.results_url }}" rel="nofollow noopener" target="_blank">{% translate "Página de resultados" %}</a></dd></div>{% endif %}
+      {% if listing.public_email %}<div><dt>{% translate "Email" %}</dt><dd><a href="mailto:{{ listing.public_email }}">{{ listing.public_email }}</a></dd></div>{% endif %}
+      {% if listing.public_phone %}<div><dt>{% translate "Teléfono" %}</dt><dd>{{ listing.public_phone }}</dd></div>{% endif %}
+    </dl>
+  </section>
+
+  <aside class="trust" aria-label="{% translate 'Sobre esta ficha' %}">
+    <p>{% blocktranslate trimmed with d=listing.reviewed_at|date:"DATE_FORMAT" %}Equipo LoftProof · Revisada el {{ d }}{% endblocktranslate %}</p>
+    {% if audit and audit.source_list %}<p>{% translate "Fuentes:" %} {% for url in audit.source_list %}<a href="{{ url }}" rel="nofollow noopener" target="_blank">{{ url|truncatechars:60 }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    <p>{% translate "Sigue en:" %} {% for name, url in trail %}<a href="{{ url }}">{{ name }}</a> · {% endfor %}<a href="{% url 'web:ranking' %}">{% translate "Ranking" %}</a> · <a href="{% url 'web:home' %}">{% translate "Inicio" %}</a></p>
+  </aside>
+  <p class="small mut" style="margin-top:16px">{% blocktranslate trimmed %}LoftProof no organiza estas carreras ni cobra por ellas. Los datos salen de la web del organizador y pueden cambiar: confírmalos siempre con el organizador antes de enviar palomas o dinero.{% endblocktranslate %}</p>
+  <p class="small mut">{% translate "¿Es tu ficha y hay algo mal?" %} <a href="mailto:{{ CONTACT_EMAIL }}?subject={{ listing.name|urlencode }}">{{ CONTACT_EMAIL }}</a></p>
+</div>
+{% endblock %}

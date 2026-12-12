@@ -122,6 +122,16 @@
     </ul>
   </section>
 
+  {# 4b. Directorio: dónde enviar los pichones y con quién volar #}
+  <section class="hdir" aria-labelledby="dir-h">
+    <h2 id="dir-h" class="center">{% translate "¿Qué one loft y clubes hay cerca de ti?" %}</h2>
+    <p class="mut center lead">{% translate "Elige país, estado y ciudad. Cada ficha la revisamos con lo que publica el organizador." %}</p>
+    <div class="grid g2">
+      <div class="card"><h3>{% translate "Derbies one loft" %}</h3><p>{% translate "Palomas que aceptan, percha, activación, premios y fechas de cada derby." %}</p><a class="btn ghost" href="{% url 'web:directory' 'one_loft' %}">{% translate "Ver los one loft" %}</a></div>
+      <div class="card"><h3>{% translate "Clubes" %}</h3><p>{% translate "Dónde está cada club, con qué combine vuela y su calendario de carreras." %}</p><a class="btn ghost" href="{% url 'web:directory' 'club' %}">{% translate "Ver los clubes" %}</a></div>
+    </div>
+  </section>
+
   {# 5. Rankings: parejas por zona y pichones de la temporada #}
   <section class="hrank" aria-labelledby="rank-h">
     <h2 id="rank-h" class="center">{% translate "¿Cuáles son las mejores parejas reproductoras de palomas?" %}</h2>

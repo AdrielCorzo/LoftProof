@@ -1,10 +1,10 @@
 {
   "versiones": {
-    "terms": 10,
-    "privacy": 11,
-    "sources": 15
+    "terms": 11,
+    "privacy": 12,
+    "sources": 16
   },
   "importante": false,
-  "nota_es": "Cambia nuestro correo de contacto: ahora es contact@loftproof.com.",
-  "nota_en": "Our contact email has changed: it is now contact@loftproof.com."
+  "nota_es": "Añade el directorio de one loft y clubes: de dónde salen sus datos, la cuenta del organizador y cómo eliminar una ficha.",
+  "nota_en": "Adds the one loft race and club directory: where its data comes from, the organizer's account and how to delete a listing."
 }

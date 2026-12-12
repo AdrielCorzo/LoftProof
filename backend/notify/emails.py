@@ -16,6 +16,7 @@ BUTTON_NEW_PASSWORD = gettext_lazy("Elegir una contraseña nueva")
 BUTTON_CREDITS = gettext_lazy("Ver mis créditos")
 BUTTON_PIGEON = gettext_lazy("Ver la paloma")
 BUTTON_CASE = gettext_lazy("Abrir el caso")
+BUTTON_PASSWORD = gettext_lazy("Elegir mi contraseña")
 
 
 def credits_text(n) -> str:
@@ -51,6 +52,15 @@ def password_reset():
     return (_("Restablece tu contraseña de LoftProof"),
             _("Recibimos una solicitud para cambiar la contraseña de tu cuenta. El enlace caduca en %(hours)s horas.\n\n"
               "Si no fuiste tú, ignora este correo: tu contraseña no cambia.") % {"hours": hours})
+
+
+def organizer_access(listing_name):
+    """El organizador de una ficha del directorio pide entrar: enlace para elegir su contraseña."""
+    hours = settings.PASSWORD_RESET_TIMEOUT // 3600
+    return (_("Elige tu contraseña para gestionar la ficha de %(name)s") % {"name": listing_name},
+            _("Con este enlace eliges la contraseña de tu usuario de LoftProof. Después podrás corregir y actualizar "
+              "la ficha de %(name)s en el directorio. El enlace caduca en %(hours)s horas.\n\n"
+              "Si no lo pediste tú, ignora este correo: no cambia nada.") % {"name": listing_name, "hours": hours})
 
 
 def password_changed():

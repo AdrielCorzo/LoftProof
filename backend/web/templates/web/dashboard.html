@@ -5,6 +5,15 @@
   <h1>{{ user.display_name }}</h1>
   <p class="mut" style="margin-top:6px">{{ user.email }}</p>
 
+  {% if my_listings %}
+  <section class="card" style="margin-top:16px" aria-labelledby="ficha-h">
+    <h2 id="ficha-h" style="margin-top:0;font-size:20px">{% translate "Tu ficha en el directorio" %}</h2>
+    <ul class="list">{% for item in my_listings %}
+      <li><b>{{ item.name }}</b> <a class="btn ghost small" href="{% url 'web:listing_edit' item.slug %}">{% translate "Actualizar mi ficha" %}</a></li>
+    {% endfor %}</ul>
+  </section>
+  {% endif %}
+
   {% if not user.can_upload %}
     <div class="card" style="margin-top:16px;border-color:var(--red)">
       <b>{% translate "Tu cuenta está en revisión." %}</b>

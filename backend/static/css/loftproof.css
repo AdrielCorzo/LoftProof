@@ -496,3 +496,34 @@ details.how .steps{padding:4px 0 20px}
 .upl-how,.upl-why{margin-top:34px}
 .upl-how .steps{margin-top:12px}
 .upl-why .benefits .ico{color:var(--teal);margin-top:2px}
+
+/* Directorio de one loft y clubes: filtro por país, estado y ciudad, tarjetas y ficha */
+.dfil{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:16px 0 4px}
+.dfil select:disabled{opacity:.55}
+.dlist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.dcard{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.dcard h2{font-size:19px;margin:0 0 2px}.dcard h2 a{color:var(--ink);text-decoration:none}.dcard h2 a:hover{color:var(--teal)}
+.dcard p{margin:0}.dcard .btn{margin-top:auto;min-height:44px}
+.dbadges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.dbadges .chip{white-space:normal;background:color-mix(in srgb,var(--mut) 14%,transparent)}
+.dbadges .chip.ok{background:color-mix(in srgb,var(--teal) 13%,transparent)}
+.dbadges .chip.partner{background:var(--teal);color:var(--on-teal)}
+.dfacts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin:0}
+.dfacts dt{font-size:12px;color:var(--mut);font-weight:600}.dfacts dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dtable{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dtable>div{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dtable>div:last-child{border-bottom:0}
+.dtable dt{font-weight:600}.dtable dt span{display:block;font-weight:400}
+.dtable dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dtable .dsum{background:var(--card)}
+.dcal{list-style:none;padding:0;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dcal li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dcal li:last-child{border-bottom:0}
+.dcal .dwhen{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.dcal .ddist{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:640px){.dcal li{grid-template-columns:1.3fr 1fr 170px;align-items:baseline}.dcal .dwhen{grid-column:auto;font-size:15px}.dcal .ddist{text-align:right}}
+.dorg{margin-top:28px}.dorg h2{margin-top:0;font-size:20px}
+.dold{margin-top:12px;border-color:var(--amb)}
+.btn.danger{background:var(--red);color:#fff}
+.hdir{margin-top:44px}.hdir .grid{margin-top:16px}.hdir .card h3{margin-top:0}.hdir .card p{color:var(--mut)}
+@media(max-width:479px){.dtable>div{flex-direction:column;gap:2px}.dtable dd{text-align:left}}

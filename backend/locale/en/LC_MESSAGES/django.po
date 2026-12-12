@@ -5966,3 +5966,893 @@ msgstr "Unsubscribe from news"
 #, python-format
 msgid "Sin acuerdo en el caso de %(ring)s"
 msgstr "No agreement in the case of %(ring)s"
+
+msgid "Estado"
+msgstr "State"
+
+msgid ""
+"En Estados Unidos lo habitual es pagar la percha (perch fee) al enviar cada "
+"pichón y la activación después de la carrera o entrenamiento de activación. "
+"El pichón que no se activa deja de competir."
+msgstr ""
+"In the United States the perch fee is usually paid when each bird is shipped"
+" and the activation fee after the activation race or trainer. A bird that is"
+" not activated stops competing."
+
+msgid "Canadá"
+msgstr "Canada"
+
+msgid "Provincia"
+msgstr "Province"
+
+msgid "Municipio"
+msgstr "Municipality"
+
+msgid "Distrito"
+msgstr "District"
+
+msgid "Estado federado"
+msgstr "Federal state"
+
+msgid "Voivodato"
+msgstr "Voivodeship"
+
+msgid "Hungría"
+msgstr "Hungary"
+
+msgid "Condado"
+msgstr "County"
+
+msgid "Zimbabue"
+msgstr "Zimbabwe"
+
+msgid "Tailandia"
+msgstr "Thailand"
+
+msgid "Australia"
+msgstr "Australia"
+
+msgid "Recepción de palomas"
+msgstr "Bird intake"
+
+msgid "Carrera de activación"
+msgstr "Activation race"
+
+msgid "Final"
+msgstr "Final race"
+
+msgid "Subasta"
+msgstr "Auction"
+
+msgid "Reunión"
+msgstr "Meeting"
+
+msgid "Otra fecha"
+msgstr "Other date"
+
+#, python-format
+msgid ""
+"Recibes este correo porque %(name)s aparece en el directorio de LoftProof y "
+"este es su email de contacto público."
+msgstr ""
+"You are receiving this email because %(name)s is listed in the LoftProof "
+"directory and this is its public contact email."
+
+msgid "No recibir más correos sobre esta ficha"
+msgstr "Stop receiving emails about this listing"
+
+msgid "Eliminar mi ficha y mi usuario de LoftProof"
+msgstr "Delete my listing and my LoftProof user"
+
+msgid "Elegir mi contraseña"
+msgstr "Choose my password"
+
+#, python-format
+msgid "Elige tu contraseña para gestionar la ficha de %(name)s"
+msgstr "Choose your password to manage the %(name)s listing"
+
+#, python-format
+msgid ""
+"Con este enlace eliges la contraseña de tu usuario de LoftProof. Después podrás corregir y actualizar la ficha de %(name)s en el directorio. El enlace caduca en %(hours)s horas.\n"
+"\n"
+"Si no lo pediste tú, ignora este correo: no cambia nada."
+msgstr ""
+"Use this link to choose the password for your LoftProof user. After that you can correct and update the %(name)s listing in the directory. The link expires in %(hours)s hours.\n"
+"\n"
+"If you did not ask for it, ignore this email: nothing changes."
+
+msgid "One loft"
+msgstr "One loft races"
+
+msgid "Directorio de derbies one loft"
+msgstr "One loft race directory"
+
+#, python-format
+msgid "Derbies one loft en %(place)s"
+msgstr "One loft races in %(place)s"
+
+#, python-format
+msgid "Derbies one loft: percha, activación y premios (%(year)s)"
+msgstr "One loft races: perch fees, entry and prizes (%(year)s)"
+
+#, python-format
+msgid "Derbies one loft en %(place)s: costos y fechas (%(year)s)"
+msgstr "One loft races in %(place)s: fees and dates (%(year)s)"
+
+msgid ""
+"Directorio de derbies one loft por país, estado y ciudad: palomas que "
+"aceptan, percha, activación, premios y fechas, revisado por LoftProof."
+msgstr ""
+"One loft race directory by country, state and city: birds accepted, perch "
+"fee, activation fee, prizes and dates, reviewed by LoftProof."
+
+msgid "Todavía no hay ningún one loft revisado aquí."
+msgstr "No reviewed one loft race here yet."
+
+msgid "¿Organizas un one loft y no aparece?"
+msgstr "Do you run a one loft race that is not listed?"
+
+msgid "Clubes"
+msgstr "Clubs"
+
+msgid "Directorio de clubes de palomas mensajeras"
+msgstr "Racing pigeon club directory"
+
+#, python-format
+msgid "Clubes de palomas mensajeras en %(place)s"
+msgstr "Racing pigeon clubs in %(place)s"
+
+#, python-format
+msgid "Clubes de palomas mensajeras: dónde y cómo unirte (%(year)s)"
+msgstr "Racing pigeon clubs: where and how to join (%(year)s)"
+
+#, python-format
+msgid "Clubes de palomas mensajeras en %(place)s (%(year)s)"
+msgstr "Racing pigeon clubs in %(place)s (%(year)s)"
+
+msgid ""
+"Directorio de clubes de palomas mensajeras por país, estado y ciudad: dónde "
+"están, federación, combine y calendario, revisado por LoftProof."
+msgstr ""
+"Racing pigeon club directory by country, state and city: location, "
+"organization, combine and race schedule, reviewed by LoftProof."
+
+msgid "Todavía no hay ningún club revisado aquí."
+msgstr "No reviewed club here yet."
+
+msgid "¿Tu club no aparece?"
+msgstr "Is your club not listed?"
+
+msgid "Estado o provincia"
+msgstr "State or province"
+
+msgid "¿Cómo revisa LoftProof cada ficha?"
+msgstr "How does LoftProof review each listing?"
+
+msgid ""
+"Leemos la web oficial del organizador y anotamos de dónde sale cada dato: "
+"lugar, costos, fechas y carreras. La ficha lleva la fecha de la revisión y "
+"solo se publica si la información está completa."
+msgstr ""
+"We read the organizer's official website and note where each fact comes "
+"from: location, fees, dates and races. The listing shows its review date and"
+" is only published when the information is complete."
+
+msgid "¿Qué significa «Partner»?"
+msgstr "What does “Partner” mean?"
+
+msgid ""
+"Un partner es un organizador que confirmó su ficha y comparte sus resultados"
+" con LoftProof. Esos resultados cuentan para la puntuación de las palomas y "
+"de sus familias."
+msgstr ""
+"A partner is an organizer that confirmed its listing and shares its results "
+"with LoftProof. Those results count toward the score of the pigeons and "
+"their families."
+
+msgid "¿Cuesta aparecer en el directorio?"
+msgstr "Does it cost anything to be listed?"
+
+msgid ""
+"No. Aparecer es gratis para el organizador y consultar el directorio es "
+"gratis para el palomero. LoftProof no organiza las carreras ni cobra por "
+"ellas."
+msgstr ""
+"No. Being listed is free for the organizer and browsing the directory is "
+"free for fanciers. LoftProof does not run the races or charge for them."
+
+msgid "¿Qué es la percha (perch fee) de un one loft?"
+msgstr "What is the perch fee in a one loft race?"
+
+msgid ""
+"La percha es lo que se paga por cada pichón al enviarlo al derby. Cubre su "
+"cuidado y su entrenamiento y casi nunca se devuelve. Cada ficha indica "
+"cuánto es por paloma."
+msgstr ""
+"The perch fee is what you pay for each young bird when you send it to the "
+"race. It covers care and training and is almost never refunded. Each listing"
+" shows the amount per bird."
+
+msgid "¿Qué se paga después de la carrera de activación?"
+msgstr "What is paid after the activation race?"
+
+msgid ""
+"La activación: el segundo pago, el que da derecho a competir por los "
+"premios. Se paga después de la carrera o del entrenamiento de activación, "
+"solo por los pichones que siguen en el palomar. El pichón que no se activa "
+"deja de competir."
+msgstr ""
+"The activation fee: the second payment, which makes the bird eligible for "
+"prize money. It is paid after the activation race or trainer, only for the "
+"birds still in the loft. A bird that is not activated stops competing."
+
+msgid "¿Los premios de un one loft están garantizados?"
+msgstr "Are one loft race prizes guaranteed?"
+
+msgid ""
+"Depende del derby. Unos garantizan los premios y otros los calculan según "
+"las palomas inscritas o activadas. La ficha lo indica cuando el organizador "
+"lo publica."
+msgstr ""
+"It depends on the race. Some guarantee the prizes and others base them on "
+"the number of birds entered or activated. The listing says which when the "
+"organizer publishes it."
+
+msgid "¿Cómo me uno a un club de palomas mensajeras?"
+msgstr "How do I join a racing pigeon club?"
+
+msgid ""
+"Escribe al club por el contacto de su ficha. Lo habitual es hacerse socio "
+"del club y, a través de él, de la federación del país, que es la que entrega"
+" las anillas."
+msgstr ""
+"Contact the club through its listing. Usually you join the club and, through"
+" it, the national organization, which issues the bands."
+
+msgid "¿Qué es un combine?"
+msgstr "What is a combine?"
+
+msgid ""
+"Un combine es una agrupación de clubes de la misma zona que sueltan juntos y"
+" comparten clasificación. La ficha indica con cuál vuela el club."
+msgstr ""
+"A combine is a group of clubs from the same area that release together and "
+"share one result. The listing shows which one the club flies with."
+
+msgid "Temporada"
+msgstr "Season"
+
+msgid "Dirección"
+msgstr "Address"
+
+msgid "Código postal"
+msgstr "ZIP / postal code"
+
+msgid "Web"
+msgstr "Website"
+
+msgid "Página de resultados"
+msgstr "Results page"
+
+msgid "Reglamento"
+msgstr "Rules"
+
+msgid "Email de contacto"
+msgstr "Contact email"
+
+msgid "Teléfono"
+msgstr "Phone"
+
+msgid "Responsable"
+msgstr "Contact person"
+
+msgid "Federación"
+msgstr "Organization"
+
+msgid "Palomas que aceptan"
+msgstr "Birds accepted"
+
+msgid "Moneda"
+msgstr "Currency"
+
+msgid "Percha por paloma"
+msgstr "Perch fee per bird"
+
+msgid "Activación por paloma"
+msgstr "Activation fee per bird"
+
+msgid "Premios en total"
+msgstr "Total prize money"
+
+msgid "Los premios son"
+msgstr "Prizes are"
+
+msgid "Reciben palomas desde"
+msgstr "Birds accepted from"
+
+msgid "Reciben palomas hasta"
+msgstr "Birds accepted until"
+
+msgid "Reemplazos hasta"
+msgstr "Replacements until"
+
+msgid "Sistema de marcaje"
+msgstr "Clocking system"
+
+msgid "Socios"
+msgstr "Members"
+
+msgid "Cuota anual"
+msgstr "Annual dues"
+
+msgid "Combine con el que vuelan"
+msgstr "Combine you fly with"
+
+msgid "El año al que corresponden estos datos."
+msgstr "The year this information is for."
+
+msgid ""
+"La dirección donde se reciben las palomas o la del club. No pongas el "
+"domicilio de una persona."
+msgstr ""
+"The address where birds are received, or the club's address. Do not enter a "
+"person's home address."
+
+msgid "Se muestra en la ficha."
+msgstr "Shown on the listing."
+
+msgid ""
+"Lo que se paga después de la carrera de activación. Si no cobran percha, la "
+"inscripción."
+msgstr ""
+"What is paid after the activation race. If you charge no perch fee, the "
+"entry fee."
+
+msgid "Garantizados"
+msgstr "Guaranteed"
+
+msgid "Según las palomas inscritas"
+msgstr "Based on birds entered"
+
+msgid "Presentación"
+msgstr "About"
+
+msgid "Reglas propias"
+msgstr "Your rules"
+
+msgid ""
+"Vacunas, reemplazos, reparto de premios, qué pasa con las palomas no "
+"activadas…"
+msgstr ""
+"Vaccines, replacements, payout, what happens to birds that are not "
+"activated…"
+
+msgid "Nota sobre los costos"
+msgstr "Note about fees"
+
+msgid "Ofertas, reservas, cuándo se paga cada cosa."
+msgstr "Deals, reserves, when each fee is due."
+
+msgid "Nota sobre los premios"
+msgstr "Note about prizes"
+
+#, python-format
+msgid "Escribe el año de la temporada, por ejemplo %(year)s."
+msgstr "Enter the season year, for example %(year)s."
+
+msgid "La fecha final no puede ser anterior a la inicial."
+msgstr "The end date cannot be before the start date."
+
+msgid "Distancia"
+msgstr "Distance"
+
+msgid "Fecha aproximada"
+msgstr "Approximate date"
+
+msgid "Distancia (millas)"
+msgstr "Distance (miles)"
+
+msgid "Distancia (km)"
+msgstr "Distance (km)"
+
+#, python-format
+msgid "Mi ficha: %(name)s"
+msgstr "My listing: %(name)s"
+
+msgid "Tu ficha en el directorio"
+msgstr "Your directory listing"
+
+msgid "Actualizar mi ficha"
+msgstr "Update my listing"
+
+msgid ""
+"El directorio de derbies one loft de LoftProof reúne los derbies que "
+"revisamos uno por uno con lo que publica cada organizador: cuántas palomas "
+"acepta, cuánto cuesta la percha, cuánto se paga después de la carrera de "
+"activación, qué premios reparte y en qué fechas recibe los pichones."
+msgstr ""
+"The LoftProof one loft race directory gathers the races we review one by one"
+" against what each organizer publishes: how many birds it accepts, the perch"
+" fee, what is paid after the activation race, the prize money and the dates "
+"it takes in young birds."
+
+msgid ""
+"El directorio de clubes de LoftProof reúne los clubes de palomas mensajeras "
+"que revisamos uno por uno con lo que publica cada club: dónde está, a qué "
+"federación pertenece, con qué combine vuela y cuál es su calendario de "
+"carreras."
+msgstr ""
+"The LoftProof club directory gathers the racing pigeon clubs we review one "
+"by one against what each club publishes: where it is, which organization it "
+"belongs to, which combine it flies with and its race schedule."
+
+#, python-format
+msgid "%(n)s ficha revisada"
+msgid_plural "%(n)s fichas revisadas"
+msgstr[0] "%(n)s reviewed listing"
+msgstr[1] "%(n)s reviewed listings"
+
+#, python-format
+msgid "%(n)s país"
+msgid_plural "%(n)s países"
+msgstr[0] "%(n)s country"
+msgstr[1] "%(n)s countries"
+
+msgid "Cada ficha con la fecha de su revisión"
+msgstr "Every listing shows its review date"
+
+msgid "Gratis para palomeros y organizadores"
+msgstr "Free for fanciers and organizers"
+
+msgid "Elegir país, estado y ciudad"
+msgstr "Choose country, state and city"
+
+msgid "Todos los países"
+msgstr "All countries"
+
+msgid "Elige antes un país"
+msgstr "Choose a country first"
+
+msgid "Ciudad"
+msgstr "City"
+
+msgid "Elige antes un estado"
+msgstr "Choose a state first"
+
+msgid "Partner"
+msgstr "Partner"
+
+msgid "Revisada por LoftProof"
+msgstr "Reviewed by LoftProof"
+
+msgid "Confirmada por el organizador"
+msgstr "Confirmed by the organizer"
+
+msgid "Palomas que acepta"
+msgstr "Birds accepted"
+
+msgid "Percha"
+msgstr "Perch fee"
+
+msgid "Activación"
+msgstr "Activation fee"
+
+msgid "Inscripción"
+msgstr "Entry fee"
+
+msgid "Premios"
+msgstr "Prizes"
+
+msgid "Combine"
+msgstr "Combine"
+
+msgid "Ver la ficha"
+msgstr "View listing"
+
+msgid "Más"
+msgstr "More"
+
+msgid ""
+"Escríbenos con el nombre y la web. Revisamos la información, armamos la "
+"ficha y te damos un usuario para que la mantengas al día. Es gratis."
+msgstr ""
+"Email us the name and the website. We review the information, build the "
+"listing and give you a user so you can keep it up to date. It is free."
+
+#, python-format
+msgid "Equipo LoftProof · Última revisión: %(d)s"
+msgstr "LoftProof team · Last review: %(d)s"
+
+msgid "la web oficial de cada organizador, enlazada en su ficha"
+msgstr "each organizer's official website, linked on its listing"
+
+msgid ""
+"LoftProof no organiza estas carreras ni cobra por ellas. Los datos salen de "
+"la web de cada organizador y pueden cambiar: confírmalos siempre con el "
+"organizador antes de enviar palomas o dinero."
+msgstr ""
+"LoftProof does not run these races or charge for them. The information comes"
+" from each organizer's website and can change: always confirm it with the "
+"organizer before sending birds or money."
+
+msgid "¿Qué one loft y clubes hay cerca de ti?"
+msgstr "Which one loft races and clubs are near you?"
+
+msgid ""
+"Elige país, estado y ciudad. Cada ficha la revisamos con lo que publica el "
+"organizador."
+msgstr ""
+"Choose country, state and city. We review each listing against what the "
+"organizer publishes."
+
+msgid "Derbies one loft"
+msgstr "One loft races"
+
+msgid ""
+"Palomas que aceptan, percha, activación, premios y fechas de cada derby."
+msgstr ""
+"Birds accepted, perch fee, activation fee, prizes and dates for each race."
+
+msgid "Ver los one loft"
+msgstr "View one loft races"
+
+msgid ""
+"Dónde está cada club, con qué combine vuela y su calendario de carreras."
+msgstr ""
+"Where each club is, which combine it flies with and its race schedule."
+
+msgid "Ver los clubes"
+msgstr "View clubs"
+
+msgid "Derby one loft"
+msgstr "One loft race"
+
+msgid "Club de palomas mensajeras"
+msgstr "Racing pigeon club"
+
+#, python-format
+msgid "Temporada %(y)s"
+msgstr "%(y)s season"
+
+msgid "Partner: comparte sus resultados"
+msgstr "Partner: shares its results"
+
+#, python-format
+msgid "Revisada por LoftProof el %(d)s"
+msgstr "Reviewed by LoftProof on %(d)s"
+
+#, python-format
+msgid "Confirmada por el organizador el %(d)s"
+msgstr "Confirmed by the organizer on %(d)s"
+
+msgid ""
+"Esta ficha lleva más de una temporada sin revisarse. Las fechas y los costos"
+" pueden haber cambiado."
+msgstr ""
+"This listing has not been reviewed for more than a season. Dates and fees "
+"may have changed."
+
+msgid "¿Cuánto cuesta enviar una paloma?"
+msgstr "How much does it cost to enter a bird?"
+
+msgid "Percha por paloma (perch fee)"
+msgstr "Perch fee per bird"
+
+msgid "Se paga al enviar el pichón"
+msgstr "Paid when the bird is shipped"
+
+msgid "Se paga después de la carrera de activación"
+msgstr "Paid after the activation race"
+
+msgid "Inscripción por paloma"
+msgstr "Entry fee per bird"
+
+msgid "Total por paloma activada"
+msgstr "Total per activated bird"
+
+msgid "Recibe palomas"
+msgstr "Bird intake"
+
+msgid ""
+"El organizador no publica los costos. Pregúntale antes de enviar palomas."
+msgstr "The organizer does not publish its fees. Ask before sending birds."
+
+msgid "¿Qué premios reparte?"
+msgstr "What prize money does it pay?"
+
+msgid "¿Cómo es el club?"
+msgstr "What is the club like?"
+
+msgid "Combine con el que vuela"
+msgstr "Combine it flies with"
+
+msgid "¿Cuándo son las carreras?"
+msgstr "When are the races?"
+
+msgid "¿Cuál es su calendario?"
+msgstr "What is its schedule?"
+
+msgid "¿Qué reglas tiene?"
+msgstr "What are its rules?"
+
+msgid ""
+"Si envías palomas desde otro país, confirma con el organizador los "
+"requisitos de importación, cuarentena y transporte."
+msgstr ""
+"If you ship birds from another country, confirm the import, quarantine and "
+"transport requirements with the organizer."
+
+msgid "Reglamento completo en la web del organizador"
+msgstr "Full rules on the organizer's website"
+
+msgid "¿Dónde está y cómo se contacta?"
+msgstr "Where is it and how do you contact it?"
+
+msgid "Lugar"
+msgstr "Location"
+
+msgid "Sobre esta ficha"
+msgstr "About this listing"
+
+#, python-format
+msgid "Equipo LoftProof · Revisada el %(d)s"
+msgstr "LoftProof team · Reviewed on %(d)s"
+
+msgid ""
+"LoftProof no organiza estas carreras ni cobra por ellas. Los datos salen de "
+"la web del organizador y pueden cambiar: confírmalos siempre con el "
+"organizador antes de enviar palomas o dinero."
+msgstr ""
+"LoftProof does not run these races or charge for them. The information comes"
+" from the organizer's website and can change: always confirm it with the "
+"organizer before sending birds or money."
+
+msgid "¿Es tu ficha y hay algo mal?"
+msgstr "Is this your listing and something is wrong?"
+
+msgid "Ver la ficha pública"
+msgstr "View the public listing"
+
+msgid ""
+"Esta ficha todavía no se ve en el directorio: LoftProof la está revisando."
+msgstr ""
+"This listing is not visible in the directory yet: LoftProof is reviewing it."
+
+msgid "¿Todo sigue igual?"
+msgstr "Nothing has changed?"
+
+msgid "Confírmalo y los palomeros verán que la ficha está al día."
+msgstr "Confirm it and fanciers will see the listing is up to date."
+
+#, python-format
+msgid "Última confirmación: %(d)s"
+msgstr "Last confirmed: %(d)s"
+
+msgid "La ficha está al día"
+msgstr "The listing is up to date"
+
+msgid "Datos de la temporada"
+msgstr "Season details"
+
+msgid "Costos por paloma"
+msgstr "Fees per bird"
+
+msgid "El club"
+msgstr "The club"
+
+msgid "Calendario"
+msgstr "Schedule"
+
+msgid ""
+"Las carreras y fechas de la temporada. Deja en blanco las filas que no uses;"
+" marca «Quitar» para borrar una."
+msgstr ""
+"The season's races and dates. Leave unused rows blank; tick “Remove” to "
+"delete one."
+
+msgid "Fecha nueva"
+msgstr "New date"
+
+msgid "Reglas"
+msgstr "Rules"
+
+msgid "Dónde están y contacto"
+msgstr "Location and contact"
+
+#, python-format
+msgid ""
+"El lugar de la ficha es %(place)s. Para cambiar de ciudad, estado o nombre, "
+"escríbenos."
+msgstr ""
+"This listing's location is %(place)s. To change the city, state or name, "
+"email us."
+
+msgid "Guardar la ficha"
+msgstr "Save listing"
+
+msgid "No recibir más correos"
+msgstr "Stop receiving emails"
+
+msgid "Eliminar mi ficha y mi usuario"
+msgstr "Delete my listing and my user"
+
+msgid "Esta ficha ya no está en el directorio"
+msgstr "This listing is no longer in the directory"
+
+#, python-format
+msgid ""
+"La ficha de %(name)s se eliminó a petición del organizador y no le "
+"escribimos más."
+msgstr ""
+"The %(name)s listing was deleted at the organizer's request and we no longer"
+" email it."
+
+msgid "¿Fue un error?"
+msgstr "Was it a mistake?"
+
+msgid "Ver la ficha como la ven los palomeros"
+msgstr "View the listing as fanciers see it"
+
+msgid "Corregir o actualizar la ficha"
+msgstr "Correct or update the listing"
+
+msgid ""
+"Te enviamos un enlace al email de contacto de la ficha. Con él eliges tu "
+"contraseña y entras a cambiar costos, fechas y carreras."
+msgstr ""
+"We send a link to the listing's contact email. Use it to choose your "
+"password and sign in to change fees, dates and races."
+
+msgid "Enviarme el enlace"
+msgstr "Send me the link"
+
+msgid "¿Ya tienes contraseña?"
+msgstr "Already have a password?"
+
+msgid "Correos"
+msgstr "Emails"
+
+msgid "Ya no te enviamos correos sobre esta ficha."
+msgstr "We no longer email you about this listing."
+
+msgid "Como mucho te escribimos una vez al año para que revises la ficha."
+msgstr "At most we email you once a year so you can review the listing."
+
+msgid "Eliminar la ficha"
+msgstr "Delete the listing"
+
+msgid "Quita la ficha del directorio y borra el usuario que creamos para ti."
+msgstr ""
+"Removes the listing from the directory and deletes the user we created for "
+"you."
+
+msgid "Correos del directorio"
+msgstr "Directory emails"
+
+msgid "Listo: no te escribimos más sobre esta ficha"
+msgstr "Done: we will not email you about this listing again"
+
+#, python-format
+msgid ""
+"La ficha de %(name)s sigue en el directorio. Si también quieres quitarla, "
+"puedes eliminarla."
+msgstr ""
+"The %(name)s listing stays in the directory. If you also want it removed, "
+"you can delete it."
+
+msgid "¿Dejar de recibir correos sobre esta ficha?"
+msgstr "Stop receiving emails about this listing?"
+
+#, python-format
+msgid ""
+"No volveremos a escribir al email de contacto de %(name)s. La ficha sigue en"
+" el directorio."
+msgstr ""
+"We will not email the %(name)s contact address again. The listing stays in "
+"the directory."
+
+msgid "Sí, no enviarme más correos"
+msgstr "Yes, stop emailing me"
+
+msgid "Eliminar la ficha del directorio"
+msgstr "Delete the directory listing"
+
+msgid "Ficha eliminada"
+msgstr "Listing deleted"
+
+#, python-format
+msgid ""
+"%(name)s ya no aparece en el directorio de LoftProof y no le escribiremos "
+"más."
+msgstr ""
+"%(name)s is no longer in the LoftProof directory and we will not email it "
+"again."
+
+msgid "También borramos el usuario que habíamos creado con ese email."
+msgstr "We also deleted the user we had created with that email."
+
+msgid ""
+"Tu cuenta de LoftProof sigue activa porque la usas para algo más (tu palomar"
+" o tus créditos). Si quieres cerrarla, escríbenos."
+msgstr ""
+"Your LoftProof account stays active because you use it for something else "
+"(your loft or your credits). If you want to close it, email us."
+
+msgid "Guardamos solo el nombre y la web, para no volver a darla de alta."
+msgstr "We keep only the name and the website, so we do not list it again."
+
+#, python-format
+msgid "¿Eliminar la ficha de %(name)s?"
+msgstr "Delete the %(name)s listing?"
+
+msgid "La ficha deja de verse en el directorio."
+msgstr "The listing is no longer shown in the directory."
+
+msgid "Se borran sus costos, fechas, carreras y datos de contacto."
+msgstr "Its fees, dates, races and contact details are deleted."
+
+msgid "Se borra el usuario que creamos con el email de contacto."
+msgstr "The user we created with the contact email is deleted."
+
+msgid "No volvemos a escribirte."
+msgstr "We do not email you again."
+
+msgid ""
+"No se puede deshacer. Si más adelante quieres volver a aparecer, escríbenos."
+msgstr ""
+"This cannot be undone. If you want to be listed again later, email us."
+
+msgid "Sí, eliminar la ficha y el usuario"
+msgstr "Yes, delete the listing and the user"
+
+msgid "Volver sin eliminar nada"
+msgstr "Go back without deleting anything"
+
+#, python-format
+msgid "%(name)s: percha, activación y fechas (%(year)s)"
+msgstr "%(name)s: perch fee, activation fee and dates (%(year)s)"
+
+#, python-format
+msgid ""
+"%(name)s, derby one loft en %(place)s: palomas que acepta, percha, "
+"activación, premios y calendario. Ficha revisada por LoftProof."
+msgstr ""
+"%(name)s, one loft race in %(place)s: birds accepted, perch fee, activation "
+"fee, prizes and schedule. Listing reviewed by LoftProof."
+
+#, python-format
+msgid "%(name)s: club de palomas mensajeras en %(place)s"
+msgstr "%(name)s: racing pigeon club in %(place)s"
+
+#, python-format
+msgid ""
+"%(name)s, club de palomas mensajeras en %(place)s: dónde está, federación, "
+"combine y calendario. Ficha revisada por LoftProof."
+msgstr ""
+"%(name)s, racing pigeon club in %(place)s: location, organization, combine "
+"and schedule. Listing reviewed by LoftProof."
+
+msgid "Ya te enviamos el enlace varias veces. Prueba dentro de una hora."
+msgstr "We already sent you the link several times. Try again in an hour."
+
+#, python-format
+msgid ""
+"Te enviamos un enlace a %(email)s para elegir tu contraseña. Caduca en 2 "
+"horas."
+msgstr ""
+"We sent a link to %(email)s to choose your password. It expires in 2 hours."
+
+#, python-format
+msgid ""
+"No pudimos enviar el correo. Prueba más tarde o escríbenos a %(contact)s."
+msgstr ""
+"We could not send the email. Try again later or email us at %(contact)s."
+
+msgid "Gracias: quedó anotado que la ficha está al día."
+msgstr "Thank you: we noted that the listing is up to date."
+
+msgid "Ficha guardada. Los palomeros ya ven los cambios."
+msgstr "Listing saved. Fanciers can see the changes now."
+
+msgid "Fecha sin publicar"
+msgstr "Date not published"

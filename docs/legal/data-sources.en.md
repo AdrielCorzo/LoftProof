@@ -1,6 +1,6 @@
 # Data Sources and Verification
 
-Version 15 · December 11, 2026
+Version 16 · December 11, 2026
 
 ## 1. Where the information comes from
 LoftProof combines two kinds of information:
@@ -92,3 +92,11 @@ We limit searches and lookups per account and per connection to prevent bulk dat
 
 ## 10. Corrections and removals
 If you own a source, are a breeder or are a person mentioned and want information corrected or removed, write to contact@loftproof.com stating the race, the ring or the specific item.
+
+## 11. One loft race and club directory
+- Each listing is built from the information the organizer publishes on its official website: location, fees, dates, races and contact. We record the sources and the review date, which are shown on the listing.
+- A listing is only published when the review is complete: the official website confirms the location, a public contact and, for a one loft race, the season's fees. What the organizer does not publish is left blank; we do not estimate anything.
+- We only read automatically the websites whose robots.txt allows it. If a website does not allow it, the listing is completed by hand or with what the organizer sends us.
+- The organizer can correct and update its listing with its user. We show when it confirmed the listing and we review it again.
+- “Partner” is an organizer that shares its results with LoftProof.
+- If the organizer asks to delete its listing, we remove it and delete its details; it can do so itself from the link in our emails.
