@@ -1274,8 +1274,9 @@ LISTINGS = [
                      "de más de 500 km en septiembre. La web no da la dirección del palomar y muestra dos emails "
                      "distintos (derby@ e info@avirings.com). Volver a revisarla cuando salga la convocatoria."
                      " Emails verificados por Muse el 12-12-2026: Email vigente en su blog oficial 2026 "
-                     "(derby@avirings.com era de 2022). Ojo: el club publica su dirección en Odranci (Eslovenia), no "
-                     "en Hungría: revisar el país.",
+                     "(derby@avirings.com era de 2022). El club publica su dirección en Odranci (Eslovenia), pero "
+                     "el país de la ficha sigue siendo Hungría, donde vuela el derby. Pendiente de actualizar con "
+                     "la convocatoria 2027.",
         },
     },
     {
@@ -1536,7 +1537,8 @@ LISTINGS = [
     {
         "kind": "one_loft", "slug": "royal-cup-race", "name": "Royal Cup Race", "season": 2026,
         "country": "US", "region": "CA", "website": "https://royalcupraceolr.com/",
-        "public_phone": "+1 619 454 7696",
+        "public_email": "ccsdrace@yahoo.com", "public_phone": "+1 619 454 7696",
+        "contact_email": "ccsdrace@yahoo.com",
         "audit": {
             "date": AUDITED_2, "complete": False,
             "site_ok": False, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
@@ -1545,7 +1547,7 @@ LISTINGS = [
                      "percha, $400 activación) y sin contacto. Revisar su web."
                      " Emails verificados por Muse el 12-12-2026: Dos emails distintos en su web: ccsdrace@yahoo.com "
                      "en la portada (la más reciente) y calclassic.olr@gmail.com en el formulario de inscripción de "
-                     "2024. No se carga ninguno hasta confirmar cuál usan.",
+                     "2024. Se usa el de la portada, que es la fuente más reciente (decisión del 12-12-2026).",
         },
     },
     {

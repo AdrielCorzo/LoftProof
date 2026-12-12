@@ -158,11 +158,14 @@ Qué se cargó:
   reglamento oficial 2026.
 - Clubes con emails personales de socios (Gulfcoast, Indianapolis): solo como email de contacto, no se muestran,
   igual que los teléfonos personales.
-- Sin cargar por contradictorios: Royal Cup Race (dos emails en su web) y MWG Mazury (dos emails con personas
-  distintas). Hasta confirmar, entran por el aviso a fichas sin email.
+- Royal Cup Race da dos emails en su web: se usa ccsdrace@yahoo.com, el de la portada, que es la fuente más
+  reciente (el del formulario de 2024 era calclassic.olr@gmail.com).
+- MWG Mazury, sin cargar: da dos emails con personas distintas. Hasta confirmar, entra por el aviso a fichas sin
+  email.
 - Sin email publicado: Blue Bucket Stampede, Pingrong, Sooner Challenge, Greater Atlanta, Savers, West San Jose,
   Denver ICA y Enduro.
-- AviRings publica su dirección en Odranci (Eslovenia), no en Hungría: revisar el país de la ficha.
+- AviRings publica su dirección en Odranci (Eslovenia); la ficha sigue en Hungría, donde vuela el derby, y queda
+  pendiente de actualizar cuando salga la convocatoria 2027.
 
 El cargador (`cargar_directorio`) ahora actualiza la auditoría del mismo día que cargó él mismo, para que entren
 estas correcciones; las auditorías hechas a mano en el panel no se tocan. Ninguna ficha cambia de estado: la
