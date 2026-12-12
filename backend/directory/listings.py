@@ -11,6 +11,7 @@ Para cargar: python manage.py cargar_directorio (lo hace deploy.sh en cada despl
 El registro de cada revisión, en docs/directorio/auditorias.md.
 """
 AUDITED = "2026-12-11"
+AUDITED_2 = "2026-12-12"  # segunda tanda: páginas de reglas y contacto, además de la portada
 
 LISTINGS = [
     {
@@ -165,61 +166,184 @@ LISTINGS = [
                      "capacidad en palomas, solo los pies cuadrados del palomar. Volver a revisarla en febrero.",
         },
     },
-    # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
     {
-        "kind": "one_loft", "slug": "florida-pigeon-derby", "name": "Florida Pigeon Derby",
-        "country": "US", "region": "FL", "city": "Miami", "postal_code": "33187", "season": 2026,
-        "website": "https://www.floridapigeonderby.com/", "public_email": "floridapigeonderby@gmail.com",
-        "public_phone": "+1 786 439 8651", "contact_email": "floridapigeonderby@gmail.com", "language": "en",
+        "kind": "one_loft",
+        "slug": "florida-pigeon-derby",
+        "name": "Florida Pigeon Derby",
+        "country": "US", "region": "FL", "city": "Miami",
+        "address": "19322 SW 196 St", "postal_code": "33187",
+        "season": 2026,
+        "website": "https://www.floridapigeonderby.com/",
+        "rules_url": "https://www.floridapigeonderby.com/rules",
+        "results_url": "https://oneloft.com/florida-derby?tab=Results",
+        "public_email": "floridapigeonderby@gmail.com", "public_phone": "+1 786 439 8651",
+        "contact_email": "floridapigeonderby@gmail.com", "language": "en",
+        "currency": "USD", "perch_fee": 150, "activation_fee": 500,
+        "intake_from": "2026-03-01", "intake_to": "2026-06-30", "replacements_until": "2026-07-15",
+        "clocking": "One Loft Clocking System / OneLoft.com",
+        "summary_es": "Derby one loft en Miami, Florida. Los entrenamientos y las carreras siguen la ruta norte "
+                      "por la I-95 y la final está prevista para la última semana de febrero.",
+        "summary_en": "One loft race in Miami, Florida. Training tosses and races follow the north course along "
+                      "I-95, and the final is projected for the last week of February.",
+        "fees_note_es": "Percha: $150 por paloma u 11 palomas por $1,500; no se devuelve una vez que llegan las "
+                        "palomas. La activación ($500 por paloma) se paga en los 10 días siguientes al "
+                        "entrenamiento de activación de 103 millas. Envío: $85 una paloma, $95 dos y $105 tres. "
+                        "Opcionales: competencia por equipos $300 ($100 por paloma), Gold Cup $200 por paloma y "
+                        "La Guerrera $300 por paloma.",
+        "fees_note_en": "Perch fee: $150 per bird or 11 birds for $1,500; non-refundable once the birds arrive. "
+                        "Activation ($500 per bird) is due within 10 days after the 103-mile activation trainer. "
+                        "Shipping: $85 for one bird, $95 for two and $105 for three. Optional: team competition "
+                        "$300 ($100 per bird), Gold Cup $200 per bird and La Guerrera $300 per bird.",
+        "prize_note_es": "La web no publica el total ni dice si los premios están garantizados. Se retiene el 20 % "
+                         "de las inscripciones para gastos y los premios se pagan en los 21 días siguientes a la "
+                         "final.",
+        "prize_note_en": "The website does not publish the total or say whether prizes are guaranteed. 20% of "
+                         "entry fees is retained for race expenses and prizes are paid within 21 days after the "
+                         "final.",
+        "rules_es": "Las palomas deben llegar vacunadas contra paramixovirus al menos 14 días antes. Al llegar se "
+                    "vacunan de nuevo y se tratan contra coccidios, tricomonas y parásitos. No se admiten palomas "
+                    "con signos de viruela.",
+        "rules_en": "Birds must be vaccinated against PMV at least 14 days before arrival. On arrival they are "
+                    "vaccinated again and treated for coccidiosis, canker and parasites. Birds showing signs of pox "
+                    "are not accepted.",
+        "events": [
+            {"kind": "intake", "date": "2026-03-01", "date_to": "2026-06-30"},
+            {"kind": "activation", "name": "Activation Trainer", "when": "enero de 2027", "distance_miles": 103},
+            {"kind": "race", "distance_miles": 137},
+            {"kind": "race", "distance_miles": 185},
+            {"kind": "race", "distance_miles": 250},
+            {"kind": "final", "when": "última semana de febrero de 2027", "distance_miles": 350},
+        ],
         "audit": {
-            "date": AUDITED, "complete": False,
-            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.floridapigeonderby.com/"],
-            "notes": "La portada da lugar (Miami, FL 33187), teléfono y email, pero no la percha, la activación, "
-                     "las fechas ni los premios: están en un folleto de 2026 que no se pudo leer. Falta abrir el "
-                     "folleto o que el organizador complete la ficha.",
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.floridapigeonderby.com/", "https://www.floridapigeonderby.com/rules"],
+            "notes": "Reglas de la temporada 2026 (final prevista en febrero de 2027). Percha, activación, "
+                     "recepción y distancias confirmadas; las carreras no tienen fecha. No publica capacidad ni "
+                     "total de premios. La propia página tiene dos incoherencias en las opcionales (plazo de la "
+                     "carrera de 500 millas y distancia de la carrera 2 de La Guerrera): no se publican.",
         },
     },
+    {
+        "kind": "one_loft",
+        "slug": "flying-d-franchise-futurity",
+        "name": "Flying D Franchise Futurity",
+        "country": "US", "region": "TX", "city": "Chico",
+        "address": "693 FM 2127", "postal_code": "76431",
+        "season": 2026,
+        "website": "https://www.flyingdpigeonfuturity.com/",
+        "rules_url": "https://www.flyingdpigeonfuturity.com/rules",
+        "public_email": "flyingdfranchise@gmail.com", "public_phone": "+1 918 640 3700",
+        "manager": "Paul Daniel",
+        "contact_email": "flyingdfranchise@gmail.com", "language": "en",
+        "currency": "USD", "activation_fee": 1000, "prize_basis": "entries",
+        "intake_from": "2026-05-01", "intake_to": "2026-06-15", "replacements_until": "2026-07-15",
+        "summary_es": "Futurity por franquicias en Chico, Texas: cada dueño compra un puesto (máximo 200) y lo llena "
+                      "cada año con un equipo de 3 palomas que vuelan desde el palomar Flying D. La carrera "
+                      "principal es de 400 millas, el último fin de semana de enero.",
+        "summary_en": "Franchise futurity in Chico, Texas: each owner buys a spot (200 at most) and fills it every "
+                      "year with a 3-bird team flown from the Flying D loft. The main race is 400 miles, on the "
+                      "last weekend of January.",
+        "fees_note_es": "Franquicia: $1,500 una sola vez, más $500 al año para mantenerla. Percha: $500 por un "
+                        "equipo de 3 palomas (obligatorio). Inscripción: $1,000 por paloma, en los 10 días "
+                        "siguientes a la carrera de 200 millas. Serie de velocidad media (125, 150, 200 y 400): "
+                        "$100 por equipo.",
+        "fees_note_en": "Franchise: $1,500 one-time, plus $500 a year to keep it. Perch fee: $500 for a required "
+                        "3-bird team. Entry fee: $1,000 per bird, due within 10 days after the 200-mile race. "
+                        "Average speed series (125, 150, 200 and 400): $100 per team.",
+        "prize_note_es": "La inscripción se paga al 100 % en premios. Si quedan premios sin pagar, se reparten a "
+                         "partes iguales entre las palomas que vuelven. La web no publica el total.",
+        "prize_note_en": "Entry fees are paid out 100%. Any prizes left unpaid are shared equally among the birds "
+                         "that return. The website does not publish the total.",
+        "rules_es": "Cada dueño puede tener como máximo dos franquicias y puede usarla, alquilarla o venderla. Los "
+                    "15 primeros deben enviar un pichón de su ganadora a la subasta del año siguiente.",
+        "rules_en": "Each owner may hold at most two franchises and may use, lease or sell them. The top 15 "
+                    "winners must send a youngster from their winner to the next year's auction.",
+        "events": [
+            {"kind": "intake", "date": "2026-05-01", "date_to": "2026-06-15"},
+            {"kind": "race", "distance_miles": 125},
+            {"kind": "race", "distance_miles": 150},
+            {"kind": "race", "distance_miles": 200},
+            {"kind": "final", "when": "último fin de semana de enero de 2027", "distance_miles": 400},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.flyingdpigeonfuturity.com/", "https://www.flyingdpigeonfuturity.com/rules",
+                        "https://www.flyingdpigeonfuturity.com/prizes"],
+            "notes": "No es un one loft de percha y activación sino de franquicias: sus costos van en la nota. "
+                     "La portada fija la carrera en enero de 2027 sin día; la página de calendario sigue con la "
+                     "de enero de 2026. Los premios de 2024-2025 están en una imagen que no se pudo leer. 200 "
+                     "franquicias como máximo (3 palomas cada una), no una capacidad de palomas publicada.",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "who-dares-wins",
+        "name": "Who Dares Wins One Loft Race",
+        "country": "GB", "region": "Derbyshire", "city": "Blackbrook",
+        "address": "Chapel Farm, Plains Lane", "postal_code": "DE56 2DD",
+        "season": 2027,
+        "website": "https://whodareswinsrace.com/",
+        "rules_url": "https://whodareswinsrace.com/race-rules/",
+        "results_url": "https://whodareswinsrace.com/results/",
+        "public_email": "who.dares.wins@aol.com", "public_phone": "+44 1773 820539",
+        "contact_email": "who.dares.wins@aol.com", "language": "en",
+        "currency": "GBP", "activation_fee": 150,
+        "intake_from": "2027-04-15", "intake_to": "2027-05-23",
+        "clocking": "Benzing Live",
+        "summary_es": "One loft en Derbyshire, Inglaterra, con cuatro hot spots y una final desde Penzance (263 "
+                      "millas). Tras la final las palomas se subastan y el dueño recibe la mitad.",
+        "summary_en": "One loft race in Derbyshire, England, with four hotspots and a final from Penzance (263 "
+                      "miles). After the final the birds are auctioned and the owner receives half.",
+        "fees_note_es": "Inscripción: £150 por paloma, o £500 por 4 palomas (3 activadas y 1 de reserva). La "
+                        "reserva se activa hasta 3 días antes del hot spot 1. Depósito de £50 por cada 4 "
+                        "palomas, que no se devuelve salvo casos excepcionales.",
+        "fees_note_en": "Entry: £150 per bird, or £500 for 4 birds (3 activated and 1 reserve). The reserve must be "
+                        "activated up to 3 days before Hotspot 1. A £50 deposit per 4 birds, non-refundable except "
+                        "in exceptional circumstances.",
+        "prize_note_es": "Los premios de la final 2027 están «por confirmar» hasta que se activen las reservas. Lo "
+                         "que deja la subasta, después de gastos, se reparte 50/50 entre la organización y los "
+                         "dueños; de las pools se descuenta un 10 %.",
+        "prize_note_en": "2027 final prizes are «to be confirmed» once reserves are activated. Auction proceeds, "
+                         "after expenses, are split 50/50 between the race and the owners; pools carry a 10% "
+                         "admin charge.",
+        "rules_es": "Vacuna contra paramixovirus (Colombovac o Nobilis) al menos 10 días antes de llegar. Solo "
+                    "puntúan las palomas con anilla aprobada.",
+        "rules_en": "PMV vaccine (Colombovac or Nobilis) at least 10 days before arrival. Only birds with an "
+                    "approved ring qualify for points and prizes.",
+        "events": [
+            {"kind": "intake", "date": "2027-04-15", "date_to": "2027-05-23"},
+            {"kind": "hotspot", "name": "Hot Spot 1 · Cheltenham", "date": "2027-09-12", "distance_km": 128},
+            {"kind": "hotspot", "name": "Hot Spot 2 · Mangotsfield", "date": "2027-09-19", "distance_km": 185},
+            {"kind": "hotspot", "name": "Hot Spot 3 · Honiton", "date": "2027-09-26", "distance_km": 265},
+            {"kind": "hotspot", "name": "Hot Spot 4 · Okehampton", "date": "2027-10-03", "distance_km": 307},
+            {"kind": "final", "name": "Penzance (Rosudgeon)", "date": "2027-10-17", "distance_km": 423},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": True,
+            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": True, "contact_ok": True,
+            "sources": ["https://whodareswinsrace.com/race-rules/", "https://whodareswinsrace.com/race-program/",
+                        "https://whodareswinsrace.com/contact/", "https://whodareswinsrace.com/prize-money/"],
+            "notes": "Temporada 2027 según reglas y programa (los días de la semana cuadran con 2027). La portada "
+                     "sigue con los datos de 2026 (recepción en febrero-abril y final desde Falaise): se usan las "
+                     "reglas. Premios de la final sin cifras todavía. El formulario de inscripción 2027 es una "
+                     "imagen que no se pudo leer.",
+        },
+    },
+    # ---------------------------------------------------------------- en auditoría: no se ven hasta completarlas
     {
         "kind": "one_loft", "slug": "sooner-challenge", "name": "Sooner Challenge",
         "country": "US", "region": "OK", "city": "Mead", "address": "729 Streetman Rd.", "postal_code": "73449",
         "season": 2026, "website": "https://www.soonerchallengeolr.com/", "public_phone": "+1 918 470 3337",
         "manager": "Rex Urbany",
         "audit": {
-            "date": AUDITED, "complete": False,
+            "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://www.soonerchallengeolr.com/"],
-            "notes": "La portada da dirección, responsable y teléfono. No publica costos, fechas ni premios, y el "
-                     "email es solo un formulario: no hay a quién escribirle la bienvenida.",
-        },
-    },
-    {
-        "kind": "one_loft", "slug": "flying-d-franchise-futurity", "name": "Flying D Franchise Futurity",
-        "country": "US", "region": "TX", "city": "Chico", "address": "693 FM 2127", "postal_code": "76431",
-        "season": 2026, "website": "https://www.flyingdpigeonfuturity.com/",
-        "public_email": "flyingdfranchise@gmail.com", "public_phone": "+1 918 640 3700",
-        "contact_email": "flyingdfranchise@gmail.com", "language": "en",
-        "audit": {
-            "date": AUDITED, "complete": False,
-            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
-            "sources": ["https://www.flyingdpigeonfuturity.com/"],
-            "notes": "Es un futurity por franquicias, no un one loft de percha y activación: la portada solo "
-                     "menciona $100 por equipo en la serie de velocidad media (125, 150, 200 y 400) y la carrera "
-                     "en enero de 2027, sin fecha. Falta saber cuánto cuesta entrar antes de publicarla.",
-        },
-    },
-    {
-        "kind": "one_loft", "slug": "who-dares-wins", "name": "Who Dares Wins One Loft Race",
-        "country": "GB", "region": "Derbyshire", "city": "Blackbrook", "season": 2026,
-        "website": "https://whodareswinsrace.com/", "currency": "GBP", "activation_fee": 150,
-        "intake_from": "2026-02-01", "intake_to": "2026-04-14",
-        "audit": {
-            "date": AUDITED, "complete": False,
-            "site_ok": True, "place_ok": True, "fees_ok": True, "calendar_ok": False, "contact_ok": False,
-            "sources": ["https://whodareswinsrace.com/"],
-            "notes": "Inscripción de £150 por paloma, recepción del 1 de febrero al 14 de abril de 2026 y final "
-                     "desde Falaise (292 millas), más 4 hot spots sin fecha. La portada no da email ni teléfono: "
-                     "falta un contacto público para publicarla y para escribirle.",
+            "notes": "Segunda lectura: su web solo tiene portada, venta de kits y un formulario de contacto. Las "
+                     "carreras, los entrenamientos y el archivo están en WinCompanion, que no se lee de forma "
+                     "automática. Sin costos ni email: avisarle con el mensaje del panel (fichas sin email).",
         },
     },
     {
@@ -250,11 +374,12 @@ LISTINGS = [
         "website": "https://derby.avirings.com/",
         "currency": "EUR",
         "audit": {
-            "date": AUDITED, "complete": False,
+            "date": AUDITED_2, "complete": False,
             "site_ok": True, "place_ok": False, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
             "sources": ["https://derby.avirings.com/en/page/tender", "https://derby.avirings.com/en/Page/SeasonInfo"],
-            "notes": "La convocatoria («tender») de 2027 todavía no está publicada: la web dice que se subirá en "
-                     "unas semanas. La de 2026 pedía 250 € por paloma y volaba cruzando Hungría, con tres carreras "
+            "notes": "Revisado de nuevo el 12-12-2026: la convocatoria de 2027 sigue sin publicar. Teléfono "
+                     "público +386 41 744 721. La convocatoria («tender») de 2027 todavía no está publicada: la "
+                     "web dice que se subirá en unas semanas. La de 2026 pedía 250 € por paloma y volaba cruzando Hungría, con tres carreras "
                      "de más de 500 km en septiembre. La web no da la dirección del palomar y muestra dos emails "
                      "distintos (derby@ e info@avirings.com). Volver a revisarla cuando salga la convocatoria.",
         },
@@ -286,6 +411,34 @@ LISTINGS = [
                      "página (remite a un folleto) y el email sale oculto. Además, sus términos (sección 2) piden "
                      "consentimiento por escrito para difundir su contenido: no publicar hasta que PIPR lo dé "
                      "(mismo criterio que docs/fuentes/registro-revisiones.md).",
+        },
+    },
+    {
+        "kind": "one_loft",
+        "slug": "derby-costa-del-sol",
+        "name": "Derby Internacional FCI Costa del Sol",
+        "country": "ES", "region": "Málaga", "city": "Málaga",
+        "address": "Polígono 24, Parcela 129, Camino del Mallorquín, Campanillas", "postal_code": "29590",
+        "season": 2027,
+        "website": "https://www.derbycostadelsol.com/",
+        "public_email": "info@derbycostadelsol.com", "public_phone": "+34 603 283 543",
+        "contact_email": "info@derbycostadelsol.com", "language": "es",
+        "currency": "EUR", "prize_total": 150000,
+        "events": [
+            {"kind": "race", "name": "Semifinal · Almendralejo", "date": "2027-09-15", "distance_km": 310},
+            {"kind": "final", "name": "Castelo Branco (Portugal)", "date": "2027-09-25", "distance_km": 430},
+        ],
+        "audit": {
+            "date": AUDITED_2, "complete": False,
+            "site_ok": True, "place_ok": True, "fees_ok": False, "calendar_ok": False, "contact_ok": True,
+            "sources": ["https://www.derbycostadelsol.com/", "https://derbycostadelsol.com/info-general/",
+                        "https://derbycostadelsol.com/formulario-de-inscripcion/"],
+            "notes": "15.ª edición, verano 2027: palomar en Campanillas (Málaga), email y teléfono confirmados; "
+                     "150.000 € en premios calculados sobre 2.000 palomas activadas, con 20.000 € garantizados al "
+                     "primero de la final. Falta el precio de inscripción y activación por paloma (no está en la "
+                     "web; el dossier enlazado es de 2026). Además la web se contradice: inscripción desde el 1 de "
+                     "febrero en la portada y desde el 1 de marzo en info general, y fechas y sueltas distintas "
+                     "en la tabla de premios. Preguntar al organizador antes de publicar.",
         },
     },
 ]

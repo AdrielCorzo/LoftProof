@@ -74,9 +74,15 @@ class PublishTests(TestCase):
     def test_loader_publishes_only_complete_listings_and_can_run_twice(self):
         call_command("cargar_directorio", stdout=StringIO())
         call_command("cargar_directorio", stdout=StringIO())
-        self.assertEqual(Listing.objects.count(), 10)
+        from directory.listings import LISTINGS
+
+        self.assertEqual(Listing.objects.count(), len(LISTINGS))
         public = set(Listing.objects.filter(status="published").values_list("slug", flat=True))
-        self.assertEqual(public, {"victoria-falls-world-challenge", "california-challenge-race", "hoosier-classic"})
+        self.assertEqual(public, {item["slug"] for item in LISTINGS if item["audit"]["complete"]})
+        self.assertIn("who-dares-wins", public)
+        self.assertNotIn("derby-costa-del-sol", public)
+        dares = Listing.objects.get(slug="who-dares-wins")
+        self.assertEqual((dares.audits.count(), dares.events.count(), str(dares.reviewed_at)), (1, 6, "2026-12-12"))
         falls = Listing.objects.get(slug="victoria-falls-world-challenge")
         self.assertEqual((falls.audits.count(), falls.events.count(), falls.notified_at), (1, 2, None))
         self.assertFalse(EmailJob.objects.exists())

@@ -39,3 +39,31 @@ Lo que se encontró:
   activación están en un folleto o en otra página. Cada una necesita una segunda lectura.
 - **Clubes**: todavía no hay ninguno auditado. Hace falta la web propia de cada club (no un listado de terceros con
   nombres y teléfonos de personas).
+
+## Revisión del 2026-12-12
+
+Segunda lectura: además de la portada se leyeron las páginas de reglas, programa, premios y contacto.
+
+| Ficha | País | Lugar | Costos | Fechas | Contacto | Estado |
+|---|---|---|---|---|---|---|
+| Florida Pigeon Derby | US (FL) | Sí | Percha $150, activación $500 (reglas 2026) | Recepción y distancias; final «última semana de febrero» | Teléfono y email | **Publicada** |
+| Flying D Franchise Futurity | US (TX) | Sí | Franquicia $1,500 + $500/año, percha $500 por equipo de 3, inscripción $1,000 | Recepción y distancias; final «último fin de semana de enero» | Teléfono y email | **Publicada** |
+| Who Dares Wins | GB | Sí | £150 por paloma o £500 por 4 (temporada 2027) | Recepción y las 5 carreras con fecha | Email y teléfonos | **Publicada** |
+| Sooner Challenge | US (OK) | Sí | Solo en WinCompanion | Solo en WinCompanion | Teléfono y formulario | En auditoría: avisar con el mensaje para fichas sin email |
+| AviRings Derby Pro | HU | Sin dirección | Convocatoria 2027 sin publicar | No | Email y teléfono | En auditoría |
+| Derby Internacional FCI Costa del Sol | ES | Sí | No publica el precio por paloma | Calendario con contradicciones | Email y teléfono | En auditoría (nueva) |
+
+Lo que se encontró:
+
+- **Who Dares Wins**: la portada sigue con los datos de 2026; las reglas y el programa ya son de 2027 y son los
+  que se usan.
+- **Flying D**: es un futurity por franquicias. Sus costos no encajan en percha y activación, así que van en la
+  nota de costos (la activación guarda la inscripción de $1,000 por paloma).
+- **Costa del Sol**: falta el precio de inscripción y activación de 2027, y la web se contradice en fechas. Hay
+  que preguntar al organizador.
+- **Sin respuesta otra vez**: Derby Costa de la Luz (robots.txt no se pudo leer). Las seis webs pendientes del día
+  anterior siguen sin revisar.
+- **Clubes**: ninguno todavía. La búsqueda solo devuelve noticias, fichas de ayuntamientos o directorios con
+  teléfonos de socios. Las webs propias que aparecieron (Calgary Racing Pigeon Club) no se pudieron leer. Se
+  preparó un prompt para que ChatGPT o Muse hagan el inventario por país; lo que traigan se verifica aquí antes de
+  cargarlo.
