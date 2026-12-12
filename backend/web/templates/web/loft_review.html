@@ -50,6 +50,8 @@
       {% endfor %}
 
       <div class="card" style="margin-top:16px">
+        {% if confirm.regions|length > 1 %}{% include "web/_field.html" with field=confirm.region %}
+        <p class="small mut" style="margin:-4px 0 12px">{% translate "Vale para todas las parejas de esta foto. Si alguna vuela en otro país, añádela después a mano." %}</p>{% endif %}
         <label class="check" for="{{ confirm.attest.id_for_label }}">{{ confirm.attest }}
           <span>{% translate "Comprobé cada dato con la foto, completé lo que estaba en blanco y todo está bien. Declaro, bajo mi responsabilidad, que la información es verdadera." %}</span></label>
         {{ confirm.attest.errors }}

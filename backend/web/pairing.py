@@ -182,8 +182,8 @@ def _saving(user, sire, dam):
     """Dónde guardar la pareja en el palomar, y hasta cuándo cuenta para el ranking de la región."""
     mine = (Pair.objects.filter(season__user=user, sire=sire, dam=dam).select_related("season")
             .order_by("-season__year").first())
-    open_dates = [d for d in deadlines.for_dashboard() if d.is_open]
-    deadline = open_dates[0] if open_dates else None
+    home = deadlines.home_region(user)
+    deadline = deadlines.dates_for(home) if home else None
     year = deadline.year if deadline else timezone.localdate().year
     out = {"mine": mine, "deadline": deadline, "year": year, "url": "", "has_year": False}
     if mine:

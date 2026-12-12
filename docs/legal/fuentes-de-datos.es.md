@@ -1,6 +1,6 @@
 # Fuentes de datos y verificación
 
-Versión 16 · 11 de diciembre de 2026
+Versión 17 · 11 de diciembre de 2026
 
 ## 1. De dónde viene la información
 LoftProof combina dos tipos de información:
@@ -48,7 +48,7 @@ La puntuación de 0 a 100 se calcula con un método publicado en la plataforma (
 - Cada paloma tiene una puntuación general, con todas sus carreras, y otra para cada distancia: velocidad, medio fondo y fondo. Los cortes siguen a la AU (American Racing Pigeon Union): medio fondo desde 250 millas, fondo desde 350 millas y velocidad por debajo de 250 millas. La distancia es la que publica la fuente; las carreras sin distancia publicada solo cuentan en la general.
 
 ### Ranking de parejas reproductoras
-- El ranking es por regiones. Cada región tiene publicadas en la plataforma sus fechas de cría, de temporada de pichones y de temporada de adultas. Por ahora solo está disponible Estados Unidos; las demás regiones se abrirán más adelante.
+- El ranking es por regiones. Cada región tiene publicadas en la plataforma sus fechas de cría, de temporada de pichones y de temporada de adultas. Hay una región por país. En algunas el inicio de la temporada de pichones es una estimación por el calendario habitual del país: se muestra como «fecha provisional» y puede cambiar cuando la confirmemos con el calendario de su federación o de sus clubes.
 - Una pareja entra en el ranking de la región donde un criador la declaró. Solo cuentan las palomas declaradas como pichón de su pareja (con los mismos padres que figuran en LoftProof) antes del primer día de la temporada de pichones de esa región, y solo sus carreras posteriores a la declaración. Una paloma adulta cuenta si se declaró a tiempo cuando era pichón; si no, no cuenta nunca. Lo declarado después queda en el palomar del criador, pero no suma al ranking.
 - Un pichón declarado a tiempo que su criador marca como perdido o muerto, y que no tiene resultados, cuenta como paloma perdida en la puntuación «todos los hijos» de su pareja.
 - Su puntuación sale de los resultados de esa familia: los hijos de la pareja son los que más cuentan; después, los hijos de uno solo, los hermanos, los padres y los resultados propios; y con menos peso, nietos, sobrinos, medios hermanos, abuelos, tíos y primos.

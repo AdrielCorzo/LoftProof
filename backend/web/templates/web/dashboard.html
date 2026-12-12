@@ -70,7 +70,8 @@
       <a href="{% url 'web:seasons' %}">{% translate "Todos los años" %}</a>
     </div>
     <p class="mut small" style="margin-top:6px">{% translate "Cada año guarda tus parejas numeradas con sus pichones, todas tus palomas y las demás. Lo puedes subir por foto." %}</p>
-    {% if deadlines %}<div class="deadlines">{% for d in deadlines %}{% include "web/_deadline.html" %}{% endfor %}</div>{% endif %}
+    {% if deadlines %}<div class="deadlines">{% for d in deadlines %}{% include "web/_deadline.html" %}{% endfor %}</div>
+    <p class="small" style="margin:8px 0 0">{% translate "¿Tus pichones vuelan en otro país?" %} <a href="{% url 'web:regions' %}">{% translate "Ver las fechas de todas las regiones" %}</a></p>{% endif %}
     <div class="years">
       {% for s in seasons %}
         <a class="yr" href="{% url 'web:season' s.year %}">

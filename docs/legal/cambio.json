@@ -2,9 +2,9 @@
   "versiones": {
     "terms": 11,
     "privacy": 12,
-    "sources": 16
+    "sources": 17
   },
   "importante": false,
-  "nota_es": "Añade el directorio de one loft y clubes: de dónde salen sus datos, la cuenta del organizador y cómo eliminar una ficha.",
-  "nota_en": "Adds the one loft race and club directory: where its data comes from, the organizer's account and how to delete a listing."
+  "nota_es": "Añade el directorio de one loft y clubes: de dónde salen sus datos, la cuenta del organizador y cómo eliminar una ficha. El ranking se abre a más países, con una región por país.",
+  "nota_en": "Adds the one loft race and club directory: where its data comes from, the organizer's account and how to delete a listing. The ranking opens to more countries, with one region per country."
 }

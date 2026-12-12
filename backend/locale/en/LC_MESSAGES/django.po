@@ -4007,7 +4007,7 @@ msgstr "The last number must be equal to or higher than the first."
 
 msgid ""
 "Una pareja es un macho y una hembra que un criador declaró en su palomar "
-"para una región (por ahora, Estados Unidos). Cada región tiene su ranking. "
+"para una región (el país donde vuelan sus pichones). Cada región tiene su ranking. "
 "La puntuación sale de los resultados de su familia en carreras y derbies: "
 "hijos, hermanos, padres, nietos, sobrinos, tíos, abuelos y primos, además de"
 " los resultados propios del macho y de la hembra. Solo cuentan las palomas "
@@ -4015,7 +4015,7 @@ msgid ""
 "pichones de la región, y solo sus carreras posteriores a esa declaración."
 msgstr ""
 "A pair is a cock and a hen that a breeder declared in their loft for a "
-"region (for now, the United States). Each region has its own ranking. The "
+"region (the country where its youngsters fly). Each region has its own ranking. The "
 "score comes from the results of its family in races and one loft races: "
 "offspring, siblings, parents, grandchildren, nephews and nieces, uncles and "
 "aunts, grandparents and cousins, plus the cock's and the hen's own results. "
@@ -6856,3 +6856,140 @@ msgstr "Listing saved. Fanciers can see the changes now."
 
 msgid "Fecha sin publicar"
 msgstr "Date not published"
+
+msgid "América del Norte y el Caribe"
+msgstr "North America and the Caribbean"
+
+msgid "América del Sur"
+msgstr "South America"
+
+msgid "Europa"
+msgstr "Europe"
+
+msgid "Asia y Oriente Medio"
+msgstr "Asia and the Middle East"
+
+msgid "África"
+msgstr "Africa"
+
+msgid "Oceanía"
+msgstr "Oceania"
+
+msgid "Otras regiones"
+msgstr "Other regions"
+
+msgid "Región donde vuelan los pichones de estas parejas"
+msgstr "Region where these pairs' youngsters fly"
+
+msgid ""
+"Hay una región por país y cada una cierra el día en que empieza allí la "
+"temporada de pichones."
+msgstr ""
+"There is one region per country, and each one closes on the day its young "
+"bird season starts."
+
+msgid "Ver las fechas de todas las regiones"
+msgstr "See the dates for every region"
+
+msgid ""
+"Donde pone «fecha provisional», el inicio de la temporada es una estimación "
+"por el calendario habitual del país y puede cambiar cuando lo confirmemos "
+"con su federación."
+msgstr ""
+"Where it says “provisional date”, the start of the season is an estimate "
+"based on the country's usual calendar and may change once we confirm it with"
+" its federation."
+
+msgid "Fecha provisional"
+msgstr "Provisional date"
+
+msgid ""
+"Es una estimación: puede cambiar cuando la confirmemos con el calendario del"
+" país."
+msgstr ""
+"This is an estimate: it may change once we confirm it against the country's "
+"calendar."
+
+msgid "¿Tus pichones vuelan en otro país?"
+msgstr "Do your youngsters fly in another country?"
+
+#, python-format
+msgid ""
+"Cada pareja compite en la región donde vuelan sus pichones. Estás viendo "
+"%(r)s."
+msgstr ""
+"Each pair competes in the region where its youngsters fly. You are viewing "
+"%(r)s."
+
+msgid "Fechas para declarar en cada región"
+msgstr "Declaration dates for each region"
+
+msgid "Elige el país donde van a volar sus pichones, aunque tú vivas en otro."
+msgstr ""
+"Pick the country where their youngsters will fly, even if you live somewhere"
+" else."
+
+msgid ""
+"Vale para todas las parejas de esta foto. Si alguna vuela en otro país, "
+"añádela después a mano."
+msgstr ""
+"It applies to every pair in this photo. If one flies in another country, add"
+" it by hand afterwards."
+
+msgid "Regiones y fechas para declarar"
+msgstr "Regions and declaration dates"
+
+msgid "Regiones"
+msgstr "Regions"
+
+#, python-format
+msgid ""
+"Es una estimación por el calendario habitual del país y puede cambiar cuando"
+" la confirmemos. Si conoces el calendario de tu federación, escríbenos a "
+"%(email)s."
+msgstr ""
+"It is an estimate based on the country's usual calendar and may change once "
+"we confirm it. If you know your federation's calendar, write to us at "
+"%(email)s."
+
+msgid "Buscar un país"
+msgstr "Find a country"
+
+msgid "Por ejemplo: Bélgica"
+msgstr "For example: Belgium"
+
+msgid "No hay ninguna región con ese nombre."
+msgstr "No region matches that name."
+
+#, python-format
+msgid "Pichones %(y)s: declara hasta el %(last)s."
+msgstr "%(y)s youngsters: declare by %(last)s."
+
+msgid "Ver su ranking"
+msgstr "See its ranking"
+
+msgid "Ir a mi palomar para declarar parejas"
+msgstr "Go to my loft to declare pairs"
+
+msgid "Crea tu cuenta gratis para declarar tus parejas"
+msgstr "Create your free account to declare your pairs"
+
+#, python-format
+msgid ""
+"Hay %(n)s región, una por país. Declara cada pareja en el país donde van a "
+"volar sus pichones, antes de que empiece allí la temporada de pichones: lo "
+"que llegue después queda en tu palomar, pero no suma al ranking."
+msgid_plural ""
+"Hay %(n)s regiones, una por país. Declara cada pareja en el país donde van a"
+" volar sus pichones, antes de que empiece allí la temporada de pichones: lo "
+"que llegue después queda en tu palomar, pero no suma al ranking."
+msgstr[0] ""
+"There is %(n)s region, one per country. Declare each pair in the country "
+"where its youngsters will fly, before the young bird season starts there: "
+"anything added later stays in your loft but does not count towards the "
+"ranking."
+msgstr[1] ""
+"There are %(n)s regions, one per country. Declare each pair in the country "
+"where its youngsters will fly, before the young bird season starts there: "
+"anything added later stays in your loft but does not count towards the "
+"ranking."

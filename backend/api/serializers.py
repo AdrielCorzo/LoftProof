@@ -58,7 +58,8 @@ def pigeon_public(p, status=False):
 
 def region(r):
     return {"code": r.code, "name": r.name_en if (get_language() or "").startswith("en") else r.name_es,
-            "name_es": r.name_es, "name_en": r.name_en, "active": r.active}
+            "name_es": r.name_es, "name_en": r.name_en, "active": r.active, "continent": r.continent,
+            "continent_name": r.get_continent_display(), "dates_verified": r.dates_verified}
 
 
 def region_dates(d):

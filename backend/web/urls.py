@@ -13,6 +13,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("ranking/", views.ranking_view, name="ranking"),
     path("pareja/<str:sire>/<str:dam>/", views.pair_detail, name="pair"),
+    path("regiones/", views.regions_view, name="regions"),
     path("preguntas/", views.faq, name="faq"),
     # Directorio de one loft (/one-loft/) y de clubes (/clubes/): por país, estado y ciudad, y la ficha de cada uno.
     path("<dirkind:kind>/", views_directory.index, name="directory"),

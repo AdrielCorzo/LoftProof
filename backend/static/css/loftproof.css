@@ -527,3 +527,11 @@ details.how .steps{padding:4px 0 20px}
 .btn.danger{background:var(--red);color:#fff}
 .hdir{margin-top:44px}.hdir .grid{margin-top:16px}.hdir .card h3{margin-top:0}.hdir .card p{color:var(--mut)}
 @media(max-width:479px){.dtable>div{flex-direction:column;gap:2px}.dtable dd{text-align:left}}
+.regfind{max-width:360px;margin-top:18px}
+.reggroup{margin-top:26px}.reggroup h2{margin:0 0 10px}
+.reglist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.reglist li{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.reglist li[hidden],.reggroup[hidden]{display:none}
+.reglist .regleft{margin:6px 0 2px;font-size:18px;color:var(--teal)}
+.reglist .dates{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0}
+.reglist .dates dt{color:var(--mut)}.reglist .dates dd{margin:0;font-variant-numeric:tabular-nums}

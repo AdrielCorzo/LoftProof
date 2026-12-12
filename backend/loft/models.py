@@ -4,7 +4,7 @@
 - LoftBird: «esta paloma es o fue mía». Sirve para buscar todas las palomas que tuvo el criador
   y guarda su situación (en el palomar, vendida, regalada, perdida, muerta).
 - SeasonBird: la paloma en ese año y en qué apartado está (del palomar, pichón u otra).
-- Pair: pareja numerada del año, con la región donde vuelan sus pichones (EE. UU., por ahora). Si el
+- Pair: pareja numerada del año, con la región donde vuelan sus pichones (una por país). Si el
   criador es dueño de los dos, se convierte en una declaración de pichones (pigeons.BreedingDeclaration),
   que es prueba para verificar filiaciones. Para el ranking de la región solo cuentan los pichones
   declarados antes de que empiece allí la temporada de pichones (SeasonBird.declared_at).

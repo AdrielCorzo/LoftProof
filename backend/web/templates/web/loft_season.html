@@ -86,6 +86,7 @@
           {% include "web/_field.html" with field=pair_form.dam %}
         </div>
         {% if pair_form.regions|length > 1 %}{% include "web/_field.html" with field=pair_form.region %}
+        <p class="small mut" style="margin:-4px 0 10px">{% translate "Elige el país donde van a volar sus pichones, aunque tú vivas en otro." %} <a href="{% url 'web:regions' %}">{% translate "Ver las fechas de todas las regiones" %}</a></p>
         {% elif pair_form.regions %}<input type="hidden" name="region" value="{{ pair_form.regions.0.code }}">
         <p class="small mut" style="margin:0 0 10px">{% blocktranslate with r=pair_form.regions.0.name %}Sus pichones compiten en el ranking de {{ r }}. Pronto podrás elegir otras regiones.{% endblocktranslate %}</p>{% endif %}
         <label class="check">{{ pair_form.attest }}<span>{% translate "Declaro que la información es verdadera. Si las dos palomas figuran a mi nombre, la pareja cuenta como declaración de pichones." %}</span></label>

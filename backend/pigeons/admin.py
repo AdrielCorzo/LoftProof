@@ -198,12 +198,20 @@ class ScoringConfigAdmin(LedgerAdminMixin, admin.ModelAdmin):
 
 @admin.register(Region)
 class RegionAdmin(LedgerAdminMixin, admin.ModelAdmin):
-    """Regiones del ranking y sus fechas. El cierre de declaraciones es el primer día de la temporada de pichones."""
+    """Regiones del ranking y sus fechas. El cierre de declaraciones es el primer día de la temporada de pichones.
 
-    list_display = ("name_es", "code", "active", "young_column", "deadline_column", "position")
-    list_editable = ("active", "position")
+    «Fechas confirmadas» sin marcar = la fecha es una estimación y la web la enseña como provisional. La fuente
+    o el motivo de cada fecha está en las notas internas."""
+
+    list_display = ("name_es", "code", "continent", "active", "dates_verified", "young_column", "deadline_column",
+                    "position")
+    list_editable = ("active", "dates_verified", "position")
+    list_filter = ("continent", "active", "dates_verified")
+    search_fields = ("name_es", "name_en", "code", "countries")
+    list_per_page = 100
     fieldsets = (
-        (None, {"fields": (("name_es", "name_en"), ("code", "position"), "active", "countries")}),
+        (None, {"fields": (("name_es", "name_en"), ("code", "position"), ("continent", "countries"), "active",
+                           "dates_verified")}),
         ("Cría", {"fields": (("breeding_start_day", "breeding_start_month", "breeding_start_offset"),
                              ("breeding_end_day", "breeding_end_month"))}),
         ("Temporada de pichones (su primer día es el cierre de declaraciones)", {
